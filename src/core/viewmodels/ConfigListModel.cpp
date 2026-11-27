@@ -51,6 +51,7 @@ QVariant ConfigListModel::data(const QModelIndex &index, int role) const
             return static_cast<int>(m_instanceStates.value(cfg.instanceName(), ConfigRunState::Stopped));
         case UpdatedAtRole:    return QVariant{};
         case IsExternalRole:   return false;
+        case VirtualIpRole:    return m_instanceVirtualIps.value(cfg.instanceName());
         case Qt::DisplayRole:  return cfg.displayName;
         default: return {};
         }
@@ -69,6 +70,7 @@ QVariant ConfigListModel::data(const QModelIndex &index, int role) const
     case RunStateRole:     return static_cast<int>(ConfigRunState::Running);
     case UpdatedAtRole:    return QVariant{};
     case IsExternalRole:   return true;
+    case VirtualIpRole:    return m_instanceVirtualIps.value(name);
     case Qt::DisplayRole:  return name;
     default: return {};
     }
@@ -83,7 +85,8 @@ QHash<int, QByteArray> ConfigListModel::roleNames() const
         { RunningRole,      "running"  },
         { RunStateRole,     "runState" },
         { UpdatedAtRole,    "updatedAt" },
-        { IsExternalRole,   "isExternal" }
+        { IsExternalRole,   "isExternal" },
+        { VirtualIpRole,    "virtualIp" }
     };
 }
 
@@ -112,6 +115,11 @@ void ConfigListModel::onRunningStateChanged(const QString &instanceName, ConfigR
     // 更新完整状态缓存
     m_instanceStates[instanceName] = state;
 
+    // 实例停止（含删除等待流程）时同步清除虚拟 IP 缓存
+    const bool hadVirtualIp = m_instanceVirtualIps.contains(instanceName);
+    if (state == ConfigRunState::Stopped && hadVirtualIp)
+        m_instanceVirtualIps.remove(instanceName);
+
     // 如果该实例正在等待删除，且已停止（Unstarted），则执行删除
     if (m_pendingDeletion.contains(instanceName) &&
         state == ConfigRunState::Stopped) {
@@ -125,7 +133,9 @@ void ConfigListModel::onRunningStateChanged(const QString &instanceName, ConfigR
     for (int i = 0; i < m_configs.size(); ++i) {
         if (m_configs.at(i).instanceName() == instanceName) {
             const QModelIndex idx = index(i);
-            emit dataChanged(idx, idx, {RunningRole, RunStateRole});
+            emit dataChanged(idx, idx, hadVirtualIp
+                ? QList<int>{RunningRole, RunStateRole, VirtualIpRole}
+                : QList<int>{RunningRole, RunStateRole});
             return;
         }
     }
@@ -139,7 +149,46 @@ void ConfigListModel::onExternalInstancesChanged(const QStringList &instanceName
     // 外部实例条目整体追加在本地配置之后，集合变化时整体重置模型
     beginResetModel();
     m_externalInstanceList = instanceNames;
+    // 清理已从 daemon 消失的外部实例的虚拟 IP 缓存
+    for (auto it = m_instanceVirtualIps.begin(); it != m_instanceVirtualIps.end();) {
+        if (!m_externalInstanceList.contains(it.key())
+                && !isLocalInstance(it.key()))
+            it = m_instanceVirtualIps.erase(it);
+        else
+            ++it;
+    }
     endResetModel();
+}
+
+void ConfigListModel::onInstanceVirtualIpChanged(const QString &instanceName, const QString &ip)
+{
+    const QString normalized = ip.trimmed();
+    if (m_instanceVirtualIps.value(instanceName) == normalized)
+        return;
+
+    if (normalized.isEmpty())
+        m_instanceVirtualIps.remove(instanceName);
+    else
+        m_instanceVirtualIps[instanceName] = normalized;
+
+    // 定位对应行（本地配置或外部实例），仅刷新该行
+    int row = -1;
+    for (int i = 0; i < m_configs.size(); ++i) {
+        if (m_configs.at(i).instanceName() == instanceName) {
+            row = i;
+            break;
+        }
+    }
+    if (row < 0) {
+        const int externalRow = m_externalInstanceList.indexOf(instanceName);
+        if (externalRow >= 0)
+            row = m_configs.size() + externalRow;
+    }
+    if (row < 0)
+        return;
+
+    const QModelIndex idx = index(row);
+    emit dataChanged(idx, idx, {VirtualIpRole});
 }
 
 bool ConfigListModel::isExternal(const QString &instanceName) const

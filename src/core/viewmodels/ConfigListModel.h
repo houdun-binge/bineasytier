@@ -33,7 +33,8 @@ public:
         RunningRole,                          ///< 该配置当前是否正在运行
         RunStateRole,                         ///< 完整运行状态（ConfigRunState 枚举整数值）
         UpdatedAtRole,                        ///< 最后更新时间（预留，当前返回空）
-        IsExternalRole                        ///< 是否为外部实例（daemon 中存在但本地配置列表中没有）
+        IsExternalRole,                       ///< 是否为外部实例（daemon 中存在但本地配置列表中没有）
+        VirtualIpRole                         ///< 运行中实例的本机虚拟 IP（未运行/未获取到时为空）
     };
 
     /**
@@ -108,6 +109,13 @@ public slots:
     void onRunningStateChanged(const QString &instanceName, ConfigRunState state);
 
     /**
+     * @brief 响应外部虚拟 IP 解析结果（VpnRuntimeService 心跳对每个运行实例产出）
+     * @param instanceName 实例名（本地与外部实例均有效）
+     * @param ip 本机虚拟 IP；空字符串表示已停止或本轮心跳未获取到，将清除缓存
+     */
+    void onInstanceVirtualIpChanged(const QString &instanceName, const QString &ip);
+
+    /**
      * @brief 响应外部实例集合变更（VpnRuntimeService 心跳同步发现）
      * @param instanceNames 当前全部外部实例名列表（按 daemon 返回顺序）
      *
@@ -133,6 +141,7 @@ private:
     ConfigImportExportService *m_importExportService; ///< 配置导入导出服务（非所有权）
     QList<NetworkConf> m_configs;                ///< 内存中的完整配置列表缓存
     QHash<QString, ConfigRunState> m_instanceStates; ///< 实例名 → 运行状态缓存
+    QHash<QString, QString> m_instanceVirtualIps;    ///< 实例名 → 本机虚拟 IP 缓存（仅运行中实例有值）
     QSet<QString> m_pendingDeletion;              ///< 已请求停止、等待删除的实例名集合
     QStringList m_externalInstanceList;           ///< 外部实例名列表（按 daemon 返回顺序，展示在本地条目之后）
 };

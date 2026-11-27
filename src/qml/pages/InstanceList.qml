@@ -50,6 +50,33 @@ Rectangle {
     /* 待重命名的实例名，弹窗确认后执行重命名 */
     property string pendingRenameInstance: ""
 
+    /* 刚完成复制操作的实例名，用于卡片 IP 文本的短暂反馈 */
+    property string copiedInstance: ""
+
+    /* 隐藏辅助输入框：实现跨平台剪贴板复制 */
+    TextInput {
+        id: clipboardHelper
+        visible: false
+        width: 0
+        height: 0
+    }
+
+    /* 复制反馈定时器：1.5s 后恢复 IP 文本显示 */
+    Timer {
+        id: copyFeedbackTimer
+        interval: 1500
+        onTriggered: root.copiedInstance = ""
+    }
+
+    /* 复制实例虚拟 IP 到剪贴板并给出短暂反馈 */
+    function copyInstanceIp(instanceName, ip) {
+        clipboardHelper.text = ip
+        clipboardHelper.selectAll()
+        clipboardHelper.copy()
+        root.copiedInstance = instanceName
+        copyFeedbackTimer.restart()
+    }
+
     /* 弹出删除确认对话框，绑定待删除实例名 */
     function requestDelete(instanceName, labelText) {
         root.pendingDeleteInstance = instanceName
@@ -149,14 +176,44 @@ Rectangle {
             color: SwbTheme.foreground
         }
 
-        // 空状态提示
-        SwbLabel {
+        // 空状态引导卡片：说明文案 + 新建主操作，把空态变成行动入口
+        Rectangle {
             visible: configListView.count === 0
-            text: qsTr("暂无网络配置，点击下方按钮新建")
-            color: SwbTheme.mutedForeground
             Layout.fillWidth: true
-            Layout.topMargin: 20
-            horizontalAlignment: Text.AlignHCenter
+            height: emptyGuideColumn.implicitHeight + 32
+            radius: SwbTheme.radiusSm
+            color: SwbTheme.popover
+            border.width: 1
+            border.color: SwbTheme.border
+
+            ColumnLayout {
+                id: emptyGuideColumn
+                anchors.fill: parent
+                anchors.margins: 16
+                spacing: 10
+
+                SwbLabel {
+                    text: qsTr("还没有网络配置")
+                    font.bold: true
+                    color: SwbTheme.foreground
+                    Layout.alignment: Qt.AlignHCenter
+                }
+
+                SwbLabel {
+                    text: qsTr("新建配置或从文件 / URL 导入，\n即可开始组网")
+                    font: FontHelper.smallFont
+                    color: SwbTheme.mutedForeground
+                    horizontalAlignment: Text.AlignHCenter
+                    Layout.alignment: Qt.AlignHCenter
+                }
+
+                SwbButton {
+                    text: qsTr("新建配置")
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.topMargin: 4
+                    onClicked: root.createRequested()
+                }
+            }
         }
 
         // 配置列表
@@ -276,26 +333,77 @@ Rectangle {
                             Layout.fillWidth: true
                         }
 
-                        // 运行状态文案（完整状态，区分启动/停止过渡与错误）
-                        SwbLabel {
-                            text: {
-                                if (isExternal)
-                                    return qsTr("运行中 · 外部实例")
-                                if (runState === 1)
-                                    return qsTr("启动中")
-                                if (runState === 2)
-                                    return qsTr("运行中")
-                                if (runState === 3)
-                                    return qsTr("停止中")
-                                if (runState === 4)
-                                    return qsTr("运行错误")
-                                return qsTr("未运行")
+                        // 状态行：状态圆点 + 状态文案 + 本机虚拟 IP（点击复制）
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 5
+
+                            // 状态圆点（运行=绿，过渡=橙，错误=红，停止=灰）
+                            Rectangle {
+                                width: 6
+                                height: 6
+                                radius: 3
+                                color: runState === 4 ? appTheme.statusRed
+                                     : isBusy ? appTheme.statusOrange
+                                     : isRunning ? appTheme.statusGreen
+                                     : SwbTheme.border
                             }
-                            font: FontHelper.smallFont
-                            color: runState === 4 ? appTheme.statusRed
-                                 : isBusy ? appTheme.statusOrange
-                                 : isRunning ? appTheme.statusGreen
-                                 : SwbTheme.mutedForeground
+
+                            // 运行状态文案（完整状态，区分启动/停止过渡与错误）
+                            SwbLabel {
+                                text: {
+                                    if (isExternal)
+                                        return qsTr("运行中 · 外部实例")
+                                    if (runState === 1)
+                                        return qsTr("启动中")
+                                    if (runState === 2)
+                                        return qsTr("运行中")
+                                    if (runState === 3)
+                                        return qsTr("停止中")
+                                    if (runState === 4)
+                                        return qsTr("运行错误")
+                                    return qsTr("未运行")
+                                }
+                                font: FontHelper.smallFont
+                                color: runState === 4 ? appTheme.statusRed
+                                     : isBusy ? appTheme.statusOrange
+                                     : isRunning ? appTheme.statusGreen
+                                     : SwbTheme.mutedForeground
+                            }
+
+                            // 本机虚拟 IP：来自心跳解析，点击复制到剪贴板
+                            Rectangle {
+                                visible: model.virtualIp !== ""
+                                radius: 4
+                                height: 18
+                                Layout.maximumWidth: 96
+                                width: ipLabel.implicitWidth + 10
+                                color: ipHover.hovered ? SwbTheme.accent : "transparent"
+
+                                SwbLabel {
+                                    id: ipLabel
+                                    anchors.centerIn: parent
+                                    width: Math.min(implicitWidth, parent.width - 10)
+                                    text: root.copiedInstance === instanceName
+                                          ? qsTr("已复制 ✓")
+                                          : model.virtualIp
+                                    elide: Text.ElideMiddle
+                                    font: FontHelper.smallFont
+                                    color: root.copiedInstance === instanceName
+                                           ? appTheme.statusGreen
+                                           : ipHover.hovered ? SwbTheme.foreground
+                                           : SwbTheme.mutedForeground
+                                }
+
+                                HoverHandler {
+                                    id: ipHover
+                                    cursorShape: Qt.PointingHandCursor
+                                }
+
+                                TapHandler {
+                                    onTapped: root.copyInstanceIp(instanceName, model.virtualIp)
+                                }
+                            }
                         }
                     }
 
@@ -321,19 +429,21 @@ Rectangle {
             }
         }
 
-        // 底部操作按钮区
+        // 底部操作按钮区：小号按钮避免英文译文在窄面板上被裁切
         RowLayout {
             Layout.fillWidth: true
-            spacing: 6
+            spacing: 4
 
             SwbButton {
                 Layout.fillWidth: true
+                size: "sm"
                 text: qsTr("新建配置")
                 onClicked: root.createRequested()
             }
 
             SwbButton {
                 Layout.fillWidth: true
+                size: "sm"
                 text: qsTr("导入配置")
                 variant: "outline"
                 onClicked: importRequested()

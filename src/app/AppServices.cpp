@@ -276,6 +276,9 @@ void AppServices::wireRuntime()
     // VPN 状态变更 → 同步更新配置列表的显示状态
     QObject::connect(m_vpnRuntimeService, &VpnRuntimeService::configStateChanged,
                      m_configListModel, &ConfigListModel::onRunningStateChanged);
+    // 心跳解析出运行实例的本机虚拟 IP → 配置列表卡片展示
+    QObject::connect(m_vpnRuntimeService, &VpnRuntimeService::instanceVirtualIpChanged,
+                     m_configListModel, &ConfigListModel::onInstanceVirtualIpChanged);
     // VPN 状态变更 → 页面 ViewModel 刷新当前实例状态。
     // 连接顺序保证在 onRunningStateChanged 之后，确保读取到已更新的状态缓存。
     QObject::connect(m_vpnRuntimeService, &VpnRuntimeService::configStateChanged,

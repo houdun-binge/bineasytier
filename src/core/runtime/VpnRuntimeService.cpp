@@ -341,6 +341,18 @@ void VpnRuntimeService::onInstanceInfoParsed(const QString &instName,
                                              const QVariantList &nodeInfos,
                                              const QVariantList &logEntries)
 {
+    // 提取本机虚拟 IP 供实例列表卡片展示：放在 findController 之前，
+    // 外部实例（无本地 controller）同样能上列表
+    QString localVirtualIp;
+    for (const QVariant &entry : nodeInfos) {
+        const QVariantMap info = entry.toMap();
+        if (info.value(QStringLiteral("isLocalNode")).toBool()) {
+            localVirtualIp = info.value(QStringLiteral("virtualIp")).toString();
+            break;
+        }
+    }
+    emit instanceVirtualIpChanged(instName, localVirtualIp);
+
     auto *ctrl = findController(instName);
     if (!ctrl)
         return;

@@ -57,10 +57,41 @@ Rectangle {
             Item {
                 anchors.fill: parent
 
-                SwbLabel {
+                // 空态引导：图标占位 + 说明 + 主操作按钮，替代单行灰字提示
+                ColumnLayout {
                     anchors.centerIn: parent
-                    text: qsTr("请先选中或新建配置项")
-                    color: SwbTheme.mutedForeground
+                    spacing: 14
+
+                    Rectangle {
+                        width: 56
+                        height: 56
+                        radius: 16
+                        color: SwbTheme.popover
+                        border.width: 1
+                        border.color: SwbTheme.border
+                        Layout.alignment: Qt.AlignHCenter
+
+                        SwbLabel {
+                            anchors.centerIn: parent
+                            text: qsTr("⌂")
+                            font.pixelSize: 26
+                            color: SwbTheme.mutedForeground
+                        }
+                    }
+
+                    SwbLabel {
+                        text: qsTr("请先选中或新建配置项")
+                        font.pixelSize: 18
+                        color: SwbTheme.mutedForeground
+                        Layout.alignment: Qt.AlignHCenter
+                    }
+
+                    SwbLabel {
+                        text: qsTr("选中左侧配置查看详情，运行后此处展示网络状态")
+                        font: FontHelper.smallFont
+                        color: SwbTheme.mutedForeground
+                        Layout.alignment: Qt.AlignHCenter
+                    }
                 }
             }
         }
@@ -88,7 +119,7 @@ Rectangle {
             // 左侧面板：配置列表
             InstanceList {
                 id: leftPanel
-                Layout.preferredWidth: 220
+                Layout.preferredWidth: 232
                 Layout.fillHeight: true
                 onConfigSelected: function(instanceName) { NetworkPageViewModel.selectConfig(instanceName) }
                 onCreateRequested: NetworkPageViewModel.createConfig()
