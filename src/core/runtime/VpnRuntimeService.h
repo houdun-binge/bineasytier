@@ -126,8 +126,10 @@ signals:
     /// 通知 UI 层：外部实例集合已变化（新增/移除外部运行中实例）
     void externalInstancesChanged(const QStringList &instanceNames);
 
-    /// 通知 UI 层：某运行实例的本机虚拟 IP 已从心跳数据解析完成（ip 为空表示未获取到，本地与外部实例均有效）
-    void instanceVirtualIpChanged(const QString &instanceName, const QString &ip);
+    /// 通知 UI 层：某运行实例的心跳统计已解析完成（本地与外部实例均有效）。
+    /// ip 为空表示未获取到（含已停止）；latencyMs 为最快节点延迟毫秒，无有效数据时为 -1
+    void instanceStatsChanged(const QString &instanceName, const QString &ip,
+                              int nodeCount, int latencyMs);
 
 private slots:
     /// 心跳定时器到期回调：向 daemon 发送 list_instances 请求

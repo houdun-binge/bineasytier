@@ -176,15 +176,38 @@ Rectangle {
             color: SwbTheme.foreground
         }
 
-        // 空状态引导卡片：说明文案 + 新建主操作，把空态变成行动入口
+        // 空状态引导卡片：浅灰底 + 虚线边框 + 说明文案 + 新建主操作
         Rectangle {
             visible: configListView.count === 0
             Layout.fillWidth: true
-            height: emptyGuideColumn.implicitHeight + 32
+            height: emptyGuideColumn.implicitHeight + 36
             radius: SwbTheme.radiusSm
-            color: SwbTheme.popover
-            border.width: 1
-            border.color: SwbTheme.border
+            color: SwbTheme.withAlpha(SwbTheme.mutedForeground, 0.05)
+
+            Canvas {
+                id: emptyGuideBorder
+                anchors.fill: parent
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.clearRect(0, 0, width, height)
+                    ctx.strokeStyle = SwbTheme.border
+                    ctx.lineWidth = 1
+                    ctx.setLineDash([4, 3])
+                    var r = SwbTheme.radiusSm
+                    var w = width - 1, h = height - 1
+                    ctx.beginPath()
+                    ctx.moveTo(r, 0.5)
+                    ctx.lineTo(w - r, 0.5)
+                    ctx.quadraticCurveTo(w, 0.5, w, r + 0.5)
+                    ctx.lineTo(w, h - r)
+                    ctx.quadraticCurveTo(w, h, w - r, h)
+                    ctx.lineTo(r, h)
+                    ctx.quadraticCurveTo(0.5, h, 0.5, h - r)
+                    ctx.lineTo(0.5, r + 0.5)
+                    ctx.quadraticCurveTo(0.5, 0.5, r, 0.5)
+                    ctx.stroke()
+                }
+            }
 
             ColumnLayout {
                 id: emptyGuideColumn
@@ -228,17 +251,22 @@ Rectangle {
             ScrollBar.vertical: SwbScrollBar {}
 
             // 列表项代理：卡片式条目（popover 底 + 1px 边框与右侧 Card 同语言），
-            // 悬停/选中时边框加深为 ring，选中项叠加 accent 底色块
+            // 悬停/选中时边框加深为 ring，选中项叠加 accent 底色块。
+            // 运行/过渡/错误时卡片展开为两行：状态胶囊行 + 分隔线 + 数据行（虚拟IP/节点/延迟）
             delegate: Rectangle {
                 id: itemRoot
 
                 width: configListView.width
-                height: 50
+                height: itemRoot.hasStatusBlock ? 84 : 50
                 radius: SwbTheme.radiusSm
                 color: itemRoot.isSelected ? SwbTheme.accent : SwbTheme.popover
                 border.width: 1
-                border.color: (itemRoot.isSelected || itemHover.hovered)
+                border.color: {
+                    if (isRunning && !isBusy && runState !== 4)
+                        return itemRoot.isSelected ? SwbTheme.ring : appTheme.statusGreen
+                    return (itemRoot.isSelected || itemHover.hovered)
                               ? SwbTheme.ring : SwbTheme.border
+                }
 
                 Behavior on color {
                     ColorAnimation { duration: SwbTheme.animationDuration }
@@ -255,6 +283,27 @@ Rectangle {
                 property bool isBusy: runState === 1 || runState === 3
                 // 外部实例：daemon 中存在但本地配置列表中没有的实例
                 property bool isExternal: model.isExternal || false
+                // 运行/过渡/错误时卡片展开为两行结构
+                readonly property bool hasStatusBlock: isRunning || isBusy || runState === 4
+                // 状态主色（运行=绿，过渡=橙，错误=红，停止=灰）
+                readonly property color statusColor: runState === 4 ? appTheme.statusRed
+                     : isBusy ? appTheme.statusOrange
+                     : isRunning ? appTheme.statusGreen
+                     : SwbTheme.mutedForeground
+                // 运行状态文案（完整状态，区分启动/停止过渡与错误）
+                readonly property string statusText: {
+                    if (isExternal)
+                        return qsTr("运行中 · 外部实例")
+                    if (runState === 1)
+                        return qsTr("启动中")
+                    if (runState === 2)
+                        return qsTr("运行中")
+                    if (runState === 3)
+                        return qsTr("停止中")
+                    if (runState === 4)
+                        return qsTr("运行错误")
+                    return qsTr("未运行")
+                }
                 // 判断是否与 ViewModel 当前编辑的配置一致
                 readonly property bool isSelected:
                     NetworkPageViewModel.currentInstanceName === instanceName
@@ -273,10 +322,8 @@ Rectangle {
                     anchors.bottomMargin: 4
                     width: 3
                     radius: 2
-                    visible: isRunning || isBusy || runState === 4
-                    color: runState === 4 ? appTheme.statusRed
-                         : isBusy ? appTheme.statusOrange
-                         : appTheme.statusGreen
+                    visible: itemRoot.hasStatusBlock
+                    color: itemRoot.statusColor
                 }
 
                 // 单击选中/右键菜单/长按菜单
@@ -314,16 +361,49 @@ Rectangle {
                     }
                 }
 
-                // 列表项内容：名称 + 状态 + 启动/停止按钮
-                RowLayout {
+                // 列表项内容：第一行 状态胶囊+名称+启停按钮；第二行（运行时）数据行
+                ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: 4
-                    spacing: 4
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 4
+                    anchors.topMargin: 5
+                    anchors.bottomMargin: 6
+                    spacing: 0
 
-                    ColumnLayout {
+                    // 第一行：状态胶囊 + 名称 + 启动/停止按钮
+                    RowLayout {
                         Layout.fillWidth: true
-                        spacing: 2
-                        Layout.leftMargin: 6
+                        Layout.preferredHeight: 40
+                        spacing: 6
+
+                        // 状态胶囊（浅色底 + 状态色圆点与文字）
+                        Rectangle {
+                            radius: 10
+                            height: 20
+                            width: statusPillRow.implicitWidth + 14
+                            color: SwbTheme.withAlpha(itemRoot.statusColor, 0.14)
+
+                            Row {
+                                id: statusPillRow
+                                anchors.centerIn: parent
+                                spacing: 5
+
+                                Rectangle {
+                                    width: 6
+                                    height: 6
+                                    radius: 3
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    color: itemRoot.statusColor
+                                }
+
+                                SwbLabel {
+                                    text: itemRoot.statusText
+                                    font: FontHelper.smallFont
+                                    color: itemRoot.statusColor
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+                            }
+                        }
 
                         SwbLabel {
                             text: labelText
@@ -333,97 +413,116 @@ Rectangle {
                             Layout.fillWidth: true
                         }
 
-                        // 状态行：状态圆点 + 状态文案 + 本机虚拟 IP（点击复制）
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 5
-
-                            // 状态圆点（运行=绿，过渡=橙，错误=红，停止=灰）
-                            Rectangle {
-                                width: 6
-                                height: 6
-                                radius: 3
-                                color: runState === 4 ? appTheme.statusRed
-                                     : isBusy ? appTheme.statusOrange
-                                     : isRunning ? appTheme.statusGreen
-                                     : SwbTheme.border
-                            }
-
-                            // 运行状态文案（完整状态，区分启动/停止过渡与错误）
-                            SwbLabel {
-                                text: {
-                                    if (isExternal)
-                                        return qsTr("运行中 · 外部实例")
-                                    if (runState === 1)
-                                        return qsTr("启动中")
-                                    if (runState === 2)
-                                        return qsTr("运行中")
-                                    if (runState === 3)
-                                        return qsTr("停止中")
-                                    if (runState === 4)
-                                        return qsTr("运行错误")
-                                    return qsTr("未运行")
-                                }
-                                font: FontHelper.smallFont
-                                color: runState === 4 ? appTheme.statusRed
-                                     : isBusy ? appTheme.statusOrange
-                                     : isRunning ? appTheme.statusGreen
-                                     : SwbTheme.mutedForeground
-                            }
-
-                            // 本机虚拟 IP：来自心跳解析，点击复制到剪贴板
-                            Rectangle {
-                                visible: model.virtualIp !== ""
-                                radius: 4
-                                height: 18
-                                Layout.maximumWidth: 96
-                                width: ipLabel.implicitWidth + 10
-                                color: ipHover.hovered ? SwbTheme.accent : "transparent"
-
-                                SwbLabel {
-                                    id: ipLabel
-                                    anchors.centerIn: parent
-                                    width: Math.min(implicitWidth, parent.width - 10)
-                                    text: root.copiedInstance === instanceName
-                                          ? qsTr("已复制 ✓")
-                                          : model.virtualIp
-                                    elide: Text.ElideMiddle
-                                    font: FontHelper.smallFont
-                                    color: root.copiedInstance === instanceName
-                                           ? appTheme.statusGreen
-                                           : ipHover.hovered ? SwbTheme.foreground
-                                           : SwbTheme.mutedForeground
-                                }
-
-                                HoverHandler {
-                                    id: ipHover
-                                    cursorShape: Qt.PointingHandCursor
-                                }
-
-                                TapHandler {
-                                    onTapped: root.copyInstanceIp(instanceName, model.virtualIp)
+                        // 启动/停止按钮，图标根据运行状态切换；过渡期间禁用防止重复操作
+                        IconToolButton {
+                            iconSource: isRunning ? "qrc:/icons/stop.svg" : "qrc:/icons/play.svg"
+                            iconSize: 22
+                            buttonSize: 32
+                            flat: true
+                            enabled: !isBusy
+                            opacity: enabled ? 1.0 : 0.4
+                            Layout.alignment: Qt.AlignVCenter
+                            onClicked: {
+                                root.selectInstance(instanceName)
+                                if (isRunning) {
+                                    root.stopRequested(instanceName)
+                                } else {
+                                    root.startRequested(instanceName)
                                 }
                             }
                         }
                     }
 
-                    // 启动/停止按钮，图标根据运行状态切换；过渡期间禁用防止重复操作
-                    IconToolButton {
-                        iconSource: isRunning ? "qrc:/icons/stop.svg" : "qrc:/icons/play.svg"
-                        iconSize: 24
-                        buttonSize: 36
-                        flat: true
-                        enabled: !isBusy
-                        opacity: enabled ? 1.0 : 0.4
-                        Layout.alignment: Qt.AlignVCenter
-                        onClicked: {
-                            root.selectInstance(instanceName)
-                            if (isRunning) {
-                                root.stopRequested(instanceName)
-                            } else {
-                                root.startRequested(instanceName)
+                    // 分隔线：隔离胶囊行与数据行
+                    Rectangle {
+                        visible: itemRoot.hasStatusBlock
+                        Layout.fillWidth: true
+                        height: 1
+                        color: SwbTheme.border
+                    }
+
+                    // 第二行数据行：虚拟 IP（点击复制）/ 节点数 / 最快节点延迟
+                    RowLayout {
+                        visible: itemRoot.hasStatusBlock
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        Layout.leftMargin: 2
+                        spacing: 8
+
+                        // 虚拟 IP（点击复制到剪贴板，格式自明故省略文字标签）
+                        Rectangle {
+                            visible: model.virtualIp !== ""
+                            radius: 4
+                            height: 18
+                            width: ipLabel.implicitWidth + 10
+                            Layout.maximumWidth: 88
+                            color: ipHover.hovered ? SwbTheme.accent : "transparent"
+
+                            SwbLabel {
+                                id: ipLabel
+                                anchors.centerIn: parent
+                                width: Math.min(implicitWidth, parent.width - 10)
+                                text: root.copiedInstance === instanceName
+                                      ? qsTr("已复制 ✓")
+                                      : model.virtualIp
+                                elide: Text.ElideMiddle
+                                font: FontHelper.smallFont
+                                color: root.copiedInstance === instanceName
+                                       ? appTheme.statusGreen
+                                       : ipHover.hovered ? SwbTheme.foreground
+                                       : SwbTheme.foreground
+                            }
+
+                            HoverHandler {
+                                id: ipHover
+                                cursorShape: Qt.PointingHandCursor
+                            }
+
+                            TapHandler {
+                                onTapped: root.copyInstanceIp(instanceName, model.virtualIp)
                             }
                         }
+
+                        // 节点数（含本机）
+                        RowLayout {
+                            spacing: 4
+
+                            SwbLabel {
+                                text: qsTr("节点")
+                                font: FontHelper.smallFont
+                                color: SwbTheme.mutedForeground
+                            }
+
+                            SwbLabel {
+                                text: model.nodeCount > 0 ? String(model.nodeCount) : "--"
+                                font: FontHelper.smallFont
+                                color: SwbTheme.foreground
+                            }
+                        }
+
+                        // 最快节点延迟（颜色分级：<80 绿，<200 橙，其余红）
+                        RowLayout {
+                            spacing: 4
+
+                            SwbLabel {
+                                text: qsTr("延迟")
+                                font: FontHelper.smallFont
+                                color: SwbTheme.mutedForeground
+                            }
+
+                            SwbLabel {
+                                text: model.latencyMs > 0
+                                      ? qsTr("%1ms").arg(model.latencyMs) : "--"
+                                font: FontHelper.smallFont
+                                color: model.latencyMs > 0
+                                       ? (model.latencyMs < 80 ? appTheme.statusGreen
+                                        : model.latencyMs < 200 ? appTheme.statusOrange
+                                        : appTheme.statusRed)
+                                       : SwbTheme.mutedForeground
+                            }
+                        }
+
+                        Item { Layout.fillWidth: true }
                     }
                 }
             }
