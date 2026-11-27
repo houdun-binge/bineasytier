@@ -11,7 +11,58 @@ namespace {
 // TCP 类协议前缀：拨测时统一剥掉；udp/quic 为 UDP 类，无法 TCP 拨测
 constexpr const char *kTcpSchemes[] = { "tcp://", "wss://", "ws://", "wg://" };
 constexpr int kConnectTimeoutMs = 3000;   // 拨测超时
-constexpr quint16 kDefaultPort = 11010;   // EasyTier 默认端口
+constexpr quint16 kDefaultPort = 11010;   // EasyTier 默认端口（节点地址省略端口时使用）
+
+/* 剥掉 TCP 类协议前缀，返回剩余的 host[:port] 部分 */
+QString stripScheme(const QString &uri)
+{
+    QString trimmed = uri.trimmed();
+    for (const char *scheme : kTcpSchemes) {
+        if (trimmed.startsWith(QLatin1String(scheme), Qt::CaseInsensitive)) {
+            trimmed = trimmed.mid(static_cast<int>(qstrlen(scheme)));
+            break;
+        }
+    }
+    return trimmed;
+}
+
+/* 从 host[:port] 中拆出主机与端口；省略端口时使用 EasyTier 默认端口。
+ * 返回 false 仅当主机部分为空（无法拨测）。
+ * 兼容 IPv6 字面量：[::1] 或 [::1]:11010，取 ] 之后的部分作端口。 */
+bool splitHostPort(const QString &address, QString *host, quint16 *port)
+{
+    const QString trimmed = address.trimmed();
+    if (trimmed.isEmpty())
+        return false;
+
+    int colon = trimmed.lastIndexOf(QLatin1Char(':'));
+    const int bracket = trimmed.lastIndexOf(QLatin1Char(']'));
+    if (bracket > 0 && colon < bracket) {
+        // 纯 IPv6 字面量（无端口），如 [::1]
+        *host = trimmed;
+        *port = kDefaultPort;
+        return true;
+    }
+    if (colon <= 0 || colon == trimmed.size() - 1) {
+        // 无端口段或以冒号结尾：整段视为主机，使用默认端口
+        *host = trimmed;
+        *port = kDefaultPort;
+        return true;
+    }
+
+    bool portOk = false;
+    const quint16 parsed = trimmed.mid(colon + 1).toUShort(&portOk);
+    if (!portOk) {
+        // 端口段非法：整段视为主机（如裸 IPv6 未加方括号的容错），仍走默认端口
+        *host = trimmed;
+        *port = kDefaultPort;
+        return true;
+    }
+
+    *host = trimmed.left(colon);
+    *port = parsed;
+    return !host->isEmpty();
+}
 }
 
 NodeLatencyTester::NodeLatencyTester(QObject *parent)
@@ -31,55 +82,32 @@ bool NodeLatencyTester::testing() const
 
 bool NodeLatencyTester::isTestable(const QString &uri) const
 {
-    QString trimmed = uri.trimmed();
-    for (const char *scheme : kTcpSchemes) {
-        if (trimmed.startsWith(QLatin1String(scheme), Qt::CaseInsensitive)) {
-            trimmed = trimmed.mid(static_cast<int>(qstrlen(scheme)));
-            break;
-        }
-    }
-    if (trimmed.startsWith(QStringLiteral("udp://"), Qt::CaseInsensitive)
-        || trimmed.startsWith(QStringLiteral("quic://"), Qt::CaseInsensitive)) {
+    const QString address = stripScheme(uri);
+    if (address.startsWith(QStringLiteral("udp://"), Qt::CaseInsensitive)
+        || address.startsWith(QStringLiteral("quic://"), Qt::CaseInsensitive)) {
         return false;
     }
-    const int colon = trimmed.lastIndexOf(QLatin1Char(':'));
-    if (colon <= 0 || colon == trimmed.size() - 1)
-        return false;
-    const QString host = trimmed.left(colon);
-    bool portOk = false;
-    trimmed.mid(colon + 1).toUShort(&portOk);
-    return portOk && !host.isEmpty();
+    QString host;
+    quint16 port = 0;
+    return splitHostPort(address, &host, &port);
 }
 
 void NodeLatencyTester::testNode(const QString &uri)
 {
-    // 去协议前缀
-    QString trimmed = uri.trimmed();
-    for (const char *scheme : kTcpSchemes) {
-        if (trimmed.startsWith(QLatin1String(scheme), Qt::CaseInsensitive)) {
-            trimmed = trimmed.mid(static_cast<int>(qstrlen(scheme)));
-            break;
-        }
-    }
+    const QString address = stripScheme(uri);
 
     // UDP 类协议不支持 TCP 拨测
-    if (trimmed.startsWith(QStringLiteral("udp://"), Qt::CaseInsensitive)
-        || trimmed.startsWith(QStringLiteral("quic://"), Qt::CaseInsensitive)) {
+    if (address.startsWith(QStringLiteral("udp://"), Qt::CaseInsensitive)
+        || address.startsWith(QStringLiteral("quic://"), Qt::CaseInsensitive)) {
         emit testFinished(uri, false, 0, tr("UDP/QUIC 协议不支持 TCP 连通性测试"));
         return;
     }
 
-    // 解析 host:port（无端口时用 EasyTier 默认端口）
-    const int colon = trimmed.lastIndexOf(QLatin1Char(':'));
-    if (colon <= 0 || colon == trimmed.size() - 1) {
+    // 解析 host:port（省略端口时使用 EasyTier 默认端口 11010）
+    QString host;
+    quint16 port = 0;
+    if (!splitHostPort(address, &host, &port)) {
         emit testFinished(uri, false, 0, tr("地址格式无效，应为 host:port"));
-        return;
-    }
-    const QString host = trimmed.left(colon);
-    bool portOk = false;
-    const quint16 port = trimmed.mid(colon + 1).toUShort(&portOk);
-    if (!portOk) {
-        emit testFinished(uri, false, 0, tr("端口无效"));
         return;
     }
 

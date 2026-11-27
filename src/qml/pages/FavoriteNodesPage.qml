@@ -51,9 +51,11 @@ Rectangle {
 
     /* 对指定 URI 发起连通性测试 */
     function startTest(uri) {
-        var map = testResults
-        map[uri] = { state: "testing", ok: false, latency: 0, message: "" }
-        testResults = map
+        // 必须以新对象整体赋值：原地改写后回赋同一引用不会触发 var 属性 change 通知，
+        // 依赖 testResults 的结果文本绑定将永不刷新（测速结果不显示的根因）
+        testResults = Object.assign({}, testResults)
+        testResults[uri] = { state: "testing", ok: false, latency: 0, message: "" }
+        testResults = Object.assign({}, testResults)
         NodeLatencyTester.testNode(uri)
     }
 
@@ -73,7 +75,8 @@ Rectangle {
     Connections {
         target: NodeLatencyTester
         function onTestFinished(uri, ok, latencyMs, message) {
-            var map = testResults
+            // 以新对象整体赋值触发绑定刷新（同引用回赋不发射 change 通知）
+            var map = Object.assign({}, testResults)
             map[uri] = { state: "done", ok: ok, latency: latencyMs, message: message }
             testResults = map
         }
