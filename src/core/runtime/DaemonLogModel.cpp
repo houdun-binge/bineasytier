@@ -3,7 +3,7 @@
  * @brief DaemonLogModel 实现
  *
  * setFromVariantList 将 VpnRuntimeService 传入的原始 QVariantList 反序列化为
- * DaemonLogItem 列表（内容为 qtet-daemon 返回的运行实例事件日志）。
+ * DaemonLogItem 列表（内容为 binet-daemon 返回的运行实例事件日志）。
  * plainText 将所有日志格式化为换行分隔的纯文本，用于复制或导出。
  */
 #include "DaemonLogModel.h"

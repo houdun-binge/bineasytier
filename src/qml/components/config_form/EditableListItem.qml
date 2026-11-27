@@ -1,7 +1,7 @@
 /* @brief 可编辑列表的单个条目：显示文本 + 编辑/删除按钮，悬停浅色反馈与行底分隔线 */
 import QtQuick
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import SwbControls
 
 // 可编辑列表的单个条目：显示文本 + 编辑/删除按钮

@@ -1,13 +1,14 @@
 <RCC>
     <qresource prefix="/icons">
-        <file alias="qtet.png">favicon/qtet.png</file>
-        <file alias="qtet-green.png">favicon/qtet-green.png</file>
-        <file alias="qtet-red.png">favicon/qtet-red.png</file>
+        <file alias="binet.png">favicon/binet.png</file>
+        <file alias="binet-green.png">favicon/binet-green.png</file>
+        <file alias="binet-red.png">favicon/binet-red.png</file>
         <file alias="net-page.svg">icons/net-page.svg</file>
         <file alias="eye.svg">icons/eye.svg</file>
         <file alias="eye-slash.svg">icons/eye-slash.svg</file>
         <file alias="delete.svg">icons/delete.svg</file>
         <file alias="edit.svg">icons/edit.svg</file>
+        <file alias="test.svg">icons/test.svg</file>
         <file alias="play.svg">icons/play.svg</file>
         <file alias="stop.svg">icons/stop.svg</file>
         <file alias="log.svg">icons/log.svg</file>

@@ -40,7 +40,7 @@ private:
     /// 生成随机临时 socket 路径，避免并发测试冲突
     static QString tempSockPath()
     {
-        return QDir::temp().filePath(QStringLiteral("qtet-cred-%1.sock")
+        return QDir::temp().filePath(QStringLiteral("binet-cred-%1.sock")
             .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
     }
 

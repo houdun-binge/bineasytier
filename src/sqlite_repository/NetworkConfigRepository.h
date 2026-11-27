@@ -98,7 +98,7 @@ public:
     /**
      * @brief 生成唯一的配置实例名
      *
-     * 格式为 QtET-<UUID>，循环生成直至与仓库中已有实例名不冲突。
+     * 格式为 BinET-<UUID>，循环生成直至与仓库中已有实例名不冲突。
      * 供上层应用服务（ConfigCommandService / ConfigImportExportService）共用，
      * 避免各服务各自实现实例命名规则。
      * @return 不与现有配置冲突的唯一实例名

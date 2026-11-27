@@ -23,10 +23,10 @@
 #endif
 
 namespace {
-constexpr char kServiceName[] = "qtet-daemon.service";
-constexpr char kDaemonName[] = "qtet-daemon";
-constexpr char kWindowsServiceName[] = "qtet-daemon.sock";
-constexpr char kWindowsDaemonName[] = "qtet-daemon.exe";
+constexpr char kServiceName[] = "binet-daemon.service";
+constexpr char kDaemonName[] = "binet-daemon";
+constexpr char kWindowsServiceName[] = "binet-daemon.sock";
+constexpr char kWindowsDaemonName[] = "binet-daemon.exe";
 constexpr int kProcessTimeoutMs = 30000;
 
 #if defined(Q_OS_LINUX) || defined(Q_OS_WIN)
@@ -123,10 +123,10 @@ bool writeTemporaryServiceFile(QTemporaryFile &file, const QString &daemonPath)
 
 bool installAndStartService(const QString &daemonPath)
 {
-    QTemporaryFile serviceFile(QDir::tempPath() + QStringLiteral("/qtet-daemon-service-XXXXXX.service"));
+    QTemporaryFile serviceFile(QDir::tempPath() + QStringLiteral("/binet-daemon-service-XXXXXX.service"));
     serviceFile.setAutoRemove(true);
     if (!writeTemporaryServiceFile(serviceFile, daemonPath)) {
-        LogHelper::logWarning(QStringLiteral("生成 qtet-daemon systemd service 临时文件失败"), "DaemonRegister");
+        LogHelper::logWarning(QStringLiteral("生成 binet-daemon systemd service 临时文件失败"), "DaemonRegister");
         return false;
     }
 
@@ -254,11 +254,11 @@ DaemonRegisterHelper::RequiredAction DaemonRegisterHelper::requiredAction()
 
     const bool running = isDaemonProcessRunning();
     if (!running) {
-        LogHelper::logInfo(QStringLiteral("检测结果: daemon 二进制可用，后端服务已注册，qtet-daemon 进程未运行"), "DaemonRegister");
+        LogHelper::logInfo(QStringLiteral("检测结果: daemon 二进制可用，后端服务已注册，binet-daemon 进程未运行"), "DaemonRegister");
         return RequiredAction::StartService;
     }
 
-    LogHelper::logInfo(QStringLiteral("检测结果: daemon 二进制可用，后端服务已注册，qtet-daemon 进程运行中"), "DaemonRegister");
+    LogHelper::logInfo(QStringLiteral("检测结果: daemon 二进制可用，后端服务已注册，binet-daemon 进程运行中"), "DaemonRegister");
     return RequiredAction::None;
 #else
     LogHelper::logInfo(QStringLiteral("检测结果: 当前平台不支持自动注册后端服务"), "DaemonRegister");
@@ -274,36 +274,36 @@ DaemonRegisterHelper::EnsureResult DaemonRegisterHelper::ensureDaemonService()
     case RequiredAction::None:
         return EnsureResult::AlreadyRunning;
     case RequiredAction::DaemonBinaryMissing:
-        LogHelper::logWarning(QStringLiteral("qtet-daemon 不存在或不可执行：%1").arg(daemonPath), "DaemonRegister");
+        LogHelper::logWarning(QStringLiteral("binet-daemon 不存在或不可执行：%1").arg(daemonPath), "DaemonRegister");
         return EnsureResult::DaemonBinaryMissing;
     case RequiredAction::RegisterService:
 #if defined(Q_OS_LINUX)
         if (!installAndStartService(daemonPath)) {
-            LogHelper::logWarning(QStringLiteral("注册并启动 qtet-daemon systemd 服务失败"), "DaemonRegister");
+            LogHelper::logWarning(QStringLiteral("注册并启动 binet-daemon systemd 服务失败"), "DaemonRegister");
             return EnsureResult::RegisterFailed;
         }
-        LogHelper::logInfo(QStringLiteral("已请求注册并启动 qtet-daemon systemd 服务"), "DaemonRegister");
+        LogHelper::logInfo(QStringLiteral("已请求注册并启动 binet-daemon systemd 服务"), "DaemonRegister");
 #else
         if (!installAndStartWindowsService()) {
-            LogHelper::logWarning(QStringLiteral("注册并启动 qtet-daemon Windows 服务失败"), "DaemonRegister");
+            LogHelper::logWarning(QStringLiteral("注册并启动 binet-daemon Windows 服务失败"), "DaemonRegister");
             return EnsureResult::RegisterFailed;
         }
-        LogHelper::logInfo(QStringLiteral("已请求注册并启动 qtet-daemon Windows 服务"), "DaemonRegister");
+        LogHelper::logInfo(QStringLiteral("已请求注册并启动 binet-daemon Windows 服务"), "DaemonRegister");
 #endif
         return EnsureResult::RegisteredAndStartRequested;
     case RequiredAction::StartService:
 #if defined(Q_OS_LINUX)
         if (!startService()) {
-            LogHelper::logWarning(QStringLiteral("启动 qtet-daemon systemd 服务失败"), "DaemonRegister");
+            LogHelper::logWarning(QStringLiteral("启动 binet-daemon systemd 服务失败"), "DaemonRegister");
             return EnsureResult::StartFailed;
         }
-        LogHelper::logInfo(QStringLiteral("已请求启动 qtet-daemon systemd 服务"), "DaemonRegister");
+        LogHelper::logInfo(QStringLiteral("已请求启动 binet-daemon systemd 服务"), "DaemonRegister");
 #else
         if (!startWindowsService()) {
-            LogHelper::logWarning(QStringLiteral("启动 qtet-daemon Windows 服务失败"), "DaemonRegister");
+            LogHelper::logWarning(QStringLiteral("启动 binet-daemon Windows 服务失败"), "DaemonRegister");
             return EnsureResult::StartFailed;
         }
-        LogHelper::logInfo(QStringLiteral("已请求启动 qtet-daemon Windows 服务"), "DaemonRegister");
+        LogHelper::logInfo(QStringLiteral("已请求启动 binet-daemon Windows 服务"), "DaemonRegister");
 #endif
         return EnsureResult::StartRequested;
     case RequiredAction::UnsupportedPlatform:
@@ -324,16 +324,16 @@ bool DaemonRegisterHelper::uninstallDaemonService()
     }
 #if defined(Q_OS_LINUX)
     if (!uninstallService()) {
-        LogHelper::logWarning(QStringLiteral("停止并卸载 qtet-daemon systemd 服务失败"), "DaemonRegister");
+        LogHelper::logWarning(QStringLiteral("停止并卸载 binet-daemon systemd 服务失败"), "DaemonRegister");
         return false;
     }
-    LogHelper::logInfo(QStringLiteral("已请求停止并卸载 qtet-daemon systemd 服务"), "DaemonRegister");
+    LogHelper::logInfo(QStringLiteral("已请求停止并卸载 binet-daemon systemd 服务"), "DaemonRegister");
 #else
     if (!uninstallWindowsService()) {
-        LogHelper::logWarning(QStringLiteral("停止并卸载 qtet-daemon Windows 服务失败"), "DaemonRegister");
+        LogHelper::logWarning(QStringLiteral("停止并卸载 binet-daemon Windows 服务失败"), "DaemonRegister");
         return false;
     }
-    LogHelper::logInfo(QStringLiteral("已请求停止并卸载 qtet-daemon Windows 服务"), "DaemonRegister");
+    LogHelper::logInfo(QStringLiteral("已请求停止并卸载 binet-daemon Windows 服务"), "DaemonRegister");
 #endif
     return true;
 #else

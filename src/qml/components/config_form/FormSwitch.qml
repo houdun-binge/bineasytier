@@ -1,7 +1,7 @@
 /* @brief 开关字段渲染器：左侧文字标签占满剩余宽度、右侧纯开关，上下留呼吸边距缓解行间密集 */
 import QtQuick
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import SwbControls
 
 /* @brief 开关渲染器根容器：内含 SwbLabel + 无文字 SwbSwitch 组合 */

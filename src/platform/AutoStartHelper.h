@@ -23,7 +23,7 @@ public:
      * @return true = 操作成功；false = 操作失败（会自动输出日志说明原因）
      *
      * Windows 平台：写入/删除 HKCU\Software\Microsoft\Windows\CurrentVersion\Run 注册表项
-     * Linux 平台：创建/删除 ~/.config/autostart/QtEasyTier.desktop 文件
+     * Linux 平台：创建/删除 ~/.config/autostart/BinEasyTier.desktop 文件
      * 其他平台：始终返回 false 并输出警告
      */
     static bool setAutoStart(bool enabled);
@@ -33,7 +33,7 @@ public:
      * @return true = 已设置开机自启动，false = 未设置或当前平台不支持
      *
      * Windows：检查注册表 Run 键中是否存在对应条目
-     * Linux：检查 ~/.config/autostart/QtEasyTier.desktop 文件是否存在
+     * Linux：检查 ~/.config/autostart/BinEasyTier.desktop 文件是否存在
      * 其他平台：始终返回 false
      */
     static bool isAutoStartEnabled();
@@ -50,7 +50,7 @@ private:
 #if defined(Q_OS_LINUX)
     /**
      * @brief 获取 Linux 自启动 .desktop 文件的完整路径
-     * @return ~/.config/autostart/QtEasyTier.desktop 的绝对路径
+     * @return ~/.config/autostart/BinEasyTier.desktop 的绝对路径
      */
     static QString desktopFilePath();
 

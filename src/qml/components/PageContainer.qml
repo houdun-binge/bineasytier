@@ -1,6 +1,6 @@
 /* @brief 页面容器组件：通过懒加载管理页面生命周期，并在切换时仅保留当前页实例 */
 import QtQuick
-import QtEasyTier
+import BinEasyTier
 
 // 页面容器：通过单个 Loader 控制当前页的创建与销毁
 // 切换到别的页时立即释放旧页实例，当前页进入时保留轻量的位移与缩放动画

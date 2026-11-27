@@ -5,8 +5,8 @@
  * 语言取值（与 settings3.json 的 language 键一致）：
  * - system：跟随系统（zh_TW/zh_HK/zh_MO→繁體，English 系→English，其余含 zh_CN→简体源）
  * - zh_CN：简体中文（源语言，不安装翻译器）
- * - zh_TW：繁體中文（加载 :/i18n/QtEasyTier_zh_TW.qm）
- * - en：English（加载 :/i18n/QtEasyTier_en.qm）
+ * - zh_TW：繁體中文（加载 :/i18n/BinEasyTier_zh_TW.qm）
+ * - en：English（加载 :/i18n/BinEasyTier_en.qm）
  *
  * 语言写入统一经 SettingsViewModel（持久化唯一路径），本控制器监听其
  * languageChanged 信号装卸翻译器并调用 QQmlEngine::retranslate() 让全部

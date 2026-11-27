@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import SwbControls
 
 // 服务器地址列表组件：管理 uri + publicKey 列表
@@ -148,7 +148,7 @@ ColumnLayout {
             SwbTextField {
                 id: uriField
                 Layout.fillWidth: true
-                placeholderText: "tcp://example.qtet.cn:11010"
+                placeholderText: "tcp://example.com:11010"
             }
 
             SwbLabel {

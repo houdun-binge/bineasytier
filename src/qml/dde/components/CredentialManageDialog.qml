@@ -6,7 +6,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import org.deepin.dtk
 
 /* @brief 临时凭证管理对话框，包含凭证列表、新增/编辑表单与结果/错误视图 */

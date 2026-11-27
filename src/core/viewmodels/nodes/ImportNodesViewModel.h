@@ -37,11 +37,11 @@ public:
     /**
      * @brief 构造导入节点 ViewModel
      * @param favoriteNodes 收藏节点 ViewModel（用于读取已收藏节点列表）
-     * @param publicNodesUrl 公共节点 JSON 文件 URL
      * @param parent 父 QObject
+     *
+     * BinEasyTier 已移除内置公共节点数据源，仅从用户收藏节点导入。
      */
     explicit ImportNodesViewModel(FavoriteNodeViewModel *favoriteNodes,
-                                  QUrl publicNodesUrl = QUrl(QStringLiteral("qrc:/publicservers.json")),
                                   QObject *parent = nullptr);
 
     // ---- QAbstractListModel 核心接口 ----
@@ -76,6 +76,5 @@ private:
     };
 
     QPointer<FavoriteNodeViewModel> m_favoriteNodes; ///< 收藏节点数据源
-    QUrl m_publicNodesUrl;                           ///< 公共节点 JSON 文件 URL
-    QList<ImportNodeItem> m_items;                   ///< 合并后的节点条目缓存
+    QList<ImportNodeItem> m_items;                   ///< 节点条目缓存
 };

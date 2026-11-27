@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import SwbControls
 
 // 节点收藏页面：管理常用节点的增删改查
@@ -13,13 +13,71 @@ Rectangle {
 
     color: SwbTheme.background
 
+    // 状态色常量（连通性测试结果着色用）
+    Theme { id: appTheme }
+
     /* 当前正在编辑的节点数据库 ID，-1 表示新增模式 */
     property int editNodeId: -1
     /* 是否为编辑模式：true=编辑已有节点，false=新增节点 */
     property bool editMode: false
 
+    /* 连通性测试结果缓存：uri → { ok, latency, message } */
+    property var testResults: ({})
+
+    /* 根据测试结果返回状态文本与颜色 */
+    function resultText(uri) {
+        var r = testResults[uri]
+        if (r === undefined || r === null)
+            return ""
+        if (r.state === "testing")
+            return qsTr("测试中…")
+        if (r.ok)
+            return qsTr("%1 ms").arg(r.latency)
+        return qsTr("失败：%1").arg(r.message)
+    }
+
+    function resultColor(uri) {
+        var r = testResults[uri]
+        if (r === undefined || r === null)
+            return "transparent"
+        if (r.state === "testing")
+            return SwbTheme.mutedForeground
+        if (r.ok)
+            return r.latency < 60 ? appTheme.statusGreen
+                 : r.latency < 200 ? appTheme.statusOrange
+                 : appTheme.statusRed
+        return appTheme.statusRed
+    }
+
+    /* 对指定 URI 发起连通性测试 */
+    function startTest(uri) {
+        var map = testResults
+        map[uri] = { state: "testing", ok: false, latency: 0, message: "" }
+        testResults = map
+        NodeLatencyTester.testNode(uri)
+    }
+
+    /* 对全部收藏节点发起连通性测试 */
+    function testAllNodes() {
+        for (var i = 0; i < FavoriteNodeViewModel.count; ++i) {
+            var uri = FavoriteNodeViewModel.uriAt(i)
+            if (uri !== "")
+                startTest(uri)
+        }
+    }
+
     // 页面加载时从数据库读取节点列表
     Component.onCompleted: FavoriteNodeViewModel.loadNodes()
+
+    // 监听连通性测试结果信号，写入缓存驱动 UI 刷新
+    Connections {
+        target: NodeLatencyTester
+        function onTestFinished(uri, ok, latencyMs, message) {
+            var map = testResults
+            map[uri] = { state: "done", ok: ok, latency: latencyMs, message: message }
+            testResults = map
+        }
+    }
 
     // 监听 ViewModel 错误信号，转发到全局错误提示
     Connections {
@@ -76,7 +134,7 @@ Rectangle {
                 required property string nodePublicKey
 
                 width: nodeListView.width
-                height: 56
+                height: 64
                 color: rowHover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.04)
                      : "transparent"
 
@@ -104,7 +162,7 @@ Rectangle {
                     anchors.rightMargin: 4
                     spacing: 8
 
-                    // 节点信息区：名称 + URI
+                    // 节点信息区：名称 + URI + 测速结果
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 2
@@ -125,6 +183,29 @@ Rectangle {
                             font.family: "monospace"
                             elide: Text.ElideMiddle
                             Layout.fillWidth: true
+                        }
+
+                        // 连通性测试结果：测试中 / 延迟 / 失败原因
+                        SwbLabel {
+                            text: root.resultText(nodeUri)
+                            visible: text !== ""
+                            font.pixelSize: 11
+                            color: root.resultColor(nodeUri)
+                            Layout.fillWidth: true
+                            elide: Text.ElideRight
+                        }
+                    }
+
+                    // 连通性测试按钮：对当前节点 TCP 拨测
+                    IconToolButton {
+                        iconSource: "qrc:/icons/test.svg"
+                        flat: true
+                        enabled: NodeLatencyTester.isTestable(nodeUri)
+                        onClicked: root.startTest(nodeUri)
+
+                        SwbToolTip {
+                            text: qsTr("测试连通性")
+                            visible: parent.hovered
                         }
                     }
 
@@ -179,6 +260,15 @@ Rectangle {
                         editMode = false
                         nodeDialog.open()
                     }
+                }
+
+                // 全部测速：对收藏节点逐个发起 TCP 连通性测试
+                SwbButton {
+                    Layout.fillWidth: true
+                    text: qsTr("全部测速")
+                    variant: "outline"
+                    enabled: FavoriteNodeViewModel.count > 0
+                    onClicked: root.testAllNodes()
                 }
 
                 // 批量导入节点：读取与 publicservers.json 相同格式的 JSON 文件

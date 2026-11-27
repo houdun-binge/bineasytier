@@ -1,7 +1,7 @@
 /* @brief 代理子网列表字段渲染器：包装 ProxyNetworkListItem，allow 协议缺省时回退为 tcp/udp/icmp */
 import QtQuick
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import SwbControls
 
 /*

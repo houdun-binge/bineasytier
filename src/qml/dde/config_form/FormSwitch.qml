@@ -3,7 +3,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import org.deepin.dtk
 
 /* @brief 开关渲染器根容器：内含 Label + 无文字 Switch 组合 */

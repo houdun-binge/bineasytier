@@ -145,10 +145,10 @@ QString SystemTrayManager::networkCountMenuText() const
 QString SystemTrayManager::currentIconPath() const
 {
     if (m_daemonState != DaemonClient::ConnectionState::Connected)
-        return QStringLiteral(":/icons/qtet-red.png");
+        return QStringLiteral(":/icons/binet-red.png");
     if (!m_runningInstances.isEmpty())
-        return QStringLiteral(":/icons/qtet-green.png");
-    return QStringLiteral(":/icons/qtet.png");
+        return QStringLiteral(":/icons/binet-green.png");
+    return QStringLiteral(":/icons/binet.png");
 }
 
 void SystemTrayManager::showTrayMessage(const TrayMessage &message)
@@ -167,7 +167,7 @@ bool SystemTrayManager::eventFilter(QObject *watched, QEvent *event)
     if (m_mainWindow && watched == m_mainWindow.data() && event->type() == QEvent::Close && isAvailable() && !m_quitRequested) {
         event->ignore();
         hideMainWindow();
-        TrayMessageHelper::showInfo(QStringLiteral("QtEasyTier"),
+        TrayMessageHelper::showInfo(QStringLiteral("BinEasyTier"),
                                     tr("程序已隐藏到系统托盘，右键托盘图标可退出程序。"));
         return true;
     }
@@ -247,7 +247,7 @@ void SystemTrayManager::updateTrayToolTip()
     if (!m_trayIcon)
         return;
 
-    m_trayIcon->setToolTip(QStringLiteral("QtEasyTier\n后端状态：%1\n网络连接：%2 个")
+    m_trayIcon->setToolTip(QStringLiteral("BinEasyTier\n后端状态：%1\n网络连接：%2 个")
                                .arg(daemonStatusText())
                                .arg(runningConfigCount()));
 }

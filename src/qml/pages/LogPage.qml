@@ -1,7 +1,7 @@
 /* @brief 运行日志页面：展示应用运行日志，支持按级别筛选（全部/信息/警告/错误）和清空操作，Swb 控件试点页 */
 import QtQuick
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import SwbControls
 
 /* @brief 日志页面根容器，包含筛选栏和日志列表 */

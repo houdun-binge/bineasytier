@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import SwbControls
 
 // 设置页面：应用行为、日志、版本信息和关于
@@ -220,14 +220,8 @@ Rectangle {
                     Layout.topMargin: 4
 
                     SwbLabel {
-                        text: qsTr("QtEasyTier %1 (Desktop)").arg(SettingsViewModel.frontendVersion)
+                        text: qsTr("BinEasyTier %1 (Desktop)").arg(SettingsViewModel.frontendVersion)
                         Layout.fillWidth: true
-                    }
-
-                    SwbButton {
-                        text: SettingsViewModel.updateCheckBusy ? qsTr("检查中...") : qsTr("检查更新")
-                        enabled: !SettingsViewModel.updateCheckBusy
-                        onClicked: SettingsViewModel.checkForUpdates()
                     }
                 }
 
@@ -235,58 +229,6 @@ Rectangle {
                     text: qsTr("基于 EasyTier %1").arg(SettingsViewModel.easyTierVersion)
                     font: FontHelper.smallFont
                     color: dimTextColor
-                }
-            }
-
-            // ========== 关于 ==========
-            Card {
-                Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-
-                SwbLabel {
-                    text: qsTr("关于")
-                    font.pixelSize: 14
-                    font.bold: true
-                    color: SwbTheme.foreground
-                    Layout.bottomMargin: 4
-                }
-
-                // 链接按钮网格
-                GridLayout {
-                    columns: 2
-                    Layout.fillWidth: true
-                    columnSpacing: 8
-                    rowSpacing: 8
-                    uniformCellWidths: true
-
-                    SwbButton {
-                        text: qsTr("关于项目")
-                        variant: "outline"
-                        Layout.fillWidth: true
-                        onClicked: Qt.openUrlExternally("https://qtet.cn")
-                    }
-
-                    SwbButton {
-                        text: qsTr("关于 EasyTier")
-                        variant: "outline"
-                        Layout.fillWidth: true
-                        onClicked: Qt.openUrlExternally("https://easytier.cn")
-                    }
-
-                    SwbButton {
-                        text: qsTr("使用帮助")
-                        variant: "outline"
-                        Layout.fillWidth: true
-                        onClicked: Qt.openUrlExternally("https://qtet.cn/docs-home")
-                    }
-
-                    SwbButton {
-                        text: qsTr("捐赠本项目")
-                        variant: "outline"
-                        Layout.fillWidth: true
-                        onClicked: Qt.openUrlExternally("https://qtet.cn/other/donate/")
-                    }
                 }
             }
 
@@ -339,7 +281,7 @@ Rectangle {
 
             // 版权信息
             SwbLabel {
-                text: qsTr("Copyright 2026 QtEasyTier. All rights reserved.")
+                text: qsTr("BinEasyTier 独立优化版本")
                 font: FontHelper.smallFont
                 color: dimTextColor
                 Layout.alignment: Qt.AlignHCenter
@@ -368,7 +310,7 @@ Rectangle {
         width: Math.min(360, parent ? parent.width - 48 : 320)
 
         SwbLabel {
-            text: qsTr("将把后端 qtet-daemon 注册为系统服务并启动，需要管理员权限。\n\n是否继续？")
+            text: qsTr("将把后端 binet-daemon 注册为系统服务并启动，需要管理员权限。\n\n是否继续？")
             wrapMode: Text.WordWrap
             width: parent ? parent.width : 320
         }
@@ -386,7 +328,7 @@ Rectangle {
         width: Math.min(360, parent ? parent.width - 48 : 320)
 
         SwbLabel {
-            text: qsTr("将停止并卸载后端 qtet-daemon 系统服务，需要管理员权限。\n卸载后将无法连接 EasyTier VPN。\n\n是否继续？")
+            text: qsTr("将停止并卸载后端 binet-daemon 系统服务，需要管理员权限。\n卸载后将无法连接 EasyTier VPN。\n\n是否继续？")
             wrapMode: Text.WordWrap
             width: parent ? parent.width : 320
         }

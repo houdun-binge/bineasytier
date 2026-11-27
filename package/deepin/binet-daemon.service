@@ -5,7 +5,7 @@ Wants=network.target network-online.target
 
 [Service]
 Type=simple
-ExecStart=/opt/qteasytier/qtet-daemon
+ExecStart=/opt/qteasytier/binet-daemon
 WorkingDirectory=/opt/qteasytier
 Restart=always
 RestartSec=3s

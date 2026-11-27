@@ -1,7 +1,7 @@
 /* @brief 字符串列表字段渲染器：包装 EditableList，按字段 key 与 ViewModel 泛化加载/写回 */
 import QtQuick
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import SwbControls
 
 /*

@@ -68,6 +68,9 @@ public:
     bool hideServerNodes() const;
     void setHideServerNodes(bool value);
 
+    /// 获取本机节点的虚拟 IP（无本机节点或网络未运行时返回空串，QML 供一键复制使用）
+    Q_INVOKABLE QString localVirtualIp() const;
+
     /// 直接设置节点列表（从结构体列表）
     void setItems(const QList<NodeInfoItem> &items);
     /// 从 QVariantList 反序列化并设置节点列表（由 VpnRuntimeService 传入）

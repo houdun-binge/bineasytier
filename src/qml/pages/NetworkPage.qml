@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
-import QtEasyTier
+import BinEasyTier
 import SwbControls
 
 // 网络页面：配置管理与网络运行的入口页面
@@ -157,14 +157,14 @@ Rectangle {
             ColumnLayout {
                 width: parent ? parent.width : 480
                 spacing: 8
-                SwbLabel { text: qsTr("粘贴 qtet:// 开头的配置 URL：") }
+                SwbLabel { text: qsTr("粘贴 bin:// 开头的配置 URL：") }
                 SwbScrollView {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 80
 
                     SwbTextArea {
                         id: importUrlField
-                        placeholderText: "qtet://..."
+                        placeholderText: "bin://..."
                         wrapMode: TextEdit.WrapAnywhere
                     }
                 }

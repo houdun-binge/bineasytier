@@ -44,6 +44,7 @@ class LogRepository;
 class LogViewModel;
 class NetworkConfigRepository;
 class NetworkPageViewModel;
+class NodeLatencyTester;
 class QQmlApplicationEngine;
 class RepositoryLogSink;
 class SettingsViewModel;
@@ -105,8 +106,10 @@ public:
     NetworkPageViewModel *networkPageViewModel() const;
     /// 获取后端状态 ViewModel（daemon 连接状态）
     BackendStatusViewModel *backendStatusViewModel() const;
-    /// 获取导入节点 ViewModel（从公共服务器导入配置）
+    /// 获取导入节点 ViewModel（从收藏节点导入配置）
     ImportNodesViewModel *importNodesViewModel() const;
+    /// 获取节点连通性测试服务（收藏节点 TCP 拨测）
+    NodeLatencyTester *nodeLatencyTester() const;
     /// 获取 VPN 运行服务（应用级 runtime 协调器，UI 层访问 VPN 运行能力的唯一入口）
     VpnRuntimeService *vpnRuntimeService() const;
     /// 获取临时凭证服务（应用核心层，签发安全模式临时节点密钥）
@@ -161,6 +164,7 @@ private:
     FavoriteNodeImportExportService *m_favoriteNodeImportExportService = nullptr;
     FavoriteNodeViewModel *m_favoriteNodeViewModel = nullptr;
     ImportNodesViewModel *m_importNodesViewModel = nullptr;
+    NodeLatencyTester *m_nodeLatencyTester = nullptr;
     LogViewModel *m_logViewModel = nullptr;
     RepositoryLogSink *m_repositoryLogSink = nullptr;
     StatusMonitor *m_statusMonitor = nullptr;

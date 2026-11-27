@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
-import QtEasyTier
+import BinEasyTier
 import SwbControls
 
 // 网络运行状态页面：展示当前网络的节点信息与运行日志
@@ -223,10 +223,49 @@ ColumnLayout {
         }
     }
 
-    // 页面底部工具栏：导出日志按钮（运行状态 / 运行日志两个标签页均可见）
+    // 隐藏辅助输入框：实现跨平台剪贴板复制
+    TextInput {
+        id: clipboardHelper
+        visible: false
+        width: 0
+        height: 0
+    }
+
+    // 本机虚拟 IP（网络运行时非空）：依赖 count 属性变化，节点上线后自动刷新
+    readonly property string localIp: VpnRuntimeService.nodeInfoModel.count > 0
+                                      ? VpnRuntimeService.nodeInfoModel.localVirtualIp()
+                                      : ""
+
+    // 复制文本到系统剪贴板
+    function copyToClipboard(text) {
+        clipboardHelper.text = text
+        clipboardHelper.selectAll()
+        clipboardHelper.copy()
+    }
+
+    // 页面底部工具栏：复制虚拟 IP / 管理密钥 / 导出日志（运行状态 / 运行日志两个标签页均可见）
     RowLayout {
         Layout.fillWidth: true
         Layout.margins: 8
+
+        // 本机虚拟 IP 快捷复制：运行时显示 IP 文本，点击复制到剪贴板（按钮文字短暂反馈）
+        SwbButton {
+            id: copyIpButton
+
+            visible: root.localIp !== ""
+            variant: "outline"
+            text: copyFeedbackTimer.running ? qsTr("已复制 ✓")
+                                            : qsTr("复制虚拟IP：%1").arg(root.localIp)
+            onClicked: {
+                root.copyToClipboard(root.localIp)
+                copyFeedbackTimer.restart()
+            }
+
+            Timer {
+                id: copyFeedbackTimer
+                interval: 1500
+            }
+        }
 
         Item { Layout.fillWidth: true }
 
@@ -267,7 +306,7 @@ ColumnLayout {
         title: qsTr("导出日志")
         nameFilters: [qsTr("日志文件 (*.log)"), qsTr("所有文件 (*)")]
         fileMode: FileDialog.SaveFile
-        currentFile: AppState.homeDirectory + "/qteasytier.log"
+        currentFile: AppState.homeDirectory + "/bineasytier.log"
         onAccepted: {
             VpnRuntimeService.exportLog(selectedFile.toString())
         }

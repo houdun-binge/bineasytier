@@ -5,7 +5,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import org.deepin.dtk
 
 ColumnLayout {
@@ -109,7 +109,7 @@ ColumnLayout {
                     }
                 }
 
-                // IconToolButton 位于 dde/components/（跨子目录），经 QtEasyTier 显式导入解析
+                // IconToolButton 位于 dde/components/（跨子目录），经 BinEasyTier 显式导入解析
                 IconToolButton {
                     iconSource: "qrc:/icons/edit.svg"
                     flat: true

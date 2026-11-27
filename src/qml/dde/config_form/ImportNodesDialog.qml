@@ -5,7 +5,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import org.deepin.dtk 1.0 as D
 
 D.DialogWindow {

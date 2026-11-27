@@ -1,7 +1,7 @@
 /* @brief 侧边栏导航组件：参照 SWB-QML-UI 示例的图标 rail 风格，SwbToolButton 导航项 + 底部语言/明暗主题切换 */
 import QtQuick
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import SwbControls
 
 // 侧边栏导航：64px 纯图标 rail（示例项目模式）
@@ -15,7 +15,6 @@ Rectangle {
 
     /* 当前选中项的索引，0=网络配置 1=节点收藏 2=日志 3=设置 */
     property int currentIndex: 0
-
     /*
       导航项清单：label 用 qsTr 字面量（可被 lupdate 收割），
       engine.retranslate() 会让数组绑定重求值实现语言即时切换。
@@ -61,6 +60,27 @@ Rectangle {
         anchors.topMargin: 14
         anchors.bottomMargin: 14
         spacing: 10
+
+        // 应用标识：Logo 图标 + 悬停提示（BinEasyTier）
+        Image {
+            id: appLogo
+
+            Layout.alignment: Qt.AlignHCenter
+            source: "qrc:/icons/binet.png"
+            sourceSize.width: 30
+            sourceSize.height: 30
+            fillMode: Image.PreserveAspectFit
+            smooth: true
+
+            SwbToolTip {
+                text: qsTr("BinEasyTier")
+                visible: logoHover.hovered
+            }
+
+            HoverHandler {
+                id: logoHover
+            }
+        }
 
         // 导航按钮组：纯图标 + 悬停提示，选中项图标点亮
         Repeater {

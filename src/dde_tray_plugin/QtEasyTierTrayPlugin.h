@@ -1,4 +1,4 @@
-/** @file QtEasyTierTrayPlugin.h @brief DDE 托盘插件接口声明 */
+/** @file BinEasyTierTrayPlugin.h @brief DDE 托盘插件接口声明 */
 #pragma once
 
 #include <QObject>
@@ -10,14 +10,14 @@ class QLabel;
 class TrayStatusService;
 class TrayStatusWidget;
 
-class QtEasyTierTrayPlugin final : public QObject, public PluginsItemInterfaceV2 {
+class BinEasyTierTrayPlugin final : public QObject, public PluginsItemInterfaceV2 {
     Q_OBJECT
     Q_INTERFACES(PluginsItemInterfaceV2)
     Q_PLUGIN_METADATA(IID ModuleInterface_iid_V2 FILE "tray-plugin.json")
 
 public:
-    explicit QtEasyTierTrayPlugin(QObject *parent = nullptr);
-    ~QtEasyTierTrayPlugin() override;
+    explicit BinEasyTierTrayPlugin(QObject *parent = nullptr);
+    ~BinEasyTierTrayPlugin() override;
 
     const QString pluginName() const override;
     const QString pluginDisplayName() const override;
@@ -34,7 +34,7 @@ public:
 
 private:
     void updateIcon();
-    static constexpr auto kItemKey = "qteasytier-dde-tray-plugin";
+    static constexpr auto kItemKey = "bineasytier-dde-tray-plugin";
     static constexpr auto kOpenMainMenuId = "open-main";
     QPointer<QLabel> m_icon;
     QPointer<QLabel> m_tips;

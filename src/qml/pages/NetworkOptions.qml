@@ -21,7 +21,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import SwbControls
 
 /* @brief 配置编辑器根布局，包含 Tab 页签和底部操作栏 */

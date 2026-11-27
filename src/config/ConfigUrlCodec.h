@@ -1,4 +1,4 @@
-/** @file ConfigUrlCodec.h @brief TOML <-> qtet:// URL 编解码基础设施 */
+/** @file ConfigUrlCodec.h @brief TOML <-> bin:// URL 编解码基础设施 */
 #pragma once
 
 #include <QString>

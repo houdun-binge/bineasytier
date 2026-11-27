@@ -42,7 +42,7 @@ public:
 
     bool start()
     {
-        m_sockPath = QDir::temp().filePath(QStringLiteral("qtet-danger-test-%1.sock")
+        m_sockPath = QDir::temp().filePath(QStringLiteral("binet-danger-test-%1.sock")
             .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
         if (!m_server.listen(m_sockPath))
             return false;
@@ -109,7 +109,7 @@ private slots:
         LogRepository logRepo(conn.database());
         QVERIFY(logRepo.insertLog(LogLevel::Info, QStringLiteral("测试日志"), QStringLiteral("Test"), 100));
 
-        const QString settingsPath = QDir::temp().filePath(QStringLiteral("qtet-settings-%1.json")
+        const QString settingsPath = QDir::temp().filePath(QStringLiteral("binet-settings-%1.json")
             .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
         SettingsStore store(settingsPath);
         SettingsStore::Settings nonDefault;
@@ -231,13 +231,13 @@ private slots:
 
 #if defined(Q_OS_LINUX) || defined(Q_OS_WIN)
 #if defined(Q_OS_WIN)
-        const QString daemonPath = QDir(tempDir.path()).filePath(QStringLiteral("qtet-daemon.exe"));
+        const QString daemonPath = QDir(tempDir.path()).filePath(QStringLiteral("binet-daemon.exe"));
 #else
-        const QString daemonPath = QDir(tempDir.path()).filePath(QStringLiteral("qtet-daemon"));
+        const QString daemonPath = QDir(tempDir.path()).filePath(QStringLiteral("binet-daemon"));
 #endif
         DaemonRegisterHelper::setDaemonBinaryPathOverrideForTesting(daemonPath);
 #if defined(Q_OS_LINUX)
-        const QString servicePath = QDir(tempDir.path()).filePath(QStringLiteral("qtet-daemon.service"));
+        const QString servicePath = QDir(tempDir.path()).filePath(QStringLiteral("binet-daemon.service"));
         DaemonRegisterHelper::setSystemdServicePathOverrideForTesting(servicePath);
 #endif
         // 创建 daemon 二进制文件
@@ -337,7 +337,7 @@ private:
     static DatabaseConnection makeTempDb()
     {
         const QString path = QDir::temp().filePath(
-            QStringLiteral("qtet-test-%1.db")
+            QStringLiteral("binet-test-%1.db")
                 .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
         return DatabaseConnection(path);
     }

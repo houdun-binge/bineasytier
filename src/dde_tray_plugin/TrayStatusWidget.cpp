@@ -42,7 +42,7 @@ QLabel *createStatusDot(ConfigRunState state, const QPalette &palette)
 TrayStatusWidget::TrayStatusWidget(TrayStatusService *service, QWidget *parent)
     : QWidget(parent), m_service(service)
 {
-    setWindowTitle(tr("QtEasyTier 网络状态"));
+    setWindowTitle(tr("BinEasyTier 网络状态"));
     setMinimumWidth(360);
     // 面板整体最大高度固定为 500px，实例较多时由列表滚动区承载
     setMaximumHeight(500);
@@ -105,10 +105,10 @@ void TrayStatusWidget::refreshView()
     headerLayout->setContentsMargins(0, 8, 0, 12);
     headerLayout->setSpacing(8);
     auto *logo = new QLabel(header);
-    logo->setPixmap(QPixmap(QStringLiteral(":/dde-tray/qtet.png"))
+    logo->setPixmap(QPixmap(QStringLiteral(":/dde-tray/binet.png"))
                         .scaled(32, 32, Qt::KeepAspectRatio, Qt::SmoothTransformation));
     headerLayout->addWidget(logo);
-    auto *title = new QLabel(tr("QtEasyTier 托盘插件"), header);
+    auto *title = new QLabel(tr("BinEasyTier 托盘插件"), header);
     title->setObjectName(QStringLiteral("panelTitle"));
     headerLayout->addWidget(title);
     headerLayout->addStretch();

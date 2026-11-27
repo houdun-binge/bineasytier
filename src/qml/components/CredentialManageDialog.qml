@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import SwbControls
 
 /* @brief 临时凭证管理对话框，包含凭证列表、新增/编辑表单与结果/错误视图 */

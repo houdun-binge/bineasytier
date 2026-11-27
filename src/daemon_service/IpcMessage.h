@@ -2,7 +2,7 @@
  * @file IpcMessage.h
  * @brief JSON-RPC 风格 IPC 消息定义
  *
- * 与 qtet-daemon 守护进程通信所使用的消息结构。
+ * 与 binet-daemon 守护进程通信所使用的消息结构。
  * 对应 daemon README 中描述的消息格式，支持三种消息类型：
  *
  * 请求消息（客户端 → daemon）：

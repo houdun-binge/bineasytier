@@ -1,5 +1,5 @@
-/** @file QtEasyTierTrayPlugin.cpp @brief DDE 托盘插件接口实现占位 */
-#include "QtEasyTierTrayPlugin.h"
+/** @file BinEasyTierTrayPlugin.cpp @brief DDE 托盘插件接口实现占位 */
+#include "BinEasyTierTrayPlugin.h"
 
 #include "TrayStatusService.h"
 #include "TrayStatusWidget.h"
@@ -11,11 +11,11 @@
 #include <QPixmap>
 #include <QProcess>
 
-#ifdef QTET_DDE_TRAY_HAS_DTK
+#ifdef BINET_DDE_TRAY_HAS_DTK
 #include <DciIcon>
 #endif
 
-QtEasyTierTrayPlugin::QtEasyTierTrayPlugin(QObject *parent)
+BinEasyTierTrayPlugin::BinEasyTierTrayPlugin(QObject *parent)
     : QObject(parent)
     , m_icon(new QLabel)
     , m_tips(new QLabel)
@@ -24,7 +24,7 @@ QtEasyTierTrayPlugin::QtEasyTierTrayPlugin(QObject *parent)
     m_icon->setScaledContents(true);
 }
 
-QtEasyTierTrayPlugin::~QtEasyTierTrayPlugin()
+BinEasyTierTrayPlugin::~BinEasyTierTrayPlugin()
 {
     // 控件可能已被 loader 容器接管并销毁（reparent 后由容器删除），
     // 用 QPointer 判空避免双重释放
@@ -36,17 +36,17 @@ QtEasyTierTrayPlugin::~QtEasyTierTrayPlugin()
         delete m_icon;
 }
 
-const QString QtEasyTierTrayPlugin::pluginName() const
+const QString BinEasyTierTrayPlugin::pluginName() const
 {
-    return QStringLiteral("qteasytier-dde-tray-plugin");
+    return QStringLiteral("bineasytier-dde-tray-plugin");
 }
 
-const QString QtEasyTierTrayPlugin::pluginDisplayName() const
+const QString BinEasyTierTrayPlugin::pluginDisplayName() const
 {
-    return tr("QtEasyTier 网络状态");
+    return tr("BinEasyTier 网络状态");
 }
 
-void QtEasyTierTrayPlugin::init(PluginProxyInterface *proxyInter)
+void BinEasyTierTrayPlugin::init(PluginProxyInterface *proxyInter)
 {
     m_proxyInter = proxyInter;
     if (m_service)
@@ -55,17 +55,17 @@ void QtEasyTierTrayPlugin::init(PluginProxyInterface *proxyInter)
     m_popup = new TrayStatusWidget(m_service, nullptr);
     m_popup->setAttribute(Qt::WA_DeleteOnClose, false);
     connect(m_service, &TrayStatusService::snapshotChanged,
-            this, &QtEasyTierTrayPlugin::updateIcon);
+            this, &BinEasyTierTrayPlugin::updateIcon);
     m_proxyInter->itemAdded(this, QString::fromLatin1(kItemKey));
     updateIcon();
 }
 
-QWidget *QtEasyTierTrayPlugin::itemWidget(const QString &itemKey)
+QWidget *BinEasyTierTrayPlugin::itemWidget(const QString &itemKey)
 {
     return itemKey == QLatin1String(kItemKey) ? m_icon : nullptr;
 }
 
-QWidget *QtEasyTierTrayPlugin::itemTipsWidget(const QString &itemKey)
+QWidget *BinEasyTierTrayPlugin::itemTipsWidget(const QString &itemKey)
 {
     if (itemKey != QLatin1String(kItemKey))
         return nullptr;
@@ -85,17 +85,17 @@ QWidget *QtEasyTierTrayPlugin::itemTipsWidget(const QString &itemKey)
     return m_tips;
 }
 
-QWidget *QtEasyTierTrayPlugin::itemPopupApplet(const QString &itemKey)
+QWidget *BinEasyTierTrayPlugin::itemPopupApplet(const QString &itemKey)
 {
     return itemKey == QLatin1String(kItemKey) ? m_popup : nullptr;
 }
 
-const QString QtEasyTierTrayPlugin::itemContextMenu(const QString &itemKey)
+const QString BinEasyTierTrayPlugin::itemContextMenu(const QString &itemKey)
 {
     if (itemKey != QLatin1String(kItemKey))
         return {};
     const QVariantMap item{{QStringLiteral("itemId"), QString::fromLatin1(kOpenMainMenuId)},
-                           {QStringLiteral("itemText"), tr("打开 QtEasyTier")},
+                           {QStringLiteral("itemText"), tr("打开 BinEasyTier")},
                            {QStringLiteral("isCheckable"), false},
                            {QStringLiteral("isActive"), true},
                            {QStringLiteral("checked"), false}};
@@ -106,34 +106,34 @@ const QString QtEasyTierTrayPlugin::itemContextMenu(const QString &itemKey)
     }).toJson());
 }
 
-void QtEasyTierTrayPlugin::invokedMenuItem(const QString &, const QString &menuId, bool)
+void BinEasyTierTrayPlugin::invokedMenuItem(const QString &, const QString &menuId, bool)
 {
     if (menuId == QLatin1String(kOpenMainMenuId))
-        QProcess::startDetached(QStringLiteral("dde-am"), {QStringLiteral("qteasytier")});
+        QProcess::startDetached(QStringLiteral("dde-am"), {QStringLiteral("bineasytier")});
 }
 
-Dock::PluginFlags QtEasyTierTrayPlugin::flags() const
+Dock::PluginFlags BinEasyTierTrayPlugin::flags() const
 {
     return Dock::PluginFlag::Type_Tray | Dock::PluginFlag::Attribute_CanSetting;
 }
 
-QIcon QtEasyTierTrayPlugin::icon(Dock::IconType, Dock::ThemeType) const
+QIcon BinEasyTierTrayPlugin::icon(Dock::IconType, Dock::ThemeType) const
 {
-#ifdef QTET_DDE_TRAY_HAS_DTK
+#ifdef BINET_DDE_TRAY_HAS_DTK
     // 使用 DTK DciIcon 加载多尺寸 DCI 图标（含亮暗主题变体）
-    return DciIcon(QStringLiteral(":/dde-tray/qtet.dci"));
+    return DciIcon(QStringLiteral(":/dde-tray/binet.dci"));
 #else
-    return QIcon(QStringLiteral(":/dde-tray/qtet.png"));
+    return QIcon(QStringLiteral(":/dde-tray/binet.png"));
 #endif
 }
 
-void QtEasyTierTrayPlugin::refreshIcon(const QString &itemKey)
+void BinEasyTierTrayPlugin::refreshIcon(const QString &itemKey)
 {
     if (itemKey == QLatin1String(kItemKey))
         updateIcon();
 }
 
-QString QtEasyTierTrayPlugin::message(const QString &message)
+QString BinEasyTierTrayPlugin::message(const QString &message)
 {
     const QJsonObject msg = QJsonDocument::fromJson(message.toUtf8()).object();
     if (msg.value(Dock::MSG_TYPE).toString() == Dock::MSG_GET_SUPPORT_FLAG) {
@@ -145,18 +145,18 @@ QString QtEasyTierTrayPlugin::message(const QString &message)
     return QStringLiteral("{}");
 }
 
-void QtEasyTierTrayPlugin::updateIcon()
+void BinEasyTierTrayPlugin::updateIcon()
 {
     if (!m_service)
         return;
     const auto snapshot = m_service->snapshot();
-    QString path = QStringLiteral(":/dde-tray/qtet.png");
+    QString path = QStringLiteral(":/dde-tray/binet.png");
     if (snapshot.daemonState != DaemonClient::ConnectionState::Connected)
-        path = QStringLiteral(":/dde-tray/qtet-red.png");
+        path = QStringLiteral(":/dde-tray/binet-red.png");
     else {
         for (const auto &instance : snapshot.instances) {
             if (instance.state == ConfigRunState::Running) {
-                path = QStringLiteral(":/dde-tray/qtet-green.png");
+                path = QStringLiteral(":/dde-tray/binet-green.png");
                 break;
             }
         }

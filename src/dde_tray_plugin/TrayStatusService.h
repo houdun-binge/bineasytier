@@ -25,7 +25,7 @@ public:
     /**
      * @brief 构造函数
      * @param databasePath 本地配置数据库路径；为空时先设置与主应用一致的
-     *        组织/应用标识，再使用默认路径（AppConfigLocation/qteasytier.db）
+     *        组织/应用标识，再使用默认路径（AppConfigLocation/bineasytier.db）
      * @param parent 父对象
      */
     explicit TrayStatusService(const QString &databasePath = QString(), QObject *parent = nullptr);

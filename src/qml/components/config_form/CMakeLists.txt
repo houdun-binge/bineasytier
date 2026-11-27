@@ -21,6 +21,6 @@ set(_config_form_qml
     components/config_form/ProxyNetworkListItem.qml
     components/config_form/ImportNodesDialog.qml
 )
-list(APPEND QTET_QML_SHARED_FILES ${_config_form_qml})
+list(APPEND BINET_QML_SHARED_FILES ${_config_form_qml})
 
-set(QTET_QML_SHARED_FILES ${QTET_QML_SHARED_FILES} PARENT_SCOPE)
+set(BINET_QML_SHARED_FILES ${BINET_QML_SHARED_FILES} PARENT_SCOPE)

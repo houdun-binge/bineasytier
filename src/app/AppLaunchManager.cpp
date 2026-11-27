@@ -31,7 +31,7 @@ bool AppLaunchManager::isAutoStartLaunch(const QStringList &arguments)
 
 QString AppLaunchManager::singleInstanceServerName()
 {
-    return QStringLiteral("cn.qtet.qteasytier.sock");
+    return QStringLiteral("cn.binet.bineasytier.sock");
 }
 
 bool AppLaunchManager::tryConnectToExistingInstance(const QString &serverName, int timeoutMs)

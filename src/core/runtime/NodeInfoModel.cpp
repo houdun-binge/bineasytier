@@ -128,6 +128,15 @@ void NodeInfoModel::setHideServerNodes(bool value)
     rebuildVisibleItems();
 }
 
+QString NodeInfoModel::localVirtualIp() const
+{
+    for (const NodeInfoItem &item : m_items) {
+        if (item.isLocalNode)
+            return item.virtualIp;
+    }
+    return QString();
+}
+
 void NodeInfoModel::setItems(const QList<NodeInfoItem> &items)
 {
     // 数据与当前缓存完全一致时直接返回：运行状态页每 3 秒心跳都会重新注入一次，

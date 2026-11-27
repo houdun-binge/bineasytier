@@ -2,22 +2,17 @@
  * @file ImportNodesViewModel.cpp
  * @brief ImportNodesViewModel 实现
  *
- * reload() 合并两个数据源（收藏节点 + 公共服务器节点）到一个统一列表中。
+ * reload() 从收藏节点构建可选列表（BinEasyTier 已移除公共服务器节点数据源）。
  * 支持通过 CheckedRole 编辑勾选状态，selectedNodes() 返回已勾选的节点列表。
  */
 #include "ImportNodesViewModel.h"
 
-#include "core/favorite/FavoriteNodeJsonCodec.h"
 #include "core/viewmodels/FavoriteNodeViewModel.h"
 
-#include <utility>
-
 ImportNodesViewModel::ImportNodesViewModel(FavoriteNodeViewModel *favoriteNodes,
-                                           QUrl publicNodesUrl,
                                            QObject *parent)
     : QAbstractListModel(parent)
     , m_favoriteNodes(favoriteNodes)
-    , m_publicNodesUrl(std::move(publicNodesUrl))
 {
 }
 
@@ -112,18 +107,7 @@ void ImportNodesViewModel::reload()
         }
     }
 
-    // 数据源 2：公共节点 JSON 文件
-    const FavoriteNodeJsonParseResult publicNodes = FavoriteNodeJsonCodec::loadNodes(m_publicNodesUrl);
-    if (publicNodes.error.isEmpty()) {
-        for (const FavoriteNode &node : publicNodes.nodes) {
-            ImportNodeItem item;
-            item.name = QStringLiteral("【公共节点】由%1提供").arg(node.name);
-            item.uri = node.uri;
-            item.publicKey = node.publicKey;
-            item.section = QStringLiteral("公共节点");
-            m_items.append(item);
-        }
-    }
+    // 公共节点数据源已移除：BinEasyTier 不内置任何第三方公益节点，仅保留用户收藏节点
 
     endResetModel();
     emit countChanged();

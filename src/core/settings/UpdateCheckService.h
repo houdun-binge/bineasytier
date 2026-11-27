@@ -1,4 +1,4 @@
-/** @file UpdateCheckService.h @brief 通过腾讯 CNB API 检查 QtEasyTier 新版本并弹出更新提示 */
+/** @file UpdateCheckService.h @brief 通过腾讯 CNB API 检查 BinEasyTier 新版本并弹出更新提示 */
 #pragma once
 
 #include <QObject>

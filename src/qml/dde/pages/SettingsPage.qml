@@ -6,7 +6,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import org.deepin.dtk
 
 Rectangle {
@@ -225,7 +225,7 @@ Rectangle {
                     Layout.topMargin: 4
 
                     Label {
-                        text: qsTr("QtEasyTier %1 (Desktop)").arg(SettingsViewModel.frontendVersion)
+                        text: qsTr("BinEasyTier %1 (Desktop)").arg(SettingsViewModel.frontendVersion)
                         Layout.fillWidth: true
                     }
 
@@ -267,7 +267,7 @@ Rectangle {
                     Button {
                         text: qsTr("关于项目")
                         Layout.fillWidth: true
-                        onClicked: Qt.openUrlExternally("https://qtet.cn")
+                        onClicked: Qt.openUrlExternally("https://binet.cn")
                     }
 
                     Button {
@@ -279,13 +279,13 @@ Rectangle {
                     Button {
                         text: qsTr("使用帮助")
                         Layout.fillWidth: true
-                        onClicked: Qt.openUrlExternally("https://qtet.cn/docs-home")
+                        onClicked: Qt.openUrlExternally("https://binet.cn/docs-home")
                     }
 
                     Button {
                         text: qsTr("捐赠本项目")
                         Layout.fillWidth: true
-                        onClicked: Qt.openUrlExternally("https://qtet.cn/other/donate/")
+                        onClicked: Qt.openUrlExternally("https://binet.cn/other/donate/")
                     }
                 }
             }
@@ -337,7 +337,7 @@ Rectangle {
 
             // 版权信息
             Label {
-                text: qsTr("Copyright 2026 QtEasyTier. All rights reserved.")
+                text: qsTr("Copyright 2026 BinEasyTier. All rights reserved.")
                 font: FontHelper.smallFont
                 color: dimTextColor
                 Layout.alignment: Qt.AlignHCenter
@@ -362,7 +362,7 @@ Rectangle {
 
         headerTitle: qsTr("安装后端")
         confirmText: qsTr("继续")
-        message: qsTr("将把后端 qtet-daemon 注册为系统服务并启动，需要管理员权限。\n\n是否继续？")
+        message: qsTr("将把后端 binet-daemon 注册为系统服务并启动，需要管理员权限。\n\n是否继续？")
 
         onAccepted: DangerousOperationViewModel.performDaemonOperation()
     }
@@ -374,7 +374,7 @@ Rectangle {
         headerTitle: qsTr("卸载后端")
         danger: true
         confirmText: qsTr("卸载")
-        message: qsTr("将停止并卸载后端 qtet-daemon 系统服务，需要管理员权限。\n卸载后将无法连接 EasyTier VPN。\n\n是否继续？")
+        message: qsTr("将停止并卸载后端 binet-daemon 系统服务，需要管理员权限。\n卸载后将无法连接 EasyTier VPN。\n\n是否继续？")
 
         onAccepted: DangerousOperationViewModel.performDaemonOperation()
     }

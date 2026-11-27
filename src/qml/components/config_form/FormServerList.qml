@@ -1,7 +1,7 @@
 /* @brief 服务器列表字段渲染器：包装 ServerListItem，附"从收藏导入"入口（含去重）与导入对话框 */
 import QtQuick
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import SwbControls
 
 /*

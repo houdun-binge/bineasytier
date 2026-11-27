@@ -13,7 +13,7 @@
 #include <QVariant>
 
 namespace {
-constexpr char kImportTimedOutProperty[] = "qtetImportTimedOut";
+constexpr char kImportTimedOutProperty[] = "binetImportTimedOut";
 }
 
 FavoriteNodeImportExportService::FavoriteNodeImportExportService(FavoriteNodeRepository *repository, QObject *parent)
@@ -43,7 +43,7 @@ void FavoriteNodeImportExportService::importFromUrl(const QUrl &url)
     }
 
     QNetworkRequest request(url);
-    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("QtEasyTier"));
+    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("BinEasyTier"));
     QNetworkReply *reply = m_networkAccessManager->get(request);
     QTimer *timer = new QTimer(reply);
     timer->setSingleShot(true);

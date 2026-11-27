@@ -10,6 +10,7 @@
 #include "AppServices.h"
 #include "LanguageController.h"
 #include "core/settings/DangerousOperationService.h"
+#include "core/nettools/NodeLatencyTester.h"
 #include "core/runtime/VpnRuntimeService.h"
 #include "platform/FontHelper.h"
 #include "core/viewmodels/AppState.h"
@@ -43,8 +44,8 @@ void registerPrecreatedSingleton(const char *name, T *object)
     if (object)
         QQmlEngine::setObjectOwnership(object, QQmlEngine::CppOwnership);
 
-    // 注册为 QML 模块 "QtEasyTier" 下的单例类型，QML 中通过名称直接访问
-    qmlRegisterSingletonType<T>("QtEasyTier", 1, 0, name,
+    // 注册为 QML 模块 "BinEasyTier" 下的单例类型，QML 中通过名称直接访问
+    qmlRegisterSingletonType<T>("BinEasyTier", 1, 0, name,
         [object](QQmlEngine *, QJSEngine *) -> QObject * {
             return object;
         });
@@ -66,8 +67,10 @@ void registerQmlSingletons(QQmlApplicationEngine &, AppServices &services)
     registerPrecreatedSingleton("SettingsViewModel", services.settingsViewModel());
     // 收藏节点管理
     registerPrecreatedSingleton("FavoriteNodeViewModel", services.favoriteNodeViewModel());
-    // 从公共服务器导入节点
+    // 从收藏节点导入（BinEasyTier 不再内置公共节点）
     registerPrecreatedSingleton("ImportNodesViewModel", services.importNodesViewModel());
+    // 节点连通性测试（TCP 拨测）
+    registerPrecreatedSingleton("NodeLatencyTester", services.nodeLatencyTester());
     // 日志查看
     registerPrecreatedSingleton("LogViewModel", services.logViewModel());
     // 后端 daemon 连接状态

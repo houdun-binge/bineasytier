@@ -329,12 +329,12 @@ void SettingsViewModel::setLanguage(const QString &value)
 
 QString SettingsViewModel::frontendVersion() const
 {
-    return QStringLiteral(QTET_FRONTEND_VERSION);
+    return QStringLiteral(BINET_FRONTEND_VERSION);
 }
 
 QString SettingsViewModel::easyTierVersion() const
 {
-    return QStringLiteral(QTET_EASYTIER_VERSION);
+    return QStringLiteral(BINET_EASYTIER_VERSION);
 }
 
 void SettingsViewModel::setAutoReconnectBusy(bool busy)

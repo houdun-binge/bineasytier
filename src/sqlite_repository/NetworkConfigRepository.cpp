@@ -315,7 +315,7 @@ QString NetworkConfigRepository::generateUniqueInstanceName() const
     // 循环生成 UUID 实例名，确保不与已有配置冲突
     QString instanceName;
     do {
-        instanceName = QStringLiteral("QtET-") + QUuid::createUuid().toString(QUuid::WithoutBraces);
+        instanceName = QStringLiteral("BinET-") + QUuid::createUuid().toString(QUuid::WithoutBraces);
     } while (exists(instanceName));
     return instanceName;
 }

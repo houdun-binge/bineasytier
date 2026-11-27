@@ -326,7 +326,7 @@ private:
     bool startAutoReconnectFakeDaemon(QLocalServer &server, QString &sockPath,
                                       bool &autoReconnectValue, bool &failRequests)
     {
-        sockPath = QDir::temp().filePath(QStringLiteral("qtet-test-%1.sock")
+        sockPath = QDir::temp().filePath(QStringLiteral("binet-test-%1.sock")
             .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
         if (!server.listen(sockPath))
             return false;

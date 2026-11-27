@@ -5,7 +5,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import org.deepin.dtk
 import org.deepin.dtk 1.0 as D
 import org.deepin.dtk.style 1.0 as DStyle
@@ -36,7 +36,7 @@ DialogWindow {
             spacing: 10
 
             Image {
-                source: "qrc:/icons/qtet.png"
+                source: "qrc:/icons/binet.png"
                 sourceSize: Qt.size(96, 96)
                 Layout.preferredWidth: 96
                 Layout.preferredHeight: 96
@@ -45,7 +45,7 @@ DialogWindow {
             }
 
             Label {
-                text: qsTr("QtEasyTier")
+                text: qsTr("BinEasyTier")
                 font: D.DTK.fontManager.t6
                 Layout.alignment: Qt.AlignHCenter
             }
@@ -78,7 +78,7 @@ DialogWindow {
                     font: D.DTK.fontManager.t10
                 }
                 Label {
-                    text: "<a href='https://qtet.cn' style='text-decoration: none; color: #004EE5;'>qtet.cn</a>"
+                    text: "<a href='https://binet.cn' style='text-decoration: none; color: #004EE5;'>binet.cn</a>"
                     textFormat: Text.RichText
                     font: D.DTK.fontManager.t8
                     onLinkActivated: function (link) {

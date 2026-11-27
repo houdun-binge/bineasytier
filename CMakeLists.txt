@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(QtEasyTier VERSION 3.3.0 LANGUAGES CXX)
+project(BinEasyTier VERSION 1.0.0 LANGUAGES CXX)
 set(EASYTIER_FFI_VER 2.6.4)
-set(QTET_DAEMON_VER 0.1.1)
+set(BINET_DAEMON_VER 0.1.1)
 
 # 向 C++ 侧暴露版本号
 configure_file(
@@ -11,10 +11,10 @@ configure_file(
     @ONLY
 )
 
-set(QTET_OUTPUT_DIR "${CMAKE_BINARY_DIR}/Output")
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${QTET_OUTPUT_DIR}")
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${QTET_OUTPUT_DIR}")
-set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${QTET_OUTPUT_DIR}")
+set(BINET_OUTPUT_DIR "${CMAKE_BINARY_DIR}/Output")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${BINET_OUTPUT_DIR}")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${BINET_OUTPUT_DIR}")
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${BINET_OUTPUT_DIR}")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,16 +22,16 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
 # 构建后端的可选参数
-option(BUILD_WITH_DAEMON "Build and collect qtet-daemon runtime" ON)
-# qtet-daemon 克隆来源：可选GITHUB和CNB，默认 GITHUB
-set(CLONE_DAEMON_FROM "CNB" CACHE STRING "Clone qtet-daemon from GITHUB or CNB")
+option(BUILD_WITH_DAEMON "Build and collect binet-daemon runtime" ON)
+# binet-daemon 克隆来源：可选GITHUB和CNB，默认 GITHUB
+set(CLONE_DAEMON_FROM "CNB" CACHE STRING "Clone binet-daemon from GITHUB or CNB")
 set_property(CACHE CLONE_DAEMON_FROM PROPERTY STRINGS GITHUB CNB)
 
 # DDE 桌面适配开关：开启后构建基于 DDE（Deepin v25）的前端页面
 option(BUILD_WITH_DDE "构建基于 DDE 的前端页面" OFF)
 option(BUILD_WITH_DDE_TRAY_PLUGIN "构建 DDE 托盘网络状态插件" OFF)
 
-include(cmake/QtEasyTierDaemon.cmake)
+include(cmake/BinEasyTierDaemon.cmake)
 
 # 注意不要求 QuickEffects（QtQuick.Effects/MultiEffect）：仓库 src/ 零使用，
 # SWB 库的 SwbProgressBar 已打补丁移除该依赖（见 ThirdParty/SWB-QML-UI/PATCHES.md）；
@@ -59,6 +59,12 @@ endif()
 set(OPENSSL_USE_STATIC_LIBS TRUE CACHE BOOL "优先使用静态 OpenSSL 库")
 find_package(OpenSSL REQUIRED)
 
+# MinGW + 静态 OpenSSL：libcrypto 的随机源依赖 BCryptGenRandom，
+# 把 bcrypt 追加到 OpenSSL::Crypto 的接口依赖（保证链接顺序在其之后）
+if(WIN32 AND TARGET OpenSSL::Crypto)
+    set_property(TARGET OpenSSL::Crypto APPEND PROPERTY INTERFACE_LINK_LIBRARIES bcrypt)
+endif()
+
 qt_standard_project_setup(REQUIRES 6.8)
 
 if (EXISTS "${CMAKE_CURRENT_LIST_DIR}/importedcontent/CMakeLists.txt")
@@ -72,9 +78,9 @@ if(NOT BUILD_WITH_DDE)
     add_subdirectory(ThirdParty/SWB-QML-UI)
 endif()
 
-function(add_qtet_library name)
+function(add_binet_library name)
     qt_add_library(${name} STATIC ${ARGN})
-    # 静态库可能被链入共享模块（如 DDE 托盘插件 libqtetDdeTrayPlugin.so），
+    # 静态库可能被链入共享模块（如 DDE 托盘插件 libbinetDdeTrayPlugin.so），
     # 需以位置无关代码（-fPIC）编译，否则 arm64 链接共享库时报 relocation 错误
     set_target_properties(${name} PROPERTIES POSITION_INDEPENDENT_CODE ON)
     target_include_directories(${name} PUBLIC ${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/generated ${CMAKE_SOURCE_DIR}/ThirdParty/toml++)
@@ -93,51 +99,51 @@ if(BUILD_WITH_DDE_TRAY_PLUGIN)
 endif()
 
 if(WIN32)
-    set(QTET_WINDOWS_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/favicon/qtet.ico")
-    set(QTET_WINDOWS_RC "${CMAKE_CURRENT_BINARY_DIR}/appQtEasyTier.rc")
+    set(BINET_WINDOWS_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/favicon/binet.ico")
+    set(BINET_WINDOWS_RC "${CMAKE_CURRENT_BINARY_DIR}/BinEasyTier.rc")
 
-    if(NOT EXISTS "${QTET_WINDOWS_ICON}")
-        message(FATAL_ERROR "Windows icon file not found: ${QTET_WINDOWS_ICON}")
+    if(NOT EXISTS "${BINET_WINDOWS_ICON}")
+        message(FATAL_ERROR "Windows icon file not found: ${BINET_WINDOWS_ICON}")
     endif()
 
-    file(WRITE "${QTET_WINDOWS_RC}"
-        "IDI_ICON1 ICON \"${QTET_WINDOWS_ICON}\"\n"
+    file(WRITE "${BINET_WINDOWS_RC}"
+        "IDI_ICON1 ICON \"${BINET_WINDOWS_ICON}\"\n"
     )
-    set_source_files_properties("${QTET_WINDOWS_RC}" PROPERTIES GENERATED TRUE)
+    set_source_files_properties("${BINET_WINDOWS_RC}" PROPERTIES GENERATED TRUE)
 endif()
 
 # SwbControls 主题图标资源（月/太阳等）仅共享前端构建嵌入
-set(QTET_APP_EXTRA_SOURCES "")
+set(BINET_APP_EXTRA_SOURCES "")
 if(NOT BUILD_WITH_DDE)
-    list(APPEND QTET_APP_EXTRA_SOURCES ThirdParty/SWB-QML-UI/assets/theme.qrc)
+    list(APPEND BINET_APP_EXTRA_SOURCES ThirdParty/SWB-QML-UI/assets/theme.qrc)
 endif()
 
-qt_add_executable(appQtEasyTier
+qt_add_executable(BinEasyTier
     src/main.cpp
     assets/resources.qrc
-    ${QTET_APP_EXTRA_SOURCES}
-    ${QTET_WINDOWS_RC}
+    ${BINET_APP_EXTRA_SOURCES}
+    ${BINET_WINDOWS_RC}
 )
 
-target_include_directories(appQtEasyTier PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/generated ${CMAKE_SOURCE_DIR}/ThirdParty/toml++)
+target_include_directories(BinEasyTier PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/generated ${CMAKE_SOURCE_DIR}/ThirdParty/toml++)
 
-set_target_properties(appQtEasyTier PROPERTIES
+set_target_properties(BinEasyTier PROPERTIES
     MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
     MACOSX_BUNDLE TRUE
     WIN32_EXECUTABLE TRUE
 )
 
-qtet_configure_daemon()
-qtet_attach_daemon_to_app(appQtEasyTier)
+binet_configure_daemon()
+binet_attach_daemon_to_app(BinEasyTier)
 
 # SwbControls 静态库仅共享前端构建链接；DDE 前端不引用 SwbControls
-set(QTET_APP_EXTRA_LIBS "")
+set(BINET_APP_EXTRA_LIBS "")
 if(NOT BUILD_WITH_DDE)
-    list(APPEND QTET_APP_EXTRA_LIBS SwbControls SwbControlsplugin)
+    list(APPEND BINET_APP_EXTRA_LIBS SwbControls SwbControlsplugin)
 endif()
 
-target_link_libraries(appQtEasyTier PRIVATE
+target_link_libraries(BinEasyTier PRIVATE
     Qt6::Core
     Qt6::Sql
     Qt6::Network
@@ -147,17 +153,17 @@ target_link_libraries(appQtEasyTier PRIVATE
     Qt6::Concurrent
     Qt6::Svg
     Qt6::QuickDialogs2
-    ${QTET_APP_EXTRA_LIBS}
-    qtet_appsupport
+    ${BINET_APP_EXTRA_LIBS}
+    binet_appsupport
 )
 
 if(BUILD_WITH_DDE)
-    target_compile_definitions(appQtEasyTier PRIVATE QTET_WITH_DDE)
+    target_compile_definitions(BinEasyTier PRIVATE BINET_WITH_DDE)
 endif()
 
 # ============================================
 # QML 源:按目录组织(src/qml/*/CMakeLists.txt 各自收集,参考 SWB-QML-UI 的方式)
-# 列表元素为相对 src/qml/ 的路径,兼作 QT_RESOURCE_ALIAS(qrc:/QtEasyTier/...)
+# 列表元素为相对 src/qml/ 的路径,兼作 QT_RESOURCE_ALIAS(qrc:/BinEasyTier/...)
 #
 # 前端整树条件选择(不再使用同名蒙版替换):
 #   - BUILD_WITH_DDE=ON  编入 dde/ 完整 DTK 前端树(DdeMain + 自有 pages/
@@ -169,53 +175,53 @@ endif()
 # 不依赖任何控件库,由两种前端共用,无条件编入;PageContainer 按类型名引用
 # 页面,DDE 构建下自动解析到 dde/pages/ 同名页面。
 # ============================================
-set(QTET_QML_FILES
+set(BINET_QML_FILES
     components/Theme.qml
     components/PageContainer.qml
 )
-set(QTET_QML_FILES_ABS "")
-set(QTET_QML_SHARED_FILES "")
-set(QTET_QML_DDE_FILES "")
+set(BINET_QML_FILES_ABS "")
+set(BINET_QML_SHARED_FILES "")
+set(BINET_QML_DDE_FILES "")
 add_subdirectory(src/qml/components)
 add_subdirectory(src/qml/pages)
 add_subdirectory(src/qml/dde)
 
 if(BUILD_WITH_DDE)
-    list(APPEND QTET_QML_FILES ${QTET_QML_DDE_FILES})
+    list(APPEND BINET_QML_FILES ${BINET_QML_DDE_FILES})
 else()
-    list(APPEND QTET_QML_FILES Main.qml ${QTET_QML_SHARED_FILES})
+    list(APPEND BINET_QML_FILES Main.qml ${BINET_QML_SHARED_FILES})
 endif()
 
-foreach(qml_rel IN LISTS QTET_QML_FILES)
+foreach(qml_rel IN LISTS BINET_QML_FILES)
     set_source_files_properties("${CMAKE_SOURCE_DIR}/src/qml/${qml_rel}"
         PROPERTIES QT_RESOURCE_ALIAS "${qml_rel}")
-    list(APPEND QTET_QML_FILES_ABS "${CMAKE_SOURCE_DIR}/src/qml/${qml_rel}")
+    list(APPEND BINET_QML_FILES_ABS "${CMAKE_SOURCE_DIR}/src/qml/${qml_rel}")
 endforeach()
 
-qt_add_qml_module(appQtEasyTier
-    URI QtEasyTier
+qt_add_qml_module(BinEasyTier
+    URI BinEasyTier
     VERSION 1.0
     RESOURCE_PREFIX "/"
-    QML_FILES ${QTET_QML_FILES_ABS}
+    QML_FILES ${BINET_QML_FILES_ABS}
 )
 
 # ============================================
 # 翻译：源语言为简体中文（qsTr/tr 直接写中文），
-# 繁體/English 经 translations/*.ts 翻译并内嵌为 :/i18n/QtEasyTier_*.qm
+# 繁體/English 经 translations/*.ts 翻译并内嵌为 :/i18n/BinEasyTier_*.qm
 # 注意：Qt 6.8 的 qt_add_translations 无 QM_OUTPUT_DIRECTORY（6.9 起才有，传入会被
 # 静默忽略），qm 生成在 build 根目录且 qrc alias 为裸文件名，加载路径见 LanguageController
 # ============================================
-qt_add_translations(appQtEasyTier
-    TS_FILES translations/QtEasyTier_zh_TW.ts translations/QtEasyTier_en.ts
+qt_add_translations(BinEasyTier
+    TS_FILES translations/BinEasyTier_zh_TW.ts translations/BinEasyTier_en.ts
     RESOURCE_PREFIX "/i18n"
 )
 
 # lupdate 覆盖扫描：qt_add_translations 只扫描 app target 源（QML + main.cpp），
-# qtet_appcore / qtet_system_tray 中的 tr() 不在其中，这里显式补扫。
+# binet_appcore / binet_system_tray 中的 tr() 不在其中，这里显式补扫。
 # QML 侧同时覆盖共享树与 DDE 树（.ts 服务两种前端）；不用按构建模式的
-# QTET_QML_FILES（单树扫描会把另一棵树的同源条目标记为 vanished）。
+# BINET_QML_FILES（单树扫描会把另一棵树的同源条目标记为 vanished）。
 # 注意不扫描 ThirdParty/（vendored 外部库的 qsTr 文案不纳入宿主翻译体系）。
-file(GLOB_RECURSE QTET_LUPDATE_QML "${CMAKE_SOURCE_DIR}/src/qml/*.qml")
+file(GLOB_RECURSE BINET_LUPDATE_QML "${CMAKE_SOURCE_DIR}/src/qml/*.qml")
 add_custom_target(update-translations
     COMMAND Qt6::lupdate
             "${CMAKE_SOURCE_DIR}/src/main.cpp"
@@ -224,10 +230,10 @@ add_custom_target(update-translations
             "${CMAKE_SOURCE_DIR}/src/core/settings"
             "${CMAKE_SOURCE_DIR}/src/app"
             "${CMAKE_SOURCE_DIR}/src/system_tray"
-            ${QTET_LUPDATE_QML}
+            ${BINET_LUPDATE_QML}
             -ts
-            "${CMAKE_SOURCE_DIR}/translations/QtEasyTier_zh_TW.ts"
-            "${CMAKE_SOURCE_DIR}/translations/QtEasyTier_en.ts"
+            "${CMAKE_SOURCE_DIR}/translations/BinEasyTier_zh_TW.ts"
+            "${CMAKE_SOURCE_DIR}/translations/BinEasyTier_en.ts"
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
     COMMENT "运行 lupdate 更新翻译源文件 (.ts)"
     VERBATIM

@@ -15,6 +15,7 @@
 #include "core/settings/DangerousOperationService.h"
 #include "core/favorite/FavoriteNodeImportExportService.h"
 #include "core/logging/RepositoryLogSink.h"
+#include "core/nettools/NodeLatencyTester.h"
 #include "core/runtime/VpnRuntimeService.h"
 #include "core/settings/UpdateCheckService.h"
 #include "log/LogDispatcher.h"
@@ -59,7 +60,7 @@ AppServices::AppServices(const QSqlDatabase &database,
     // ===== daemon IPC 客户端与 API =====
     m_daemonClient = new DaemonClient(parentObject);
     if (daemonConnectionMode == ConnectToDaemon)
-        m_daemonClient->connectToDaemon(QStringLiteral("qtet-daemon.sock"));
+        m_daemonClient->connectToDaemon(QStringLiteral("binet-daemon.sock"));
     m_daemonApi = new DaemonApi(m_daemonClient, parentObject);
     m_backendStatusViewModel = new BackendStatusViewModel(m_daemonClient, parentObject);
 
@@ -96,9 +97,9 @@ AppServices::AppServices(const QSqlDatabase &database,
         m_favoriteNodeViewModel = new FavoriteNodeViewModel(m_favoriteNodeRepository,
                                                             m_favoriteNodeImportExportService,
                                                             parentObject);
-        m_importNodesViewModel = new ImportNodesViewModel(m_favoriteNodeViewModel,
-                                                          QUrl(QStringLiteral("qrc:/publicservers.json")),
-                                                          parentObject);
+        m_importNodesViewModel = new ImportNodesViewModel(m_favoriteNodeViewModel, parentObject);
+        // 节点连通性测试服务（TCP 拨测收藏节点）
+        m_nodeLatencyTester = new NodeLatencyTester(parentObject);
         wireFavoriteNodeNotifications();
         m_logViewModel = new LogViewModel(m_logRepository, parentObject);
         m_repositoryLogSink = new RepositoryLogSink(m_logRepository, parentObject);
@@ -161,6 +162,8 @@ ConfigEditorViewModel *AppServices::configEditorViewModel() const { return m_con
 NetworkPageViewModel *AppServices::networkPageViewModel() const { return m_networkPageViewModel; }
 BackendStatusViewModel *AppServices::backendStatusViewModel() const { return m_backendStatusViewModel; }
 ImportNodesViewModel *AppServices::importNodesViewModel() const { return m_importNodesViewModel; }
+
+NodeLatencyTester *AppServices::nodeLatencyTester() const { return m_nodeLatencyTester; }
 VpnRuntimeService *AppServices::vpnRuntimeService() const { return m_vpnRuntimeService; }
 CredentialService *AppServices::credentialService() const { return m_credentialService; }
 CredentialViewModel *AppServices::credentialViewModel() const { return m_credentialViewModel; }
@@ -324,7 +327,7 @@ void AppServices::ensureDaemonServiceOnce()
     }
 
     if (action == DaemonRegisterHelper::RequiredAction::DaemonBinaryMissing) {
-        const QString missingText = QStringLiteral("未找到可执行的后端程序 qtet-daemon：\n%1\n\n应用无法连接后端，即将退出。")
+        const QString missingText = QStringLiteral("未找到可执行的后端程序 binet-daemon：\n%1\n\n应用无法连接后端，即将退出。")
                                         .arg(DaemonRegisterHelper::daemonBinaryPath());
         QMessageBox::critical(nullptr,
                               QStringLiteral("后端程序缺失"),
@@ -336,17 +339,17 @@ void AppServices::ensureDaemonServiceOnce()
     QString text;
     if (action == DaemonRegisterHelper::RequiredAction::RegisterService) {
 #if defined(Q_OS_WIN)
-        text = QStringLiteral("后端服务尚未注册。\n\nQtEasyTier 需要将当前程序目录下的 qtet-daemon.exe 注册为 Windows 服务：\n%1\n\n点击“是”后将通过 UAC 请求管理员权限，依次执行 qtet-daemon.exe --install 和 qtet-daemon.exe --start。\n点击“否”将退出程序。")
+        text = QStringLiteral("后端服务尚未注册。\n\nBinEasyTier 需要将当前程序目录下的 binet-daemon.exe 注册为 Windows 服务：\n%1\n\n点击“是”后将通过 UAC 请求管理员权限，依次执行 binet-daemon.exe --install 和 binet-daemon.exe --start。\n点击“否”将退出程序。")
                    .arg(DaemonRegisterHelper::daemonBinaryPath());
 #else
-        text = QStringLiteral("后端服务尚未注册。\n\nQtEasyTier 需要将当前程序目录下的 qtet-daemon 注册为系统服务：\n%1\n\n点击“是”后将通过 pkexec 请求管理员权限并注册、启动 qtet-daemon.service。\n点击“否”将退出程序。")
+        text = QStringLiteral("后端服务尚未注册。\n\nBinEasyTier 需要将当前程序目录下的 binet-daemon 注册为系统服务：\n%1\n\n点击“是”后将通过 pkexec 请求管理员权限并注册、启动 binet-daemon.service。\n点击“否”将退出程序。")
                    .arg(DaemonRegisterHelper::daemonBinaryPath());
 #endif
     } else {
 #if defined(Q_OS_WIN)
-        text = QStringLiteral("后端服务尚未运行。\n\n检测到 qtet-daemon Windows 服务已注册，但 qtet-daemon 进程未运行。\n\n点击“是”后将通过 UAC 请求管理员权限并执行 qtet-daemon.exe --start。\n点击“否”将退出程序。");
+        text = QStringLiteral("后端服务尚未运行。\n\n检测到 binet-daemon Windows 服务已注册，但 binet-daemon 进程未运行。\n\n点击“是”后将通过 UAC 请求管理员权限并执行 binet-daemon.exe --start。\n点击“否”将退出程序。");
 #else
-        text = QStringLiteral("后端服务尚未运行。\n\n检测到 qtet-daemon.service 已注册，但 qtet-daemon 进程未运行。\n\n点击“是”后将通过 pkexec 请求管理员权限并启动 qtet-daemon.service。\n点击“否”将退出程序。");
+        text = QStringLiteral("后端服务尚未运行。\n\n检测到 binet-daemon.service 已注册，但 binet-daemon 进程未运行。\n\n点击“是”后将通过 pkexec 请求管理员权限并启动 binet-daemon.service。\n点击“否”将退出程序。");
 #endif
     }
 
@@ -364,9 +367,9 @@ void AppServices::ensureDaemonServiceOnce()
     if (result == DaemonRegisterHelper::EnsureResult::RegisterFailed ||
         result == DaemonRegisterHelper::EnsureResult::StartFailed) {
 #if defined(Q_OS_WIN)
-        const QString failureText = QStringLiteral("无法注册或启动 qtet-daemon Windows 服务，应用即将退出。");
+        const QString failureText = QStringLiteral("无法注册或启动 binet-daemon Windows 服务，应用即将退出。");
 #else
-        const QString failureText = QStringLiteral("无法注册或启动 qtet-daemon.service，应用即将退出。");
+        const QString failureText = QStringLiteral("无法注册或启动 binet-daemon.service，应用即将退出。");
 #endif
         QMessageBox::critical(nullptr,
                               QStringLiteral("后端服务启动失败"),
@@ -408,7 +411,7 @@ AppServices::ExitPromptResult AppServices::showExitPromptDialog()
     QMessageBox box;
     box.setWindowTitle(QStringLiteral("退出前端程序"));
     box.setIcon(QMessageBox::Information);
-    box.setText(QStringLiteral("退出 QtEasyTier 前端程序不会结束正在运行的后端 VPN 实例。"));
+    box.setText(QStringLiteral("退出 BinEasyTier 前端程序不会结束正在运行的后端 VPN 实例。"));
     box.setInformativeText(QStringLiteral("如需断开 VPN，请先在网络页面手动点击「停止」按钮。"));
 
     auto *checkBox = new QCheckBox(QStringLiteral("不再显示此提示"), &box);

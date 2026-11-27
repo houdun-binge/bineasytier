@@ -73,6 +73,9 @@ public:
     /// 检查 URI 是否已存在（编辑时可排除当前节点自身）
     Q_INVOKABLE bool uriExists(const QString &uri, qint64 excludeId);
 
+    /// 获取指定行节点的 URI（行号越界返回空串，供连通性批量测试遍历）
+    Q_INVOKABLE QString uriAt(int row) const;
+
     /// 获取当前节点数量
     int count() const;
 

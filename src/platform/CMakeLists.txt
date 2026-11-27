@@ -1,4 +1,4 @@
-add_qtet_library(qtet_platform
+add_binet_library(binet_platform
     AutoStartHelper.cpp
     AutoStartHelper.h
     DaemonRegisterHelper.cpp
@@ -6,8 +6,8 @@ add_qtet_library(qtet_platform
     FontHelper.cpp
     FontHelper.h
 )
-target_link_libraries(qtet_platform PUBLIC Qt6::Core Qt6::Network Qt6::Widgets qtet_log)
+target_link_libraries(binet_platform PUBLIC Qt6::Core Qt6::Network Qt6::Widgets binet_log)
 
 if(WIN32)
-    target_link_libraries(qtet_platform PUBLIC shell32)
+    target_link_libraries(binet_platform PUBLIC shell32)
 endif()

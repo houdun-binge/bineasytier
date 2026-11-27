@@ -1,8 +1,8 @@
 <RCC>
     <qresource prefix="/dde-tray">
-        <file alias="qtet.png">../../assets/favicon/qtet.png</file>
-        <file alias="qtet-green.png">../../assets/favicon/qtet-green.png</file>
-        <file alias="qtet-red.png">../../assets/favicon/qtet-red.png</file>
-        <file alias="qtet.dci">../../assets/favicon/qtet.dci</file>
+        <file alias="binet.png">../../assets/favicon/binet.png</file>
+        <file alias="binet-green.png">../../assets/favicon/binet-green.png</file>
+        <file alias="binet-red.png">../../assets/favicon/binet-red.png</file>
+        <file alias="binet.dci">../../assets/favicon/binet.dci</file>
     </qresource>
 </RCC>

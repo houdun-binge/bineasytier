@@ -2,8 +2,8 @@
 # (两棵树同名类型绝不混编,由根 CMakeLists 整树二选一)。
 # 列表元素为相对 src/qml/ 的路径,由根 CMake 统一设置 QT_RESOURCE_ALIAS。
 
-set(QTET_QML_DDE_FILES
-    ${QTET_QML_DDE_FILES}
+set(BINET_QML_DDE_FILES
+    ${BINET_QML_DDE_FILES}
     dde/pages/InstanceList.qml
     dde/pages/NetworkPage.qml
     dde/pages/NetworkOptions.qml

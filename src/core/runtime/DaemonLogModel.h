@@ -2,7 +2,7 @@
  * @file DaemonLogModel.h
  * @brief daemon 事件日志列表 Model（QAbstractListModel 子类）
  *
- * 展示 qtet-daemon 返回的运行实例事件日志（时间戳 + 消息正文），供运行状态页
+ * 展示 binet-daemon 返回的运行实例事件日志（时间戳 + 消息正文），供运行状态页
  * "运行日志"页签展示与导出。数据由 VpnRuntimeService 通过
  * setItems/setFromVariantList 注入。
  *

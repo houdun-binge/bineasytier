@@ -19,6 +19,6 @@ set(_dde_config_form_qml
     dde/config_form/ProxyNetworkListItem.qml
     dde/config_form/ImportNodesDialog.qml
 )
-list(APPEND QTET_QML_DDE_FILES ${_dde_config_form_qml})
+list(APPEND BINET_QML_DDE_FILES ${_dde_config_form_qml})
 
-set(QTET_QML_DDE_FILES ${QTET_QML_DDE_FILES} PARENT_SCOPE)
+set(BINET_QML_DDE_FILES ${BINET_QML_DDE_FILES} PARENT_SCOPE)

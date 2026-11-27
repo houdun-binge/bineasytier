@@ -3,7 +3,7 @@
  * @brief 集中注册所有 C++ 对象为 QML 单例类型
  *
  * 将所有通过 AppServices 创建的服务/ViewModel 对象，
- * 统一通过 qmlRegisterSingletonType 注册到 QML 模块 "QtEasyTier" 下。
+ * 统一通过 qmlRegisterSingletonType 注册到 QML 模块 "BinEasyTier" 下。
  * C++ 侧保持对象所有权（CppOwnership），QML 侧通过 import 直接访问。
  *
  * @see AppServices

@@ -28,8 +28,8 @@ package() {
         "${pkgdir}/opt/qteasytier/appQtEasyTier"
 
     # 后端守护进程
-    install -Dm755 "build/Output/qtet-daemon" \
-        "${pkgdir}/opt/qteasytier/qtet-daemon"
+    install -Dm755 "build/Output/binet-daemon" \
+        "${pkgdir}/opt/qteasytier/binet-daemon"
 
     # 动态库
     for lib in build/Output/*.so; do
@@ -37,12 +37,12 @@ package() {
     done
 
     # 图标
-    install -Dm644 "assets/favicon/qtet.png" \
-        "${pkgdir}/opt/qteasytier/qtet.png"
+    install -Dm644 "assets/favicon/binet.png" \
+        "${pkgdir}/opt/qteasytier/binet.png"
 
     # systemd 服务
-    install -Dm644 "assets/package/linux/qtet-daemon.service" \
-        "${pkgdir}/etc/systemd/system/qtet-daemon.service"
+    install -Dm644 "assets/package/linux/binet-daemon.service" \
+        "${pkgdir}/etc/systemd/system/binet-daemon.service"
 
     # 桌面文件
     install -Dm644 "assets/package/linux/qteasytier.desktop" \

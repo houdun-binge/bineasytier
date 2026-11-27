@@ -78,7 +78,7 @@ for f in "$OUTPUT_DIR"/*; do
 done
 
 echo "[INFO] 复制图标..."
-cp -a "$ASSETS_DIR/favicon/qtet.png" "$BUILD_DIR/opt/qteasytier/"
+cp -a "$ASSETS_DIR/favicon/binet.png" "$BUILD_DIR/opt/qteasytier/"
 
 echo "[INFO] 复制控制文件..."
 sed \
@@ -89,7 +89,7 @@ cp -a "$SCRIPT_DIR/DEBIAN/postinst" "$BUILD_DIR/DEBIAN/postinst"
 cp -a "$SCRIPT_DIR/DEBIAN/prerm" "$BUILD_DIR/DEBIAN/prerm"
 
 cp -a "$SCRIPT_DIR/qteasytier.desktop" "$BUILD_DIR/usr/share/applications/"
-cp -a "$SCRIPT_DIR/qtet-daemon.service" "$BUILD_DIR/etc/systemd/system/"
+cp -a "$SCRIPT_DIR/binet-daemon.service" "$BUILD_DIR/etc/systemd/system/"
 
 chmod 755 "$BUILD_DIR/DEBIAN/postinst"
 chmod 755 "$BUILD_DIR/DEBIAN/prerm"
@@ -98,7 +98,7 @@ chmod 644 "$BUILD_DIR/DEBIAN/control"
 find "$BUILD_DIR/opt/qteasytier" -type f -exec chmod 755 {} +
 find "$BUILD_DIR/opt/qteasytier" -type d -exec chmod 755 {} +
 chmod 644 "$BUILD_DIR/usr/share/applications/qteasytier.desktop"
-chmod 644 "$BUILD_DIR/etc/systemd/system/qtet-daemon.service"
+chmod 644 "$BUILD_DIR/etc/systemd/system/binet-daemon.service"
 
 echo "[INFO] 构建 Debian 包..."
 dpkg-deb --build "$BUILD_DIR" "$OUTPUT_DIR/$DEB_NAME"

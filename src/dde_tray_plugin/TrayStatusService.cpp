@@ -31,7 +31,7 @@ TrayStatusService::TrayStatusService(const QString &databasePath, QObject *paren
     m_timer->setInterval(3000);
     connect(m_timer, &QTimer::timeout, this, &TrayStatusService::onHeartbeat);
     setDaemonState(m_client->connectionState());
-    m_client->connectToDaemon(QStringLiteral("qtet-daemon.sock"));
+    m_client->connectToDaemon(QStringLiteral("binet-daemon.sock"));
 }
 
 TrayStatusService::~TrayStatusService()
@@ -47,8 +47,8 @@ QString TrayStatusService::resolveDatabasePath(const QString &explicitPath)
     // 插件运行在 trayplugin-loader 进程中，与主应用不同，未设置过应用标识；
     // 此处按主应用（src/main.cpp）的设置补齐，使 AppConfigLocation 指向同一数据库。
     if (auto *app = QCoreApplication::instance()) {
-        app->setOrganizationName(QStringLiteral("qteasytier"));
-        app->setApplicationName(QStringLiteral("QtEasyTier"));
+        app->setOrganizationName(QStringLiteral("bineasytier"));
+        app->setApplicationName(QStringLiteral("BinEasyTier"));
     }
     return DatabaseConnection::defaultDatabasePath();
 }

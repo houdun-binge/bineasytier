@@ -5,7 +5,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import org.deepin.dtk
 import org.deepin.dtk 1.0 as D
 
@@ -18,7 +18,7 @@ ApplicationWindow {
     height: 480
     minimumWidth: 500
     minimumHeight: 300
-    title: qsTr("QtEasyTier")
+    title: qsTr("BinEasyTier")
 
     color: palette.window
 
@@ -48,7 +48,7 @@ ApplicationWindow {
 
                 MenuItem {
                     text: qsTr("帮助")
-                    onTriggered: Qt.openUrlExternally("https://qtet.cn/docs-home")
+                    onTriggered: Qt.openUrlExternally("https://binet.cn/docs-home")
                 }
 
                 AboutAction {
@@ -61,9 +61,9 @@ ApplicationWindow {
                 QuitAction { }
             }
 
-            // 系统主题无 QtEasyTier 图标，用 leftContent 展示应用内嵌图标
+            // 系统主题无 BinEasyTier 图标，用 leftContent 展示应用内嵌图标
             leftContent: Image {
-                source: "qrc:/icons/qtet.png"
+                source: "qrc:/icons/binet.png"
                 sourceSize: Qt.size(24, 24)
                 fillMode: Image.PreserveAspectFit
                 smooth: true

@@ -225,6 +225,13 @@ bool FavoriteNodeViewModel::uriExists(const QString &uri, qint64 excludeId)
     return m_repo->existsByUri(uri.trimmed(), excludeId);
 }
 
+QString FavoriteNodeViewModel::uriAt(int row) const
+{
+    if (row < 0 || row >= m_nodes.size())
+        return QString();
+    return m_nodes.at(row).uri;
+}
+
 int FavoriteNodeViewModel::count() const
 {
     return m_nodes.size();

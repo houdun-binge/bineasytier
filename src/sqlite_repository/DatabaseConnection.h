@@ -73,10 +73,10 @@ public:
 
     /**
      * @brief 计算默认数据库存储路径
-     * @return 平台相关的 AppConfigLocation/qteasytier.db 路径
+     * @return 平台相关的 AppConfigLocation/bineasytier.db 路径
      *
      * 例如 Linux 平台：
-     * ~/.config/qteasytier/QtEasyTier/qteasytier.db
+     * ~/.config/bineasytier/BinEasyTier/bineasytier.db
      */
     static QString defaultDatabasePath();
 

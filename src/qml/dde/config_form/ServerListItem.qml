@@ -5,7 +5,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import org.deepin.dtk
 
 ColumnLayout {
@@ -77,7 +77,7 @@ ColumnLayout {
                     verticalAlignment: Text.AlignVCenter
                 }
 
-                // IconToolButton 位于 dde/components/（跨子目录），经 QtEasyTier 显式导入解析
+                // IconToolButton 位于 dde/components/（跨子目录），经 BinEasyTier 显式导入解析
                 IconToolButton {
                     iconSource: "qrc:/icons/edit.svg"
                     flat: true
@@ -190,7 +190,7 @@ ColumnLayout {
             TextField {
                 id: uriField
                 Layout.fillWidth: true
-                placeholderText: "tcp://example.qtet.cn:11010"
+                placeholderText: "tcp://example.com:11010"
             }
 
             Label {

@@ -3,7 +3,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import org.deepin.dtk
 
 /* @brief 文本字段渲染器根布局 */

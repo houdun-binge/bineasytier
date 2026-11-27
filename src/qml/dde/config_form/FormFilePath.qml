@@ -4,7 +4,7 @@
 import QtQuick
 import QtQuick.Dialogs
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import org.deepin.dtk
 
 /* @brief 文件路径字段渲染器根布局 */
@@ -34,7 +34,7 @@ ColumnLayout {
             onTextEdited: ConfigEditorViewModel.setFieldValue(root.field.key, text)
         }
 
-        // IconToolButton 位于 dde/components/（跨子目录），经 QtEasyTier 显式导入解析
+        // IconToolButton 位于 dde/components/（跨子目录），经 BinEasyTier 显式导入解析
         IconToolButton {
             iconSource: "qrc:/icons/edit.svg"
             onClicked: fileDialog.open()

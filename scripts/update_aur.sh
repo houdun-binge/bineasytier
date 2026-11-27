@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # =====================================================================
-# QtEasyTier AUR 版本更新脚本
+# BinEasyTier AUR 版本更新脚本
 #
-# 把本仓库 package/aur 下的两个 AUR 包配置（qteasytier / qteasytier-bin）
+# 把本仓库 package/aur 下的两个 AUR 包配置（bineasytier / bineasytier-bin）
 # 同步推送到 AUR 官方仓库，并完成版本号与校验和的刷新。
 #
 # 每个包的更新流程：
@@ -27,9 +27,9 @@
 #                        c) 上述文本再做一次 base64 编码。
 #                      （由密钥仓库 myqfeng/keys 的 aur.yml 经 imports 注入）
 #   VERSION            可选，版本号；缺省从根 CMakeLists.txt 的
-#                      project(QtEasyTier VERSION x.y.z) 提取
+#                      project(BinEasyTier VERSION x.y.z) 提取
 #   CNB_BUILD_WORKSPACE 可选，仓库工作空间根目录（CNB 流水线自动注入）
-#   PKG_LIST           可选，待更新的 AUR 包名，缺省 "qteasytier qteasytier-bin"
+#   PKG_LIST           可选，待更新的 AUR 包名，缺省 "bineasytier bineasytier-bin"
 #   AUR_GIT_NAME       可选，提交作者名，缺省 Myqfeng
 #   AUR_GIT_EMAIL      可选，提交作者邮箱
 #
@@ -44,10 +44,10 @@ WORKSPACE="${CNB_BUILD_WORKSPACE:-$(pwd)}"
 WORKSPACE="${WORKSPACE%/}"
 SRC_AUR_DIR="${WORKSPACE}/package/aur"
 # 中间产物放临时目录，避免污染仓库工作区
-WORK_DIR="${QTET_AUR_WORK_DIR:-${TMPDIR:-/tmp}/qtet-aur-work}"
+WORK_DIR="${BINET_AUR_WORK_DIR:-${TMPDIR:-/tmp}/binet-aur-work}"
 DOWNLOAD_DIR="${WORK_DIR}/downloads"
 
-PKG_LIST="${PKG_LIST:-qteasytier qteasytier-bin}"
+PKG_LIST="${PKG_LIST:-bineasytier bineasytier-bin}"
 AUR_GIT_NAME="${AUR_GIT_NAME:-Myqfeng}"
 AUR_GIT_EMAIL="${AUR_GIT_EMAIL:-viagrahuang@outlook.com}"
 
@@ -63,7 +63,7 @@ resolve_version() {
         log "使用外部传入的版本号: ${VERSION}"
     else
         cd "${WORKSPACE}"
-        VERSION="$(sed -n -E 's/^project\(QtEasyTier VERSION ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' CMakeLists.txt | head -n 1)"
+        VERSION="$(sed -n -E 's/^project\(BinEasyTier VERSION ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' CMakeLists.txt | head -n 1)"
     fi
 
     if ! printf '%s' "${VERSION}" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then

@@ -26,7 +26,7 @@ namespace {
 // Windows：开机自启动注册表路径（HKCU 当前用户，无需管理员权限）
 constexpr char kRegistryKey[] = "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 // 应用名称，同时作为注册表键值名和 Linux .desktop 文件名基础
-constexpr char kAppName[] = "QtEasyTier";
+constexpr char kAppName[] = "BinEasyTier";
 // 启动参数，应用启动时通过此参数判断是否为开机自启动
 constexpr char kAutoStartArg[] = "--autostart";
 #if defined(Q_OS_LINUX)
@@ -42,7 +42,7 @@ bool AutoStartHelper::setAutoStart(bool enabled)
     QSettings settings(QLatin1String(kRegistryKey), QSettings::NativeFormat);
     if (enabled) {
         // 构建带引号的可执行文件路径 + 启动参数
-        // 格式如："C:\Program Files\QtEasyTier\QtEasyTier.exe" --autostart
+        // 格式如："C:\Program Files\BinEasyTier\BinEasyTier.exe" --autostart
         const QString appPath = QDir::toNativeSeparators(QCoreApplication::applicationFilePath());
         const QString value = QStringLiteral("\"%1\" %2").arg(appPath, QLatin1String(kAutoStartArg));
         settings.setValue(QLatin1String(kAppName), value);
@@ -63,7 +63,7 @@ bool AutoStartHelper::setAutoStart(bool enabled)
 
     // ========== Linux 平台：XDG Autostart 规范 ==========
 #elif defined(Q_OS_LINUX)
-    // .desktop 文件路径：~/.config/autostart/QtEasyTier.desktop
+    // .desktop 文件路径：~/.config/autostart/BinEasyTier.desktop
     const QString desktopPath = desktopFilePath();
     if (enabled) {
         // 确保 autostart 目录存在（通常 ~/.config/autostart/）
@@ -87,7 +87,7 @@ bool AutoStartHelper::setAutoStart(bool enabled)
         stream << "Type=Application\n";
         stream << "Name=" << QLatin1String(kAppName) << "\n";
         stream << "Exec=" << executablePath() << " " << QLatin1String(kAutoStartArg) << "\n";
-        stream << "Comment=Start QtEasyTier at login\n";
+        stream << "Comment=Start BinEasyTier at login\n";
         stream << "X-GNOME-Autostart-enabled=true\n";
         file.close();
 
@@ -153,7 +153,7 @@ void AutoStartHelper::setDesktopFilePathOverrideForTesting(const QString &path)
  *
  * 路径拼接规则：
  *   QStandardPaths::ConfigLocation = ~/.config
- *   → ~/.config/autostart/QtEasyTier.desktop
+ *   → ~/.config/autostart/BinEasyTier.desktop
  *
  * 这符合 XDG Autostart 规范，桌面环境（GNOME、KDE 等）会自动扫描此目录。
  */

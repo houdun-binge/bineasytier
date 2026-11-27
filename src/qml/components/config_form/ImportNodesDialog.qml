@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import SwbControls
 
 // 从收藏导入节点对话框
@@ -120,7 +120,7 @@ SwbDialog {
 
             SwbLabel {
                 anchors.centerIn: parent
-                text: qsTr("暂无收藏节点和公共节点")
+                text: qsTr("暂无收藏节点，请先在\"节点收藏\"页面添加")
                 color: SwbTheme.mutedForeground
                 font.pixelSize: 13
                 visible: ImportNodesViewModel.count === 0

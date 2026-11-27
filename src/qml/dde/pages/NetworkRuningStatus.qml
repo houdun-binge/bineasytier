@@ -7,7 +7,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Dialogs
-import QtEasyTier
+import BinEasyTier
 import org.deepin.dtk
 
 ColumnLayout {
@@ -81,7 +81,7 @@ ColumnLayout {
 
                     ScrollBar.vertical: ScrollBar {}
 
-                    // 每个节点用 Card 组件展示（dde/components/，经 QtEasyTier 导入解析）
+                    // 每个节点用 Card 组件展示（dde/components/，经 BinEasyTier 导入解析）
                     delegate: Card {
                         width: nodeListView.width
                         contentSpacing: 4
@@ -269,7 +269,7 @@ ColumnLayout {
         title: qsTr("导出日志")
         nameFilters: [qsTr("日志文件 (*.log)"), qsTr("所有文件 (*)")]
         fileMode: FileDialog.SaveFile
-        currentFile: AppState.homeDirectory + "/qteasytier.log"
+        currentFile: AppState.homeDirectory + "/bineasytier.log"
         onAccepted: {
             VpnRuntimeService.exportLog(selectedFile.toString())
         }

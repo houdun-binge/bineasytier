@@ -1,4 +1,4 @@
-add_qtet_library(qtet_system_tray
+add_binet_library(binet_system_tray
     TrayMessageDispatcher.cpp
     TrayMessageDispatcher.h
     TrayMessageHelper.cpp
@@ -8,4 +8,4 @@ add_qtet_library(qtet_system_tray
     SystemTrayManager.cpp
     SystemTrayManager.h
 )
-target_link_libraries(qtet_system_tray PUBLIC Qt6::Core Qt6::Network Qt6::Widgets qtet_daemon_service qtet_config qtet_log)
+target_link_libraries(binet_system_tray PUBLIC Qt6::Core Qt6::Network Qt6::Widgets binet_daemon_service binet_config binet_log)

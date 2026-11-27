@@ -23,9 +23,9 @@ namespace {
 
 // cnb.cool 官方 OpenAPI（api.cnb.cool）的所有发布接口均需 Bearer token 鉴权，
 // 这里携带只读令牌请求最新正式发布。
-constexpr char kApiLatestUrl[] = "https://api.cnb.cool/myqfeng/qteasytier/qt-easy-tier/-/releases/latest";
+constexpr char kApiLatestUrl[] = "https://api.cnb.cool/myqfeng/bineasytier/qt-easy-tier/-/releases/latest";
 constexpr char kApiToken[] = "3VPr3215CKeEeELNJyLSXjjPKRN";
-constexpr char kReleasePageBaseUrl[] = "https://cnb.cool/myqfeng/qteasytier/qt-easy-tier/-/releases/tag/";
+constexpr char kReleasePageBaseUrl[] = "https://cnb.cool/myqfeng/bineasytier/qt-easy-tier/-/releases/tag/";
 
 // 将版本号拆分为数字段列表，便于逐段比较；忽略前缀字母与预发布后缀。
 QList<int> versionParts(const QString &raw)
@@ -74,17 +74,12 @@ UpdateCheckService::UpdateCheckService(QObject *parent)
 
 void UpdateCheckService::checkLatestRelease(const QString &currentVersion, bool notifyWhenUpToDate)
 {
-    // 请求官方 OpenAPI 的最新发布接口（需 Bearer token）
-    QNetworkRequest request(QUrl(QString::fromLatin1(kApiLatestUrl)));
-    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("QtEasyTier/%1").arg(currentVersion));
-    request.setRawHeader(QByteArrayLiteral("Accept"), QByteArrayLiteral("application/vnd.cnb.api+json"));
-    request.setRawHeader(QByteArrayLiteral("Authorization"),
-                         QByteArrayLiteral("Bearer ") + QByteArray(kApiToken));
-
-    QNetworkReply *reply = m_networkAccessManager->get(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply, currentVersion, notifyWhenUpToDate]() {
-        handleApiReply(reply, currentVersion, notifyWhenUpToDate);
-    });
+    // BinEasyTier 独立构建：不请求原上游更新源（qt-easy-tier 的 CNB 发布接口），
+    // 停用在线更新检查，直接以"无可用更新"收敛请求状态。
+    Q_UNUSED(currentVersion);
+    Q_UNUSED(notifyWhenUpToDate);
+    emit noUpdateAvailable(tr("BinEasyTier 为独立构建，已停用在线更新检查"));
+    emit checkFinished();
 }
 
 void UpdateCheckService::handleApiReply(QNetworkReply *reply, const QString &currentVersion, bool notifyWhenUpToDate)
@@ -155,7 +150,7 @@ void UpdateCheckService::showUpdateDialog(const UpdateInfo &info)
     dialog.resize(560, 420);
 
     auto *layout = new QVBoxLayout(&dialog);
-    auto *titleLabel = new QLabel(QStringLiteral("发现 QtEasyTier 新版本：%1").arg(info.latestVersion), &dialog);
+    auto *titleLabel = new QLabel(QStringLiteral("发现 BinEasyTier 新版本：%1").arg(info.latestVersion), &dialog);
     QFont titleFont = titleLabel->font();
     titleFont.setBold(true);
     titleFont.setPointSize(titleFont.pointSize() + 2);

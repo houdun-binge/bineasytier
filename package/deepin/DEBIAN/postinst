@@ -2,7 +2,7 @@
 set -e
 
 systemctl daemon-reload
-systemctl enable qtet-daemon.service
-systemctl start qtet-daemon.service
+systemctl enable binet-daemon.service
+systemctl start binet-daemon.service
 
 exit 0

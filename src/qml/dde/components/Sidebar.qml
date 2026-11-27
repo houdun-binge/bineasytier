@@ -7,7 +7,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import org.deepin.dtk
 
 /* @brief 侧边栏根容器：导航按钮组、弹簧与语言切换按钮 */

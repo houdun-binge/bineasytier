@@ -1,7 +1,7 @@
 /* @brief 密码字段渲染器：SwbTextField 密码模式 + 眼睛按钮切换明文，明文可见性为渲染器内部 UI 状态 */
 import QtQuick
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import SwbControls
 
 /* @brief 密码字段渲染器根布局 */

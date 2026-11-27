@@ -1,4 +1,4 @@
-add_qtet_library(qtet_log
+add_binet_library(binet_log
     LogDispatcher.cpp
     LogDispatcher.h
     LogSink.h
@@ -6,4 +6,4 @@ add_qtet_library(qtet_log
     LogHelper.cpp
     LogHelper.h
 )
-target_link_libraries(qtet_log PUBLIC Qt6::Core)
+target_link_libraries(binet_log PUBLIC Qt6::Core)

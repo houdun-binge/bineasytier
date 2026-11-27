@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Dialogs
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import SwbControls
 
 /* @brief 文件路径字段渲染器根布局 */

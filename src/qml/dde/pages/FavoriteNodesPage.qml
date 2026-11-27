@@ -6,7 +6,7 @@
 import QtQuick
 import QtQuick.Dialogs
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import org.deepin.dtk
 
 Rectangle {

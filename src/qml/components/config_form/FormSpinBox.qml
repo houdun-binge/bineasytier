@@ -1,7 +1,7 @@
 /* @brief 数值字段渲染器：范围来自字段元数据 from/to，值经 setFieldValue 写回 */
 import QtQuick
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import SwbControls
 
 /* @brief 数值字段渲染器根布局 */

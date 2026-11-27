@@ -87,7 +87,7 @@ public:
     Q_INVOKABLE void stopConfig(const QString &instanceName);
     /// 从文件导入配置
     Q_INVOKABLE void importConfigFile(const QString &filePath);
-    /// 从 qtet:// URL 导入配置
+    /// 从 bin:// URL 导入配置
     Q_INVOKABLE void importConfigUrl(const QString &url);
 
 signals:

@@ -6,7 +6,7 @@ set -euo pipefail
 # 产物: qteasytier-dde_v<版本号>_deepin_<架构>.deb
 #
 # 与 package/linux/build_deb.sh 的区别：
-#   - 额外收集 DDE 托盘插件（Output/Plugins/libqtetDdeTrayPlugin.so，与 dcc-setting 图标，安装到 dde-dock 标准目录；
+#   - 额外收集 DDE 托盘插件（Output/Plugins/libbinetDdeTrayPlugin.so，与 dcc-setting 图标，安装到 dde-dock 标准目录；
 #   - DEBIAN/control 的 Depends 补充 DTK6 / dde-tray-loader 运行时依赖；
 #   - desktop 文件带 X-Deepin-Vendor 字段。
 
@@ -97,18 +97,18 @@ for f in "$OUTPUT_DIR"/*; do
 done
 
 echo "[INFO] 复制图标..."
-cp -a "$ASSETS_DIR/favicon/qtet.png" "$BUILD_DIR/opt/qteasytier/"
+cp -a "$ASSETS_DIR/favicon/binet.png" "$BUILD_DIR/opt/qteasytier/"
 
 echo "[INFO] 复制 DDE 托盘插件..."
-if [[ ! -f "$PLUGIN_DIR/libqtetDdeTrayPlugin.so" ]]; then
-    echo "错误: DDE 托盘插件不存在: $PLUGIN_DIR/libqtetDdeTrayPlugin.so" >&2
+if [[ ! -f "$PLUGIN_DIR/libbinetDdeTrayPlugin.so" ]]; then
+    echo "错误: DDE 托盘插件不存在: $PLUGIN_DIR/libbinetDdeTrayPlugin.so" >&2
     echo "请确认使用 -DBUILD_WITH_DDE_TRAY_PLUGIN=ON 配置并完成构建" >&2
     exit 1
 fi
 # 插件元数据（tray-plugin.json）已通过 Q_PLUGIN_METADATA 嵌入 .so，
 # 此处只复制动态库，避免多余 json 文件与同目录官方插件混淆
-cp -a "$PLUGIN_DIR/libqtetDdeTrayPlugin.so" "$BUILD_DIR/$DDE_PLUGIN_INSTALL_DIR/"
-cp -a "$ASSETS_DIR/favicon/qtet.svg" "$BUILD_DIR/$DDE_DCC_ICON_INSTALL_DIR/$DDE_DCC_ICON_NAME"
+cp -a "$PLUGIN_DIR/libbinetDdeTrayPlugin.so" "$BUILD_DIR/$DDE_PLUGIN_INSTALL_DIR/"
+cp -a "$ASSETS_DIR/favicon/binet.svg" "$BUILD_DIR/$DDE_DCC_ICON_INSTALL_DIR/$DDE_DCC_ICON_NAME"
 
 echo "[INFO] 复制控制文件..."
 sed \
@@ -119,7 +119,7 @@ cp -a "$SCRIPT_DIR/DEBIAN/postinst" "$BUILD_DIR/DEBIAN/postinst"
 cp -a "$SCRIPT_DIR/DEBIAN/prerm" "$BUILD_DIR/DEBIAN/prerm"
 
 cp -a "$SCRIPT_DIR/qteasytier.desktop" "$BUILD_DIR/usr/share/applications/"
-cp -a "$SCRIPT_DIR/qtet-daemon.service" "$BUILD_DIR/etc/systemd/system/"
+cp -a "$SCRIPT_DIR/binet-daemon.service" "$BUILD_DIR/etc/systemd/system/"
 
 chmod 755 "$BUILD_DIR/DEBIAN/postinst"
 chmod 755 "$BUILD_DIR/DEBIAN/prerm"
@@ -127,10 +127,10 @@ chmod 644 "$BUILD_DIR/DEBIAN/control"
 
 find "$BUILD_DIR/opt/qteasytier" -type f -exec chmod 755 {} +
 find "$BUILD_DIR/opt/qteasytier" -type d -exec chmod 755 {} +
-chmod 755 "$BUILD_DIR/$DDE_PLUGIN_INSTALL_DIR/libqtetDdeTrayPlugin.so"
+chmod 755 "$BUILD_DIR/$DDE_PLUGIN_INSTALL_DIR/libbinetDdeTrayPlugin.so"
 chmod 644 "$BUILD_DIR/$DDE_DCC_ICON_INSTALL_DIR/$DDE_DCC_ICON_NAME"
 chmod 644 "$BUILD_DIR/usr/share/applications/qteasytier.desktop"
-chmod 644 "$BUILD_DIR/etc/systemd/system/qtet-daemon.service"
+chmod 644 "$BUILD_DIR/etc/systemd/system/binet-daemon.service"
 
 echo "[INFO] 构建 Debian 包..."
 dpkg-deb --build "$BUILD_DIR" "$OUTPUT_DIR/$DEB_NAME"

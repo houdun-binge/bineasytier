@@ -81,7 +81,7 @@ QString SettingsStore::filePath() const
 
 QString SettingsStore::defaultFilePath()
 {
-    // Linux 下通常在 ~/.config/qteasytier/QtEasyTier/settings3.json
+    // Linux 下通常在 ~/.config/bineasytier/BinEasyTier/settings3.json
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
     return QDir(dir).filePath(QStringLiteral("settings3.json"));
 }

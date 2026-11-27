@@ -11,9 +11,9 @@ set(_components_shared_qml
     components/ErrorDialog.qml
     components/CredentialManageDialog.qml
 )
-list(APPEND QTET_QML_SHARED_FILES ${_components_shared_qml})
+list(APPEND BINET_QML_SHARED_FILES ${_components_shared_qml})
 
 # 配置表单渲染器(数据驱动配置表单)与列表编辑器组件
 add_subdirectory(config_form)
 
-set(QTET_QML_SHARED_FILES ${QTET_QML_SHARED_FILES} PARENT_SCOPE)
+set(BINET_QML_SHARED_FILES ${BINET_QML_SHARED_FILES} PARENT_SCOPE)

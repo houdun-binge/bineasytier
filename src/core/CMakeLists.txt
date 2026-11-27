@@ -1,4 +1,4 @@
-add_qtet_library(qtet_appcore
+add_binet_library(binet_appcore
     # ---- 应用核心业务服务（src/core） ----
     config/ConfigCommandService.cpp
     config/ConfigCommandService.h
@@ -13,6 +13,8 @@ add_qtet_library(qtet_appcore
     favorite/FavoriteNodeImportExportService.h
     favorite/FavoriteNodeJsonCodec.cpp
     favorite/FavoriteNodeJsonCodec.h
+    nettools/NodeLatencyTester.cpp
+    nettools/NodeLatencyTester.h
     logging/RepositoryLogSink.cpp
     logging/RepositoryLogSink.h
     runtime/NodeInfoModel.cpp
@@ -53,4 +55,4 @@ add_qtet_library(qtet_appcore
     viewmodels/runtime/NetworkPageViewModel.cpp
     viewmodels/runtime/NetworkPageViewModel.h
 )
-target_link_libraries(qtet_appcore PUBLIC Qt6::Core Qt6::Network Qt6::Sql Qt6::Concurrent qtet_config qtet_sqlite_repository qtet_daemon_service qtet_platform qtet_log)
+target_link_libraries(binet_appcore PUBLIC Qt6::Core Qt6::Network Qt6::Sql Qt6::Concurrent binet_config binet_sqlite_repository binet_daemon_service binet_platform binet_log)

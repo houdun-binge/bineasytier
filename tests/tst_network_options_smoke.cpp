@@ -53,7 +53,7 @@ private slots:
 
     /// 目标：薄壳页面在真实装配环境下加载成功，动态渲染全部字段且无 QML 错误
     void networkOptionsLoadsAndRendersWithoutQmlErrors() {
-        const QString buildDir = QStringLiteral(QTET_TEST_QML_DIR);
+        const QString buildDir = QStringLiteral(BINET_TEST_QML_DIR);
 
         QQmlApplicationEngine engine;
         // 构建树根下有 QtEasyTier/ 与 SwbControls/ 两个模块目录（由 copy_qml 目标生成）

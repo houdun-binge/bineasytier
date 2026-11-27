@@ -2,7 +2,7 @@
  * @file DaemonClient.h
  * @brief daemon IPC 客户端
  *
- * 与后台守护进程 qtet-daemon 通信的 IPC 客户端。
+ * 与后台守护进程 binet-daemon 通信的 IPC 客户端。
  * 通过 QLocalSocket 连接到 Unix Domain Socket，实现 JSON-RPC 风格的请求-响应匹配。
  *
  * 核心功能：
@@ -29,7 +29,7 @@
 
 /**
  * @class DaemonClient
- * @brief 与 qtet-daemon 守护进程通信的 IPC 客户端
+ * @brief 与 binet-daemon 守护进程通信的 IPC 客户端
  *
  * 内部维护一个自增的请求 ID（m_nextId），每次 call() 时自增并作为消息
  * 的唯一标识。发出的请求存入 m_pending 哈希表，收到响应后按 ID 匹配并
@@ -86,11 +86,11 @@ public:
      *
      * 调用后状态立即切换为 Connecting，实际连接成功或失败由
      * connectionStateChanged 信号异步通知。默认 socket 名称为
-     * "qtet-daemon.sock"，可通过参数指定不同的 socket 名称。
+     * "binet-daemon.sock"，可通过参数指定不同的 socket 名称。
      *
      * @param socketName 本地 Unix Domain Socket 名称
      */
-    void connectToDaemon(const QString &socketName = QStringLiteral("qtet-daemon.sock"));
+    void connectToDaemon(const QString &socketName = QStringLiteral("binet-daemon.sock"));
 
     /**
      * @brief 断开与 daemon 的连接

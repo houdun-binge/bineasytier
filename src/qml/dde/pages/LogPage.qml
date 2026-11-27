@@ -3,7 +3,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import org.deepin.dtk
 
 Rectangle {
@@ -60,7 +60,7 @@ Rectangle {
             font.pixelSize: 24
         }
 
-        // 日志筛选工具栏（Card 位于 dde/components/，经 QtEasyTier 导入解析）
+        // 日志筛选工具栏（Card 位于 dde/components/，经 BinEasyTier 导入解析）
         Card {
             Layout.fillWidth: true
 

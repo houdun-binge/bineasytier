@@ -30,9 +30,9 @@ int main(int argc, char *argv[])
     //QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
 
     QApplication app(argc, argv);
-    app.setOrganizationName(QStringLiteral("qteasytier"));
-    app.setApplicationName(QStringLiteral("QtEasyTier"));
-    app.setWindowIcon(QIcon(":/icons/qtet.png"));
+    app.setOrganizationName(QStringLiteral("bineasytier"));
+    app.setApplicationName(QStringLiteral("BinEasyTier"));
+    app.setWindowIcon(QIcon(":/icons/binet.png"));
 
     AppLaunchManager launchManager;
     if (launchManager.tryConnectToExistingInstance())
@@ -59,10 +59,10 @@ int main(int argc, char *argv[])
     registerQmlSingletons(engine, services);
 
     // 从内嵌 QRC 加载主 QML 界面，避免依赖程序目录中的本地 QML 文件。
-#ifdef QTET_WITH_DDE
-    engine.load(QUrl(QStringLiteral("qrc:/QtEasyTier/dde/DdeMain.qml")));
+#ifdef BINET_WITH_DDE
+    engine.load(QUrl(QStringLiteral("qrc:/BinEasyTier/dde/DdeMain.qml")));
 #else
-    engine.load(QUrl(QStringLiteral("qrc:/QtEasyTier/Main.qml")));
+    engine.load(QUrl(QStringLiteral("qrc:/BinEasyTier/Main.qml")));
 #endif
 
     if (engine.rootObjects().isEmpty()) {

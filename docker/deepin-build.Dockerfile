@@ -1,5 +1,5 @@
 # =====================================================================
-# QtEasyTier CNB Deepin 构建环境镜像
+# BinEasyTier CNB Deepin 构建环境镜像
 #
 # 本镜像在 deepin v25 (crimson) 基础上安装系统依赖、Qt 6.8 开发包、
 # DTK6 开发包与 DDE 托盘插件开发包，供 CNB docker.build 动态构建

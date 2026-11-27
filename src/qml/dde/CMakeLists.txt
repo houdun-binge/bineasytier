@@ -4,7 +4,7 @@
 # 页面与表单渲染器,与共享树同名类型绝不混编(由根 CMakeLists 整树二选一)。
 # 列表元素为相对 src/qml/ 的路径,由根 CMake 统一设置 QT_RESOURCE_ALIAS。
 
-set(QTET_QML_DDE_FILES
+set(BINET_QML_DDE_FILES
     dde/DdeMain.qml
     dde/AppAboutDialog.qml
     dde/components/Sidebar.qml
@@ -21,4 +21,4 @@ set(QTET_QML_DDE_FILES
 add_subdirectory(pages)
 add_subdirectory(config_form)
 
-set(QTET_QML_DDE_FILES ${QTET_QML_DDE_FILES} PARENT_SCOPE)
+set(BINET_QML_DDE_FILES ${BINET_QML_DDE_FILES} PARENT_SCOPE)

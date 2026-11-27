@@ -1,7 +1,7 @@
 /* @brief 文本输入字段渲染器：左侧标签 + 右侧 SwbTextField，title 为空时输入框占满全宽 */
 import QtQuick
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import SwbControls
 
 /* @brief 文本字段渲染器根布局 */

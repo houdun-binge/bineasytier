@@ -2,8 +2,8 @@
 
 post_install() {
   systemctl daemon-reload >/dev/null 2>&1 || true
-  systemctl enable qtet-daemon.service >/dev/null 2>&1 || true
-  systemctl start qtet-daemon.service >/dev/null 2>&1 || true
+  systemctl enable binet-daemon.service >/dev/null 2>&1 || true
+  systemctl start binet-daemon.service >/dev/null 2>&1 || true
 }
 
 post_upgrade() {
@@ -11,8 +11,8 @@ post_upgrade() {
 }
 
 pre_remove() {
-  systemctl stop qtet-daemon.service >/dev/null 2>&1 || true
-  systemctl disable qtet-daemon.service >/dev/null 2>&1 || true
+  systemctl stop binet-daemon.service >/dev/null 2>&1 || true
+  systemctl disable binet-daemon.service >/dev/null 2>&1 || true
 }
 
 post_remove() {

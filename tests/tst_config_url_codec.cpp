@@ -60,19 +60,19 @@ private slots:
         QString toml = "hostname = \"test-node\"\ndhcp = true\nmtu = 1400\n\n[flags]\nenable_encryption = true\n";
         ConfigTextResult result = ConfigUrlCodec::encodeToml(toml);
         QVERIFY2(result.success, qPrintable(result.error));
-        QVERIFY(result.value.startsWith("qtet://"));
+        QVERIFY(result.value.startsWith("bin://"));
     }
 
     void decodeInvalidPrefix()
     {
         ConfigTextResult result = ConfigUrlCodec::decodeUrl("http://example.com");
         QVERIFY(!result.success);
-        QVERIFY(result.error.contains("qtet://"));
+        QVERIFY(result.error.contains("bin://"));
     }
 
     void decodeInvalidBase64()
     {
-        ConfigTextResult result = ConfigUrlCodec::decodeUrl("qtet://!!!invalid!!!");
+        ConfigTextResult result = ConfigUrlCodec::decodeUrl("bin://!!!invalid!!!");
         QVERIFY(!result.success);
     }
 

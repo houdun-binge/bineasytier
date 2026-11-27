@@ -3,7 +3,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtEasyTier
+import BinEasyTier
 import SwbControls
 
 // 主窗口：整个应用的 QML 入口
@@ -14,11 +14,19 @@ Window {
 
     // 初始不显示，由 main.cpp 根据普通启动或 --autostart 决定是否展示窗口。
     visible: false
-    width: 700
-    height: 480
-    minimumWidth: 500
-    minimumHeight: 300
-    title: qsTr("QtEasyTier")
+    width: 960
+    height: 640
+    minimumWidth: 640
+    minimumHeight: 420
+    title: qsTr("BinEasyTier")
+
+    // 首次显示时将窗口居中到屏幕
+    onVisibleChanged: {
+        if (visible) {
+            x = (Screen.width - width) / 2
+            y = (Screen.height - height) / 2
+        }
+    }
 
     // 与 Swb 控件试点页的页面底色保持一致，避免暗色模式下前后景割裂
     color: SwbTheme.background
@@ -38,7 +46,7 @@ Window {
             Sidebar {
                 id: sidebar
 
-                Layout.preferredWidth: 56
+                Layout.preferredWidth: 64
                 Layout.fillHeight: true
                 currentIndex: 0
 
@@ -95,8 +103,15 @@ Window {
                     color: SwbTheme.foreground
                 }
 
-                // 弹簧占位，把后续元素推到右侧
+                // 弹簧占位，把版本号推到右侧
                 Item { Layout.fillWidth: true }
+
+                // 版本标识：BinEasyTier + 前端版本号
+                Label {
+                    text: qsTr("BinEasyTier v%1").arg(SettingsViewModel.frontendVersion)
+                    font.pixelSize: 11
+                    color: SwbTheme.mutedForeground
+                }
             }
         }
     }

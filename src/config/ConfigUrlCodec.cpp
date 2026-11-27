@@ -204,7 +204,7 @@ ConfigTextResult ConfigUrlCodec::encodeToml(const QString &toml)
     QJsonDocument doc = QJsonDocument::fromVariant(wrapper);
     QString json = QString::fromUtf8(doc.toJson(QJsonDocument::Compact));
     QString encoded = QString::fromUtf8(json.toUtf8().toBase64(QByteArray::Base64UrlEncoding));
-    return ConfigTextResult::ok(QStringLiteral("qtet://") + encoded);
+    return ConfigTextResult::ok(QStringLiteral("bin://") + encoded);
 }
 
 ConfigTextResult ConfigUrlCodec::decodeUrl(const QString &url)
@@ -213,10 +213,23 @@ ConfigTextResult ConfigUrlCodec::decodeUrl(const QString &url)
     if (s_idToName.isEmpty())
         return ConfigTextResult::fail(QStringLiteral("字段映射表未加载"));
 
-    if (!url.startsWith(QStringLiteral("qtet://")))
-        return ConfigTextResult::fail(QStringLiteral("无效的配置 URL，需要以 qtet:// 开头"));
+    // 容错处理：去除首尾空白与引号（粘贴时常见），统一大小写前缀
+    QString clean = url.trimmed();
+    while (clean.startsWith(QLatin1Char('"')) || clean.startsWith(QLatin1Char('\'')))
+        clean = clean.mid(1).trimmed();
+    while (clean.endsWith(QLatin1Char('"')) || clean.endsWith(QLatin1Char('\'')))
+        clean = clean.left(clean.size() - 1).trimmed();
+    // 内部换行/空格一并去除（多行粘贴场景）
+    clean.remove(QLatin1Char('\n')).remove(QLatin1Char('\r')).remove(QLatin1Char(' '));
 
-    QString payload = url.mid(7);
+    const QString lower = clean.toLower();
+    if (lower.startsWith(QStringLiteral("easytier://")))
+        return ConfigTextResult::fail(QStringLiteral("检测到官方 EasyTier 链接（easytier://），其编码格式不同，暂不支持；请在原工具中导出 TOML 文件后使用文件导入"));
+
+    if (!lower.startsWith(QStringLiteral("bin://")) && !lower.startsWith(QStringLiteral("binet://")))
+        return ConfigTextResult::fail(QStringLiteral("无效的配置 URL，需要以 bin:// 开头"));
+
+    QString payload = clean.mid(clean.indexOf(QStringLiteral("://")) + 3);
     if (payload.isEmpty())
         return ConfigTextResult::fail(QStringLiteral("URL 载荷为空"));
 

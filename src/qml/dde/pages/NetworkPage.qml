@@ -6,7 +6,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Dialogs
-import QtEasyTier
+import BinEasyTier
 import org.deepin.dtk
 
 Rectangle {
@@ -167,7 +167,7 @@ Rectangle {
             }
         }
 
-        // 导入 URL 对话框（多行粘贴 qtet:// 配置 URL）
+        // 导入 URL 对话框（多行粘贴 bin:// 配置 URL）
         DialogWindow {
             id: importUrlDialog
 
@@ -216,7 +216,7 @@ Rectangle {
                 Label {
                     Layout.fillWidth: true
                     Layout.topMargin: 12
-                    text: qsTr("粘贴 qtet:// 开头的配置 URL：")
+                    text: qsTr("粘贴 bin:// 开头的配置 URL：")
                 }
 
                 // 多行 URL 输入：DTK TextArea，自绘背景覆盖为表单风格边框
@@ -225,7 +225,7 @@ Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 80
                     wrapMode: TextEdit.WrapAnywhere
-                    placeholderText: "qtet://..."
+                    placeholderText: "bin://..."
 
                     background: Rectangle {
                         radius: 8
