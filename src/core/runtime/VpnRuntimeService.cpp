@@ -19,6 +19,7 @@
 #include <QFutureWatcher>
 #include <QJsonObject>
 #include <QJsonArray>
+#include <QDateTime>
 #include <QFile>
 #include <QUrl>
 
@@ -269,6 +270,8 @@ void VpnRuntimeService::setHideServerNodes(bool value)
 
 void VpnRuntimeService::cleanupController(const QString &instanceName)
 {
+    // 实例已删除，同步清理其流量速率采样基线，避免差分跨生命周期误算
+    m_lastTraffic.remove(instanceName);
     removeLocalController(instanceName);
 }
 
@@ -356,6 +359,43 @@ void VpnRuntimeService::onInstanceInfoParsed(const QString &instName,
         }
     }
     emit instanceStatsChanged(instName, localVirtualIp, nodeInfos.size(), latencyMs);
+
+    // ============ 实时流量统计：累计收发字节 + 心跳差分速率 ============
+    // 本机节点的 rx/tx 已是所有 peers 连接的汇总，直接采用；
+    // 无本机节点信息时退化为远端节点之和（中继节点记 0，不影响直连场景）
+    qint64 rxTotal = 0;
+    qint64 txTotal = 0;
+    bool hasLocalTraffic = false;
+    for (const QVariant &entry : nodeInfos) {
+        const QVariantMap info = entry.toMap();
+        if (info.value(QStringLiteral("isLocalNode")).toBool()) {
+            rxTotal = info.value(QStringLiteral("rxBytes")).toLongLong();
+            txTotal = info.value(QStringLiteral("txBytes")).toLongLong();
+            hasLocalTraffic = true;
+        } else if (!hasLocalTraffic) {
+            rxTotal += info.value(QStringLiteral("rxBytes")).toLongLong();
+            txTotal += info.value(QStringLiteral("txBytes")).toLongLong();
+        }
+    }
+
+    // 差分计算本轮心跳间隔的平均速率；计数器回退（重连归零）时按 0 速率重新基线
+    const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+    double rxRate = 0;
+    double txRate = 0;
+    auto trafficIt = m_lastTraffic.find(instName);
+    if (trafficIt != m_lastTraffic.end()) {
+        const double dtSec = (nowMs - trafficIt->timestampMs) / 1000.0;
+        if (dtSec > 0.2) {
+            const qint64 deltaRx = rxTotal - trafficIt->rxBytes;
+            const qint64 deltaTx = txTotal - trafficIt->txBytes;
+            if (deltaRx > 0)
+                rxRate = deltaRx / dtSec;
+            if (deltaTx > 0)
+                txRate = deltaTx / dtSec;
+        }
+    }
+    m_lastTraffic.insert(instName, {rxTotal, txTotal, nowMs});
+    emit instanceTrafficChanged(instName, rxRate, txRate, rxTotal, txTotal);
 
     auto *ctrl = findController(instName);
     if (!ctrl)
@@ -559,6 +599,7 @@ void VpnRuntimeService::removeExternal(const QString &instanceName)
     // 删除 controller 对象（同时删除其子 QObject，包括正在执行的 QFutureWatcher）
     delete it.value();
     m_externalControllers.erase(it);
+    m_lastTraffic.remove(instanceName);
 
     emit externalInstancesChanged(m_externalControllers.keys());
 }

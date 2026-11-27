@@ -39,6 +39,8 @@ public:
     bool connecting() const;
     /// 获取连接状态的本地化文本
     QString statusText() const;
+    /// 手动触发一次守护进程重连（供断连时状态栏"重新连接"按钮调用）
+    Q_INVOKABLE void reconnect();
     /// 语言切换后重发 statusTextChanged 让 QML 重读翻译后的状态文本
     void refreshTranslations();
 

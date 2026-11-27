@@ -26,6 +26,148 @@ ColumnLayout {
         return SwbTheme.withAlpha(SwbTheme.foreground, 0.15)
     }
 
+    // ==================== 实时流量曲线 ====================
+
+    /// 曲线采样容量：约等于 3 分钟心跳历史（3 秒/采样）
+    readonly property int kTrafficCapacity: 60
+
+    /// RX/TX 速率历史采样（字节/秒），新数据 push 到尾部、超容量 shift 头部
+    property var rxHistory: []
+    property var txHistory: []
+
+    /// 纵轴自适应峰值（字节/秒），取历史窗口最大值的 1.15 倍并保证 1KB/s 起量
+    property double trafficPeak: 1024
+
+    /// 当前速率显示文本（由心跳信号驱动更新）
+    property string rxRateText: qsTr("0 B/s")
+    property string txRateText: qsTr("0 B/s")
+    /// 累计收发量显示文本
+    property string rxTotalText: ""
+    property string txTotalText: ""
+
+    /* 字节数格式化为人类可读文本（B/KB/MB/GB） */
+    function formatBytes(bytes) {
+        const value = Math.max(0, bytes)
+        const units = ["B", "KB", "MB", "GB", "TB"]
+        let v = value
+        let i = 0
+        while (v >= 1024 && i < units.length - 1) {
+            v /= 1024
+            i++
+        }
+        if (i === 0)
+            return Math.round(v) + " " + units[i]
+        return (v >= 100 ? v.toFixed(0) : v.toFixed(1)) + " " + units[i]
+    }
+
+    /* 字节速率格式化（末尾带 /s） */
+    function formatRate(bytesPerSec) {
+        return formatBytes(bytesPerSec) + "/s"
+    }
+
+    /* 清空曲线历史（切换查看实例或实例停止时调用） */
+    function clearTrafficHistory() {
+        rxHistory = []
+        txHistory = []
+        trafficPeak = 1024
+        rxRateText = qsTr("0 B/s")
+        txRateText = qsTr("0 B/s")
+        rxTotalText = ""
+        txTotalText = ""
+        trafficCanvas.requestPaint()
+    }
+
+    /* 在 Canvas 上绘制 RX/TX 双曲线：横向网格线 + 折线 + 底部渐变填充 */
+    function paintTrafficChart() {
+        const ctx = trafficCanvas.getContext("2d")
+        const w = trafficCanvas.width
+        const h = trafficCanvas.height
+        ctx.clearRect(0, 0, w, h)
+
+        // 横向网格线（4 等分）
+        ctx.lineWidth = 1
+        ctx.strokeStyle = SwbTheme.withAlpha(SwbTheme.border, 0.6)
+        for (let g = 1; g <= 3; g++) {
+            const gy = (h / 4) * g
+            ctx.beginPath()
+            ctx.moveTo(0, gy)
+            ctx.lineTo(w, gy)
+            ctx.stroke()
+        }
+
+        drawTrafficSeries(ctx, rxHistory, appTheme.statusBlue, w, h)
+        drawTrafficSeries(ctx, txHistory, appTheme.statusOrange, w, h)
+    }
+
+    /* 绘制单条速率曲线：折线描边 + 底部渐变填充，数据靠右对齐 */
+    function drawTrafficSeries(ctx, history, color, w, h) {
+        if (!history || history.length === 0)
+            return
+
+        const n = history.length
+        const xStep = w / (kTrafficCapacity - 1)
+        const startX = w - (n - 1) * xStep
+
+        ctx.beginPath()
+        for (let i = 0; i < n; i++) {
+            const x = startX + i * xStep
+            const ratio = Math.min(1, history[i] / trafficPeak)
+            const y = h - 4 - ratio * (h - 12)
+            if (i === 0)
+                ctx.moveTo(x, y)
+            else
+                ctx.lineTo(x, y)
+        }
+        ctx.strokeStyle = color
+        ctx.lineWidth = 1.6
+        ctx.stroke()
+
+        // 封闭到底边做渐变填充
+        ctx.lineTo(startX + (n - 1) * xStep, h)
+        ctx.lineTo(startX, h)
+        ctx.closePath()
+        const grad = ctx.createLinearGradient(0, 0, 0, h)
+        grad.addColorStop(0, SwbTheme.withAlpha(color, 0.22))
+        grad.addColorStop(1, SwbTheme.withAlpha(color, 0.02))
+        ctx.fillStyle = grad
+        ctx.fill()
+    }
+
+    // 心跳流量信号：仅当前查看实例的数据进曲线，其余实例忽略
+    Connections {
+        target: VpnRuntimeService
+        function onInstanceTrafficChanged(instanceName, rxRate, txRate, rxTotal, txTotal) {
+            if (instanceName !== VpnRuntimeService.activeInstanceName)
+                return
+
+            root.rxHistory.push(rxRate)
+            root.txHistory.push(txRate)
+            if (root.rxHistory.length > root.kTrafficCapacity)
+                root.rxHistory.shift()
+            if (root.txHistory.length > root.kTrafficCapacity)
+                root.txHistory.shift()
+
+            // 纵轴峰值自适应：历史窗口最大值的 1.15 倍，最低 1KB/s 起量
+            let peak = 1024
+            for (let i = 0; i < root.rxHistory.length; i++)
+                peak = Math.max(peak, root.rxHistory[i])
+            for (let i = 0; i < root.txHistory.length; i++)
+                peak = Math.max(peak, root.txHistory[i])
+            root.trafficPeak = peak * 1.15
+
+            root.rxRateText = root.formatRate(rxRate)
+            root.txRateText = root.formatRate(txRate)
+            root.rxTotalText = root.formatBytes(rxTotal)
+            root.txTotalText = root.formatBytes(txTotal)
+            trafficCanvas.requestPaint()
+        }
+
+        // 切换查看实例或节点清空时重置曲线，避免跨实例数据混叠
+        function onActiveInstanceNameChanged() {
+            root.clearTrafficHistory()
+        }
+    }
+
     // 标签栏：直接使用 SwbControls 的 SwbTabBar（line 变体，按钮均分宽度）
     SwbTabBar {
         id: tabBar
@@ -62,7 +204,7 @@ ColumnLayout {
             ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: 8
-                spacing: 0
+                spacing: 8
 
                 // 空状态：暂无节点信息
                 SwbLabel {
@@ -74,6 +216,98 @@ ColumnLayout {
                     Layout.fillHeight: true
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
+                }
+
+                // 实时流量面板：RX/TX 双曲线 + 当前速率与累计量
+                Card {
+                    visible: VpnRuntimeService.nodeInfoModel.count > 0
+                    Layout.fillWidth: true
+                    contentSpacing: 4
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 4
+
+                        // 标题行：图例（下行/上行）+ 当前速率
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 6
+
+                            SwbLabel {
+                                text: qsTr("实时流量")
+                            }
+
+                            Rectangle {
+                                width: 8
+                                height: 8
+                                radius: 4
+                                color: appTheme.statusBlue
+                            }
+
+                            SwbLabel {
+                                text: qsTr("下行 %1").arg(root.rxRateText)
+                                font: FontHelper.smallFont
+                                color: SwbTheme.mutedForeground
+                            }
+
+                            Rectangle {
+                                width: 8
+                                height: 8
+                                radius: 4
+                                color: appTheme.statusOrange
+                            }
+
+                            SwbLabel {
+                                text: qsTr("上行 %1").arg(root.txRateText)
+                                font: FontHelper.smallFont
+                                color: SwbTheme.mutedForeground
+                            }
+
+                            Item { Layout.fillWidth: true }
+
+                            // 累计收发量（有心跳数据后非空）
+                            SwbLabel {
+                                visible: root.rxTotalText !== ""
+                                text: qsTr("累计 ↓%1 ↑%2").arg(root.rxTotalText).arg(root.txTotalText)
+                                font: FontHelper.smallFont
+                                color: SwbTheme.mutedForeground
+                            }
+                        }
+
+                        // 双曲线画布：数据靠右对齐，新采样从右侧进入
+                        Canvas {
+                            id: trafficCanvas
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 104
+
+                            onPaint: root.paintTrafficChart()
+                            onWidthChanged: requestPaint()
+                        }
+                    }
+                }
+
+                // 节点列表标题行：数量 + 延迟排序开关
+                RowLayout {
+                    visible: VpnRuntimeService.nodeInfoModel.count > 0
+                    Layout.fillWidth: true
+                    spacing: 8
+
+                    SwbLabel {
+                        text: qsTr("在线节点（%1）").arg(VpnRuntimeService.nodeInfoModel.count)
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    SwbLabel {
+                        text: qsTr("按延迟排序")
+                        font: FontHelper.smallFont
+                        color: SwbTheme.mutedForeground
+                    }
+
+                    SwbSwitch {
+                        checked: VpnRuntimeService.nodeInfoModel.sortByLatency
+                        onToggled: VpnRuntimeService.nodeInfoModel.sortByLatency = checked
+                    }
                 }
 
                 // 节点信息列表
@@ -149,7 +383,7 @@ ColumnLayout {
                                 }
                             }
 
-                            // 第二行：延迟 + 协议信息
+                            // 第二行：延迟 + 协议信息 + 收发流量
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 12
@@ -169,6 +403,18 @@ ColumnLayout {
                                     font: FontHelper.smallFont
                                     color: SwbTheme.mutedForeground
                                     visible: (protocol || "") !== ""
+                                }
+
+                                Item { Layout.fillWidth: true }
+
+                                // 该节点的累计收发流量（有数据时右对齐显示）
+                                SwbLabel {
+                                    visible: rxBytes > 0 || txBytes > 0
+                                    text: qsTr("↓%1 ↑%2")
+                                        .arg(root.formatBytes(rxBytes))
+                                        .arg(root.formatBytes(txBytes))
+                                    font: FontHelper.smallFont
+                                    color: SwbTheme.mutedForeground
                                 }
                             }
                         }

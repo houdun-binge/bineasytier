@@ -114,6 +114,12 @@ QVariantList StatusMonitor::parseNodeInfos(const QJsonObject &json)
     QHash<qint64, QStringList> peerConnMap;
     // 每个节点的最小延迟（毫秒）
     QHash<qint64, int> peerLatencyMap;
+    // 每个节点连接上的累计收发字节（本机在该连接上的 RX/TX）
+    QHash<qint64, qint64> peerRxMap;
+    QHash<qint64, qint64> peerTxMap;
+    // 全部 peers 连接的收发总和（即本机节点的总收发流量）
+    qint64 totalRx = 0;
+    qint64 totalTx = 0;
 
     for (const QJsonValue &peerVal : peers) {
         QJsonObject peerObj = peerVal.toObject();
@@ -125,6 +131,8 @@ QVariantList StatusMonitor::parseNodeInfos(const QJsonObject &json)
         QStringList protocols;
         QSet<QString> addedProtocols;
         int minLatencyUs = INT_MAX;
+        qint64 peerRx = 0;
+        qint64 peerTx = 0;
 
         for (const QJsonValue &connVal : conns) {
             QJsonObject connObj = connVal.toObject();
@@ -140,13 +148,19 @@ QVariantList StatusMonitor::parseNodeInfos(const QJsonObject &json)
                 }
             }
 
-            // 提取延迟（取最小值）
+            // 提取延迟（取最小值）与累计收发字节（多条连接累加）
             QJsonObject stats = connObj[QStringLiteral("stats")].toObject();
             int latencyUs = stats[QStringLiteral("latency_us")].toInt();
             if (latencyUs > 0 && latencyUs < minLatencyUs)
                 minLatencyUs = latencyUs;
+            peerRx += stats[QStringLiteral("rx_bytes")].toVariant().toLongLong();
+            peerTx += stats[QStringLiteral("tx_bytes")].toVariant().toLongLong();
         }
         peerConnMap[peerId] = protocols;
+        peerRxMap[peerId] = peerRx;
+        peerTxMap[peerId] = peerTx;
+        totalRx += peerRx;
+        totalTx += peerTx;
 
         // 将微秒转换为毫秒（无效值记为 -1）
         int latencyMs = (minLatencyUs != INT_MAX && minLatencyUs > 0)
@@ -183,6 +197,9 @@ QVariantList StatusMonitor::parseNodeInfos(const QJsonObject &json)
             }
         }
         local[QStringLiteral("protocol")] = localProtocols.join(QStringLiteral(","));
+        // 本机收发流量 = 所有 peers 连接的收发总和
+        local[QStringLiteral("rxBytes")] = totalRx;
+        local[QStringLiteral("txBytes")] = totalTx;
 
         result.append(local);
     }
@@ -206,6 +223,9 @@ QVariantList StatusMonitor::parseNodeInfos(const QJsonObject &json)
             [QStringLiteral("addr")].toVariant().toUInt();
         info[QStringLiteral("virtualIp")] = addrToIpv4(addr);
         info[QStringLiteral("hostname")] = routeObj[QStringLiteral("hostname")].toString();
+        // 该节点的累计收发字节（直连取连接统计，中继节点无连接数据记 0）
+        info[QStringLiteral("rxBytes")] = peerRxMap.value(peerId, 0);
+        info[QStringLiteral("txBytes")] = peerTxMap.value(peerId, 0);
 
         bool isDirectlyConnected = directlyConnectedPeers.contains(peerId);
 

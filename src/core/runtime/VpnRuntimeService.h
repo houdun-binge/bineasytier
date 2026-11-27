@@ -131,6 +131,12 @@ signals:
     void instanceStatsChanged(const QString &instanceName, const QString &ip,
                               int nodeCount, int latencyMs);
 
+    /// 通知 UI 层：某运行实例的实时流量已更新（每次心跳约 3 秒一次）。
+    /// rxRate/txRate 为本轮心跳间隔内的平均速率（字节/秒），首次采样为 0；
+    /// rxTotal/txTotal 为累计收发字节。仅当前查看实例的曲线在 QML 消费
+    void instanceTrafficChanged(const QString &instanceName, double rxRate, double txRate,
+                                qint64 rxTotal, qint64 txTotal);
+
 private slots:
     /// 心跳定时器到期回调：向 daemon 发送 list_instances 请求
     void onHeartbeat();
@@ -211,6 +217,16 @@ private:
 
     /// 已发停止请求的实例集合（stopAll 使用，避免对 Starting→Running 的实例重复发停止）
     QSet<QString> m_stopAllStopIssued;
+
+    /// 流量速率采样快照：上一次心跳的累计收发字节与采样时刻（毫秒）
+    struct TrafficSnapshot {
+        qint64 rxBytes = 0;
+        qint64 txBytes = 0;
+        qint64 timestampMs = 0;
+    };
+
+    /// 每实例最后一次流量采样（key=实例名），用于差分计算速率
+    QHash<QString, TrafficSnapshot> m_lastTraffic;
 
     /// 仍在等待停止收敛的实例集合（stopAll 使用）
     QSet<QString> m_stopAllPending;

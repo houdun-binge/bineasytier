@@ -10,6 +10,8 @@
 
 #include <QVariantMap>
 
+#include <algorithm>
+
 namespace {
 /**
  * @brief 将连接类型枚举映射为中文显示文本
@@ -88,6 +90,8 @@ QVariant NodeInfoModel::data(const QModelIndex &index, int role) const
     case LatencyLevelRole: return item.latencyLevel;
     case ShowLatencyRole: return item.showLatency;
     case ProtocolRole: return item.protocol;
+    case RxBytesRole: return item.rxBytes;
+    case TxBytesRole: return item.txBytes;
     default: return {};
     }
 }
@@ -105,6 +109,8 @@ QHash<int, QByteArray> NodeInfoModel::roleNames() const
         {LatencyLevelRole, "latencyLevel"},
         {ShowLatencyRole, "showLatency"},
         {ProtocolRole, "protocol"},
+        {RxBytesRole, "rxBytes"},
+        {TxBytesRole, "txBytes"},
     };
 }
 
@@ -125,6 +131,21 @@ void NodeInfoModel::setHideServerNodes(bool value)
 
     m_hideServerNodes = value;
     emit hideServerNodesChanged();
+    rebuildVisibleItems();
+}
+
+bool NodeInfoModel::sortByLatency() const
+{
+    return m_sortByLatency;
+}
+
+void NodeInfoModel::setSortByLatency(bool value)
+{
+    if (m_sortByLatency == value)
+        return;
+
+    m_sortByLatency = value;
+    emit sortByLatencyChanged();
     rebuildVisibleItems();
 }
 
@@ -157,6 +178,16 @@ void NodeInfoModel::rebuildVisibleItems()
         if (m_hideServerNodes && item.connectionType == QStringLiteral("Server"))
             continue;
         visibleItems.append(item);
+    }
+
+    // 按延迟升序排序：本机（0ms）恒排首位，未知延迟（-1）排末尾；稳定排序保持原有相对次序
+    if (m_sortByLatency) {
+        std::stable_sort(visibleItems.begin(), visibleItems.end(),
+                         [](const NodeInfoItem &a, const NodeInfoItem &b) {
+            const int la = a.latencyMsValue < 0 ? INT_MAX : a.latencyMsValue;
+            const int lb = b.latencyMsValue < 0 ? INT_MAX : b.latencyMsValue;
+            return la < lb;
+        });
     }
 
     // 可见集合未变化时不做任何通知（例如隐藏服务节点开关切换后可见行不变）
@@ -199,9 +230,12 @@ void NodeInfoModel::setFromVariantList(const QVariantList &items)
             ? QStringLiteral("%1 ms").arg(latencyMs)
             : QStringLiteral("未知延迟");
         item.latencyLevel = latencyLevel(latencyMs);
+        item.latencyMsValue = latencyMs;
         // 本地节点且无有效延迟时不显示延迟信息
         item.showLatency = !isLocalNode || latencyMs > 0;
         item.protocol = map.value(QStringLiteral("protocol")).toString();
+        item.rxBytes = map.value(QStringLiteral("rxBytes")).toLongLong();
+        item.txBytes = map.value(QStringLiteral("txBytes")).toLongLong();
         converted.append(item);
     }
     setItems(converted);

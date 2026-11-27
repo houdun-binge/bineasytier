@@ -47,6 +47,15 @@ QString BackendStatusViewModel::statusText() const
     return tr("后端未连接");
 }
 
+void BackendStatusViewModel::reconnect()
+{
+    // 仅在断开状态下响应：已连接时无需重连，连接中时等待自动重连结果即可
+    if (!m_client || connected() || connecting())
+        return;
+
+    m_client->connectToDaemon();
+}
+
 void BackendStatusViewModel::refreshTranslations()
 {
     emit statusTextChanged();

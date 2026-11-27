@@ -24,8 +24,11 @@ struct NodeInfoItem {
     QString connectionTypeTextColor; ///< 连接类型文本颜色（"normal" / "onColor"）
     QString latencyText;         ///< 延迟文本（如 "35 ms"）
     QString latencyLevel;        ///< 延迟等级（"green" / "orange" / "red" / "unknown"）
+    int latencyMsValue = -1;     ///< 延迟毫秒数（-1 未知，0 本机；用于延迟排序）
     bool showLatency = true;     ///< 是否显示延迟信息（本地节点无延迟时不显示）
     QString protocol;            ///< 传输协议
+    qint64 rxBytes = 0;          ///< 该节点累计接收字节（中继节点为 0）
+    qint64 txBytes = 0;          ///< 该节点累计发送字节（中继节点为 0）
 
     /// 值比较：数据未变化时用于跳过整表重置
     bool operator==(const NodeInfoItem &other) const = default;
@@ -41,6 +44,8 @@ class NodeInfoModel : public QAbstractListModel
     Q_PROPERTY(int count READ count NOTIFY countChanged FINAL)
     /// 是否隐藏公共服务器节点，仅影响 UI 可见行，不清空原始节点缓存
     Q_PROPERTY(bool hideServerNodes READ hideServerNodes WRITE setHideServerNodes NOTIFY hideServerNodesChanged FINAL)
+    /// 是否按延迟升序排序展示（本机延迟 0 恒排首位，未知延迟排末尾）
+    Q_PROPERTY(bool sortByLatency READ sortByLatency WRITE setSortByLatency NOTIFY sortByLatencyChanged FINAL)
 
 public:
     /// QML 可访问的数据角色枚举
@@ -55,6 +60,8 @@ public:
         LatencyLevelRole,                       ///< 延迟等级
         ShowLatencyRole,                        ///< 是否显示延迟
         ProtocolRole,                           ///< 传输协议
+        RxBytesRole,                            ///< 累计接收字节
+        TxBytesRole,                            ///< 累计发送字节
     };
     Q_ENUM(Roles)
 
@@ -67,6 +74,8 @@ public:
     int count() const;
     bool hideServerNodes() const;
     void setHideServerNodes(bool value);
+    bool sortByLatency() const;
+    void setSortByLatency(bool value);
 
     /// 获取本机节点的虚拟 IP（无本机节点或网络未运行时返回空串，QML 供一键复制使用）
     Q_INVOKABLE QString localVirtualIp() const;
@@ -81,11 +90,14 @@ signals:
     void countChanged();
     /// 服务节点过滤开关变化时发射
     void hideServerNodesChanged();
+    /// 延迟排序开关变化时发射
+    void sortByLatencyChanged();
 
 private:
     void rebuildVisibleItems();
 
     QList<NodeInfoItem> m_sourceItems; ///< daemon 返回的完整节点信息缓存
-    QList<NodeInfoItem> m_items;       ///< 根据设置过滤后的 UI 可见节点
+    QList<NodeInfoItem> m_items;       ///< 根据设置过滤+排序后的 UI 可见节点
     bool m_hideServerNodes = false;
+    bool m_sortByLatency = true;
 };

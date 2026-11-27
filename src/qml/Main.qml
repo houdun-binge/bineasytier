@@ -74,43 +74,118 @@ Window {
             color: SwbTheme.border
         }
 
-        // 底部状态栏：显示后端连接状态
+        // 底部状态栏：显示后端连接状态，断连时整条转红并提供重连入口
         Rectangle {
+            id: statusRoot
+
+            readonly property bool connected: BackendStatusViewModel.connected
+            readonly property bool connecting: BackendStatusViewModel.connecting
+            readonly property bool disconnected: !connected && !connecting
+
             Layout.fillWidth: true
             height: 24
-            color: SwbTheme.secondary
+            // 正常走次级底色，断连时整条状态栏转红色告警底
+            color: disconnected ? SwbTheme.withAlpha(appTheme.statusRed, 0.12)
+                                : SwbTheme.secondary
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 8
+                anchors.leftMargin: 10
                 anchors.rightMargin: 8
                 spacing: 6
 
-                // 状态指示灯
-                Rectangle {
-                    width: 8
-                    height: 8
-                    radius: 4
-                    // 根据连接状态显示不同颜色
-                    color: BackendStatusViewModel.connected ? appTheme.statusGreen
-                         : BackendStatusViewModel.connecting ? appTheme.statusOrange
-                         : appTheme.statusRed
+                // 状态指示灯：已连接呼吸绿点 + 光晕扩散，连接中橙点闪烁，断连红点
+                Item {
+                    width: 14
+                    height: 12
+
+                    Rectangle {
+                        id: statusGlow
+                        anchors.centerIn: parent
+                        width: 8
+                        height: 8
+                        radius: 4
+                        color: statusDot.color
+                        opacity: 0.30
+                        visible: statusRoot.connected
+
+                        // 光晕向外扩散一圈后立即回到原点，与呼吸节奏同步
+                        SequentialAnimation on scale {
+                            running: statusRoot.connected
+                            loops: Animation.Infinite
+                            alwaysRunToEnd: true
+                            NumberAnimation { to: 2.4; duration: 1100; easing.type: Easing.OutQuad }
+                            NumberAnimation { to: 1; duration: 0 }
+                        }
+                    }
+
+                    Rectangle {
+                        id: statusDot
+                        anchors.centerIn: parent
+                        width: 8
+                        height: 8
+                        radius: 4
+                        color: statusRoot.connected ? appTheme.statusGreen
+                             : statusRoot.connecting ? appTheme.statusOrange
+                             : appTheme.statusRed
+
+                        // 呼吸/闪烁：连接中与已连接时点亮节奏不同，断连时常亮
+                        SequentialAnimation on opacity {
+                            running: statusRoot.connected || statusRoot.connecting
+                            loops: Animation.Infinite
+                            alwaysRunToEnd: true
+                            NumberAnimation { from: 1; to: 0.35; duration: 1100; easing.type: Easing.InOutSine }
+                            NumberAnimation { from: 0.35; to: 1; duration: 1100; easing.type: Easing.InOutSine }
+                        }
+                    }
                 }
 
+                // 连接状态文本：断连时整条转红
                 Label {
                     text: BackendStatusViewModel.statusText
                     font.pixelSize: 11
-                    color: SwbTheme.foreground
+                    color: statusRoot.disconnected ? appTheme.statusRed : SwbTheme.foreground
                 }
 
                 // 弹簧占位，把版本号推到右侧
                 Item { Layout.fillWidth: true }
+
+                // 重连入口：仅断连时出现，点击立即发起一次重连
+                Rectangle {
+                    visible: statusRoot.disconnected
+                    radius: 4
+                    height: 18
+                    width: reconnectLabel.implicitWidth + 16
+
+                    color: reconnectArea.containsMouse
+                           ? SwbTheme.withAlpha(appTheme.statusRed, 0.20)
+                           : SwbTheme.withAlpha(appTheme.statusRed, 0.10)
+                    border.color: SwbTheme.withAlpha(appTheme.statusRed, 0.45)
+                    border.width: 1
+
+                    SwbLabel {
+                        id: reconnectLabel
+                        anchors.centerIn: parent
+                        text: qsTr("重新连接")
+                        font.pixelSize: 11
+                        color: appTheme.statusRed
+                    }
+
+                    MouseArea {
+                        id: reconnectArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: BackendStatusViewModel.reconnect()
+                    }
+                }
 
                 // 版本标识：BinEasyTier + 前端版本号
                 Label {
                     text: qsTr("BinEasyTier v%1").arg(SettingsViewModel.frontendVersion)
                     font.pixelSize: 11
                     color: SwbTheme.mutedForeground
+                    visible: !statusRoot.disconnected
                 }
             }
         }

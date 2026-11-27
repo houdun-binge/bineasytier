@@ -120,35 +120,107 @@ ApplicationWindow {
             color: Qt.rgba(palette.windowText.r, palette.windowText.g, palette.windowText.b, 0.15)
         }
 
-        // 底部状态栏：显示后端连接状态
+        // 底部状态栏：显示后端连接状态，断连时整条转红并提供重连入口（逻辑与 Main.qml 等价）
         Rectangle {
+            id: statusRoot
+
+            readonly property bool connected: BackendStatusViewModel.connected
+            readonly property bool connecting: BackendStatusViewModel.connecting
+            readonly property bool disconnected: !connected && !connecting
+
             Layout.fillWidth: true
             height: 24
-            color: palette.alternateBase
+            // 正常走次级底色，断连时整条状态栏转红色告警底
+            color: disconnected ? Qt.rgba(1.0, 0.25, 0.25, 0.14) : palette.alternateBase
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 8
+                anchors.leftMargin: 10
                 anchors.rightMargin: 8
                 spacing: 6
 
-                // 状态指示灯
-                Rectangle {
-                    width: 8
-                    height: 8
-                    radius: 4
-                    color: BackendStatusViewModel.connected ? appTheme.statusGreen
-                         : BackendStatusViewModel.connecting ? appTheme.statusOrange
-                         : appTheme.statusRed
+                // 状态指示灯：已连接呼吸绿点 + 光晕扩散，连接中橙点闪烁，断连红点
+                Item {
+                    width: 14
+                    height: 12
+
+                    Rectangle {
+                        id: statusGlow
+                        anchors.centerIn: parent
+                        width: 8
+                        height: 8
+                        radius: 4
+                        color: statusDot.color
+                        opacity: 0.30
+                        visible: statusRoot.connected
+
+                        SequentialAnimation on scale {
+                            running: statusRoot.connected
+                            loops: Animation.Infinite
+                            alwaysRunToEnd: true
+                            NumberAnimation { to: 2.4; duration: 1100; easing.type: Easing.OutQuad }
+                            NumberAnimation { to: 1; duration: 0 }
+                        }
+                    }
+
+                    Rectangle {
+                        id: statusDot
+                        anchors.centerIn: parent
+                        width: 8
+                        height: 8
+                        radius: 4
+                        color: statusRoot.connected ? appTheme.statusGreen
+                             : statusRoot.connecting ? appTheme.statusOrange
+                             : appTheme.statusRed
+
+                        SequentialAnimation on opacity {
+                            running: statusRoot.connected || statusRoot.connecting
+                            loops: Animation.Infinite
+                            alwaysRunToEnd: true
+                            NumberAnimation { from: 1; to: 0.35; duration: 1100; easing.type: Easing.InOutSine }
+                            NumberAnimation { from: 0.35; to: 1; duration: 1100; easing.type: Easing.InOutSine }
+                        }
+                    }
                 }
 
+                // 连接状态文本：断连时整条转红
                 Label {
                     text: BackendStatusViewModel.statusText
                     font.pixelSize: 11
-                    color: palette.windowText
+                    color: statusRoot.disconnected ? appTheme.statusRed : palette.windowText
                 }
 
                 Item { Layout.fillWidth: true }
+
+                // 重连入口：仅断连时出现，点击立即发起一次重连
+                Rectangle {
+                    visible: statusRoot.disconnected
+                    radius: 4
+                    height: 18
+                    width: reconnectLabel.implicitWidth + 16
+
+                    color: reconnectArea.containsMouse
+                           ? Qt.rgba(1.0, 0.25, 0.25, 0.22)
+                           : Qt.rgba(1.0, 0.25, 0.25, 0.10)
+                    border.color: Qt.rgba(1.0, 0.25, 0.25, 0.45)
+                    border.width: 1
+
+                    Label {
+                        id: reconnectLabel
+                        anchors.centerIn: parent
+                        text: qsTr("重新连接")
+                        font.pixelSize: 11
+                        color: appTheme.statusRed
+                    }
+
+                    MouseArea {
+                        id: reconnectArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: BackendStatusViewModel.reconnect()
+                    }
+                }
             }
         }
     }
