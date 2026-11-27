@@ -1,4 +1,4 @@
-## 版本发行说明 —— QtEasyTier 3.3.0
+## 版本发行说明 —— BinEasyTier 1.0.0（基于上游 QtEasyTier 3.3.0）
 
 ### 主要更新内容
 

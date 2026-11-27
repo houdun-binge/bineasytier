@@ -1,39 +1,37 @@
-# QtEasyTier
+# BinEasyTier
 
-QtEasyTier 是一个基于 Qt 6 / C++ 的 EasyTier 桌面客户端。它提供了直观的图形界面，帮助用户轻松配置和管理虚拟网络，实现跨网络设备的安全通信。
+BinEasyTier 是一个基于 Qt 6 / C++ 的 EasyTier 桌面客户端，由 [QtEasyTier](https://gitee.com/qteasytier/qt-easy-tier) 二次开发而来的独立优化版本。它提供直观的图形界面，帮助用户轻松配置和管理虚拟网络，实现跨网络设备的安全通信。
 
 ![应用截图](/assets/docs/readme.png)
 
-本项目在以下三个平台同步开源，您可以在自己熟悉的平台 fork 本项目
+## 与上游 QtEasyTier 的主要差异
 
-|   平台   | 开源地址                                                                                             |
-|:--------:|:-----------------------------------------------------------------------------------------------------|
-| 腾讯 CNB | [https://cnb.cool/myqfeng/qteasytier/qt-easy-tier](https://cnb.cool/myqfeng/qteasytier/qt-easy-tier) |
-|  Gitee   | [https://gitee.com/qteasytier/qt-easy-tier](https://gitee.com/qteasytier/qt-easy-tier)               |
-|  GitHub  | [https://github.com/qteasytier/qt-easy-tier](https://github.com/qteasytier/qt-easy-tier)             |
+本版本为独立优化版本，主要改动：
 
-**提交 PR 请前往 GitHub 或者腾讯 CNB，Issue 可在三个平台提交**
-
-> QtEasyTier 3.0 对项目架构进行了重大重构，如需查看旧版本源码请前往[旧版仓库（已停用）](https://gitee.com/qteasytier/qteasytier_old)
+- **无内置公共节点**：移除上游内置的公共节点数据源，节点完全由使用者自行管理，开箱即纯净
+- **配置分享链接 `bin://`**：配置导出/导入链接前缀调整为 `bin://`（同时兼容上游的 `qtet://` 链接），解码过程增加去空白、去引号等容错处理，复制粘贴更省心
+- **节点延迟测速**：收藏节点页支持一键 TCP 测速，并发测试全部节点并按延迟着色展示，选节点不再靠猜
+- **一键复制虚拟 IP**：运行状态页可直接复制本机虚拟 IP
+- **独立品牌标识**：全新应用图标与命名，全局组件（含后台 daemon 服务名 `binet-daemon.sock`）独立于上游，可与原版共存不冲突
 
 ## 功能特性
 
-- 网络实例配置管理：创建、重命名、删除、导入和导出配置。
-- 一键启动/停止：从配置列表直接控制指定网络实例。
-- 运行状态查看：展示节点信息、运行日志和后端连接状态。
+- 网络实例配置管理：创建、重命名、删除、导入和导出配置
+- 一键启动/停止：从配置列表直接控制指定网络实例
+- 运行状态查看：展示节点信息、运行日志和后端连接状态
 - 安全模式支持：零信任架构，E2EE、Noise 握手、凭据验证等功能提升网络安全性
-- 收藏节点管理：维护常用节点信息。
-- DDE 托盘插件：deepin/UOS 用户可在系统托盘插件中快速查看和启动网络实例。
+- 收藏节点管理：维护常用节点信息，支持批量测速
+- 便携部署：支持打包为单文件 exe，点击即用
 
 ## 技术栈
 
 - CMake 3.16+
-- Qt 6.8+ （QML / Qt Quick）
+- Qt 6.8+（QML / Qt Quick）
 - SWB-QML-UI（内置的 shadcn 风格 QML 组件库，见 `ThirdParty/SWB-QML-UI`）
 - C++ 20
 - SQLite
 - OpenSSL
-- Boost.Asio (Daemon 构建时需要)
+- Boost.Asio（Daemon 构建时需要）
 
 ## 目录结构
 
@@ -42,8 +40,9 @@ src/
 ├── main.cpp                         应用入口
 ├── app/                             应用装配层（AppServices、QML singleton 注册）
 ├── core/                            应用核心层（UI 与基础服务之间的桥接）
-│   └── viewmodels/                  暴露给 QML 的 ViewModel / Model
-├── config/                          配置结构、TOML 序列化、校验、URL 编解码、daemon 载荷、运行状态枚举
+│   ├── viewmodels/                  暴露给 QML 的 ViewModel / Model
+│   └── nettools/                    节点测速等网络工具服务
+├── config/                          配置结构、TOML 序列化、校验、bin:// URL 编解码、daemon 载荷
 ├── sqlite_repository/               SQLite repository
 ├── daemon_service/                  daemon IPC、JSON-RPC 和 API 封装
 ├── system_tray/                     系统托盘与消息分发
@@ -62,18 +61,18 @@ src/
 - 支持 C++20 的 C++ 编译器
 - Qt 6.8 或更新版本，包含 `Core`、`Sql`、`Network`、`Test`、`Quick`、`Widgets`、`Concurrent`、`Svg`、`QuickDialogs2`、`QuickEffects`
 - OpenSSL 库
-- `git`，用于默认构建 `qtet-daemon`
+- `git`，用于默认构建 `binet-daemon`
 
-默认构建会从 GitHub 克隆并编译 `qtet-daemon`，因此需要可用网络。如果只想构建前端或进行离线验证，可以关闭后端构建。
+默认构建会克隆并编译 `binet-daemon`（基于 EasyTier daemon，服务名已独立为 `binet-daemon.sock`），因此需要可用网络。如果只想构建前端或进行离线验证，可以关闭后端构建。
 
 Windows 当前仅适配 MinGW64(UCRT) 构建，不面向 MSVC / Visual Studio 生成器做兼容。
 
 ## 构建与运行
 
 ```bash
-cmake -B build -S . 
+cmake -B build -S .
 cmake --build build -j
-./build/Output/appQtEasyTier
+./build/Output/BinEasyTier
 ```
 
 所有可执行文件和库会输出到 `build/Output/`。
@@ -82,7 +81,8 @@ cmake --build build -j
 
 Windows 下推荐使用 MSYS2 工具安装必要依赖（UCRT）：
 
-打开 MSYS2 UCRT 终端，执行以下命令
+打开 MSYS2 UCRT 终端，执行以下命令：
+
 ```bash
 pacman -S  mingw-w64-ucrt-x86_64-gcc \
            mingw-w64-ucrt-x86_64-cmake \
@@ -96,118 +96,35 @@ pacman -S  mingw-w64-ucrt-x86_64-gcc \
            git
 ```
 
-**您还需要将MSYS2 UCRT安装目录添加到环境变量 `PATH` 中**。
+**您还需要将 MSYS2 UCRT 安装目录添加到环境变量 `PATH` 中**。
 
-### deepin/UOS 系统构建
+### 单文件打包（Windows）
 
-QtEasyTier 专门适配了 DDE 桌面环境，您可以构建 DDE 专版应用程序
-
-```bash
-cmake -B build -S . -DBUILD_WITH_DDE=ON -DBUILD_WITH_DDE_TRAY_PLUGIN=ON
-```
-
-- `BUILD_WITH_DDE` 用于开启 DDE 专版构建，开启后主窗口壳与部分对话框使用 DTK 风格（共享页面为 Swb 风格）。
-- `BUILD_WITH_DDE_TRAY_PLUGIN` 用于开启构建 QtEasyTier DDE 托盘插件，该插件可用于查看实例运行状态和快速启动/停止实例。
-
-使用以下命令将插件安装到 DDE 标准目录，重启后可在**系统控制中心->个性化->桌面和任务栏->插件区域**找到托盘开关
+构建完成后，可用 `windeployqt` 收集运行时依赖，再用 7-Zip SFX 打包为单文件 exe：
 
 ```bash
-sudo cmake --install build
+cd build/Output
+windeployqt BinEasyTier.exe
+# 补齐 Qt 第三方依赖 DLL 后，用 7z.sfx + config.txt 打包
 ```
 
-### 只构建前端
+## 配置分享链接格式
 
-```bash
-cmake -B build -S . -DCMAKE_BUILD_TYPE=Debug -DBUILD_WITH_DAEMON=OFF
-cmake --build build -j
+```
+bin://<base64url 编码的配置数据>
 ```
 
-关闭 `BUILD_WITH_DAEMON` 后，CMake 不会构建和收集 `qtet-daemon`。这种模式适合离线开发、前端验证和单元测试。
+- `bin://` 为本项目默认前缀
+- 解码兼容上游 `qtet://` 前缀
+- 支持前后空白、包裹引号、链接内部空白等常见粘贴容错
 
-### 指定后端克隆来源
+## 开源许可
 
-默认从 GitHub 克隆后端源码，可通过 `CLONE_DAEMON_FROM` 选择来源（`GITHUB` / `CNB`）：
+本项目基于 [QtEasyTier](https://gitee.com/qteasytier/qt-easy-tier) 二次开发，依据 **GNU Lesser General Public License v3.0（LGPL-3.0）** 开源分发，详见 [LICENSE](LICENSE)。
 
-```bash
-cmake -B build -S . -DCMAKE_BUILD_TYPE=Debug -DCLONE_DAEMON_FROM=CNB
-cmake --build build -j
-```
+本项目依赖的核心组件：
 
-设置 `-DCLONE_DAEMON_FROM=CNB` 后，CMake 会从 cnb.cool 克隆。
+- [EasyTier](https://github.com/EasyTier/EasyTier) — 简单、去中心化的异地组网方案（MIT）
+- [Qt](https://www.qt.io/) — 跨平台应用框架（LGPL-3.0 / 商业双许可）
 
-## 测试
-
-运行全部测试：
-
-```bash
-ctest --test-dir build --output-on-failure
-```
-
-运行单个测试：
-
-```bash
-ctest --test-dir build -R tst_network_conf --output-on-failure
-./build/Output/tst_network_conf
-```
-
-## 配置文件
-
-程序配置的数据存储在系统标准配置目录下。例如，Linux 下应用配置目录通常位于：
-
-```text
-~/.config/qteasytier/QtEasyTier/
-```
-
-程序采用SQLite存储网络配置，默认 SQLite 数据库为：
-
-```text
-~/.config/qteasytier/QtEasyTier/qteasytier.db
-```
-
-全局设置文件默认使用 `settings3.json`。
-
-## 贡献
-
-提交代码前建议至少运行：
-
-```bash
-cmake -B build -S . -DCMAKE_BUILD_TYPE=Debug -DBUILD_WITH_DAEMON=OFF
-cmake --build build -j
-ctest --test-dir build --output-on-failure
-```
-
-新增 C++ 源文件时，请加入对应模块目录的 `CMakeLists.txt`。新增 QML 文件时，请加入其所在目录（`src/qml/components/`、`src/qml/components/config_form/`、`src/qml/pages/`、`src/qml/dde/`）的 `CMakeLists.txt`。详细模块边界、对象生命周期和测试约定见 [CONTRIBUTING.md](CONTRIBUTING.md)。
-
-## 赞助本项目
-项目开发不易，如果您认为本项目对您有帮助，欢迎赞助项目开发，您的支持是我们继续开发的重要动力！
-
-赞助方式：微信支付 & 支付宝
-
-<p>
-<img src="/assets/docs/wechat.png" width="220">
-<img src="/assets/docs/alipay.png" width="220">
-</p>
-
-[点击前往赞助详情页面](https://qtet.cn/other/donate/)
-
-## 许可证
-
-QtEasyTier 在 LGPL-3.0 许可下发布。其使用的第三方开源软件遵循其各自的许可证。
-
-## 本项目使用的开源软件
-
-#### Qt Framework
-网址：[https://www.qt.io/](https://www.qt.io/)
-
-#### OpenSSL
-网址：[https://www.openssl.org/](https://www.openssl.org/)
-
-#### Boost.Asio (Daemon中使用)
-网址：[https://www.boost.org/](https://www.boost.org/)
-
-#### EasyTier
-网址：[https://www.easytier.cn/](https://www.easytier.cn/)
-
-#### SWB-QML-UI
-网址：[https://github.com/xxmzwf/SWB-QML-UI](https://github.com/xxmzwf/SWB-QML-UI)
-
+感谢上游项目 QtEasyTier 与 EasyTier 的开源贡献，BinEasyTier 的存在离不开它们。
