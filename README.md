@@ -140,6 +140,8 @@ sudo bash scripts/easytier-server-deploy.sh --uninstall
 
 脚本特性：
 
+- **国内直连可用**：默认从本仓库 Gitee Release 下载 EasyTier 内核（免加速、免代理），自动回退 GitHub 直连 / 加速代理
+- **完整性校验**：脚本内嵌官方 SHA256 校验和，下载后强制比对，防篡改
 - 自动探测 CPU 架构（x86_64 / aarch64 / armv7 / riscv64 / loongarch64），缺失 `unzip` / `curl` 时自动安装
 - 安装目录 `/opt/easytier`，配置文件 `/opt/easytier/config/*.conf`，与 EasyTier 官方一键脚本目录结构一致
 - 服务名 `easytier-server`，不与官方脚本的 `easytier` / `easytier@<名称>` 服务冲突，可共存
