@@ -114,6 +114,33 @@ windeployqt BinEasyTier.exe
 # 补齐 Qt 第三方依赖 DLL 后，用 7z.sfx + config.txt 打包
 ```
 
+## Linux 服务器端一键部署
+
+提供 EasyTier 公网服务器节点的一键部署脚本（自动探测架构、下载内核、生成 TOML 配置、注册 systemd 服务）：
+
+```bash
+# 交互式部署
+sudo bash scripts/easytier-server-deploy.sh
+
+# 非交互式（指定网络名/密钥，走 GitHub 加速）
+sudo bash scripts/easytier-server-deploy.sh \
+    -n <网络名称> -s <网络密钥> \
+    -p https://gh-proxy.org/
+
+# 指定内核版本 / 卸载
+sudo bash scripts/easytier-server-deploy.sh -v 2.6.4
+sudo bash scripts/easytier-server-deploy.sh --uninstall
+```
+
+脚本特性：
+
+- 自动探测 CPU 架构（x86_64 / aarch64 / armv7 / riscv64 / loongarch64），缺失 `unzip` / `curl` 时自动安装
+- 安装目录 `/opt/easytier`，配置文件 `/opt/easytier/config/*.conf`，与 EasyTier 官方一键脚本目录结构一致
+- 服务名 `easytier-server`，不与官方脚本的 `easytier` / `easytier@<名称>` 服务冲突，可共存
+- 重复执行只升级内核、保留已有配置；支持多配置文件同时启动
+
+部署完成后在 BinEasyTier 客户端收藏节点中添加 `tcp://<服务器公网IP>:11010` 即可接入。
+
 ## 配置分享链接格式
 
 ```

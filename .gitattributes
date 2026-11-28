@@ -1,0 +1,4 @@
+# 保留 shell 脚本为 LF 行尾，避免 Windows 检出后 CRLF 导致无法在 Linux 执行
+*.sh text eol=lf
+*.py text eol=lf
+*.conf text eol=lf
