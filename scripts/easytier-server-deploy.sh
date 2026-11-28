@@ -21,6 +21,9 @@
 #   ET_NETWORK_NAME=mynet ET_NETWORK_SECRET=mysecret \
 #   sudo -E bash easytier-server-deploy.sh
 #
+# 完整性校验（走下载代理时强烈建议）：
+#   VERIFY_SHA256=<zip 的 sha256> sudo -E bash easytier-server-deploy.sh
+#
 # 部署完成后管理命令：
 #   systemctl start|stop|restart|status easytier-server
 #   journalctl -u easytier-server -f          # 查看实时日志
@@ -139,14 +142,49 @@ if [[ -n "$GH_PROXY" ]]; then
     ZIP_URL="${GH_PROXY}${ZIP_URL}"
 fi
 
-TMP_ZIP="/tmp/easytier_${ET_VERSION}_install.zip"
-ET_EXTRACT_DIR="/tmp/easytier-linux-${ET_ARCH}"
+# 安全临时目录：root 运行时必须避免可预测的 /tmp 路径，
+# 否则本地低权限用户可预创建符号链接实现提权（覆盖任意文件 / 向任意目录写入）
+WORK_DIR="$(mktemp -d /tmp/easytier-install.XXXXXX)" || error "无法创建临时目录"
+chmod 700 "$WORK_DIR"
+cleanup() { rm -rf "$WORK_DIR"; }
+trap cleanup EXIT
+TMP_ZIP="${WORK_DIR}/easytier.zip"
+ET_EXTRACT_DIR="${WORK_DIR}/extract"
 
 info "架构: ${ET_ARCH}  版本: v${ET_VERSION}"
 info "下载地址: ${ZIP_URL}"
-rm -f "$TMP_ZIP"
-rm -rf "$ET_EXTRACT_DIR"
+
+# 完整性校验（防下载代理篡改，代理场景下建议提供）：
+#   VERIFY_SHA256=<预期sha256> sudo -E bash $0 ...   手动指定预期值
+# 未提供时尝试从 GitHub 直连获取官方 .sha256 文件（不经过代理），失败则警告降级
+EXPECTED_SHA="${VERIFY_SHA256:-}"
+if [[ -z "$EXPECTED_SHA" ]]; then
+    DIRECT_URL="https://github.com/EasyTier/EasyTier/releases/download/v${ET_VERSION}/easytier-linux-${ET_ARCH}-v${ET_VERSION}.zip"
+    if fetch "${DIRECT_URL}.sha256" "${WORK_DIR}/easytier.zip.sha256" 2>/dev/null \
+        && [[ -s "${WORK_DIR}/easytier.zip.sha256" ]]; then
+        EXPECTED_SHA="$(awk '{print tolower($1)}' "${WORK_DIR}/easytier.zip.sha256" | head -1)"
+        info "已从 GitHub 直连获取官方校验和"
+    else
+        warn "无法获取官方 SHA256 校验和（不影响安装，但建议网络可控环境提供 VERIFY_SHA256）"
+    fi
+fi
+
 fetch "$ZIP_URL" "$TMP_ZIP" || error "下载失败，请检查网络或更换 GitHub 加速地址（-p 参数）"
+
+if command -v sha256sum >/dev/null 2>&1; then
+    ACTUAL_SHA="$(sha256sum "$TMP_ZIP" 2>/dev/null | awk '{print tolower($1)}')"
+    if [[ -n "$EXPECTED_SHA" ]]; then
+        if [[ "$ACTUAL_SHA" == "$EXPECTED_SHA" ]]; then
+            info "SHA256 校验通过: ${ACTUAL_SHA:0:16}..."
+        else
+            error "SHA256 校验失败！文件可能被篡改（预期 ${EXPECTED_SHA:0:16}...，实际 ${ACTUAL_SHA:0:16}...）"
+        fi
+    else
+        info "文件 SHA256: ${ACTUAL_SHA:0:16}...（未提供预期值，跳过比对）"
+    fi
+else
+    warn "系统缺少 sha256sum，跳过完整性校验"
+fi
 
 info "解压并安装到 ${ET_INSTALL_DIR} ..."
 mkdir -p "$ET_INSTALL_DIR" "$ET_CONFIG_DIR"
@@ -158,7 +196,6 @@ else
     cp -f "$ET_EXTRACT_DIR"/easytier-* "$ET_INSTALL_DIR/" 2>/dev/null || true
 fi
 chmod +x "${ET_INSTALL_DIR}/easytier-core" "${ET_INSTALL_DIR}/easytier-cli"
-rm -rf "$ET_EXTRACT_DIR" "$TMP_ZIP"
 
 INSTALLED_VERSION="$("${ET_INSTALL_DIR}/easytier-core" --version 2>/dev/null | head -1)" \
     || error "内核安装异常，${ET_INSTALL_DIR}/easytier-core 无法执行"
