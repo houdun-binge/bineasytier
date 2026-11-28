@@ -203,8 +203,8 @@ ColumnLayout {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 8
-                spacing: 8
+                anchors.margins: SwbTheme.spaceMd
+                spacing: SwbTheme.spaceMd
 
                 // 空状态：暂无节点信息
                 SwbLabel {
@@ -222,16 +222,17 @@ ColumnLayout {
                 Card {
                     visible: VpnRuntimeService.nodeInfoModel.count > 0
                     Layout.fillWidth: true
-                    contentSpacing: 4
+                    density: "roomy"
+                    contentSpacing: SwbTheme.spaceSm
 
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: 4
+                        spacing: SwbTheme.spaceSm
 
                         // 标题行：图例（下行/上行）+ 当前速率
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: 6
+                            spacing: SwbTheme.spaceSm
 
                             SwbLabel {
                                 text: qsTr("实时流量")
@@ -290,7 +291,7 @@ ColumnLayout {
                 RowLayout {
                     visible: VpnRuntimeService.nodeInfoModel.count > 0
                     Layout.fillWidth: true
-                    spacing: 8
+                    spacing: SwbTheme.spaceSm
 
                     SwbLabel {
                         text: qsTr("在线节点（%1）").arg(VpnRuntimeService.nodeInfoModel.count)
@@ -317,24 +318,25 @@ ColumnLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     model: VpnRuntimeService.nodeInfoModel
-                    spacing: 6
+                    spacing: SwbTheme.spaceMd
                     clip: true
 
                     ScrollBar.vertical: SwbScrollBar {}
 
-                    // 每个节点用 Card 组件展示
+                    // 每个节点用 Card 组件展示（紧凑档：14 内边距）
                     delegate: Card {
                         width: nodeListView.width
-                        contentSpacing: 4
+                        density: "tight"
+                        contentSpacing: 6
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: 4
+                            spacing: 6
 
                             // 第一行：虚拟IP + 主机名 + 本机标记 + 连接类型标记
                             RowLayout {
                                 Layout.fillWidth: true
-                                spacing: 6
+                                spacing: SwbTheme.spaceSm
 
                                 // 虚拟 IP（加粗前景色强调）
                                 SwbLabel {
@@ -428,10 +430,8 @@ ColumnLayout {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 8
+                anchors.margins: SwbTheme.spaceMd
                 spacing: 0
-
-                Item { Layout.preferredHeight: 8 }
 
                 // 空状态：暂无日志
                 SwbLabel {
@@ -492,7 +492,8 @@ ColumnLayout {
     // 页面底部工具栏：复制虚拟 IP / 管理密钥 / 导出日志（运行状态 / 运行日志两个标签页均可见）
     RowLayout {
         Layout.fillWidth: true
-        Layout.margins: 8
+        Layout.margins: SwbTheme.spaceMd
+        spacing: SwbTheme.spaceSm
 
         // 本机虚拟 IP 快捷复制：运行时显示 IP 文本，点击复制到剪贴板（按钮文字短暂反馈）
         SwbButton {

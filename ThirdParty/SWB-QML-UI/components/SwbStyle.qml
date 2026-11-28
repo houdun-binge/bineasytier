@@ -62,6 +62,18 @@ QtObject {
     property int calendarSpacing:  SwbTheme.calendarSpacing
     property int animationDuration: SwbTheme.animationDuration
 
+    // Spacing scale + card padding tiers (mirror SwbTheme so per-instance
+    // overrides stay possible).
+    property int spaceXs:  SwbTheme.spaceXs
+    property int spaceSm:  SwbTheme.spaceSm
+    property int spaceMd:  SwbTheme.spaceMd
+    property int spaceLg:  SwbTheme.spaceLg
+    property int spaceXl:  SwbTheme.spaceXl
+    property int space2Xl: SwbTheme.space2Xl
+    property int cardPaddingTight: SwbTheme.cardPaddingTight
+    property int cardPadding:      SwbTheme.cardPadding
+    property int cardPaddingRoomy: SwbTheme.cardPaddingRoomy
+
     function withAlpha(c, a) {
         return Qt.rgba(c.r, c.g, c.b, a)
     }

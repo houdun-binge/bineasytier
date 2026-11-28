@@ -43,8 +43,8 @@ Rectangle {
     // 主布局
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 16
-        spacing: 10
+        anchors.margins: SwbTheme.spaceLg
+        spacing: SwbTheme.spaceMd
 
         // 页面标题
         SwbLabel {
@@ -58,10 +58,11 @@ Rectangle {
         // 日志筛选工具栏
         Card {
             Layout.fillWidth: true
+            density: "tight"
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: SwbTheme.spaceSm
 
                 // 级别筛选按钮组：全部/信息/警告/错误
                 Repeater {
@@ -122,6 +123,7 @@ Rectangle {
         Card {
             Layout.fillWidth: true
             Layout.fillHeight: true
+            density: "roomy"
             contentSpacing: 0
 
             Item {
@@ -133,7 +135,7 @@ Rectangle {
                     visible: LogViewModel.count === 0
                     anchors.centerIn: parent
                     width: Math.min(parent.width, 360)
-                    spacing: 10
+                    spacing: SwbTheme.spaceMd
 
                     SwbLabel {
                         Layout.fillWidth: true

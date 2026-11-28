@@ -136,7 +136,7 @@ ColumnLayout {
 
             ColumnLayout {
                 width: basicScroll.availableWidth
-                spacing: 6
+                spacing: SwbTheme.spaceMd
 
                 // 区块标题
                 SwbLabel {
@@ -144,9 +144,9 @@ ColumnLayout {
                     font.pixelSize: 14
                     font.bold: true
                     color: SwbTheme.foreground
-                    Layout.topMargin: 12
-                    Layout.leftMargin: 16
-                    Layout.bottomMargin: 8
+                    Layout.topMargin: SwbTheme.spaceLg
+                    Layout.leftMargin: SwbTheme.spaceLg
+                    Layout.bottomMargin: SwbTheme.spaceMd
                 }
 
                 // 表单卡片分组（按元数据动态渲染）
@@ -158,9 +158,9 @@ ColumnLayout {
                         required property var modelData
 
                         Layout.fillWidth: true
-                        Layout.leftMargin: 12
-                        Layout.rightMargin: 12
-                        contentSpacing: 6
+                        Layout.leftMargin: SwbTheme.spaceMd
+                        Layout.rightMargin: SwbTheme.spaceMd
+                        contentSpacing: SwbTheme.spaceSm
                         // 加粗标题由 Card 内置渲染（元数据未提供时不显示）
                         title: modelData.cardTitle
 
@@ -186,7 +186,7 @@ ColumnLayout {
                     text: ConfigEditorViewModel.currentInstanceName
                     font: FontHelper.smallFont
                     color: SwbTheme.mutedForeground
-                    Layout.leftMargin: 16
+                    Layout.leftMargin: SwbTheme.spaceLg
                 }
                 Item { Layout.preferredHeight: 8 }
             }
@@ -206,16 +206,16 @@ ColumnLayout {
 
             ColumnLayout {
                 width: advancedScroll.availableWidth
-                spacing: 6
+                spacing: SwbTheme.spaceMd
 
                 SwbLabel {
                     text: qsTr("高级设置")
                     font.pixelSize: 14
                     font.bold: true
                     color: SwbTheme.foreground
-                    Layout.topMargin: 12
-                    Layout.leftMargin: 16
-                    Layout.bottomMargin: 8
+                    Layout.topMargin: SwbTheme.spaceLg
+                    Layout.leftMargin: SwbTheme.spaceLg
+                    Layout.bottomMargin: SwbTheme.spaceMd
                 }
 
                 Repeater {
@@ -226,9 +226,9 @@ ColumnLayout {
                         required property var modelData
 
                         Layout.fillWidth: true
-                        Layout.leftMargin: 12
-                        Layout.rightMargin: 12
-                        contentSpacing: 6
+                        Layout.leftMargin: SwbTheme.spaceMd
+                        Layout.rightMargin: SwbTheme.spaceMd
+                        contentSpacing: SwbTheme.spaceSm
                         // 加粗标题由 Card 内置渲染（元数据未提供时不显示）
                         title: modelData.cardTitle
 
@@ -258,8 +258,8 @@ ColumnLayout {
     // ============================================
     RowLayout {
         Layout.fillWidth: true
-        Layout.margins: 8
-        spacing: 8
+        Layout.margins: SwbTheme.spaceMd
+        spacing: SwbTheme.spaceSm
 
         // 弹性空间，将导出/清空按钮统一推至右侧
         Item { Layout.fillWidth: true }

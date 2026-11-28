@@ -91,10 +91,10 @@ Rectangle {
     // 主布局
     ColumnLayout {
         anchors.fill: parent
-        anchors.topMargin: 16
-        anchors.leftMargin: 16
-        anchors.rightMargin: 16
-        spacing: 10
+        anchors.topMargin: SwbTheme.spaceLg
+        anchors.leftMargin: SwbTheme.spaceLg
+        anchors.rightMargin: SwbTheme.spaceLg
+        spacing: SwbTheme.spaceMd
 
         // 页面标题
         SwbLabel {
@@ -111,7 +111,7 @@ Rectangle {
             color: SwbTheme.mutedForeground
             font.pixelSize: 13
             Layout.fillWidth: true
-            Layout.topMargin: 20
+            Layout.topMargin: SwbTheme.spaceXl
             horizontalAlignment: Text.AlignHCenter
         }
 

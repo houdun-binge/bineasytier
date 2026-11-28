@@ -104,3 +104,18 @@
   （`theme.withAlpha(theme.shadow, ...)`），**不引入 QtQuick.Effects 依赖**；
   宿主 `src/qml/components/Theme.qml` 的状态色同步降饱和
   （绿 `#4f9d69` / 橙 `#d08a3e` / 红 `#c9553f` / 蓝 `#4a7fa5`）。
+
+## 间距节奏补丁：4pt 刻度 + 卡片三档内边距
+
+为让各页面垂直节奏统一，在库里补一套间距 token，宿主页面只从刻度取值：
+
+- `components/SwbTheme.qml` 新增：
+  - `spaceXs/Sm/Md/Lg/Xl/2Xl` = 4 / 8 / 12 / 16 / 20 / 28（4pt 网格）
+  - `cardPaddingTight/cardPadding/cardPaddingRoomy` = 14 / 16 / 20（卡片内边距三档）
+- `components/SwbStyle.qml`：以上 token 全部透传，保留单实例覆盖能力
+- 宿主 `src/qml/components/Card.qml`：
+  - 新增 `density`（`"tight"` / `"base"` / `"roomy"`），内边距随档位取 14 / 16 / 20
+  - `contentSpacing` 默认改为 `-1`，表示「跟随档位」：tight 8 / base 12 / roomy 16；
+    显式赋值（含 `0`）时以显式值为准，保持旧页面兼容
+- 页面侧取用规则：卡片之间 `spaceMd/spaceLg`，卡片内元素 `spaceSm/spaceMd`，
+  页面四周留白 `spaceLg`，主面板用 `roomy`、常规卡 `base`、列表行与内嵌小块 `tight`

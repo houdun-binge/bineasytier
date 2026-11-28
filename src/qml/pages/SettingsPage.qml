@@ -22,7 +22,7 @@ Rectangle {
 
         ColumnLayout {
             width: scrollView.availableWidth
-            spacing: 10
+            spacing: SwbTheme.spaceLg
 
             // 页面标题
             SwbLabel {
@@ -37,15 +37,17 @@ Rectangle {
             // ========== 行为设置 ==========
             Card {
                 Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
+                Layout.leftMargin: SwbTheme.spaceLg
+                Layout.rightMargin: SwbTheme.spaceLg
+                density: "roomy"
+                contentSpacing: SwbTheme.spaceSm
 
                 SwbLabel {
                     text: qsTr("行为设置")
                     font.pixelSize: 14
                     font.bold: true
                     color: SwbTheme.foreground
-                    Layout.bottomMargin: 4
+                    Layout.bottomMargin: SwbTheme.spaceMd
                 }
 
                 // 开机自启开关：操作失败时恢复到系统真实状态（settings3.json 不再持久化该字段）
@@ -76,7 +78,7 @@ Rectangle {
                     color: dimTextColor
                     wrapMode: Text.WordWrap
                     Layout.fillWidth: true
-                    Layout.bottomMargin: 8
+                    Layout.bottomMargin: SwbTheme.spaceMd
                 }
 
                 // 自动回连开关：通过后端 RPC 操作，未连接/正在连接/请求中时禁用
@@ -114,7 +116,7 @@ Rectangle {
                     color: dimTextColor
                     wrapMode: Text.WordWrap
                     Layout.fillWidth: true
-                    Layout.bottomMargin: 8
+                    Layout.bottomMargin: SwbTheme.spaceMd
                 }
 
                 // 隐藏服务节点开关：只过滤运行状态页展示，不影响后台缓存
@@ -138,7 +140,7 @@ Rectangle {
                     color: dimTextColor
                     wrapMode: Text.WordWrap
                     Layout.fillWidth: true
-                    Layout.bottomMargin: 8
+                    Layout.bottomMargin: SwbTheme.spaceMd
                 }
 
                 RowLayout {
@@ -161,23 +163,24 @@ Rectangle {
                     color: dimTextColor
                     wrapMode: Text.WordWrap
                     Layout.fillWidth: true
-                    Layout.bottomMargin: 8
+                    Layout.bottomMargin: SwbTheme.spaceMd
                 }
             }
 
             // ========== 日志设置 ==========
             Card {
                 Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                contentSpacing: 12
+                Layout.leftMargin: SwbTheme.spaceLg
+                Layout.rightMargin: SwbTheme.spaceLg
+                density: "roomy"
+                contentSpacing: SwbTheme.spaceMd
 
                 SwbLabel {
                     text: qsTr("日志设置")
                     font.pixelSize: 14
                     font.bold: true
                     color: SwbTheme.foreground
-                    Layout.bottomMargin: 4
+                    Layout.bottomMargin: SwbTheme.spaceMd
                 }
 
                 SwbLabel { text: qsTr("日志输出等级") }
@@ -204,20 +207,22 @@ Rectangle {
             // ========== 版本信息 ==========
             Card {
                 Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
+                Layout.leftMargin: SwbTheme.spaceLg
+                Layout.rightMargin: SwbTheme.spaceLg
+                density: "roomy"
+                contentSpacing: SwbTheme.spaceSm
 
                 SwbLabel {
                     text: qsTr("版本信息")
                     font.pixelSize: 14
                     font.bold: true
                     color: SwbTheme.foreground
-                    Layout.bottomMargin: 4
+                    Layout.bottomMargin: SwbTheme.spaceMd
                 }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.topMargin: 4
+                    Layout.topMargin: SwbTheme.spaceXs
 
                     SwbLabel {
                         text: qsTr("BinEasyTier %1 (Desktop)").arg(SettingsViewModel.frontendVersion)
@@ -235,8 +240,10 @@ Rectangle {
             // ========== 危险操作 ==========
             Card {
                 Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
+                Layout.leftMargin: SwbTheme.spaceLg
+                Layout.rightMargin: SwbTheme.spaceLg
+                density: "roomy"
+                contentSpacing: SwbTheme.spaceSm
                 borderColor: SwbTheme.destructive
 
                 // 进入页面时刷新后端按钮状态
@@ -247,12 +254,12 @@ Rectangle {
                     font.pixelSize: 14
                     font.bold: true
                     color: SwbTheme.destructive
-                    Layout.bottomMargin: 4
+                    Layout.bottomMargin: SwbTheme.spaceMd
                 }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.topMargin: 4
+                    Layout.topMargin: SwbTheme.spaceXs
 
                     // 后端安装/卸载：按钮文本与动作随后端状态切换
                     SwbButton {
@@ -287,7 +294,7 @@ Rectangle {
                 Layout.alignment: Qt.AlignHCenter
                 horizontalAlignment: Text.AlignHCenter
                 Layout.fillWidth: true
-                Layout.topMargin: 8
+                Layout.topMargin: SwbTheme.spaceMd
             }
 
             // 底部留白

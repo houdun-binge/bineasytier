@@ -60,7 +60,7 @@ Rectangle {
                 // 空态引导：图标占位 + 说明 + 主操作按钮，替代单行灰字提示
                 ColumnLayout {
                     anchors.centerIn: parent
-                    spacing: 14
+                    spacing: SwbTheme.spaceLg
 
                     Rectangle {
                         width: 56

@@ -52,6 +52,20 @@ QtObject {
     property int calendarSpacing: 2      // Spacing between calendar cells.
     property int animationDuration: 180  // Transition duration.
 
+    // Spacing scale (4pt grid). Pages should pick from this scale instead of
+    // ad-hoc numbers so vertical rhythm stays consistent across screens.
+    property int spaceXs: 4              // Icon-to-label, inside a single line.
+    property int spaceSm: 8              // Related items in one group.
+    property int spaceMd: 12             // Between groups inside a card.
+    property int spaceLg: 16             // Between cards / sections.
+    property int spaceXl: 20             // Page-level blocks.
+    property int space2Xl: 28            // Hero area breathing room.
+
+    // Card inner padding tiers: only three levels, picked by information density.
+    property int cardPaddingTight: 14    // Dense cards: list rows, inline tiles.
+    property int cardPadding: 16         // Standard card.
+    property int cardPaddingRoomy: 20    // Primary panels with mixed content.
+
     function withAlpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
 
     // Pick a value by the current color scheme, so custom bindings keep

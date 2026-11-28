@@ -12,23 +12,37 @@ SwbFrame {
     /* 卡片标题：非空时在内容区顶部以粗体显示 */
     property string title: ""
 
-    // 内容间距，由外部配置页面传入
-    property int contentSpacing: 0
+    /* 密度档位：tight（14，列表行/内嵌小卡）/ base（16，常规卡）/ roomy（20，主面板） */
+    property string density: "base"
+
+    /* 档位对应的内边距 */
+    readonly property int tierPadding: density === "tight" ? root.theme.cardPaddingTight
+                                      : density === "roomy" ? root.theme.cardPaddingRoomy
+                                      : root.theme.cardPadding
+
+    /* 内容间距：-1 表示跟随档位（tight 8 / base 12 / roomy 16），显式赋值优先 */
+    property int contentSpacing: -1
+
+    /* 实际生效的内容间距 */
+    readonly property int effectiveSpacing: contentSpacing >= 0 ? contentSpacing
+                                          : density === "tight" ? root.theme.spaceSm
+                                          : density === "roomy" ? root.theme.spaceLg
+                                          : root.theme.spaceMd
 
     // 边框颜色，可由外部覆盖（如危险操作卡片使用红色边框）
     property color borderColor: root.theme.border
 
-    padding: 16
+    padding: root.tierPadding
 
     contentItem: ColumnLayout {
-        spacing: root.contentSpacing
+        spacing: root.effectiveSpacing
 
         // 加粗标题（显式 Font.Bold 覆盖 SwbLabel 的 Medium weight 默认绑定）
         SwbLabel {
             text: root.title
             visible: root.title !== ""
             font.weight: Font.Bold
-            Layout.bottomMargin: 2
+            Layout.bottomMargin: root.theme.spaceXs
         }
     }
 

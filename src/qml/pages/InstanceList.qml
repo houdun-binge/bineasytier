@@ -162,11 +162,11 @@ Rectangle {
     // ============================================
     ColumnLayout {
         anchors.fill: parent
-        anchors.topMargin: 16
-        anchors.leftMargin: 5
-        anchors.rightMargin: 5
-        anchors.bottomMargin: 8
-        spacing: 12
+        anchors.topMargin: SwbTheme.spaceLg
+        anchors.leftMargin: SwbTheme.spaceSm
+        anchors.rightMargin: SwbTheme.spaceSm
+        anchors.bottomMargin: SwbTheme.spaceMd
+        spacing: SwbTheme.spaceMd
 
         // 标题
         SwbLabel {
@@ -180,7 +180,7 @@ Rectangle {
         Rectangle {
             visible: configListView.count === 0
             Layout.fillWidth: true
-            height: emptyGuideColumn.implicitHeight + 36
+            height: emptyGuideColumn.implicitHeight + 40
             radius: SwbTheme.radiusSm
             color: SwbTheme.withAlpha(SwbTheme.mutedForeground, 0.05)
 
@@ -212,8 +212,8 @@ Rectangle {
             ColumnLayout {
                 id: emptyGuideColumn
                 anchors.fill: parent
-                anchors.margins: 16
-                spacing: 10
+                anchors.margins: SwbTheme.spaceLg
+                spacing: SwbTheme.spaceMd
 
                 SwbLabel {
                     text: qsTr("还没有网络配置")
@@ -245,7 +245,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            spacing: 4
+            spacing: SwbTheme.spaceSm
             model: ConfigListModel
 
             ScrollBar.vertical: SwbScrollBar {}
