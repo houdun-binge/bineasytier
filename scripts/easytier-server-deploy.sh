@@ -12,9 +12,12 @@
 # 用法：
 #   sudo bash easytier-server-deploy.sh                        # 交互式部署
 #   sudo bash easytier-server-deploy.sh -n mynet -s mysecret   # 非交互式部署
-#   sudo bash easytier-server-deploy.sh -p https://gh-proxy.org/   # 使用 GitHub 加速
+#   sudo bash easytier-server-deploy.sh -p https://gh-proxy.org/   # GitHub 加速回退
 #   sudo bash easytier-server-deploy.sh -v 2.6.4               # 指定版本
 #   sudo bash easytier-server-deploy.sh --uninstall            # 卸载
+#
+# 下载源：默认从 Gitee（本仓库 Release 附件，国内直连可用）下载，
+# 依次回退 GitHub 直连、GitHub 加速代理；并内嵌 SHA256 校验和防篡改
 #
 # 环境变量方式（等价于命令行参数）：
 #   ET_VERSION=2.6.4 GH_PROXY=https://gh-proxy.org/ \
@@ -135,12 +138,27 @@ if ! command -v systemctl >/dev/null 2>&1; then
 fi
 
 # ============================ 下载并安装内核 ============================
-ZIP_URL="https://github.com/EasyTier/EasyTier/releases/download/v${ET_VERSION}/easytier-linux-${ET_ARCH}-v${ET_VERSION}.zip"
+# 下载源（按顺序尝试，默认 Gitee 保证国内可用）：
+#   1. Gitee Release 附件（本仓库托管，内嵌 SHA256 校验和）
+#   2. GitHub 直连
+#   3. GitHub 加速代理（-p 指定）
+GITHUB_URL="https://github.com/EasyTier/EasyTier/releases/download/v${ET_VERSION}/easytier-linux-${ET_ARCH}-v${ET_VERSION}.zip"
+GITEE_URL="https://gitee.com/Ru_Liu/binet/releases/download/server-bin-v${ET_VERSION}/easytier-linux-${ET_ARCH}-v${ET_VERSION}.zip"
 if [[ -n "$GH_PROXY" ]]; then
     # 允许代理地址不以 / 结尾的写法
     [[ "$GH_PROXY" == */ ]] || GH_PROXY="${GH_PROXY}/"
-    ZIP_URL="${GH_PROXY}${ZIP_URL}"
+    PROXY_URL="${GH_PROXY}${GITHUB_URL}"
+else
+    PROXY_URL=""
 fi
+
+# 内嵌 SHA256 校验和（与 Gitee 托管文件一一对应，来源为 EasyTier 官方 GitHub Release）
+PINNED_SHA=""
+case "${ET_VERSION}-${ET_ARCH}" in
+    2.6.4-x86_64)  PINNED_SHA="61b659eaedba658fa66fe47d17e1426cdd77e5d02fa15fed447bb4357c09dfd6" ;;
+    2.6.4-aarch64) PINNED_SHA="f533ec25a7ea714e09f645615012200278058525795cc3bb690ff011aec1a70f" ;;
+    2.6.4-armv7)   PINNED_SHA="93b1d2831e45db1fd3ca1d8d68c191b300bd69d331ca1858394a0cf884363cc3" ;;
+esac
 
 # 安全临时目录：root 运行时必须避免可预测的 /tmp 路径，
 # 否则本地低权限用户可预创建符号链接实现提权（覆盖任意文件 / 向任意目录写入）
@@ -152,12 +170,32 @@ TMP_ZIP="${WORK_DIR}/easytier.zip"
 ET_EXTRACT_DIR="${WORK_DIR}/extract"
 
 info "架构: ${ET_ARCH}  版本: v${ET_VERSION}"
-info "下载地址: ${ZIP_URL}"
 
-# 完整性校验（防下载代理篡改，代理场景下建议提供）：
-#   VERIFY_SHA256=<预期sha256> sudo -E bash $0 ...   手动指定预期值
-# 未提供时尝试从 GitHub 直连获取官方 .sha256 文件（不经过代理），失败则警告降级
+# 按顺序尝试下载源
+DOWNLOADED_FROM=""
+for src_name in gitee github proxy; do
+    case "$src_name" in
+        gitee)  URL="$GITEE_URL" ;;
+        github) URL="$GITHUB_URL" ;;
+        proxy)  [[ -n "$PROXY_URL" ]] || continue; URL="$PROXY_URL" ;;
+    esac
+    info "尝试下载源 [${src_name}]: ${URL}"
+    if fetch "$URL" "$TMP_ZIP" 2>/dev/null && [[ -s "$TMP_ZIP" ]]; then
+        DOWNLOADED_FROM="$src_name"
+        break
+    fi
+    rm -f "$TMP_ZIP"
+    warn "下载源 [${src_name}] 不可用，尝试下一个"
+done
+[[ -n "$DOWNLOADED_FROM" ]] || error "所有下载源均失败。可指定 GitHub 加速地址重试：-p https://gh-proxy.org/"
+
+# 完整性校验（防篡改）。预期值优先级：
+#   VERIFY_SHA256 环境变量 > 内嵌校验和表 > GitHub 直连官方 .sha256 > 警告跳过
 EXPECTED_SHA="${VERIFY_SHA256:-}"
+if [[ -z "$EXPECTED_SHA" && -n "$PINNED_SHA" ]]; then
+    EXPECTED_SHA="$PINNED_SHA"
+    info "使用内嵌官方校验和（v${ET_VERSION} ${ET_ARCH}）"
+fi
 if [[ -z "$EXPECTED_SHA" ]]; then
     DIRECT_URL="https://github.com/EasyTier/EasyTier/releases/download/v${ET_VERSION}/easytier-linux-${ET_ARCH}-v${ET_VERSION}.zip"
     if fetch "${DIRECT_URL}.sha256" "${WORK_DIR}/easytier.zip.sha256" 2>/dev/null \
@@ -168,8 +206,6 @@ if [[ -z "$EXPECTED_SHA" ]]; then
         warn "无法获取官方 SHA256 校验和（不影响安装，但建议网络可控环境提供 VERIFY_SHA256）"
     fi
 fi
-
-fetch "$ZIP_URL" "$TMP_ZIP" || error "下载失败，请检查网络或更换 GitHub 加速地址（-p 参数）"
 
 if command -v sha256sum >/dev/null 2>&1; then
     ACTUAL_SHA="$(sha256sum "$TMP_ZIP" 2>/dev/null | awk '{print tolower($1)}')"
