@@ -24,79 +24,118 @@ Rectangle {
             width: scrollView.availableWidth
             spacing: SwbTheme.spaceLg
 
-            // 页面标题
-            SwbLabel {
-                text: qsTr("设置")
-                font.pixelSize: 24
-                font.bold: true
-                color: SwbTheme.foreground
-                Layout.topMargin: 16
-                Layout.leftMargin: 16
+            // ==================== 页面标题 ====================
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: SwbTheme.spaceXl
+                Layout.leftMargin: SwbTheme.spaceXl
+                Layout.rightMargin: SwbTheme.spaceXl
+                spacing: SwbTheme.spaceSm
+
+                SwbLabel {
+                    text: qsTr("设置")
+                    font.pixelSize: 22
+                    font.bold: true
+                    color: SwbTheme.foreground
+                }
+
+                SwbLabel {
+                    Layout.alignment: Qt.AlignBottom
+                    Layout.bottomMargin: 3
+                    text: qsTr("应用偏好与维护")
+                    font.pixelSize: 12
+                    color: SwbTheme.mutedForeground
+                }
+
+                Item { Layout.fillWidth: true }
             }
 
-            // ========== 行为设置 ==========
+            // ==================== 行为设置 ====================
             Card {
                 Layout.fillWidth: true
-                Layout.leftMargin: SwbTheme.spaceLg
-                Layout.rightMargin: SwbTheme.spaceLg
+                Layout.leftMargin: SwbTheme.spaceXl
+                Layout.rightMargin: SwbTheme.spaceXl
                 density: "roomy"
-                contentSpacing: SwbTheme.spaceSm
+                contentSpacing: SwbTheme.spaceMd
 
                 SwbLabel {
                     text: qsTr("行为设置")
                     font.pixelSize: 14
                     font.bold: true
                     color: SwbTheme.foreground
-                    Layout.bottomMargin: SwbTheme.spaceMd
                 }
 
-                // 开机自启开关：操作失败时恢复到系统真实状态（settings3.json 不再持久化该字段）
-                RowLayout {
+                // ---- 开机自启 ----
+                ColumnLayout {
                     Layout.fillWidth: true
+                    spacing: 2
 
-                    SwbLabel {
+                    RowLayout {
                         Layout.fillWidth: true
-                        text: qsTr("开机自启")
-                    }
 
-                    SwbSwitch {
-                        id: autoStartSwitch
-                        checked: SettingsViewModel.autoStart
-                        Component.onCompleted: SettingsViewModel.refreshAutoStart()
-                        onToggled: {
-                            if (!SettingsViewModel.setAutoStart(checked)) {
-                                // 设置失败：恢复开关，重建到 ViewModel 的声明式绑定
-                                checked = Qt.binding(function() { return SettingsViewModel.autoStart })
+                        SwbLabel {
+                            Layout.fillWidth: true
+                            text: qsTr("开机自启")
+                        }
+
+                        SwbSwitch {
+                            id: autoStartSwitch
+                            checked: SettingsViewModel.autoStart
+                            Component.onCompleted: SettingsViewModel.refreshAutoStart()
+                            onToggled: {
+                                if (!SettingsViewModel.setAutoStart(checked)) {
+                                    // 设置失败：恢复开关，重建到 ViewModel 的声明式绑定
+                                    checked = Qt.binding(function() { return SettingsViewModel.autoStart })
+                                }
                             }
                         }
                     }
-                }
-
-                SwbLabel {
-                    text: qsTr("开机自动启动前端 GUI 程序")
-                    font: FontHelper.smallFont
-                    color: dimTextColor
-                    wrapMode: Text.WordWrap
-                    Layout.fillWidth: true
-                    Layout.bottomMargin: SwbTheme.spaceMd
-                }
-
-                // 自动回连开关：通过后端 RPC 操作，未连接/正在连接/请求中时禁用
-                RowLayout {
-                    Layout.fillWidth: true
 
                     SwbLabel {
+                        text: qsTr("开机自动启动前端 GUI 程序")
+                        font.pixelSize: 11
+                        color: dimTextColor
+                        wrapMode: Text.WordWrap
                         Layout.fillWidth: true
-                        text: qsTr("自动回连")
+                    }
+                }
+
+                // 分组分隔线：让「开关 + 说明」成组，组间留白一致
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 1
+                    color: SwbTheme.withAlpha(SwbTheme.border, 0.7)
+                }
+
+                // ---- 自动回连 ----
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 2
+
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        SwbLabel {
+                            Layout.fillWidth: true
+                            text: qsTr("自动回连")
+                        }
+
+                        SwbSwitch {
+                            id: autoReconnectSwitch
+                            checked: SettingsViewModel.autoReconnect
+                            enabled: BackendStatusViewModel.connected
+                                     && !BackendStatusViewModel.connecting
+                                     && !SettingsViewModel.autoReconnectBusy
+                            onToggled: SettingsViewModel.setAutoReconnectEnabled(checked)
+                        }
                     }
 
-                    SwbSwitch {
-                        id: autoReconnectSwitch
-                        checked: SettingsViewModel.autoReconnect
-                        enabled: BackendStatusViewModel.connected
-                                 && !BackendStatusViewModel.connecting
-                                 && !SettingsViewModel.autoReconnectBusy
-                        onToggled: SettingsViewModel.setAutoReconnectEnabled(checked)
+                    SwbLabel {
+                        text: qsTr("程序启动时自动连接上次退出时正在运行的网络")
+                        font.pixelSize: 11
+                        color: dimTextColor
+                        wrapMode: Text.WordWrap
+                        Layout.fillWidth: true
                     }
                 }
 
@@ -110,68 +149,80 @@ Rectangle {
                     }
                 }
 
-                SwbLabel {
-                    text: qsTr("程序启动时自动连接上次退出时正在运行的网络")
-                    font: FontHelper.smallFont
-                    color: dimTextColor
-                    wrapMode: Text.WordWrap
+                Rectangle {
                     Layout.fillWidth: true
-                    Layout.bottomMargin: SwbTheme.spaceMd
+                    Layout.preferredHeight: 1
+                    color: SwbTheme.withAlpha(SwbTheme.border, 0.7)
                 }
 
-                // 隐藏服务节点开关：只过滤运行状态页展示，不影响后台缓存
-                RowLayout {
+                // ---- 隐藏服务节点 ----
+                ColumnLayout {
                     Layout.fillWidth: true
+                    spacing: 2
+
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        SwbLabel {
+                            Layout.fillWidth: true
+                            text: qsTr("隐藏服务节点")
+                        }
+
+                        SwbSwitch {
+                            checked: SettingsViewModel.hideServerNodes
+                            onToggled: SettingsViewModel.hideServerNodes = checked
+                        }
+                    }
 
                     SwbLabel {
+                        text: qsTr("运行状态页面不显示服务器节点的信息")
+                        font.pixelSize: 11
+                        color: dimTextColor
+                        wrapMode: Text.WordWrap
                         Layout.fillWidth: true
-                        text: qsTr("隐藏服务节点")
-                    }
-
-                    SwbSwitch {
-                        checked: SettingsViewModel.hideServerNodes
-                        onToggled: SettingsViewModel.hideServerNodes = checked
                     }
                 }
 
-                SwbLabel {
-                    text: qsTr("运行状态页面不显示服务器节点的信息")
-                    font: FontHelper.smallFont
-                    color: dimTextColor
-                    wrapMode: Text.WordWrap
+                Rectangle {
                     Layout.fillWidth: true
-                    Layout.bottomMargin: SwbTheme.spaceMd
+                    Layout.preferredHeight: 1
+                    color: SwbTheme.withAlpha(SwbTheme.border, 0.7)
                 }
 
-                RowLayout {
+                // ---- 自动检查更新 ----
+                ColumnLayout {
                     Layout.fillWidth: true
+                    spacing: 2
+
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        SwbLabel {
+                            Layout.fillWidth: true
+                            text: qsTr("自动检查更新")
+                        }
+
+                        SwbSwitch {
+                            checked: SettingsViewModel.autoCheckUpdates
+                            onToggled: SettingsViewModel.autoCheckUpdates = checked
+                        }
+                    }
 
                     SwbLabel {
+                        text: qsTr("程序启动时自动检查更新，有新版本时通知")
+                        font.pixelSize: 11
+                        color: dimTextColor
+                        wrapMode: Text.WordWrap
                         Layout.fillWidth: true
-                        text: qsTr("自动检查更新")
                     }
-
-                    SwbSwitch {
-                        checked: SettingsViewModel.autoCheckUpdates
-                        onToggled: SettingsViewModel.autoCheckUpdates = checked
-                    }
-                }
-
-                SwbLabel {
-                    text: qsTr("程序启动时自动检查更新，有新版本时通知")
-                    font: FontHelper.smallFont
-                    color: dimTextColor
-                    wrapMode: Text.WordWrap
-                    Layout.fillWidth: true
-                    Layout.bottomMargin: SwbTheme.spaceMd
                 }
             }
 
-            // ========== 日志设置 ==========
+            // ==================== 日志设置 ====================
             Card {
                 Layout.fillWidth: true
-                Layout.leftMargin: SwbTheme.spaceLg
-                Layout.rightMargin: SwbTheme.spaceLg
+                Layout.leftMargin: SwbTheme.spaceXl
+                Layout.rightMargin: SwbTheme.spaceXl
                 density: "roomy"
                 contentSpacing: SwbTheme.spaceMd
 
@@ -180,71 +231,88 @@ Rectangle {
                     font.pixelSize: 14
                     font.bold: true
                     color: SwbTheme.foreground
-                    Layout.bottomMargin: SwbTheme.spaceMd
                 }
 
-                SwbLabel { text: qsTr("日志输出等级") }
-
-                SwbComboBox {
+                // 字段行：标签在左、控件在右固定宽度，读起来像一张参数表
+                RowLayout {
                     Layout.fillWidth: true
-                    model: [qsTr("信息"), qsTr("警告"), qsTr("错误"), qsTr("关闭")]
-                    currentIndex: SettingsViewModel.logLevel
-                    onActivated: SettingsViewModel.logLevel = currentIndex
+                    spacing: SwbTheme.spaceMd
+
+                    SwbLabel {
+                        Layout.fillWidth: true
+                        text: qsTr("日志输出等级")
+                    }
+
+                    SwbComboBox {
+                        Layout.preferredWidth: 160
+                        model: [qsTr("信息"), qsTr("警告"), qsTr("错误"), qsTr("关闭")]
+                        currentIndex: SettingsViewModel.logLevel
+                        onActivated: SettingsViewModel.logLevel = currentIndex
+                    }
                 }
 
-                SwbLabel { text: qsTr("最大日志保存条数") }
-
-                SwbSpinBox {
+                Rectangle {
                     Layout.fillWidth: true
-                    from: 1
-                    to: 1000
-                    value: SettingsViewModel.maxLogEntries
-                    onValueModified: SettingsViewModel.maxLogEntries = value
+                    Layout.preferredHeight: 1
+                    color: SwbTheme.withAlpha(SwbTheme.border, 0.7)
                 }
 
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: SwbTheme.spaceMd
+
+                    SwbLabel {
+                        Layout.fillWidth: true
+                        text: qsTr("最大日志保存条数")
+                    }
+
+                    SwbSpinBox {
+                        Layout.preferredWidth: 160
+                        from: 1
+                        to: 1000
+                        value: SettingsViewModel.maxLogEntries
+                        onValueModified: SettingsViewModel.maxLogEntries = value
+                    }
+                }
             }
 
-            // ========== 版本信息 ==========
+            // ==================== 版本信息 ====================
             Card {
                 Layout.fillWidth: true
-                Layout.leftMargin: SwbTheme.spaceLg
-                Layout.rightMargin: SwbTheme.spaceLg
+                Layout.leftMargin: SwbTheme.spaceXl
+                Layout.rightMargin: SwbTheme.spaceXl
                 density: "roomy"
-                contentSpacing: SwbTheme.spaceSm
+                contentSpacing: 2
 
                 SwbLabel {
                     text: qsTr("版本信息")
                     font.pixelSize: 14
                     font.bold: true
                     color: SwbTheme.foreground
-                    Layout.bottomMargin: SwbTheme.spaceMd
+                    Layout.bottomMargin: SwbTheme.spaceXs
                 }
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    Layout.topMargin: SwbTheme.spaceXs
-
-                    SwbLabel {
-                        text: qsTr("BinEasyTier %1 (Desktop)").arg(SettingsViewModel.frontendVersion)
-                        Layout.fillWidth: true
-                    }
+                SwbLabel {
+                    text: qsTr("BinEasyTier %1 (Desktop)").arg(SettingsViewModel.frontendVersion)
+                    font.pixelSize: 13
+                    color: SwbTheme.foreground
                 }
 
                 SwbLabel {
                     text: qsTr("基于 EasyTier %1").arg(SettingsViewModel.easyTierVersion)
-                    font: FontHelper.smallFont
+                    font.pixelSize: 11
                     color: dimTextColor
                 }
             }
 
-            // ========== 危险操作 ==========
+            // ==================== 危险操作 ====================
             Card {
                 Layout.fillWidth: true
-                Layout.leftMargin: SwbTheme.spaceLg
-                Layout.rightMargin: SwbTheme.spaceLg
+                Layout.leftMargin: SwbTheme.spaceXl
+                Layout.rightMargin: SwbTheme.spaceXl
                 density: "roomy"
-                contentSpacing: SwbTheme.spaceSm
-                borderColor: SwbTheme.destructive
+                contentSpacing: SwbTheme.spaceMd
+                borderColor: SwbTheme.withAlpha(SwbTheme.destructive, 0.4)
 
                 // 进入页面时刷新后端按钮状态
                 Component.onCompleted: DangerousOperationViewModel.refreshDaemonStatus()
@@ -254,12 +322,19 @@ Rectangle {
                     font.pixelSize: 14
                     font.bold: true
                     color: SwbTheme.destructive
-                    Layout.bottomMargin: SwbTheme.spaceMd
                 }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.topMargin: SwbTheme.spaceXs
+                    spacing: SwbTheme.spaceSm
+
+                    SwbLabel {
+                        Layout.fillWidth: true
+                        text: qsTr("维护后端服务，或清空全部本地数据")
+                        font.pixelSize: 11
+                        color: dimTextColor
+                        wrapMode: Text.WordWrap
+                    }
 
                     // 后端安装/卸载：按钮文本与动作随后端状态切换
                     SwbButton {
@@ -267,7 +342,7 @@ Rectangle {
                         variant: "outline"
                         enabled: DangerousOperationViewModel.daemonOperationEnabled
                                  && !DangerousOperationViewModel.busy
-                        Layout.fillWidth: true
+                        Layout.preferredWidth: 108
                         onClicked: {
                             if (DangerousOperationViewModel.daemonInstalled)
                                 uninstallDialog.open()
@@ -280,7 +355,7 @@ Rectangle {
                         text: qsTr("清空配置")
                         variant: "destructive"
                         enabled: !DangerousOperationViewModel.busy
-                        Layout.fillWidth: true
+                        Layout.preferredWidth: 108
                         onClicked: clearConfirmDialog.open()
                     }
                 }
@@ -300,7 +375,7 @@ Rectangle {
             // 底部留白
             Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 16
+                Layout.preferredHeight: SwbTheme.spaceXl
             }
         }
     }

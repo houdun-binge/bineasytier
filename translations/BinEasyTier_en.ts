@@ -708,56 +708,56 @@
 <context>
     <name>FavoriteNodesPage</name>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="98"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="101"/>
         <source>节点收藏</source>
         <translation>Favorites</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="107"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="110"/>
         <source>暂无收藏节点，点击下方按钮添加</source>
         <translation>No favorite nodes yet. Click the button below to add one</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="172"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="175"/>
         <source>【安全】</source>
         <translation>[Secure]</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="253"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="398"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="256"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="401"/>
         <source>添加节点</source>
         <translation>Add Node</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="277"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="307"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="374"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="280"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="310"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="377"/>
         <source>导入节点</source>
         <translation>Import Nodes</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="285"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="383"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="288"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="386"/>
         <source>导出节点</source>
         <translation>Export Nodes</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="295"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="298"/>
         <source>清空节点列表</source>
         <translation>Clear Node List</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="318"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="321"/>
         <source>从本地文件导入</source>
         <translation>Import from Local File</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="327"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="330"/>
         <source>从 URL 导入</source>
         <translation>Import from URL</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="341"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="344"/>
         <source>从 URL 导入节点</source>
         <translation>Import Nodes from URL</translation>
     </message>
@@ -766,59 +766,59 @@
         <translation type="vanished">Import</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="352"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="355"/>
         <source>节点 JSON 地址（http/https）</source>
         <translation>Node JSON URL (http/https)</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="358"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="361"/>
         <source>https://example.com/nodes.json</source>
         <translation>https://example.com/nodes.json</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="375"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="384"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="378"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="387"/>
         <source>JSON 文件 (*.json)</source>
         <translation>JSON Files (*.json)</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="375"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="384"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="378"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="387"/>
         <source>所有文件 (*)</source>
         <translation>All Files (*)</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="398"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="401"/>
         <source>编辑节点</source>
         <translation>Edit Node</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="409"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="412"/>
         <source>节点名称（必填）</source>
         <translation>Node Name (required)</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="415"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="418"/>
         <source>请输入节点名称</source>
         <translation>Enter a node name</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="419"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="422"/>
         <source>节点地址（必填）</source>
         <translation>Node Address (required)</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="425"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="428"/>
         <source>例如：tcp://example.com:27773</source>
         <translation>e.g. tcp://example.com:27773</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="429"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="432"/>
         <source>节点公钥（选填）</source>
         <translation>Node Public Key (optional)</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="435"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="438"/>
         <source>留空表示不使用公钥验证</source>
         <translation>Leave empty to skip public key verification</translation>
     </message>
@@ -835,7 +835,7 @@
         <translation type="vanished">Add</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="463"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="466"/>
         <source>确认删除</source>
         <translation>Confirm Deletion</translation>
     </message>
@@ -863,22 +863,22 @@
         <translation>Failed: %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="207"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="210"/>
         <source>测试连通性</source>
         <translation>Test connectivity</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="268"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="271"/>
         <source>全部测速</source>
         <translation>Test all</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="473"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="476"/>
         <source>确定要删除节点 &quot;%1&quot; 吗？</source>
         <translation>Delete node &quot;%1&quot;?</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="487"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="490"/>
         <source>确认清空</source>
         <translation>Confirm Reset</translation>
     </message>
@@ -887,7 +887,7 @@
         <translation type="vanished">Clear</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="494"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="497"/>
         <source>确定要清空所有节点吗？此操作不可恢复。</source>
         <translation>Clear all nodes? This cannot be undone.</translation>
     </message>
@@ -1002,41 +1002,53 @@
 <context>
     <name>InstanceList</name>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="83"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="86"/>
         <source>确定要删除配置「%1」吗？此操作不可撤销。</source>
         <translation>Delete config &quot;%1&quot;? This cannot be undone.</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="104"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="107"/>
         <source>删除配置</source>
         <translation>Delete Config</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="132"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="135"/>
         <source>重命名配置</source>
         <translation>Rename Config</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="141"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="144"/>
         <source>请输入新的配置名称</source>
         <translation>Enter a new config name</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="173"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="216"/>
+        <source>总览</source>
+        <translation>Overview</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/InstanceList.qml" line="228"/>
         <source>实例列表</source>
         <translation>Instances</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/InstanceList.qml" line="478"/>
+        <source>%1 节点</source>
+        <translation>%1 nodes</translation>
     </message>
     <message>
         <source>暂无网络配置，点击下方按钮新建</source>
         <translation type="vanished">No network configs yet. Click the button below to create one</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="347"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="386"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="506"/>
         <source>重命名</source>
         <translation>Rename</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="351"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="390"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="525"/>
         <source>删除</source>
         <translation>Delete</translation>
     </message>
@@ -1045,75 +1057,84 @@
         <translation type="vanished">Save</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="296"/>
         <source>运行中 · 外部实例</source>
-        <translation>Running · External Instance</translation>
+        <translation type="vanished">Running · External Instance</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="298"/>
         <source>启动中</source>
-        <translation>Starting</translation>
+        <translation type="vanished">Starting</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="300"/>
         <source>运行中</source>
-        <translation>Running</translation>
+        <translation type="vanished">Running</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="302"/>
         <source>停止中</source>
-        <translation>Stopping</translation>
+        <translation type="vanished">Stopping</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="304"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="352"/>
         <source>运行错误</source>
         <translation>Runtime Errors</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="305"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="353"/>
         <source>未运行</source>
         <translation>Not Running</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="234"/>
-        <location filename="../src/qml/pages/InstanceList.qml" line="539"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="289"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="593"/>
         <source>新建配置</source>
         <translation>New Config</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="491"/>
         <source>节点</source>
-        <translation>Node</translation>
+        <translation type="vanished">Node</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="508"/>
         <source>延迟</source>
-        <translation>Latency</translation>
+        <translation type="vanished">Latency</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="515"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="480"/>
         <source>%1ms</source>
         <translation>%1ms</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="546"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="600"/>
         <source>导入配置</source>
         <translation>Import Config</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="219"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="274"/>
         <source>还没有网络配置</source>
         <translation>No network configs yet</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="226"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="281"/>
         <source>新建配置或从文件 / URL 导入，
 即可开始组网</source>
         <translation>Create a config or import from file / URL
 to start networking</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="466"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="346"/>
+        <source>外部实例</source>
+        <translation>External</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/InstanceList.qml" line="348"/>
+        <source>启动中…</source>
+        <translation>Starting…</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/InstanceList.qml" line="350"/>
+        <source>停止中…</source>
+        <translation>Stopping…</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/InstanceList.qml" line="458"/>
         <source>已复制 ✓</source>
         <translation>Copied ✓</translation>
     </message>
@@ -1144,50 +1165,55 @@ to start networking</translation>
 <context>
     <name>LogPage</name>
     <message>
-        <location filename="../src/qml/pages/LogPage.qml" line="32"/>
-        <location filename="../src/qml/pages/LogPage.qml" line="72"/>
+        <location filename="../src/qml/pages/LogPage.qml" line="34"/>
+        <location filename="../src/qml/pages/LogPage.qml" line="96"/>
         <source>错误</source>
         <translation>Error</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/LogPage.qml" line="34"/>
-        <location filename="../src/qml/pages/LogPage.qml" line="71"/>
+        <location filename="../src/qml/pages/LogPage.qml" line="36"/>
+        <location filename="../src/qml/pages/LogPage.qml" line="95"/>
         <source>警告</source>
         <translation>Warning</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/LogPage.qml" line="35"/>
-        <location filename="../src/qml/pages/LogPage.qml" line="70"/>
+        <location filename="../src/qml/pages/LogPage.qml" line="37"/>
+        <location filename="../src/qml/pages/LogPage.qml" line="94"/>
         <source>信息</source>
         <translation>Info</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/LogPage.qml" line="52"/>
+        <location filename="../src/qml/pages/LogPage.qml" line="57"/>
         <source>运行日志</source>
         <translation>Runtime Logs</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/LogPage.qml" line="69"/>
+        <location filename="../src/qml/pages/LogPage.qml" line="93"/>
         <source>全部</source>
         <translation>All</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/LogPage.qml" line="106"/>
+        <location filename="../src/qml/pages/LogPage.qml" line="66"/>
         <source>已保存 %1 / %2</source>
         <translation>Saved %1 / %2</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/LogPage.qml" line="113"/>
+        <location filename="../src/qml/pages/LogPage.qml" line="75"/>
         <source>清空日志</source>
         <translation>Clear Logs</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/LogPage.qml" line="140"/>
+        <location filename="../src/qml/pages/LogPage.qml" line="153"/>
+        <source>按等级过滤当前列表</source>
+        <translation>Filter this list by level</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/LogPage.qml" line="201"/>
         <source>没有可显示的日志</source>
         <translation>No logs to display</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/LogPage.qml" line="148"/>
+        <location filename="../src/qml/pages/LogPage.qml" line="210"/>
         <source>当应用产生达到当前输出等级的日志时，会自动出现在这里。</source>
         <translation>Logs matching the current output level will appear here automatically.</translation>
     </message>
@@ -1213,27 +1239,27 @@ to start networking</translation>
 <context>
     <name>NetworkOptions</name>
     <message>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="87"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="143"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="90"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="147"/>
         <source>基础设置</source>
         <translation>Basic</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="92"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="212"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="95"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="216"/>
         <source>高级设置</source>
         <translation>Advanced</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="268"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="318"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="390"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="272"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="322"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="394"/>
         <source>导出配置</source>
         <translation>Export Config</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="276"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="299"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="280"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="303"/>
         <source>清空配置</source>
         <translation>Reset All Config</translation>
     </message>
@@ -1242,7 +1268,7 @@ to start networking</translation>
         <translation type="vanished">Clear</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="306"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="310"/>
         <source>将把当前实例「%1」的全部网络设置恢复为默认值。此操作不可恢复！
 
 是否继续？</source>
@@ -1251,44 +1277,236 @@ to start networking</translation>
 This cannot be undone. Continue?</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="324"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="328"/>
         <source>导出为文件</source>
         <translation>Export to File</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="333"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="337"/>
         <source>导出为 URL</source>
         <translation>Export as URL</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="350"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="354"/>
         <source>导出 URL</source>
         <translation>Export URL</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="357"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="361"/>
         <source>复制以下 URL 即可分享配置：</source>
         <translation>Copy the URL below to share the config:</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="372"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="376"/>
         <source>复制</source>
         <translation>Copy</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="380"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="384"/>
         <source>确定</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="391"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="395"/>
         <source>TOML 文件 (*.toml)</source>
         <translation>TOML Files (*.toml)</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="391"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="395"/>
         <source>所有文件 (*)</source>
         <translation>All Files (*)</translation>
+    </message>
+</context>
+<context>
+    <name>NetworkOverview</name>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="50"/>
+        <source>运行中 · 外部</source>
+        <translation>Running · External</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="52"/>
+        <source>启动中</source>
+        <translation>Starting</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="54"/>
+        <source>停止中</source>
+        <translation>Stopping</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="56"/>
+        <source>运行错误</source>
+        <translation>Error</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="58"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="181"/>
+        <source>运行中</source>
+        <translation>Running</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="59"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="243"/>
+        <source>已停止</source>
+        <translation>Stopped</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="65"/>
+        <source>私有</source>
+        <translation>Private</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="66"/>
+        <source>公开</source>
+        <translation>Public</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="67"/>
+        <source>低延迟</source>
+        <translation>Low latency</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="68"/>
+        <source>静态 IP</source>
+        <translation>Static IP</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="71"/>
+        <source>出口节点</source>
+        <translation>Exit node</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="72"/>
+        <source>免 TUN</source>
+        <translation>No TUN</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="73"/>
+        <source>P2P 关闭</source>
+        <translation>P2P off</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="74"/>
+        <source>仅 P2P</source>
+        <translation>P2P only</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="75"/>
+        <source>未加密</source>
+        <translation>Unencrypted</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="94"/>
+        <source>总览</source>
+        <translation>Overview</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="103"/>
+        <source>集中管理所有网络配置</source>
+        <translation>Manage all your network profiles</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="112"/>
+        <source>导入</source>
+        <translation>Import</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="117"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="400"/>
+        <source>新建配置</source>
+        <translation>New profile</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="305"/>
+        <source>配置总数</source>
+        <translation>Total profiles</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="332"/>
+        <source>我的网络</source>
+        <translation>My networks</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="339"/>
+        <source>共 %1 个配置</source>
+        <translation>%1 profiles in total</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="348"/>
+        <source>+ 新建配置</source>
+        <translation>+ New profile</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="384"/>
+        <source>还没有网络配置</source>
+        <translation>No network profiles yet</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="392"/>
+        <source>新建配置或从文件 / URL 导入，即可开始组网</source>
+        <translation>Create a profile, or import one from a file or URL to get started.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="479"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="642"/>
+        <source>查看详情</source>
+        <translation>View details</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="483"/>
+        <source>重命名</source>
+        <translation>Rename</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="487"/>
+        <source>删除</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="540"/>
+        <source>%1 节点</source>
+        <translation>%1 nodes</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="542"/>
+        <source>%1 ms</source>
+        <translation>%1 ms</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="567"/>
+        <source>虚拟 IP  %1</source>
+        <translation>Virtual IP  %1</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="569"/>
+        <source>daemon 中运行的实例</source>
+        <translation>Instance running in daemon</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="570"/>
+        <source>未运行 · 点击卡片查看配置</source>
+        <translation>Stopped · click the card to view settings</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="628"/>
+        <source>启动中…</source>
+        <translation>Starting…</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="629"/>
+        <source>停止中…</source>
+        <translation>Stopping…</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="630"/>
+        <source>停止</source>
+        <translation>Stop</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="630"/>
+        <source>运行</source>
+        <translation>Run</translation>
     </message>
 </context>
 <context>
@@ -1304,29 +1522,29 @@ This cannot be undone. Continue?</translation>
         <translation>Daemon Not Connected</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="83"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="118"/>
         <source>请先选中或新建配置项</source>
         <translation>Select or create a config first</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="154"/>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="212"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="201"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="259"/>
         <source>导入配置</source>
         <translation>Import Config</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="161"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="208"/>
         <source>从文件导入</source>
         <translation>Import from File</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="170"/>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="183"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="217"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="230"/>
         <source>从 URL 导入</source>
         <translation>Import from URL</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="191"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="238"/>
         <source>粘贴 bin:// 开头的配置 URL：</source>
         <translation>Paste a config URL starting with bin://</translation>
     </message>
@@ -1339,22 +1557,22 @@ This cannot be undone. Continue?</translation>
         <translation type="vanished">Import</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="213"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="260"/>
         <source>TOML 文件 (*.toml)</source>
         <translation>TOML Files (*.toml)</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="213"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="260"/>
         <source>所有文件 (*)</source>
         <translation>All Files (*)</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="76"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="111"/>
         <source>⌂</source>
         <translation>⌂</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="90"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="125"/>
         <source>选中左侧配置查看详情，运行后此处展示网络状态</source>
         <translation>Select a config on the left to view details; its network status shows here once running</translation>
     </message>
@@ -1377,42 +1595,42 @@ This cannot be undone. Continue?</translation>
         <translation>No node information yet</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="237"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="238"/>
         <source>实时流量</source>
         <translation>Live Traffic</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="248"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="249"/>
         <source>下行 %1</source>
         <translation>RX %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="261"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="262"/>
         <source>上行 %1</source>
         <translation>TX %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="271"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="272"/>
         <source>累计 ↓%1 ↑%2</source>
         <translation>Total ↓%1 ↑%2</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="296"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="297"/>
         <source>在线节点（%1）</source>
         <translation>Online Nodes (%1)</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="302"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="303"/>
         <source>按延迟排序</source>
         <translation>Sort by latency</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="363"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="365"/>
         <source>本机</source>
         <translation>This Node</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="413"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="415"/>
         <source>↓%1 ↑%2</source>
         <translation>↓%1 ↑%2</translation>
     </message>
@@ -1422,28 +1640,28 @@ This cannot be undone. Continue?</translation>
         <translation>No logs yet</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="520"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="521"/>
         <source>管理临时节点密钥</source>
         <translation>Manage Temporary Node Keys</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="530"/>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="552"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="531"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="553"/>
         <source>导出日志</source>
         <translation>Export Logs</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="553"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="554"/>
         <source>日志文件 (*.log)</source>
         <translation>Log Files (*.log)</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="553"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="554"/>
         <source>所有文件 (*)</source>
         <translation>All Files (*)</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="503"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="504"/>
         <source>已复制 ✓</source>
         <translation>Copied ✓</translation>
     </message>
@@ -1456,7 +1674,7 @@ This cannot be undone. Continue?</translation>
         <translation>0 B/s</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="504"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="505"/>
         <source>复制虚拟IP：%1</source>
         <translation>Copy virtual IP: %1</translation>
     </message>
@@ -1464,27 +1682,26 @@ This cannot be undone. Continue?</translation>
 <context>
     <name>NodeLatencyTester</name>
     <message>
-        <location filename="../src/core/nettools/NodeLatencyTester.cpp" line="68"/>
+        <location filename="../src/core/nettools/NodeLatencyTester.cpp" line="102"/>
         <source>UDP/QUIC 协议不支持 TCP 连通性测试</source>
         <translation>TCP connectivity test is not supported over UDP/QUIC</translation>
     </message>
     <message>
-        <location filename="../src/core/nettools/NodeLatencyTester.cpp" line="75"/>
+        <location filename="../src/core/nettools/NodeLatencyTester.cpp" line="110"/>
         <source>地址格式无效，应为 host:port</source>
         <translation>Invalid address, expected host:port</translation>
     </message>
     <message>
-        <location filename="../src/core/nettools/NodeLatencyTester.cpp" line="82"/>
         <source>端口无效</source>
-        <translation>Invalid port</translation>
+        <translation type="vanished">Invalid port</translation>
     </message>
     <message>
-        <location filename="../src/core/nettools/NodeLatencyTester.cpp" line="111"/>
+        <location filename="../src/core/nettools/NodeLatencyTester.cpp" line="139"/>
         <source>连接超时（%1 ms）</source>
         <translation>Connection timed out (%1 ms)</translation>
     </message>
     <message>
-        <location filename="../src/core/nettools/NodeLatencyTester.cpp" line="136"/>
+        <location filename="../src/core/nettools/NodeLatencyTester.cpp" line="164"/>
         <source>连通</source>
         <translation>Reachable</translation>
     </message>
@@ -1606,97 +1823,102 @@ This cannot be undone. Continue?</translation>
 <context>
     <name>SettingsPage</name>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="29"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="36"/>
         <source>设置</source>
         <translation>Settings</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="44"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="45"/>
+        <source>应用偏好与维护</source>
+        <translation>Preferences and maintenance</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="62"/>
         <source>行为设置</source>
         <translation>Behavior</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="57"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="78"/>
         <source>开机自启</source>
         <translation>Launch at Startup</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="74"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="95"/>
         <source>开机自动启动前端 GUI 程序</source>
         <translation>Launch the GUI automatically at startup</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="88"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="120"/>
         <source>自动回连</source>
         <translation>Auto Reconnect</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="112"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="134"/>
         <source>程序启动时自动连接上次退出时正在运行的网络</source>
         <translation>Automatically reconnect the networks that were running when the app last exited</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="126"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="168"/>
         <source>隐藏服务节点</source>
         <translation>Hide Server Nodes</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="136"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="178"/>
         <source>运行状态页面不显示服务器节点的信息</source>
         <translation>Hide server nodes on the status page</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="149"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="202"/>
         <source>自动检查更新</source>
         <translation>Auto Check for Updates</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="159"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="212"/>
         <source>程序启动时自动检查更新，有新版本时通知</source>
         <translation>Automatically check for updates on startup and notify when a new version is available</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="176"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="230"/>
         <source>日志设置</source>
         <translation>Log Settings</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="183"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="243"/>
         <source>日志输出等级</source>
         <translation>Log Level</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="187"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="248"/>
         <source>信息</source>
         <translation>Info</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="187"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="248"/>
         <source>警告</source>
         <translation>Warning</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="187"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="248"/>
         <source>错误</source>
         <translation>Error</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="187"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="248"/>
         <source>关闭</source>
         <translation>Close</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="192"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="266"/>
         <source>最大日志保存条数</source>
         <translation>Max Log Entries</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="211"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="288"/>
         <source>版本信息</source>
         <translation>Version Info</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="223"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="296"/>
         <source>BinEasyTier %1 (Desktop)</source>
         <translation>BinEasyTier %1 (Desktop)</translation>
     </message>
@@ -1709,7 +1931,7 @@ This cannot be undone. Continue?</translation>
         <translation type="vanished">Check for Updates</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="229"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="302"/>
         <source>基于 EasyTier %1</source>
         <translation>Based on EasyTier %1</translation>
     </message>
@@ -1734,25 +1956,30 @@ This cannot be undone. Continue?</translation>
         <translation type="vanished">Donate</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="246"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="321"/>
         <source>危险操作</source>
         <translation>Danger Zone</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="259"/>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="324"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="333"/>
+        <source>维护后端服务，或清空全部本地数据</source>
+        <translation>Maintain the backend service, or clear all local data</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="341"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="406"/>
         <source>卸载后端</source>
         <translation>Uninstall Daemon</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="259"/>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="306"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="341"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="388"/>
         <source>安装后端</source>
         <translation>Install Daemon</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="273"/>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="342"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="355"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="424"/>
         <source>清空配置</source>
         <translation>Reset All Config</translation>
     </message>
@@ -1765,7 +1992,7 @@ This cannot be undone. Continue?</translation>
         <translation type="vanished">Continue</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="313"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="395"/>
         <source>将把后端 binet-daemon 注册为系统服务并启动，需要管理员权限。
 
 是否继续？</source>
@@ -1778,7 +2005,7 @@ Continue?</translation>
         <translation type="vanished">Uninstall</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="331"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="413"/>
         <source>将停止并卸载后端 binet-daemon 系统服务，需要管理员权限。
 卸载后将无法连接 EasyTier VPN。
 
@@ -1793,7 +2020,7 @@ Continue?</translation>
         <translation type="vanished">Clear</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="349"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="431"/>
         <source>卸载配置需要先停止所有运行中的网络配置，然后清空全部数据（网络配置、收藏节点、日志、全局设置）。
 此操作不可恢复，操作完成后需要重启本程序。
 
@@ -1804,7 +2031,7 @@ This cannot be undone. The app must be restarted afterwards.
 Continue?</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="284"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="366"/>
         <source>BinEasyTier 独立优化版本</source>
         <translation>BinEasyTier Independent Edition</translation>
     </message>
@@ -1832,27 +2059,36 @@ Continue?</translation>
         <translation>Settings</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/Sidebar.qml" line="76"/>
+        <location filename="../src/qml/components/Sidebar.qml" line="84"/>
         <source>BinEasyTier</source>
         <translation>BinEasyTier</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/Sidebar.qml" line="134"/>
+        <location filename="../src/qml/components/Sidebar.qml" line="96"/>
+        <source>导航</source>
+        <translation>Navigation</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/Sidebar.qml" line="227"/>
         <source>语言</source>
         <translation>Language</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/Sidebar.qml" line="168"/>
-        <source>主题：跟随系统</source>
-        <translation>Theme: Follow System</translation>
+        <location filename="../src/qml/components/Sidebar.qml" line="303"/>
+        <source>主题：自动</source>
+        <translation>Theme: Auto</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/Sidebar.qml" line="169"/>
+        <source>主题：跟随系统</source>
+        <translation type="vanished">Theme: Follow System</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/Sidebar.qml" line="304"/>
         <source>主题：亮色</source>
         <translation>Theme: Light</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/Sidebar.qml" line="170"/>
+        <location filename="../src/qml/components/Sidebar.qml" line="305"/>
         <source>主题：暗色</source>
         <translation>Theme: Dark</translation>
     </message>

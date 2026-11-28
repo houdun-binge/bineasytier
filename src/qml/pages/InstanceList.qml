@@ -16,6 +16,7 @@
  */
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.impl
 import QtQuick.Layouts
 import BinEasyTier
 import SwbControls
@@ -299,28 +300,25 @@ Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            spacing: SwbTheme.spaceSm
+            spacing: 4
             model: ConfigListModel
 
             ScrollBar.vertical: SwbScrollBar {}
 
-            // 列表项代理：卡片式条目（popover 底 + 1px 边框与右侧 Card 同语言），
-            // 悬停/选中时边框加深为 ring，选中项叠加 accent 底色块。
-            // 运行/过渡/错误时卡片展开为两行：状态胶囊行 + 分隔线 + 数据行（虚拟IP/节点/延迟）
+            // 列表项代理：紧凑行 —— 状态点 + 名称 / 状态副行 + 右侧圆形启停按钮，
+            // 选中项以浅强调色底 + 描边表达，不再堆叠胶囊与分隔线
             delegate: Rectangle {
                 id: itemRoot
 
                 width: configListView.width
-                height: itemRoot.hasStatusBlock ? 84 : 50
+                height: 60
                 radius: SwbTheme.radiusSm
-                color: itemRoot.isSelected ? SwbTheme.accent : SwbTheme.popover
+                color: itemRoot.isSelected
+                       ? SwbTheme.accent
+                       : (itemHover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.035)
+                                            : "transparent")
                 border.width: 1
-                border.color: {
-                    if (isRunning && !isBusy && runState !== 4)
-                        return itemRoot.isSelected ? SwbTheme.ring : appTheme.statusGreen
-                    return (itemRoot.isSelected || itemHover.hovered)
-                              ? SwbTheme.ring : SwbTheme.border
-                }
+                border.color: itemRoot.isSelected ? SwbTheme.ring : "transparent"
 
                 Behavior on color {
                     ColorAnimation { duration: SwbTheme.animationDuration }
@@ -337,23 +335,19 @@ Rectangle {
                 property bool isBusy: runState === 1 || runState === 3
                 // 外部实例：daemon 中存在但本地配置列表中没有的实例
                 property bool isExternal: model.isExternal || false
-                // 运行/过渡/错误时卡片展开为两行结构
-                readonly property bool hasStatusBlock: isRunning || isBusy || runState === 4
                 // 状态主色（运行=绿，过渡=橙，错误=红，停止=灰）
                 readonly property color statusColor: runState === 4 ? appTheme.statusRed
                      : isBusy ? appTheme.statusOrange
                      : isRunning ? appTheme.statusGreen
                      : SwbTheme.mutedForeground
-                // 运行状态文案（完整状态，区分启动/停止过渡与错误）
+                // 状态文案（完整状态，区分启动/停止过渡与错误）
                 readonly property string statusText: {
                     if (isExternal)
-                        return qsTr("运行中 · 外部实例")
+                        return qsTr("外部实例")
                     if (runState === 1)
-                        return qsTr("启动中")
-                    if (runState === 2)
-                        return qsTr("运行中")
+                        return qsTr("启动中…")
                     if (runState === 3)
-                        return qsTr("停止中")
+                        return qsTr("停止中…")
                     if (runState === 4)
                         return qsTr("运行错误")
                     return qsTr("未运行")
@@ -367,32 +361,23 @@ Rectangle {
                     cursorShape: Qt.PointingHandCursor
                 }
 
-                // 左侧运行状态指示条（状态色：运行=绿，过渡=橙，错误=红）
-                Rectangle {
-                    anchors.left: parent.left
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    anchors.topMargin: 4
-                    anchors.bottomMargin: 4
-                    width: 3
-                    radius: 2
-                    visible: itemRoot.hasStatusBlock
-                    color: itemRoot.statusColor
-                }
-
-                // 单击选中/右键菜单/长按菜单
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     onClicked: function(mouse) {
                         if (mouse.button === Qt.LeftButton) {
                             root.selectInstance(instanceName)
-                        } else if (mouse.button === Qt.RightButton) {
+                        } else {
                             root.selectInstance(instanceName)
                             // 外部实例无右键菜单（重命名/删除对无本地配置的实例无意义）
                             if (!isExternal)
                                 contextMenu.popup()
                         }
+                    }
+                    onPressAndHold: {
+                        root.selectInstance(instanceName)
+                        if (!isExternal)
+                            contextMenu.popup()
                     }
 
                     SwbMenu {
@@ -407,215 +392,191 @@ Rectangle {
                             onTriggered: root.requestDelete(instanceName, labelText)
                         }
                     }
-
-                    onPressAndHold: {
-                        root.selectInstance(instanceName)
-                        if (!isExternal)
-                            contextMenu.popup()
-                    }
                 }
 
-                // 列表项内容：第一行 状态胶囊+名称+启停按钮；第二行（运行时）数据行
-                ColumnLayout {
+                RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 4
-                    anchors.topMargin: 5
-                    anchors.bottomMargin: 6
-                    spacing: 0
+                    anchors.leftMargin: 12
+                    anchors.rightMargin: 8
+                    anchors.topMargin: 8
+                    anchors.bottomMargin: 8
+                    spacing: 8
 
-                    // 第一行：状态胶囊 + 名称 + 启动/停止按钮
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 40
-                        spacing: 6
+                    // 状态点：运行绿 / 过渡橙 / 错误红 / 停止灰
+                    Rectangle {
+                        Layout.alignment: Qt.AlignVCenter
+                        width: 7
+                        height: 7
+                        radius: 4
+                        color: itemRoot.statusColor
 
-                        // 状态胶囊（浅色底 + 状态色圆点与文字）
+                        // 运行中加一圈淡光晕，一眼区分在线项
                         Rectangle {
-                            radius: 10
-                            height: 20
-                            width: statusPillRow.implicitWidth + 14
-                            color: SwbTheme.withAlpha(itemRoot.statusColor, 0.14)
-
-                            Row {
-                                id: statusPillRow
-                                anchors.centerIn: parent
-                                spacing: 5
-
-                                Rectangle {
-                                    width: 6
-                                    height: 6
-                                    radius: 3
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    color: itemRoot.statusColor
-                                }
-
-                                SwbLabel {
-                                    text: itemRoot.statusText
-                                    font: FontHelper.smallFont
-                                    color: itemRoot.statusColor
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
-                            }
+                            anchors.centerIn: parent
+                            width: 15
+                            height: 15
+                            radius: 8
+                            color: SwbTheme.withAlpha(itemRoot.statusColor, 0.18)
+                            visible: itemRoot.isRunning && !itemRoot.isBusy && itemRoot.runState !== 4
                         }
+                    }
+
+                    // 名称 + 副行
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: 1
 
                         SwbLabel {
-                            text: labelText
-                            font.bold: true
+                            Layout.fillWidth: true
+                            text: itemRoot.labelText
+                            font.pixelSize: 13
+                            font.weight: itemRoot.isSelected ? Font.DemiBold : Font.Normal
                             color: SwbTheme.foreground
                             elide: Text.ElideRight
+                        }
+
+                        // 副行：运行中显示 IP / 节点 / 延迟，未运行显示状态文案
+                        RowLayout {
                             Layout.fillWidth: true
-                        }
+                            spacing: 6
 
-                        // 悬浮快捷操作：hover 时淡入编辑/删除小按钮（外部实例无本地配置，不显示）
-                        IconToolButton {
-                            iconSource: "qrc:/icons/edit.svg"
-                            iconSize: 14
-                            buttonSize: 24
-                            flat: true
-                            Layout.alignment: Qt.AlignVCenter
-                            opacity: itemHover.hovered && !itemRoot.isExternal ? 1.0 : 0.0
-                            visible: opacity > 0.05
-                            Behavior on opacity {
-                                NumberAnimation { duration: SwbTheme.animationDuration }
+                            SwbLabel {
+                                visible: !itemRoot.isRunning
+                                text: itemRoot.statusText
+                                font.pixelSize: 11
+                                color: itemRoot.runState === 4 ? appTheme.statusRed
+                                     : itemRoot.isBusy ? appTheme.statusOrange
+                                     : SwbTheme.mutedForeground
                             }
-                            onClicked: root.requestRename(instanceName, labelText)
 
-                            SwbToolTip {
-                                text: qsTr("重命名")
-                                visible: parent.visible && parent.hovered
-                            }
-                        }
-
-                        IconToolButton {
-                            iconSource: "qrc:/icons/delete.svg"
-                            iconSize: 14
-                            buttonSize: 24
-                            flat: true
-                            Layout.alignment: Qt.AlignVCenter
-                            opacity: itemHover.hovered && !itemRoot.isExternal ? 1.0 : 0.0
-                            visible: opacity > 0.05
-                            Behavior on opacity {
-                                NumberAnimation { duration: SwbTheme.animationDuration }
-                            }
-                            onClicked: root.requestDelete(instanceName, labelText)
-
-                            SwbToolTip {
-                                text: qsTr("删除")
-                                visible: parent.visible && parent.hovered
-                            }
-                        }
-
-                        // 启动/停止按钮，图标根据运行状态切换；过渡期间禁用防止重复操作
-                        IconToolButton {
-                            iconSource: isRunning ? "qrc:/icons/stop.svg" : "qrc:/icons/play.svg"
-                            iconSize: 22
-                            buttonSize: 32
-                            flat: true
-                            enabled: !isBusy
-                            opacity: enabled ? 1.0 : 0.4
-                            Layout.alignment: Qt.AlignVCenter
-                            onClicked: {
-                                root.selectInstance(instanceName)
-                                if (isRunning) {
-                                    root.stopRequested(instanceName)
-                                } else {
-                                    root.startRequested(instanceName)
-                                }
-                            }
-                        }
-                    }
-
-                    // 分隔线：隔离胶囊行与数据行
-                    Rectangle {
-                        visible: itemRoot.hasStatusBlock
-                        Layout.fillWidth: true
-                        height: 1
-                        color: SwbTheme.border
-                    }
-
-                    // 第二行数据行：虚拟 IP（点击复制）/ 节点数 / 最快节点延迟
-                    RowLayout {
-                        visible: itemRoot.hasStatusBlock
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        Layout.leftMargin: 2
-                        spacing: 8
-
-                        // 虚拟 IP（点击复制到剪贴板，格式自明故省略文字标签）
-                        Rectangle {
-                            visible: model.virtualIp !== ""
-                            radius: 4
-                            height: 18
-                            width: ipLabel.implicitWidth + 10
-                            Layout.maximumWidth: 88
-                            color: ipHover.hovered ? SwbTheme.accent : "transparent"
-
+                            // 虚拟 IP（点击复制）
                             SwbLabel {
                                 id: ipLabel
-                                anchors.centerIn: parent
-                                width: Math.min(implicitWidth, parent.width - 10)
-                                text: root.copiedInstance === instanceName
+                                visible: itemRoot.isRunning && model.virtualIp !== ""
+                                text: root.copiedInstance === itemRoot.instanceName
                                       ? qsTr("已复制 ✓")
                                       : model.virtualIp
-                                elide: Text.ElideMiddle
-                                font: FontHelper.smallFont
-                                color: root.copiedInstance === instanceName
-                                       ? appTheme.statusGreen
-                                       : ipHover.hovered ? SwbTheme.foreground
-                                       : SwbTheme.foreground
+                                font.pixelSize: 11
+                                color: root.copiedInstance === itemRoot.instanceName
+                                       ? appTheme.statusGreen : SwbTheme.mutedForeground
+
+                                HoverHandler {
+                                    cursorShape: Qt.PointingHandCursor
+                                }
+                                TapHandler {
+                                    onTapped: root.copyInstanceIp(itemRoot.instanceName, model.virtualIp)
+                                }
                             }
 
-                            HoverHandler {
-                                id: ipHover
-                                cursorShape: Qt.PointingHandCursor
-                            }
-
-                            TapHandler {
-                                onTapped: root.copyInstanceIp(instanceName, model.virtualIp)
-                            }
-                        }
-
-                        // 节点数（含本机）
-                        RowLayout {
-                            spacing: 4
-
+                            // 节点数 / 最快延迟
                             SwbLabel {
-                                text: qsTr("节点")
-                                font: FontHelper.smallFont
+                                visible: itemRoot.isRunning
+                                text: {
+                                    const parts = []
+                                    if (model.nodeCount > 1)
+                                        parts.push(qsTr("%1 节点").arg(model.nodeCount))
+                                    if (model.latencyMs >= 0)
+                                        parts.push(qsTr("%1ms").arg(model.latencyMs))
+                                    return parts.join(" · ")
+                                }
+                                font.pixelSize: 11
                                 color: SwbTheme.mutedForeground
                             }
 
-                            SwbLabel {
-                                text: model.nodeCount > 0 ? String(model.nodeCount) : "--"
-                                font: FontHelper.smallFont
-                                color: SwbTheme.foreground
-                            }
+                            Item { Layout.fillWidth: true }
+                        }
+                    }
+
+                    // 悬浮快捷操作：hover 时淡入重命名/删除（外部实例不显示）
+                    IconToolButton {
+                        iconSource: "qrc:/icons/edit.svg"
+                        iconSize: 13
+                        buttonSize: 22
+                        flat: true
+                        Layout.alignment: Qt.AlignVCenter
+                        opacity: itemHover.hovered && !itemRoot.isExternal ? 1.0 : 0.0
+                        visible: opacity > 0.05
+                        Behavior on opacity {
+                            NumberAnimation { duration: SwbTheme.animationDuration }
+                        }
+                        onClicked: root.requestRename(instanceName, labelText)
+
+                        SwbToolTip {
+                            text: qsTr("重命名")
+                            visible: parent.visible && parent.hovered
+                        }
+                    }
+
+                    IconToolButton {
+                        iconSource: "qrc:/icons/delete.svg"
+                        iconSize: 13
+                        buttonSize: 22
+                        flat: true
+                        Layout.alignment: Qt.AlignVCenter
+                        opacity: itemHover.hovered && !itemRoot.isExternal ? 1.0 : 0.0
+                        visible: opacity > 0.05
+                        Behavior on opacity {
+                            NumberAnimation { duration: SwbTheme.animationDuration }
+                        }
+                        onClicked: root.requestDelete(instanceName, labelText)
+
+                        SwbToolTip {
+                            text: qsTr("删除")
+                            visible: parent.visible && parent.hovered
+                        }
+                    }
+
+                    // 圆形启停按钮：描边圆环 + 播放/停止图标
+                    Rectangle {
+                        id: powerButton
+
+                        Layout.alignment: Qt.AlignVCenter
+                        width: 30
+                        height: 30
+                        radius: 15
+                        color: powerHover.hovered
+                               ? SwbTheme.withAlpha(itemRoot.isRunning ? appTheme.statusRed : SwbTheme.primary, 0.12)
+                               : SwbTheme.popover
+                        border.width: 1
+                        border.color: powerHover.hovered || itemRoot.isRunning
+                                      ? SwbTheme.withAlpha(itemRoot.isRunning ? appTheme.statusRed : SwbTheme.primary, 0.55)
+                                      : SwbTheme.border
+                        opacity: itemRoot.isBusy ? 0.5 : 1.0
+
+                        Behavior on color {
+                            ColorAnimation { duration: SwbTheme.animationDuration }
+                        }
+                        Behavior on border.color {
+                            ColorAnimation { duration: SwbTheme.animationDuration }
                         }
 
-                        // 最快节点延迟（颜色分级：<80 绿，<200 橙，其余红）
-                        RowLayout {
-                            spacing: 4
-
-                            SwbLabel {
-                                text: qsTr("延迟")
-                                font: FontHelper.smallFont
-                                color: SwbTheme.mutedForeground
-                            }
-
-                            SwbLabel {
-                                text: model.latencyMs > 0
-                                      ? qsTr("%1ms").arg(model.latencyMs) : "--"
-                                font: FontHelper.smallFont
-                                color: model.latencyMs > 0
-                                       ? (model.latencyMs < 80 ? appTheme.statusGreen
-                                        : model.latencyMs < 200 ? appTheme.statusOrange
-                                        : appTheme.statusRed)
-                                       : SwbTheme.mutedForeground
-                            }
+                        IconImage {
+                            anchors.centerIn: parent
+                            source: itemRoot.isRunning ? "qrc:/icons/stop.svg" : "qrc:/icons/play.svg"
+                            color: itemRoot.isRunning ? appTheme.statusRed : SwbTheme.primary
+                            sourceSize.width: 13
+                            sourceSize.height: 13
+                            width: 13
+                            height: 13
+                            fillMode: Image.PreserveAspectFit
                         }
 
-                        Item { Layout.fillWidth: true }
+                        HoverHandler {
+                            id: powerHover
+                            cursorShape: Qt.PointingHandCursor
+                        }
+
+                        TapHandler {
+                            enabled: !itemRoot.isBusy
+                            onTapped: {
+                                root.selectInstance(instanceName)
+                                if (itemRoot.isRunning)
+                                    root.stopRequested(instanceName)
+                                else
+                                    root.startRequested(instanceName)
+                            }
+                        }
                     }
                 }
             }

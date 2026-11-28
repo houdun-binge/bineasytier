@@ -40,7 +40,8 @@ public:
         IsExternalRole,                       ///< 是否为外部实例（daemon 中存在但本地配置列表中没有）
         VirtualIpRole,                        ///< 运行中实例的本机虚拟 IP（未运行/未获取到时为空）
         NodeCountRole,                        ///< 运行中实例的节点总数（含本机）
-        LatencyMsRole                         ///< 运行中实例的最快节点延迟（毫秒，无数据为 -1）
+        LatencyMsRole,                        ///< 运行中实例的最快节点延迟（毫秒，无数据为 -1）
+        TagsRole                              ///< 配置特征标签键列表（私有模式/低延迟优先/KCP…），供卡片标签行使用
     };
 
     /**

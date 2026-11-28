@@ -1,5 +1,7 @@
 /* @brief 运行日志页面：展示应用运行日志，支持按级别筛选（全部/信息/警告/错误）和清空操作，Swb 控件试点页 */
 import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.impl
 import QtQuick.Layouts
 import BinEasyTier
 import SwbControls
@@ -43,28 +45,49 @@ Rectangle {
     // 主布局
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: SwbTheme.spaceLg
-        spacing: SwbTheme.spaceMd
+        anchors.margins: SwbTheme.spaceXl
+        spacing: SwbTheme.spaceLg
 
-        // 页面标题
-        SwbLabel {
+        // ==================== 页面标题 ====================
+        RowLayout {
             Layout.fillWidth: true
-            text: qsTr("运行日志")
-            font.bold: true
-            font.pixelSize: 24
-            color: SwbTheme.foreground
+            spacing: SwbTheme.spaceSm
+
+            SwbLabel {
+                text: qsTr("运行日志")
+                font.pixelSize: 22
+                font.bold: true
+                color: SwbTheme.foreground
+            }
+
+            SwbLabel {
+                Layout.alignment: Qt.AlignBottom
+                Layout.bottomMargin: 3
+                text: qsTr("已保存 %1 / %2").arg(LogViewModel.count).arg(SettingsViewModel.maxLogEntries)
+                font.pixelSize: 12
+                color: SwbTheme.mutedForeground
+            }
+
+            Item { Layout.fillWidth: true }
+
+            SwbButton {
+                variant: "outline"
+                text: qsTr("清空日志")
+                enabled: LogViewModel.count > 0
+                onClicked: LogViewModel.clearLogs()
+            }
         }
 
-        // 日志筛选工具栏
+        // ==================== 级别筛选 ====================
         Card {
             Layout.fillWidth: true
             density: "tight"
+            contentSpacing: 0
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: SwbTheme.spaceSm
+                spacing: SwbTheme.spaceXs
 
-                // 级别筛选按钮组：全部/信息/警告/错误
                 Repeater {
                     model: [
                         { label: qsTr("全部"), level: "all", color: SwbTheme.foreground },
@@ -78,25 +101,48 @@ Rectangle {
 
                         property bool selected: root.levelFilter === modelData.level
 
-                        Layout.preferredWidth: chipText.implicitWidth + 26
-                        Layout.preferredHeight: chipText.implicitHeight + 10
-                        radius: height / 2
-                        color: selected ? SwbTheme.withAlpha(modelData.color, 0.2) : root.mutedPanelColor
-                        border.color: selected ? modelData.color : root.dividerColor
-                        border.width: 1
+                        Layout.preferredWidth: chipText.implicitWidth + 22
+                        Layout.preferredHeight: 30
+                        radius: SwbTheme.radiusSm
+                        color: selected
+                               ? SwbTheme.withAlpha(SwbTheme.primary, 0.12)
+                               : (chipHover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.05)
+                                                    : "transparent")
 
-                        SwbLabel {
-                            id: chipText
-                            anchors.centerIn: parent
-                            text: modelData.label
-                            font.bold: filterChip.selected
-                            color: filterChip.selected ? modelData.color : SwbTheme.foreground
+                        Behavior on color {
+                            ColorAnimation { duration: SwbTheme.animationDuration }
                         }
 
-                        MouseArea {
-                            anchors.fill: parent
+                        HoverHandler {
+                            id: chipHover
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: root.levelFilter = modelData.level
+                        }
+
+                        TapHandler {
+                            onTapped: root.levelFilter = modelData.level
+                        }
+
+                        Row {
+                            anchors.centerIn: parent
+                            spacing: 5
+
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 6
+                                height: 6
+                                radius: 3
+                                color: modelData.color
+                                opacity: filterChip.selected ? 1.0 : 0.45
+                            }
+
+                            SwbLabel {
+                                id: chipText
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: modelData.label
+                                font.pixelSize: 12
+                                font.weight: filterChip.selected ? Font.DemiBold : Font.Normal
+                                color: filterChip.selected ? modelData.color : SwbTheme.mutedForeground
+                            }
                         }
                     }
                 }
@@ -104,22 +150,14 @@ Rectangle {
                 Item { Layout.fillWidth: true }
 
                 SwbLabel {
-                    text: qsTr("已保存 %1 / %2").arg(LogViewModel.count).arg(SettingsViewModel.maxLogEntries)
-                    font.pixelSize: FontHelper.smallFont.pixelSize
-                    font.bold: true
-                    color: SwbTheme.foreground
-                }
-
-                SwbButton {
-                    text: qsTr("清空日志")
-                    variant: "ghost"
-                    enabled: LogViewModel.count > 0
-                    onClicked: LogViewModel.clearLogs()
+                    text: qsTr("按等级过滤当前列表")
+                    font.pixelSize: 11
+                    color: SwbTheme.mutedForeground
                 }
             }
         }
 
-        // 日志内容区
+        // ==================== 日志内容 ====================
         Card {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -135,11 +173,33 @@ Rectangle {
                     visible: LogViewModel.count === 0
                     anchors.centerIn: parent
                     width: Math.min(parent.width, 360)
-                    spacing: SwbTheme.spaceMd
+                    spacing: SwbTheme.spaceSm
+
+                    Rectangle {
+                        Layout.alignment: Qt.AlignHCenter
+                        width: 52
+                        height: 52
+                        radius: 16
+                        color: SwbTheme.withAlpha(SwbTheme.primary, 0.10)
+
+                        IconImage {
+                            anchors.centerIn: parent
+                            source: "qrc:/icons/log.svg"
+                            color: SwbTheme.primary
+                            sourceSize.width: 22
+                            sourceSize.height: 22
+                            width: 22
+                            height: 22
+                            fillMode: Image.PreserveAspectFit
+                        }
+                    }
+
+                    Item { Layout.preferredHeight: 2 }
 
                     SwbLabel {
                         Layout.fillWidth: true
                         text: qsTr("没有可显示的日志")
+                        font.pixelSize: 14
                         font.bold: true
                         color: SwbTheme.foreground
                         horizontalAlignment: Text.AlignHCenter
@@ -148,7 +208,7 @@ Rectangle {
                     SwbLabel {
                         Layout.fillWidth: true
                         text: qsTr("当应用产生达到当前输出等级的日志时，会自动出现在这里。")
-                        font: FontHelper.smallFont
+                        font.pixelSize: 12
                         color: SwbTheme.mutedForeground
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.WordWrap
@@ -164,7 +224,9 @@ Rectangle {
                     clip: true
                     model: LogViewModel
 
-                    // 单条日志项
+                    ScrollBar.vertical: SwbScrollBar {}
+
+                    // 单条日志：等级圆点 + 时间 + 内容，条目之间用极浅分隔线
                     delegate: ColumnLayout {
                         id: logEntry
 
@@ -177,43 +239,41 @@ Rectangle {
                         width: logListView.width
                         height: matchesFilter ? implicitHeight : 0
                         visible: matchesFilter
-                        spacing: 8
+                        spacing: 3
 
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 6
 
                             Rectangle {
-                                Layout.preferredWidth: entryLevelText.implicitWidth + 26
-                                Layout.preferredHeight: entryLevelText.implicitHeight + 10
-                                radius: height / 2
-                                color: SwbTheme.withAlpha(root.levelColor(level), 0.16)
-                                border.color: root.levelColor(level)
-                                border.width: 1
+                                Layout.alignment: Qt.AlignVCenter
+                                width: 6
+                                height: 6
+                                radius: 3
+                                color: root.levelColor(level)
+                            }
 
-                                SwbLabel {
-                                    id: entryLevelText
-                                    anchors.centerIn: parent
-                                    text: root.levelText(level)
-                                    font.pixelSize: FontHelper.smallFont.pixelSize
-                                    font.bold: true
-                                    color: root.levelColor(level)
-                                }
+                            SwbLabel {
+                                text: root.levelText(level)
+                                font.pixelSize: 11
+                                font.weight: Font.DemiBold
+                                color: root.levelColor(level)
                             }
 
                             SwbLabel {
                                 Layout.fillWidth: true
-                                text: "[" + timestamp + "]"
-                                font.pixelSize: FontHelper.smallFont.pixelSize
-                                font.bold: true
-                                color: root.levelColor(level)
+                                text: timestamp
+                                font.pixelSize: 11
+                                color: SwbTheme.mutedForeground
                                 elide: Text.ElideRight
                             }
                         }
 
                         SwbLabel {
                             Layout.fillWidth: true
+                            Layout.leftMargin: 12
                             text: message
+                            font.pixelSize: 12
                             color: SwbTheme.foreground
                             horizontalAlignment: Text.AlignLeft
                             wrapMode: Text.WrapAnywhere
@@ -221,11 +281,11 @@ Rectangle {
 
                         Rectangle {
                             Layout.fillWidth: true
+                            Layout.topMargin: SwbTheme.spaceSm
+                            Layout.bottomMargin: SwbTheme.spaceSm
                             Layout.preferredHeight: 1
-                            color: root.dividerColor
+                            color: SwbTheme.withAlpha(root.dividerColor, 0.7)
                         }
-
-                        Item { Layout.preferredHeight: 4 }
                     }
                 }
             }

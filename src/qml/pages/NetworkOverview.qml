@@ -30,7 +30,7 @@ Item {
     /* 卡片网格列数：宽屏 3 列，常规 2 列 */
     readonly property int columnCount: width > 1000 ? 3 : 2
     /* 卡片高度与网格间距 */
-    readonly property int cardHeight: 150
+    readonly property int cardHeight: 178
     readonly property int gridSpacing: SwbTheme.spaceMd
 
     /* 状态色：运行=绿，过渡=橙，错误=红，停止=灰 */
@@ -58,6 +58,27 @@ Item {
             return qsTr("运行中")
         return qsTr("已停止")
     }
+
+    /* 配置特征标签：模型给稳定键名，这里映射成可翻译文案 */
+    function tagLabel(key) {
+        switch (key) {
+        case "private":      return qsTr("私有")
+        case "public":       return qsTr("公开")
+        case "latencyFirst": return qsTr("低延迟")
+        case "staticIp":     return qsTr("静态 IP")
+        case "kcp":          return "KCP"
+        case "quic":         return "QUIC"
+        case "exitNode":     return qsTr("出口节点")
+        case "noTun":        return qsTr("免 TUN")
+        case "p2pOff":       return qsTr("P2P 关闭")
+        case "p2pOnly":      return qsTr("仅 P2P")
+        case "unencrypted":  return qsTr("未加密")
+        }
+        return key
+    }
+
+    /* 卡片最多展示 3 个标签，其余折成 +N */
+    readonly property int maxTags: 3
 
     ColumnLayout {
         anchors.fill: parent
@@ -408,6 +429,7 @@ Item {
                         required property string virtualIp
                         required property int nodeCount
                         required property int latencyMs
+                        required property var tags
 
                         readonly property bool busy: runState === 1 || runState === 3
                         readonly property bool highlighted: running || busy || runState === 4
@@ -550,6 +572,46 @@ Item {
                                 font.pixelSize: 11
                                 color: SwbTheme.mutedForeground
                                 elide: Text.ElideRight
+                            }
+
+                            // 第四行：配置特征标签（私有 / 低延迟 / KCP…），超出折成 +N
+                            Row {
+                                Layout.topMargin: SwbTheme.spaceSm
+                                Layout.fillWidth: true
+                                spacing: 6
+                                visible: configCard.tags && configCard.tags.length > 0
+
+                                Repeater {
+                                    model: configCard.tags
+                                                  ? configCard.tags.slice(0, root.maxTags)
+                                                  : []
+
+                                    delegate: Rectangle {
+                                        required property string modelData
+
+                                        height: 18
+                                        width: tagText.implicitWidth + 14
+                                        radius: 5
+                                        color: SwbTheme.withAlpha(SwbTheme.mutedForeground, 0.10)
+
+                                        SwbLabel {
+                                            id: tagText
+                                            anchors.centerIn: parent
+                                            text: root.tagLabel(modelData)
+                                            font.pixelSize: 10
+                                            color: SwbTheme.mutedForeground
+                                        }
+                                    }
+                                }
+
+                                // 超出部分折叠提示
+                                SwbLabel {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    visible: configCard.tags && configCard.tags.length > root.maxTags
+                                    text: "+" + (configCard.tags ? configCard.tags.length - root.maxTags : 0)
+                                    font.pixelSize: 10
+                                    color: SwbTheme.mutedForeground
+                                }
                             }
 
                             Item { Layout.fillHeight: true }

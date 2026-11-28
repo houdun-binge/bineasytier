@@ -31,6 +31,36 @@ int ConfigListModel::rowCount(const QModelIndex &parent) const
     return m_configs.size() + m_externalInstanceList.size();
 }
 
+namespace {
+
+/* 配置特征标签：返回稳定的键名，由 QML 侧做本地化文案映射 */
+QStringList tagsForConfig(const NetworkConf &cfg)
+{
+    QStringList tags;
+    tags << (cfg.privateMode ? QStringLiteral("private") : QStringLiteral("public"));
+    if (cfg.latencyFirst)
+        tags << QStringLiteral("latencyFirst");
+    if (!cfg.dhcp)
+        tags << QStringLiteral("staticIp");
+    if (cfg.enableKcpProxy)
+        tags << QStringLiteral("kcp");
+    if (cfg.enableQuicProxy)
+        tags << QStringLiteral("quic");
+    if (cfg.enableExitNode)
+        tags << QStringLiteral("exitNode");
+    if (cfg.noTun)
+        tags << QStringLiteral("noTun");
+    if (cfg.disableP2p)
+        tags << QStringLiteral("p2pOff");
+    else if (cfg.p2pOnly)
+        tags << QStringLiteral("p2pOnly");
+    if (!cfg.enableEncryption)
+        tags << QStringLiteral("unencrypted");
+    return tags;
+}
+
+} // namespace
+
 int ConfigListModel::runningCount() const
 {
     int count = 0;
@@ -69,6 +99,7 @@ QVariant ConfigListModel::data(const QModelIndex &index, int role) const
         case VirtualIpRole:    return m_instanceStats.value(cfg.instanceName()).ip;
         case NodeCountRole:    return m_instanceStats.value(cfg.instanceName()).nodeCount;
         case LatencyMsRole:    return m_instanceStats.value(cfg.instanceName()).latencyMs;
+        case TagsRole:         return tagsForConfig(cfg);
         case Qt::DisplayRole:  return cfg.displayName;
         default: return {};
         }
@@ -90,6 +121,7 @@ QVariant ConfigListModel::data(const QModelIndex &index, int role) const
     case VirtualIpRole:    return m_instanceStats.value(name).ip;
     case NodeCountRole:    return m_instanceStats.value(name).nodeCount;
     case LatencyMsRole:    return m_instanceStats.value(name).latencyMs;
+    case TagsRole:         return QStringList{};
     case Qt::DisplayRole:  return name;
     default: return {};
     }
@@ -107,7 +139,8 @@ QHash<int, QByteArray> ConfigListModel::roleNames() const
         { IsExternalRole,   "isExternal" },
         { VirtualIpRole,    "virtualIp" },
         { NodeCountRole,    "nodeCount" },
-        { LatencyMsRole,    "latencyMs" }
+        { LatencyMsRole,    "latencyMs" },
+        { TagsRole,         "tags" }
     };
 }
 
