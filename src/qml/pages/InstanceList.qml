@@ -413,6 +413,45 @@ Rectangle {
                             Layout.fillWidth: true
                         }
 
+                        // 悬浮快捷操作：hover 时淡入编辑/删除小按钮（外部实例无本地配置，不显示）
+                        IconToolButton {
+                            iconSource: "qrc:/icons/edit.svg"
+                            iconSize: 14
+                            buttonSize: 24
+                            flat: true
+                            Layout.alignment: Qt.AlignVCenter
+                            opacity: itemHover.hovered && !itemRoot.isExternal ? 1.0 : 0.0
+                            visible: opacity > 0.05
+                            Behavior on opacity {
+                                NumberAnimation { duration: SwbTheme.animationDuration }
+                            }
+                            onClicked: root.requestRename(instanceName, labelText)
+
+                            SwbToolTip {
+                                text: qsTr("重命名")
+                                visible: parent.visible && parent.hovered
+                            }
+                        }
+
+                        IconToolButton {
+                            iconSource: "qrc:/icons/delete.svg"
+                            iconSize: 14
+                            buttonSize: 24
+                            flat: true
+                            Layout.alignment: Qt.AlignVCenter
+                            opacity: itemHover.hovered && !itemRoot.isExternal ? 1.0 : 0.0
+                            visible: opacity > 0.05
+                            Behavior on opacity {
+                                NumberAnimation { duration: SwbTheme.animationDuration }
+                            }
+                            onClicked: root.requestDelete(instanceName, labelText)
+
+                            SwbToolTip {
+                                text: qsTr("删除")
+                                visible: parent.visible && parent.hovered
+                            }
+                        }
+
                         // 启动/停止按钮，图标根据运行状态切换；过渡期间禁用防止重复操作
                         IconToolButton {
                             iconSource: isRunning ? "qrc:/icons/stop.svg" : "qrc:/icons/play.svg"
