@@ -116,7 +116,13 @@ windeployqt BinEasyTier.exe
 
 ## Linux 服务器端一键部署
 
-提供 EasyTier 公网服务器节点的一键部署脚本（自动探测架构、下载内核、生成 TOML 配置、注册 systemd 服务）：
+在 Linux 服务器上执行一条命令即可完成 EasyTier 节点部署（把 `网络名` / `密钥` 换成自己的）：
+
+```bash
+wget -O et-deploy.sh "https://gitee.com/Ru_Liu/binet/raw/master/scripts/easytier-server-deploy.sh" && sudo bash et-deploy.sh -n 网络名 -s 密钥
+```
+
+也支持交互式部署、GitHub 加速、指定内核版本与卸载（自动探测架构、下载内核、生成 TOML 配置、注册 systemd 服务）：
 
 ```bash
 # 交互式部署
