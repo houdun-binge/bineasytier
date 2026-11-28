@@ -23,6 +23,10 @@ class ConfigImportExportService;
 
 class ConfigListModel : public QAbstractListModel {
     Q_OBJECT
+    /// 当前处于运行中（ConfigRunState::Running）的配置数量，供总览统计卡使用
+    Q_PROPERTY(int runningCount READ runningCount NOTIFY runningCountChanged FINAL)
+    /// 配置总数（QAbstractListModel 不向 QML 暴露 count，这里显式提供）
+    Q_PROPERTY(int count READ count NOTIFY countChanged FINAL)
 
 public:
     /// QML 可访问的数据角色枚举，Qt::DisplayRole 自动映射到 displayName
@@ -54,6 +58,12 @@ public:
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
     QHash<int, QByteArray> roleNames() const override;
 
+    /// 运行中的配置数量（总览统计卡数据源）
+    int runningCount() const;
+
+    /// 配置总数（总览统计卡数据源）
+    int count() const;
+
     // ---- QML 可调用方法 ----
 
     /// 重新从仓库加载全部配置（会触发模型重置）
@@ -81,6 +91,10 @@ public:
     Q_INVOKABLE QString exportConfigUrl(const QString &instanceName);
 
 signals:
+    /// 运行中的配置数量变化时发射（总览统计卡据此刷新）
+    void runningCountChanged();
+    /// 配置总数变化时发射
+    void countChanged();
     /// 操作失败时发射，QML 层展示错误提示
     void errorOccurred(const QString &message);
     /// 导入流程已启动（daemon 远程校验进行中）

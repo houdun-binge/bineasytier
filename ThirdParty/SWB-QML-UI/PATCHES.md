@@ -119,3 +119,9 @@
     显式赋值（含 `0`）时以显式值为准，保持旧页面兼容
 - 页面侧取用规则：卡片之间 `spaceMd/spaceLg`，卡片内元素 `spaceSm/spaceMd`，
   页面四周留白 `spaceLg`，主面板用 `roomy`、常规卡 `base`、列表行与内嵌小块 `tight`
+
+## 页签指示条改用品牌强调色
+
+`components/SwbTabButton.qml` 的 `line` 变体指示条底色由 `theme.foreground`
+改为 `theme.primary`：默认黑/白粗条在米色底上过重，换成青绿强调色后与
+选中文字、侧边栏胶囊保持同一套语义。

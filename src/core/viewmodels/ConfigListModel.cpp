@@ -31,9 +31,24 @@ int ConfigListModel::rowCount(const QModelIndex &parent) const
     return m_configs.size() + m_externalInstanceList.size();
 }
 
-QVariant ConfigListModel::data(const QModelIndex &index, int role) const
+int ConfigListModel::runningCount() const
 {
-    if (!index.isValid())
+    int count = 0;
+    const int rows = rowCount();
+    for (int row = 0; row < rows; ++row) {
+        if (data(index(row), RunStateRole).toInt() == static_cast<int>(ConfigRunState::Running))
+            ++count;
+    }
+    return count;
+}
+
+int ConfigListModel::count() const
+{
+    return rowCount();
+}
+
+QVariant ConfigListModel::data(const QModelIndex &index, int role) const
+{    if (!index.isValid())
         return {};
 
     // 本地配置条目
@@ -101,6 +116,8 @@ void ConfigListModel::refresh()
     beginResetModel();
     m_configs = m_commandService ? m_commandService->loadAll() : QList<NetworkConf>{};
     endResetModel();
+    emit countChanged();
+    emit runningCountChanged();
 }
 
 QString ConfigListModel::createNewConfig()
@@ -132,6 +149,7 @@ void ConfigListModel::onRunningStateChanged(const QString &instanceName, ConfigR
         m_pendingDeletion.remove(instanceName);
         m_instanceStates.remove(instanceName);
         performDelete(instanceName);
+        emit runningCountChanged();
         return;
     }
 
@@ -142,9 +160,13 @@ void ConfigListModel::onRunningStateChanged(const QString &instanceName, ConfigR
             emit dataChanged(idx, idx, hadStats
                 ? QList<int>{RunningRole, RunStateRole, VirtualIpRole, NodeCountRole, LatencyMsRole}
                 : QList<int>{RunningRole, RunStateRole});
+            emit runningCountChanged();
             return;
         }
     }
+
+    // 外部实例（不在本地配置列表中）状态变化：列表行不变，但统计数可能变化
+    emit runningCountChanged();
 }
 
 void ConfigListModel::onExternalInstancesChanged(const QStringList &instanceNames)
@@ -164,6 +186,8 @@ void ConfigListModel::onExternalInstancesChanged(const QStringList &instanceName
             ++it;
     }
     endResetModel();
+    emit countChanged();
+    emit runningCountChanged();
 }
 
 void ConfigListModel::onInstanceStatsChanged(const QString &instanceName, const QString &ip,

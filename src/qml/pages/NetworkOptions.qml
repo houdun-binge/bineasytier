@@ -81,6 +81,9 @@ ColumnLayout {
     SwbTabBar {
         id: tabBar
         Layout.fillWidth: true
+        Layout.topMargin: SwbTheme.spaceSm
+        Layout.leftMargin: SwbTheme.spaceLg
+        Layout.rightMargin: SwbTheme.spaceLg
         variant: "line"
 
         SwbTabButton {
@@ -97,6 +100,7 @@ ColumnLayout {
     // 标签栏底部分隔线
     Rectangle {
         Layout.fillWidth: true
+        Layout.topMargin: SwbTheme.spaceSm
         height: 1
         color: SwbTheme.border
     }

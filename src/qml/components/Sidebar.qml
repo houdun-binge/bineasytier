@@ -1,13 +1,13 @@
-/* @brief 侧边栏导航组件：参照 SWB-QML-UI 示例的图标 rail 风格，SwbToolButton 导航项 + 底部语言/明暗主题切换 */
+/* @brief 侧边栏导航：图标 + 文字的分组导航（总览式布局），选中项以强调色胶囊高亮 */
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls.impl
 import BinEasyTier
 import SwbControls
 
-// 侧边栏导航：64px 纯图标 rail（示例项目模式）
-// 选中态由 SwbToolButton 的 checked 背景块表达，悬停提示由 SwbToolTip 提供
+// 侧边栏导航：品牌区 + "导航" 分组 + 图标文字项 + 底部语言/主题
 // 通过 currentIndex 控制选中项，itemClicked 信号通知外部切换页面
-/* @brief 侧边栏根容器：应用标识、导航按钮组、弹簧与语言/主题切换按钮 */
+/* @brief 侧边栏根容器：品牌、导航项组、弹簧与语言/主题切换 */
 Rectangle {
     id: root
 
@@ -41,8 +41,10 @@ Rectangle {
     /* 导航项被点击时发出，外部按索引切换对应页面 */
     signal itemClicked(int index)
 
-    /* 图标边长：主题 token 基础上加 6，配合 lg 按钮尺寸 */
-    readonly property int navIconSize: SwbTheme.iconSize + 6
+    /* 图标边长：行内导航图标 */
+    readonly property int navIconSize: 17
+    /* 图标栅格化倍率：按屏幕 DPR 渲染，避免放大后发虚 */
+    readonly property real iconRatio: Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1
 
     /* 应用当前主题模式：auto 时重建对系统 colorScheme 的绑定，否则固定覆盖 */
     function applyThemeMode() {
@@ -58,55 +60,113 @@ Rectangle {
     ColumnLayout {
         anchors.fill: parent
         anchors.topMargin: 14
-        anchors.bottomMargin: 14
-        spacing: 10
+        anchors.bottomMargin: 12
+        spacing: 0
 
-        // 应用标识：Logo 图标 + 悬停提示（BinEasyTier）
-        Image {
-            id: appLogo
+        // 品牌区：应用标识 + 名称
+        RowLayout {
+            Layout.leftMargin: 14
+            Layout.rightMargin: 10
+            Layout.bottomMargin: 18
+            spacing: 8
 
-            Layout.alignment: Qt.AlignHCenter
-            source: "qrc:/icons/binet.png"
-            sourceSize.width: 30
-            sourceSize.height: 30
-            fillMode: Image.PreserveAspectFit
-            smooth: true
-
-            SwbToolTip {
-                text: qsTr("BinEasyTier")
-                visible: logoHover.hovered
+            Image {
+                Layout.alignment: Qt.AlignVCenter
+                source: "qrc:/icons/binet.png"
+                sourceSize.width: 26
+                sourceSize.height: 26
+                fillMode: Image.PreserveAspectFit
+                smooth: true
             }
 
-            HoverHandler {
-                id: logoHover
+            SwbLabel {
+                Layout.fillWidth: true
+                text: qsTr("BinEasyTier")
+                font.pixelSize: 14
+                font.bold: true
+                color: SwbTheme.foreground
+                elide: Text.ElideRight
             }
         }
 
-        // 导航按钮组：纯图标 + 悬停提示，选中项图标点亮
+        // 分组标题
+        SwbLabel {
+            Layout.leftMargin: 18
+            Layout.bottomMargin: 8
+            text: qsTr("导航")
+            font.pixelSize: 11
+            color: SwbTheme.mutedForeground
+        }
+
+        // 导航项：图标 + 文字，选中项强调色胶囊
         Repeater {
             model: root.navItems
 
-            delegate: SwbToolButton {
-                id: navButton
+            delegate: Rectangle {
+                id: navItem
 
-                /* 模型角色：图标资源与提示文字 */
                 required property var modelData
                 required property int index
 
-                Layout.alignment: Qt.AlignHCenter
-                size: "lg"
+                readonly property bool active: root.currentIndex === navItem.index
 
-                icon.source: modelData.iconSource
-                icon.width: root.navIconSize
-                icon.height: root.navIconSize
-                icon.color: navButton.checked ? SwbTheme.accentForeground : SwbTheme.mutedForeground
+                Layout.fillWidth: true
+                Layout.leftMargin: 10
+                Layout.rightMargin: 10
+                Layout.preferredHeight: 38
+                radius: SwbTheme.radiusSm
+                color: navItem.active ? SwbTheme.withAlpha(SwbTheme.primary, 0.10)
+                     : navHover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.05)
+                     : "transparent"
 
-                checked: root.currentIndex === navButton.index
-                onClicked: root.itemClicked(navButton.index)
+                Behavior on color {
+                    ColorAnimation { duration: SwbTheme.animationDuration }
+                }
 
-                SwbToolTip {
-                    text: navButton.modelData.label
-                    visible: navButton.hovered
+                HoverHandler {
+                    id: navHover
+                    cursorShape: Qt.PointingHandCursor
+                }
+
+                TapHandler {
+                    onTapped: root.itemClicked(navItem.index)
+                }
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 11
+                    anchors.rightMargin: 8
+                    spacing: 10
+
+                    IconImage {
+                        Layout.alignment: Qt.AlignVCenter
+                        source: navItem.modelData.iconSource
+                        color: navItem.active ? SwbTheme.primary : SwbTheme.mutedForeground
+                        sourceSize.width: Math.ceil(root.navIconSize * root.iconRatio)
+                        sourceSize.height: Math.ceil(root.navIconSize * root.iconRatio)
+                        width: root.navIconSize
+                        height: root.navIconSize
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                        mipmap: false
+
+                        Behavior on color {
+                            ColorAnimation { duration: SwbTheme.animationDuration }
+                        }
+                    }
+
+                    SwbLabel {
+                        Layout.fillWidth: true
+                        text: navItem.modelData.label
+                        font.pixelSize: 13
+                        font.weight: navItem.active ? Font.DemiBold : Font.Normal
+                        color: navItem.active ? SwbTheme.primary : SwbTheme.foreground
+                        elide: Text.ElideRight
+
+                        Behavior on color {
+                            ColorAnimation { duration: SwbTheme.animationDuration }
+                        }
+                    }
                 }
             }
         }
@@ -117,58 +177,136 @@ Rectangle {
         // 语言切换：点击弹出菜单，四选一（跟随系统/简体/繁體/English），
         // 当前语言以 "✓" 后缀标记；写入经 LanguageController→SettingsViewModel 持久化，
         // 生效（换翻译器 + retranslate）由控制器监听设置变化统一完成。
-        SwbToolButton {
+        Rectangle {
             id: languageButton
 
-            Layout.alignment: Qt.AlignHCenter
-            size: "lg"
+            readonly property bool hovered: languageHover.hovered
 
-            icon.source: "qrc:/icons/language.svg"
-            icon.width: root.navIconSize
-            icon.height: root.navIconSize
-            icon.color: SwbTheme.mutedForeground
+            Layout.fillWidth: true
+            Layout.leftMargin: 10
+            Layout.rightMargin: 10
+            Layout.preferredHeight: 34
+            radius: SwbTheme.radiusSm
+            color: languageHover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.05)
+                                         : "transparent"
 
-            onClicked: languageMenu.popup()
+            Behavior on color {
+                ColorAnimation { duration: SwbTheme.animationDuration }
+            }
 
-            SwbToolTip {
-                text: qsTr("语言")
-                visible: languageButton.hovered
+            HoverHandler {
+                id: languageHover
+                cursorShape: Qt.PointingHandCursor
+            }
+
+            TapHandler {
+                onTapped: languageMenu.popup()
+            }
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 11
+                anchors.rightMargin: 8
+                spacing: 10
+
+                IconImage {
+                    Layout.alignment: Qt.AlignVCenter
+                    source: "qrc:/icons/language.svg"
+                    color: SwbTheme.mutedForeground
+                    sourceSize.width: Math.ceil(root.navIconSize * root.iconRatio)
+                    sourceSize.height: Math.ceil(root.navIconSize * root.iconRatio)
+                    width: root.navIconSize
+                    height: root.navIconSize
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                    mipmap: false
+                }
+
+                SwbLabel {
+                    Layout.fillWidth: true
+                    text: qsTr("语言")
+                    font.pixelSize: 13
+                    color: SwbTheme.mutedForeground
+                }
             }
         }
 
         // 明暗主题切换：auto → light → dark 循环；auto 跟随系统深浅色并实时变化。
-        // auto 模式以大写字母 A 作为图标（不使用 svg），light/dark 分别为太阳/月亮；
-        // 图标源与文字互斥，SwbIconLabel 只渲染存在的一方，无须 display 切换。
-        SwbToolButton {
+        // auto 模式以大写字母 A 作为图标（不使用 svg），light/dark 分别为太阳/月亮。
+        Rectangle {
             id: themeButton
 
-            Layout.alignment: Qt.AlignHCenter
-            size: "lg"
+            readonly property bool hovered: themeHover.hovered
 
-            icon.source: root.themeMode === "auto" ? ""
-                         : (SwbTheme.darkMode ? "qrc:/swb/theme/moon.svg"
-                                             : "qrc:/swb/theme/sun.svg")
-            icon.width: root.navIconSize
-            icon.height: root.navIconSize
-            icon.color: SwbTheme.mutedForeground
+            Layout.fillWidth: true
+            Layout.leftMargin: 10
+            Layout.rightMargin: 10
+            Layout.topMargin: 2
+            Layout.preferredHeight: 34
+            radius: SwbTheme.radiusSm
+            color: themeHover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.05)
+                                      : "transparent"
 
-            text: root.themeMode === "auto" ? "A" : ""
-            textColor: SwbTheme.mutedForeground
-            font.pixelSize: 18
-            font.bold: true
-
-            onClicked: {
-                // 三态循环写入 ViewModel：持久化 + NOTIFY 回推 themeMode → applyThemeMode
-                SettingsViewModel.themeMode = root.themeMode === "auto" ? "light"
-                                           : root.themeMode === "light" ? "dark"
-                                           : "auto"
+            Behavior on color {
+                ColorAnimation { duration: SwbTheme.animationDuration }
             }
 
-            SwbToolTip {
-                text: root.themeMode === "auto" ? qsTr("主题：跟随系统")
-                     : root.themeMode === "light" ? qsTr("主题：亮色")
-                     : qsTr("主题：暗色")
-                visible: themeButton.hovered
+            HoverHandler {
+                id: themeHover
+                cursorShape: Qt.PointingHandCursor
+            }
+
+            TapHandler {
+                onTapped: {
+                    // 三态循环写入 ViewModel：持久化 + NOTIFY 回推 themeMode → applyThemeMode
+                    SettingsViewModel.themeMode = root.themeMode === "auto" ? "light"
+                                               : root.themeMode === "light" ? "dark"
+                                               : "auto"
+                }
+            }
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 11
+                anchors.rightMargin: 8
+                spacing: 10
+
+                // auto 模式显示字母 A，light/dark 显示太阳/月亮图标
+                IconImage {
+                    Layout.alignment: Qt.AlignVCenter
+                    visible: root.themeMode !== "auto"
+                    source: SwbTheme.darkMode ? "qrc:/swb/theme/moon.svg"
+                                              : "qrc:/swb/theme/sun.svg"
+                    color: SwbTheme.mutedForeground
+                    sourceSize.width: Math.ceil(root.navIconSize * root.iconRatio)
+                    sourceSize.height: Math.ceil(root.navIconSize * root.iconRatio)
+                    width: root.navIconSize
+                    height: root.navIconSize
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                    mipmap: false
+                }
+
+                SwbLabel {
+                    Layout.alignment: Qt.AlignVCenter
+                    visible: root.themeMode === "auto"
+                    Layout.preferredWidth: root.navIconSize
+                    text: "A"
+                    font.pixelSize: 15
+                    font.bold: true
+                    color: SwbTheme.mutedForeground
+                    horizontalAlignment: Text.AlignHCenter
+                }
+
+                SwbLabel {
+                    Layout.fillWidth: true
+                    text: root.themeMode === "auto" ? qsTr("主题：自动")
+                         : root.themeMode === "light" ? qsTr("主题：亮色")
+                         : qsTr("主题：暗色")
+                    font.pixelSize: 13
+                    color: SwbTheme.mutedForeground
+                    elide: Text.ElideRight
+                }
             }
         }
     }

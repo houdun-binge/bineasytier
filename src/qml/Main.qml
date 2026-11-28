@@ -46,7 +46,7 @@ Window {
             Sidebar {
                 id: sidebar
 
-                Layout.preferredWidth: 64
+                Layout.preferredWidth: 180
                 Layout.fillHeight: true
                 currentIndex: 0
 

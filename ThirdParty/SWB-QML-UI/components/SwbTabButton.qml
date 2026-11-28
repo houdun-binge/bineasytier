@@ -53,12 +53,15 @@ TabButton {
         border.width: 1
 
         Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
+            anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
+            // 指示条只覆盖文字宽度（略加内缩），避免整条粗边压过标题
+            width: control.contentItem
+                   ? Math.min(parent.width - 16, control.contentItem.implicitWidth + 16)
+                   : parent.width
             height: 2
             radius: height / 2
-            color: control.theme.foreground
+            color: control.theme.primary
             opacity: control.variant === "line" && control.checked ? 1.0 : 0.0
 
             Behavior on opacity { NumberAnimation { duration: control.theme.animationDuration } }

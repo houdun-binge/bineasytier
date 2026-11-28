@@ -41,6 +41,9 @@ Rectangle {
         visible: BackendStatusViewModel.connected
         anchors.fill: parent
 
+        /* 视图层：true=总览（统计 + 卡片网格），false=详情（左列表 + 右表单/运行状态） */
+        property bool overviewMode: true
+
         function contentComponent() {
             if (NetworkPageViewModel.currentInstanceName === "")
                 return emptyContentComponent
@@ -49,6 +52,38 @@ Rectangle {
             if (NetworkPageViewModel.showRuntimeStatus)
                 return networkRuntimeStatusComponent
             return emptyContentComponent
+        }
+
+        // ==================== 总览视图 ====================
+        NetworkOverview {
+            anchors.fill: parent
+            visible: connectedContent.overviewMode
+
+            onOpenConfigRequested: function(instanceName) {
+                NetworkPageViewModel.selectConfig(instanceName)
+                connectedContent.overviewMode = false
+            }
+            onCreateRequested: {
+                const name = NetworkPageViewModel.createConfig()
+                if (name !== "")
+                    connectedContent.overviewMode = false
+            }
+            onImportRequested: importChoiceDialog.open()
+            onStartRequested: function(instanceName) {
+                NetworkPageViewModel.startConfig(instanceName)
+            }
+            onStopRequested: function(instanceName) {
+                NetworkPageViewModel.stopConfig(instanceName)
+            }
+            onRenameRequested: function(instanceName, labelText) {
+                // 重命名需要输入框，交回实例列表的对话框流程
+                NetworkPageViewModel.selectConfig(instanceName)
+                connectedContent.overviewMode = false
+                leftPanel.requestRename(instanceName, labelText)
+            }
+            onDeleteRequested: function(instanceName) {
+                NetworkPageViewModel.deleteConfig(instanceName)
+            }
         }
 
         Component {
@@ -114,13 +149,15 @@ Rectangle {
 
         RowLayout {
             anchors.fill: parent
+            visible: !connectedContent.overviewMode
             spacing: 0
 
             // 左侧面板：配置列表
             InstanceList {
                 id: leftPanel
-                Layout.preferredWidth: 232
+                Layout.preferredWidth: 248
                 Layout.fillHeight: true
+                onBackRequested: connectedContent.overviewMode = true
                 onConfigSelected: function(instanceName) { NetworkPageViewModel.selectConfig(instanceName) }
                 onCreateRequested: NetworkPageViewModel.createConfig()
                 onDeleteRequested: function(instanceName) { NetworkPageViewModel.deleteConfig(instanceName) }
@@ -132,19 +169,29 @@ Rectangle {
                 onImportRequested: importChoiceDialog.open()
             }
 
-            // 分隔线
-            Rectangle {
-                width: 1
-                Layout.fillHeight: true
-                color: SwbTheme.border
-            }
-
-            // 右侧内容区：根据状态切换显示
-            Loader {
-                id: contentLoader
+            // 右侧内容区：卡片化容器，与总览页的卡片语言保持一致
+            Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                sourceComponent: connectedContent.contentComponent()
+
+                Rectangle {
+                    id: contentCard
+
+                    anchors.fill: parent
+                    anchors.margins: SwbTheme.spaceLg
+                    radius: SwbTheme.radius
+                    color: SwbTheme.popover
+                    border.width: 1
+                    border.color: SwbTheme.border
+
+                    // 右侧内容区：根据状态切换显示（编辑表单 / 运行状态）
+                    Loader {
+                        id: contentLoader
+                        anchors.fill: parent
+                        anchors.margins: 1
+                        sourceComponent: connectedContent.contentComponent()
+                    }
+                }
             }
         }
 

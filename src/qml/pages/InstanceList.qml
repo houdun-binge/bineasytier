@@ -44,6 +44,8 @@ Rectangle {
     signal stopRequested(string instanceName)
     /* 请求打开导入配置文件对话框 */
     signal importRequested()
+    /* 请求返回总览页（面包屑返回） */
+    signal backRequested()
 
     /* 待删除的实例名，弹窗确认后执行删除 */
     property string pendingDeleteInstance: ""
@@ -168,10 +170,62 @@ Rectangle {
         anchors.bottomMargin: SwbTheme.spaceMd
         spacing: SwbTheme.spaceMd
 
+        // 返回总览入口：面包屑式返回，点击回到总览卡片页
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.bottomMargin: -SwbTheme.spaceXs
+            spacing: SwbTheme.spaceXs
+
+            Rectangle {
+                id: backButton
+
+                Layout.preferredWidth: backRow.implicitWidth + 12
+                Layout.preferredHeight: 22
+                radius: 6
+                color: backHover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.06)
+                                         : "transparent"
+
+                Behavior on color {
+                    ColorAnimation { duration: SwbTheme.animationDuration }
+                }
+
+                HoverHandler {
+                    id: backHover
+                    cursorShape: Qt.PointingHandCursor
+                }
+
+                TapHandler {
+                    onTapped: root.backRequested()
+                }
+
+                Row {
+                    id: backRow
+                    anchors.centerIn: parent
+                    spacing: 3
+
+                    SwbLabel {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "‹"
+                        font.pixelSize: 14
+                        color: backHover.hovered ? SwbTheme.primary : SwbTheme.mutedForeground
+                    }
+
+                    SwbLabel {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("总览")
+                        font.pixelSize: 12
+                        color: backHover.hovered ? SwbTheme.primary : SwbTheme.mutedForeground
+                    }
+                }
+            }
+
+            Item { Layout.fillWidth: true }
+        }
+
         // 标题
         SwbLabel {
             text: qsTr("实例列表")
-            font.pixelSize: 24
+            font.pixelSize: 20
             font.bold: true
             color: SwbTheme.foreground
         }

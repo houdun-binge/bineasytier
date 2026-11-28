@@ -4,6 +4,7 @@
 set(BINET_QML_SHARED_FILES
     ${BINET_QML_SHARED_FILES}
     pages/InstanceList.qml
+    pages/NetworkOverview.qml
     pages/NetworkPage.qml
     pages/NetworkOptions.qml
     pages/NetworkRuningStatus.qml

@@ -14,6 +14,9 @@
         <file alias="log.svg">icons/log.svg</file>
         <file alias="settings.svg">icons/settings.svg</file>
         <file alias="favorites.svg">icons/favorites.svg</file>
+        <file alias="network-running.svg">icons/network-running.svg</file>
+        <file alias="net.svg">icons/net.svg</file>
+        <file alias="network.svg">icons/network.svg</file>
         <file alias="language.svg">icons/language.svg</file>
     </qresource>
     <qresource prefix="/">
