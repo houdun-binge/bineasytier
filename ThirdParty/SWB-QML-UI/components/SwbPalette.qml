@@ -3,20 +3,25 @@ import QtQuick
 QtObject {
     property bool darkMode: false
 
-    property color primary:             darkMode ? "#e5e5e5" : "#000000"
-    property color primaryForeground:   darkMode ? "#171717" : "#fafafa"
-    property color secondary:           darkMode ? "#262626" : "#f5f5f5"
-    property color secondaryForeground: darkMode ? "#fafafa" : "#171717"
-    property color accent:              darkMode ? "#404040" : "#f5f5f5"
-    property color accentForeground:    darkMode ? "#fafafa" : "#171717"
-    property color background:          darkMode ? "#0a0a0a" : "#ffffff"
-    property color popover:             darkMode ? "#171717" : "#ffffff"
-    property color foreground:          darkMode ? "#fafafa" : "#000000"
-    property color mutedForeground:     darkMode ? "#a1a1a1" : "#737373"
-    property color border:              darkMode ? "#26ffffff" : "#e5e5e5"
-    property color destructive:         darkMode ? "#ff6467" : "#e7000b"
-    property color destructiveForeground: "#ffffff"
-    property color ring:                darkMode ? "#737373" : "#a1a1a1"
+    // BinEasyTier 奶油主题（暖调浅色 + 低饱和青绿强调）
+    // 修改记录见仓库根 ThirdParty/SWB-QML-UI/PATCHES.md
+    property color primary:             darkMode ? "#6fbfad" : "#2e7d6e"
+    property color primaryForeground:   darkMode ? "#14211e" : "#fffdf9"
+    property color secondary:           darkMode ? "#2a251e" : "#f1ece2"
+    property color secondaryForeground: darkMode ? "#f0eae0" : "#2c2823"
+    property color accent:              darkMode ? "#2f2a22" : "#efe9dd"
+    property color accentForeground:    darkMode ? "#f0eae0" : "#2c2823"
+    property color background:          darkMode ? "#191612" : "#faf7f1"
+    property color popover:             darkMode ? "#221e18" : "#fffdf9"
+    property color foreground:          darkMode ? "#f0eae0" : "#2c2823"
+    property color mutedForeground:     darkMode ? "#a2988a" : "#8a8175"
+    property color border:              darkMode ? "#33f0eae0" : "#e7dfd2"
+    property color destructive:         darkMode ? "#e0705f" : "#c0503f"
+    property color destructiveForeground: darkMode ? "#1a1210" : "#ffffff"
+    property color ring:                darkMode ? "#6fbfad" : "#2e7d6e"
+
+    // 卡片柔和投影底色（由 Card 组件以低透明度叠加，无需模糊特效）
+    property color shadow:              darkMode ? "#000000" : "#6b5540"
 
     // Derived feedback colors. Keep the formulas in sync with SwbStyle,
     // which uses them to detect whether a palette customized these tokens.

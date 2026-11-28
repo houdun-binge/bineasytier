@@ -83,3 +83,24 @@
 - 运行时 QML 依赖仅 QtQuick / QtQuick.Controls(.Basic/.impl) / QtQuick.Layouts——
   均为发行版标配/常规拆包，无 addon 依赖；打包 deb 无需额外 VectorImage /
   QuickEffects 依赖（见"源码补丁"）。
+
+## 品牌主题补丁：奶油暖调 + 青绿强调（BinEasyTier v1.1）
+
+为对齐 LightTier 式的「轻盈、克制」视觉，在库内统一改调色板，应用侧无需逐页改色：
+
+- `components/SwbPalette.qml`：**浅色与暗色两套色值全部替换**为奶油暖调
+  - 浅色：底 `#faf7f1`、卡片/弹层 `#fffdf9`、边框 `#e7dfd2`、文字 `#2c2823`、
+    次要文字 `#8a8175`、强调（primary）青绿 `#2e7d6e`
+  - 暗色：底 `#191612`、卡片 `#221e18`、边框 `#33f0eae0`、文字 `#f0eae0`、
+    强调薄荷 `#6fbfad`
+  - 新增 `shadow` token（卡片投影底色：浅色暖棕 `#6b5540` / 暗色黑）
+  - 派生色公式（primaryHover/secondaryHover/focusRing 等）保持与上游一致，
+    以保证 `SwbStyle` 的自定义检测逻辑不变
+- `components/SwbTheme.qml`：
+  - 透传 `shadow`
+  - `radius: 10 → 14`，`radiusSm: radius - 3`
+  - `animationDuration: 150 → 180`（过渡更缓，配合轻盈观感）
+- 宿主侧 `src/qml/components/Card.qml` 用两层低透明度圆角矩形叠加出柔和投影
+  （`theme.withAlpha(theme.shadow, ...)`），**不引入 QtQuick.Effects 依赖**；
+  宿主 `src/qml/components/Theme.qml` 的状态色同步降饱和
+  （绿 `#4f9d69` / 橙 `#d08a3e` / 红 `#c9553f` / 蓝 `#4a7fa5`）。

@@ -32,10 +32,32 @@ SwbFrame {
         }
     }
 
-    background: Rectangle {
-        radius: root.theme.radius
-        color: root.theme.popover
-        border.color: root.borderColor
-        border.width: 1
+    background: Item {
+        // 柔和投影：两层低透明度圆角矩形模拟环境光衰减，
+        // 不依赖 QtQuick.Effects（避免额外 Qt 插件部署依赖）
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -1
+            anchors.topMargin: 3
+            radius: root.theme.radius + 1
+            color: root.theme.withAlpha(root.theme.shadow, root.theme.darkMode ? 0.5 : 0.055)
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -3
+            anchors.topMargin: 5
+            radius: root.theme.radius + 3
+            color: root.theme.withAlpha(root.theme.shadow, root.theme.darkMode ? 0.35 : 0.03)
+        }
+
+        // 卡片主体
+        Rectangle {
+            anchors.fill: parent
+            radius: root.theme.radius
+            color: root.theme.popover
+            border.color: root.borderColor
+            border.width: 1
+        }
     }
 }

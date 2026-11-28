@@ -31,12 +31,13 @@ QtObject {
     readonly property color destructiveBg:       palette.destructiveBg
     readonly property color destructiveBgHover:  palette.destructiveBgHover
     readonly property color focusRing:           palette.focusRing
+    readonly property color shadow:              palette.shadow
 
     property int focusRingWidth: 3
 
     // Sizing and typography tokens.
-    property int radius: 10              // Base corner radius.
-    property int radiusSm: radius - 2    // Small radius for sm buttons, list items, and inset highlights.
+    property int radius: 14              // Base corner radius.
+    property int radiusSm: radius - 3    // Small radius for sm buttons, list items, and inset highlights.
     property int fontSize: 14            // Base font size.
     property int fontSizeSm: fontSize - 1 // Font size for sm controls.
     property int fontWeight: Font.Medium // Default text weight.
@@ -49,7 +50,7 @@ QtObject {
     property int trackThickness: 4       // Thickness of slider-like tracks.
     property int calendarCellSize: 28    // Shared calendar cell size for aligned rows and columns.
     property int calendarSpacing: 2      // Spacing between calendar cells.
-    property int animationDuration: 150  // Transition duration.
+    property int animationDuration: 180  // Transition duration.
 
     function withAlpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
 
