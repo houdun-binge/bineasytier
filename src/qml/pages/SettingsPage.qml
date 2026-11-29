@@ -282,7 +282,7 @@ Rectangle {
                 Layout.leftMargin: SwbTheme.spaceXl
                 Layout.rightMargin: SwbTheme.spaceXl
                 density: "roomy"
-                contentSpacing: 2
+                contentSpacing: SwbTheme.spaceXs
 
                 SwbLabel {
                     text: qsTr("版本信息")

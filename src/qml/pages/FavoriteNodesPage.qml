@@ -1,6 +1,7 @@
 /* @brief 节点收藏页面：管理常用节点的增删改查，支持节点名称/URI/公钥的编辑和清空操作，Swb 控件迁移页 */
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.impl
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import BinEasyTier
@@ -88,214 +89,339 @@ Rectangle {
         function onErrorOccurred(message) { AppState.showError(message) }
     }
 
-    // 主布局
+    // 打开新增节点对话框：清空编辑字段并进入新增模式
+    function openAddDialog() {
+        editNameField.text = ""
+        editUriField.text = ""
+        editPublicKeyField.text = ""
+        editNodeId = -1
+        editMode = false
+        nodeDialog.open()
+    }
+
+    // 打开编辑节点对话框：带入当前行数据
+    function openEditDialog(id, name, uri, publicKey) {
+        editNameField.text = name
+        editUriField.text = uri
+        editPublicKeyField.text = publicKey
+        editNodeId = id
+        editMode = true
+        nodeDialog.open()
+    }
+
+    // 主布局：标题行 + 节点卡片 + 底部操作栏，与日志页/设置页共用同一套卡片节奏
     ColumnLayout {
         anchors.fill: parent
-        anchors.topMargin: SwbTheme.spaceLg
-        anchors.leftMargin: SwbTheme.spaceLg
-        anchors.rightMargin: SwbTheme.spaceLg
-        spacing: SwbTheme.spaceMd
+        anchors.margins: SwbTheme.spaceXl
+        spacing: SwbTheme.spaceLg
 
-        // 页面标题
-        SwbLabel {
-            text: qsTr("节点收藏")
-            font.pixelSize: 24
-            font.bold: true
-            color: SwbTheme.foreground
-        }
-
-        // 空状态提示：无节点时显示引导文字
-        SwbLabel {
-            visible: FavoriteNodeViewModel.count === 0
-            text: qsTr("暂无收藏节点，点击下方按钮添加")
-            color: SwbTheme.mutedForeground
-            font.pixelSize: 13
+        // ==================== 标题行 ====================
+        RowLayout {
             Layout.fillWidth: true
-            Layout.topMargin: SwbTheme.spaceXl
-            horizontalAlignment: Text.AlignHCenter
+            spacing: SwbTheme.spaceSm
+
+            SwbLabel {
+                text: qsTr("节点收藏")
+                font.pixelSize: 22
+                font.bold: true
+                color: SwbTheme.foreground
+            }
+
+            SwbLabel {
+                Layout.alignment: Qt.AlignBottom
+                Layout.bottomMargin: 3
+                text: qsTr("已收藏 %1 个节点").arg(FavoriteNodeViewModel.count)
+                font.pixelSize: 12
+                color: SwbTheme.mutedForeground
+            }
+
+            Item { Layout.fillWidth: true }
+
+            SwbButton {
+                text: qsTr("添加节点")
+                onClicked: root.openAddDialog()
+            }
         }
 
-        // 节点列表
-        ListView {
-            id: nodeListView
+        // ==================== 节点列表 ====================
+        Card {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            clip: true
-            spacing: 0
-            model: FavoriteNodeViewModel
+            density: "roomy"
+            contentSpacing: 0
 
-            ScrollBar.vertical: SwbScrollBar {}
+            Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
 
-            // 单个节点行：悬停浅色反馈 + 行底分隔线（替代原斑马纹）
-            delegate: Rectangle {
-                id: nodeRow
+                // 空状态：图标 + 说明 + 主操作，替代单行灰字
+                ColumnLayout {
+                    visible: FavoriteNodeViewModel.count === 0
+                    anchors.centerIn: parent
+                    width: Math.min(parent.width, 360)
+                    spacing: SwbTheme.spaceSm
 
-                required property int index
-                required property int nodeId
-                required property string nodeName
-                required property string nodeUri
-                required property string nodePublicKey
+                    Rectangle {
+                        Layout.alignment: Qt.AlignHCenter
+                        width: 52
+                        height: 52
+                        radius: 16
+                        color: SwbTheme.withAlpha(SwbTheme.primary, 0.10)
 
-                width: nodeListView.width
-                height: 64
-                color: rowHover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.04)
-                     : "transparent"
+                        IconImage {
+                            anchors.centerIn: parent
+                            source: "qrc:/icons/favorites.svg"
+                            color: SwbTheme.primary
+                            sourceSize.width: 22
+                            sourceSize.height: 22
+                            width: 22
+                            height: 22
+                            fillMode: Image.PreserveAspectFit
+                        }
+                    }
 
-                Behavior on color {
-                    ColorAnimation { duration: SwbTheme.animationDuration }
-                }
+                    Item { Layout.preferredHeight: 2 }
 
-                HoverHandler {
-                    id: rowHover
-                }
-
-                // 行底分隔线（最后一行不显示）
-                Rectangle {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.bottom: parent.bottom
-                    height: 1
-                    color: SwbTheme.border
-                    visible: nodeRow.index < nodeListView.count - 1
-                }
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 8
-                    anchors.rightMargin: 4
-                    spacing: 8
-
-                    // 节点信息区：名称 + URI + 测速结果
-                    ColumnLayout {
+                    SwbLabel {
                         Layout.fillWidth: true
-                        spacing: 2
-
-                        SwbLabel {
-                            // 有公钥时标注【安全】
-                            text: nodeName + (nodePublicKey ? qsTr("【安全】") : "")
-                            font.pixelSize: 14
-                            font.bold: nodePublicKey !== ""
-                            elide: Text.ElideRight
-                            Layout.fillWidth: true
-                        }
-
-                        SwbLabel {
-                            text: nodeUri
-                            font.pixelSize: 11
-                            color: SwbTheme.mutedForeground
-                            font.family: "monospace"
-                            elide: Text.ElideMiddle
-                            Layout.fillWidth: true
-                        }
-
-                        // 连通性测试结果：测试中 / 延迟 / 失败原因
-                        SwbLabel {
-                            text: root.resultText(nodeUri)
-                            visible: text !== ""
-                            font.pixelSize: 11
-                            color: root.resultColor(nodeUri)
-                            Layout.fillWidth: true
-                            elide: Text.ElideRight
-                        }
+                        text: qsTr("还没有收藏节点")
+                        font.pixelSize: 14
+                        font.bold: true
+                        color: SwbTheme.foreground
+                        horizontalAlignment: Text.AlignHCenter
                     }
 
-                    // 连通性测试按钮：对当前节点 TCP 拨测
-                    IconToolButton {
-                        iconSource: "qrc:/icons/test.svg"
-                        flat: true
-                        enabled: NodeLatencyTester.isTestable(nodeUri)
-                        onClicked: root.startTest(nodeUri)
-
-                        SwbToolTip {
-                            text: qsTr("测试连通性")
-                            visible: parent.hovered
-                        }
+                    SwbLabel {
+                        Layout.fillWidth: true
+                        text: qsTr("收藏常用节点后，可以在创建网络时直接选用，也方便统一测速。")
+                        font.pixelSize: 12
+                        color: SwbTheme.mutedForeground
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
                     }
 
-                    // 编辑按钮：弹出编辑对话框
-                    IconToolButton {
-                        iconSource: "qrc:/icons/edit.svg"
-                        flat: true
-                        onClicked: {
-                            editNameField.text = nodeName
-                            editUriField.text = nodeUri
-                            editPublicKeyField.text = nodePublicKey
-                            editNodeId = nodeId
-                            editMode = true
-                            nodeDialog.open()
-                        }
+                    SwbButton {
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.topMargin: SwbTheme.spaceSm
+                        text: qsTr("添加第一个节点")
+                        onClicked: root.openAddDialog()
                     }
+                }
 
-                    // 删除按钮：弹出确认对话框
-                    IconToolButton {
-                        iconSource: "qrc:/icons/delete.svg"
-                        flat: true
-                        onClicked: {
-                            deleteConfirmDialog.nodeName = nodeName
-                            deleteConfirmDialog.nodeId = nodeId
-                            deleteConfirmDialog.open()
+                // 节点列表：紧凑行（状态点 + 名称/URI + 测速结果 + 行内操作）
+                ListView {
+                    id: nodeListView
+                    visible: FavoriteNodeViewModel.count > 0
+                    anchors.fill: parent
+                    clip: true
+                    spacing: SwbTheme.spaceXs
+                    model: FavoriteNodeViewModel
+
+                    ScrollBar.vertical: SwbScrollBar {}
+
+                    delegate: Rectangle {
+                        id: nodeRow
+
+                        required property int nodeId
+                        required property string nodeName
+                        required property string nodeUri
+                        required property string nodePublicKey
+
+                        /* 是否已有测速结果（测试中/成功/失败都算） */
+                        readonly property bool hasResult: root.resultText(nodeUri) !== ""
+                        /* 测速结果的语义色：成功按延迟分级，失败为红 */
+                        readonly property color resultTone: root.resultColor(nodeUri)
+
+                        width: nodeListView.width
+                        height: 58
+                        radius: SwbTheme.radiusSm
+                        color: rowHover.hovered
+                               ? SwbTheme.withAlpha(SwbTheme.foreground, 0.05)
+                               : SwbTheme.withAlpha(SwbTheme.foreground, 0.022)
+
+                        Behavior on color {
+                            ColorAnimation { duration: SwbTheme.animationDuration }
+                        }
+
+                        HoverHandler {
+                            id: rowHover
+                        }
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 8
+                            anchors.topMargin: 8
+                            anchors.bottomMargin: 8
+                            spacing: SwbTheme.spaceSm
+
+                            // 测速状态点：有结果时按延迟着色，未测为弱前景色
+                            Rectangle {
+                                Layout.alignment: Qt.AlignVCenter
+                                width: 7
+                                height: 7
+                                radius: 4
+                                color: nodeRow.hasResult
+                                       ? nodeRow.resultTone
+                                       : SwbTheme.withAlpha(SwbTheme.foreground, 0.25)
+                            }
+
+                            // 名称 + URI（公钥节点在副行前置「安全」标记）
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                Layout.alignment: Qt.AlignVCenter
+                                spacing: 1
+
+                                SwbLabel {
+                                    Layout.fillWidth: true
+                                    text: nodeRow.nodeName
+                                    font.pixelSize: 13
+                                    font.weight: nodeRow.nodePublicKey !== "" ? Font.DemiBold : Font.Normal
+                                    color: SwbTheme.foreground
+                                    elide: Text.ElideRight
+                                }
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 5
+
+                                    // 公钥校验标记：浅主色底的极小标签
+                                    Rectangle {
+                                        visible: nodeRow.nodePublicKey !== ""
+                                        height: 16
+                                        width: secureText.implicitWidth + 12
+                                        radius: 4
+                                        color: SwbTheme.withAlpha(SwbTheme.primary, 0.12)
+
+                                        SwbLabel {
+                                            id: secureText
+                                            anchors.centerIn: parent
+                                            text: qsTr("安全")
+                                            font.pixelSize: 10
+                                            color: SwbTheme.primary
+                                        }
+                                    }
+
+                                    SwbLabel {
+                                        Layout.fillWidth: true
+                                        text: nodeRow.nodeUri
+                                        font.pixelSize: 11
+                                        color: SwbTheme.mutedForeground
+                                        font.family: "monospace"
+                                        elide: Text.ElideMiddle
+                                    }
+                                }
+                            }
+
+                            // 测速结果：测试中 / 延迟 / 失败原因
+                            SwbLabel {
+                                Layout.alignment: Qt.AlignVCenter
+                                Layout.preferredWidth: 76
+                                visible: nodeRow.hasResult
+                                text: root.resultText(nodeRow.nodeUri)
+                                font.pixelSize: 11
+                                color: nodeRow.resultTone
+                                horizontalAlignment: Text.AlignRight
+                                elide: Text.ElideRight
+                            }
+
+                            // 行内操作：静息半透明、悬浮加深，避免常驻高对比图标抢视线
+                            IconToolButton {
+                                iconSource: "qrc:/icons/test.svg"
+                                iconTint: rowHover.hovered ? SwbTheme.foreground
+                                                           : SwbTheme.mutedForeground
+                                flat: true
+                                opacity: rowHover.hovered ? 1.0 : 0.6
+                                enabled: NodeLatencyTester.isTestable(nodeRow.nodeUri)
+                                onClicked: root.startTest(nodeRow.nodeUri)
+
+                                Behavior on opacity {
+                                    NumberAnimation { duration: SwbTheme.animationDuration }
+                                }
+
+                                SwbToolTip {
+                                    text: qsTr("测试连通性")
+                                    visible: parent.hovered
+                                }
+                            }
+
+                            IconToolButton {
+                                iconSource: "qrc:/icons/edit.svg"
+                                iconTint: rowHover.hovered ? SwbTheme.primary
+                                                           : SwbTheme.mutedForeground
+                                flat: true
+                                opacity: rowHover.hovered ? 1.0 : 0.6
+                                onClicked: root.openEditDialog(nodeRow.nodeId,
+                                                               nodeRow.nodeName,
+                                                               nodeRow.nodeUri,
+                                                               nodeRow.nodePublicKey)
+
+                                Behavior on opacity {
+                                    NumberAnimation { duration: SwbTheme.animationDuration }
+                                }
+
+                                SwbToolTip {
+                                    text: qsTr("编辑节点")
+                                    visible: parent.hovered
+                                }
+                            }
+
+                            IconToolButton {
+                                iconSource: "qrc:/icons/delete.svg"
+                                iconTint: rowHover.hovered ? SwbTheme.destructive
+                                                           : SwbTheme.mutedForeground
+                                flat: true
+                                opacity: rowHover.hovered ? 1.0 : 0.6
+                                onClicked: {
+                                    deleteConfirmDialog.nodeName = nodeRow.nodeName
+                                    deleteConfirmDialog.nodeId = nodeRow.nodeId
+                                    deleteConfirmDialog.open()
+                                }
+
+                                Behavior on opacity {
+                                    NumberAnimation { duration: SwbTheme.animationDuration }
+                                }
+
+                                SwbToolTip {
+                                    text: qsTr("删除节点")
+                                    visible: parent.hovered
+                                }
+                            }
                         }
                     }
                 }
             }
         }
 
-        // 底部操作按钮区（使用 0 边距，外层 ColumnLayout 已提供 16px）
-        ColumnLayout {
+        // ==================== 底部操作栏 ====================
+        RowLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: 0
-            Layout.rightMargin: 0
-            spacing: 0
+            spacing: SwbTheme.spaceSm
 
-            RowLayout {
-                spacing: 6
-
-                // 添加节点按钮
-                SwbButton {
-                    Layout.fillWidth: true
-                    text: qsTr("添加节点")
-                    onClicked: {
-                        // 清空编辑字段，进入新增模式
-                        editNameField.text = ""
-                        editUriField.text = ""
-                        editPublicKeyField.text = ""
-                        editNodeId = -1
-                        editMode = false
-                        nodeDialog.open()
-                    }
-                }
-
-                // 全部测速：对收藏节点逐个发起 TCP 连通性测试
-                SwbButton {
-                    Layout.fillWidth: true
-                    text: qsTr("全部测速")
-                    variant: "outline"
-                    enabled: FavoriteNodeViewModel.count > 0
-                    onClicked: root.testAllNodes()
-                }
-
-                // 批量导入节点：读取与 publicservers.json 相同格式的 JSON 文件
-                SwbButton {
-                    Layout.fillWidth: true
-                    text: qsTr("导入节点")
-                    variant: "outline"
-                    onClicked: importModeDialog.open()
-                }
-
-                // 批量导出节点：导出为与 publicservers.json 相同格式的 JSON 文件
-                SwbButton {
-                    Layout.fillWidth: true
-                    text: qsTr("导出节点")
-                    variant: "outline"
-                    enabled: FavoriteNodeViewModel.count > 0
-                    onClicked: exportNodesFileDialog.open()
-                }
+            SwbButton {
+                text: qsTr("全部测速")
+                variant: "outline"
+                enabled: FavoriteNodeViewModel.count > 0
+                onClicked: root.testAllNodes()
             }
 
-            // 清空列表按钮：危险操作，红字 ghost 样式，仅在有节点时可用
             SwbButton {
-                Layout.fillWidth: true
-                text: qsTr("清空节点列表")
+                text: qsTr("导入节点")
+                variant: "outline"
+                onClicked: importModeDialog.open()
+            }
+
+            SwbButton {
+                text: qsTr("导出节点")
+                variant: "outline"
+                enabled: FavoriteNodeViewModel.count > 0
+                onClicked: exportNodesFileDialog.open()
+            }
+
+            Item { Layout.fillWidth: true }
+
+            SwbButton {
+                text: qsTr("清空列表")
                 variant: "ghost"
                 textColor: SwbTheme.destructive
                 enabled: FavoriteNodeViewModel.count > 0

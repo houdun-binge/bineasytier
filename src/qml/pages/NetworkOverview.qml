@@ -413,7 +413,8 @@ Item {
                     Layout.fillHeight: true
                     clip: true
                     model: ConfigListModel
-                    cellWidth: Math.floor((width - root.gridSpacing) / root.columnCount)
+                    // 格子等分容器宽度；delegate 再让出一段间距，保证卡间留白
+                    cellWidth: Math.floor(width / root.columnCount)
                     cellHeight: root.cardHeight + root.gridSpacing
 
                     ScrollBar.vertical: SwbScrollBar {}
@@ -436,7 +437,7 @@ Item {
                         readonly property color accentColor: root.stateColor(runState, running)
                         readonly property string labelText: displayName || instanceName
 
-                        width: configGrid.cellWidth
+                        width: configGrid.cellWidth - root.gridSpacing
                         height: configGrid.cellHeight - root.gridSpacing
                         radius: SwbTheme.radiusSm
                         // 运行中卡片铺一层极浅的状态色，和静止卡片拉开层次

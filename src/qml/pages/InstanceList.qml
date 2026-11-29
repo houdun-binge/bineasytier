@@ -488,42 +488,66 @@ Rectangle {
                         }
                     }
 
-                    // 悬浮快捷操作：hover 时淡入重命名/删除（外部实例不显示）
-                    IconToolButton {
-                        iconSource: "qrc:/icons/edit.svg"
-                        iconSize: 13
-                        buttonSize: 22
-                        flat: true
+                    // 悬浮快捷操作：定宽占位，仅淡入淡出。
+                    // 不用 visible 折叠，否则 hover 时按钮插入布局会把右侧圆形启停按钮挤走，
+                    // 鼠标停在启停按钮上时点击会落到别处（误触删除）
+                    Item {
                         Layout.alignment: Qt.AlignVCenter
+                        Layout.preferredWidth: 50
+                        Layout.preferredHeight: 22
+                        // 始终占据 50px 宽度（仅改透明度），保证右侧启停按钮位置恒定
                         opacity: itemHover.hovered && !itemRoot.isExternal ? 1.0 : 0.0
-                        visible: opacity > 0.05
+
                         Behavior on opacity {
                             NumberAnimation { duration: SwbTheme.animationDuration }
                         }
-                        onClicked: root.requestRename(instanceName, labelText)
 
-                        SwbToolTip {
-                            text: qsTr("重命名")
-                            visible: parent.visible && parent.hovered
-                        }
-                    }
+                        Row {
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 6
 
-                    IconToolButton {
-                        iconSource: "qrc:/icons/delete.svg"
-                        iconSize: 13
-                        buttonSize: 22
-                        flat: true
-                        Layout.alignment: Qt.AlignVCenter
-                        opacity: itemHover.hovered && !itemRoot.isExternal ? 1.0 : 0.0
-                        visible: opacity > 0.05
-                        Behavior on opacity {
-                            NumberAnimation { duration: SwbTheme.animationDuration }
-                        }
-                        onClicked: root.requestDelete(instanceName, labelText)
+                            IconToolButton {
+                                iconSource: "qrc:/icons/edit.svg"
+                                iconTint: hoverEdit.hovered ? SwbTheme.primary
+                                                            : SwbTheme.mutedForeground
+                                iconSize: 13
+                                buttonSize: 22
+                                flat: true
+                                enabled: itemHover.hovered
+                                onClicked: root.requestRename(instanceName, labelText)
 
-                        SwbToolTip {
-                            text: qsTr("删除")
-                            visible: parent.visible && parent.hovered
+                                HoverHandler {
+                                    id: hoverEdit
+                                    cursorShape: Qt.PointingHandCursor
+                                }
+
+                                SwbToolTip {
+                                    text: qsTr("重命名")
+                                    visible: parent.hovered
+                                }
+                            }
+
+                            IconToolButton {
+                                iconSource: "qrc:/icons/delete.svg"
+                                iconTint: hoverDelete.hovered ? SwbTheme.destructive
+                                                              : SwbTheme.mutedForeground
+                                iconSize: 13
+                                buttonSize: 22
+                                flat: true
+                                enabled: itemHover.hovered
+                                onClicked: root.requestDelete(instanceName, labelText)
+
+                                HoverHandler {
+                                    id: hoverDelete
+                                    cursorShape: Qt.PointingHandCursor
+                                }
+
+                                SwbToolTip {
+                                    text: qsTr("删除")
+                                    visible: parent.hovered
+                                }
+                            }
                         }
                     }
 

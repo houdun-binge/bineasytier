@@ -1,6 +1,7 @@
 /* @brief 网络运行状态页面：通过自定义 Tab 展示当前网络的节点信息列表和运行日志，支持日志导出，Swb 控件迁移版 */
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.impl
 import QtQuick.Layouts
 import QtQuick.Dialogs
 import BinEasyTier
@@ -168,20 +169,24 @@ ColumnLayout {
         }
     }
 
-    // 标签栏：直接使用 SwbControls 的 SwbTabBar（line 变体，按钮均分宽度）
+    // ==================== 标签栏 ====================
+    // 与配置编辑页保持同一套边距：顶部 8、左右 16，指示条只覆盖文字宽度
     SwbTabBar {
         id: tabBar
         Layout.fillWidth: true
+        Layout.topMargin: SwbTheme.spaceSm
+        Layout.leftMargin: SwbTheme.spaceLg
+        Layout.rightMargin: SwbTheme.spaceLg
         variant: "line"
 
         SwbTabButton {
             text: qsTr("运行状态")
             // 绑定页面根宽而非 tabBar.width：后者经 implicitWidth 依赖子项宽度，会形成绑定循环
-            width: root.width / 2
+            width: (root.width - SwbTheme.spaceLg * 2) / 2
         }
         SwbTabButton {
             text: qsTr("运行日志")
-            width: root.width / 2
+            width: (root.width - SwbTheme.spaceLg * 2) / 2
         }
     }
 
@@ -203,39 +208,80 @@ ColumnLayout {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: SwbTheme.spaceMd
+                anchors.margins: SwbTheme.spaceLg
                 spacing: SwbTheme.spaceMd
 
-                // 空状态：暂无节点信息
-                SwbLabel {
+                // 空状态：图标 + 说明，替代单行灰字
+                ColumnLayout {
                     visible: VpnRuntimeService.nodeInfoModel.count === 0
-                    text: qsTr("暂无节点信息")
-                    font.pixelSize: 24
-                    color: SwbTheme.mutedForeground
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
+                    anchors.centerIn: parent
+                    width: Math.min(parent.width, 360)
+                    spacing: SwbTheme.spaceSm
+
+                    Rectangle {
+                        Layout.alignment: Qt.AlignHCenter
+                        width: 52
+                        height: 52
+                        radius: 16
+                        color: SwbTheme.withAlpha(SwbTheme.primary, 0.10)
+
+                        IconImage {
+                            anchors.centerIn: parent
+                            source: "qrc:/icons/network-running.svg"
+                            color: SwbTheme.primary
+                            sourceSize.width: 22
+                            sourceSize.height: 22
+                            width: 22
+                            height: 22
+                            fillMode: Image.PreserveAspectFit
+                        }
+                    }
+
+                    Item { Layout.preferredHeight: 2 }
+
+                    SwbLabel {
+                        Layout.fillWidth: true
+                        text: qsTr("暂无节点信息")
+                        font.pixelSize: 14
+                        font.bold: true
+                        color: SwbTheme.foreground
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+
+                    SwbLabel {
+                        Layout.fillWidth: true
+                        text: qsTr("网络启动并与其他节点建立连接后，这里会显示在线节点、延迟与实时流量。")
+                        font.pixelSize: 12
+                        color: SwbTheme.mutedForeground
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                    }
                 }
 
-                // 实时流量面板：RX/TX 双曲线 + 当前速率与累计量
-                Card {
+                // 实时流量面板：内嵌浅表面（详情页本身已是白色卡片，不再套第二层描边卡）
+                Rectangle {
                     visible: VpnRuntimeService.nodeInfoModel.count > 0
                     Layout.fillWidth: true
-                    density: "roomy"
-                    contentSpacing: SwbTheme.spaceSm
+                    radius: SwbTheme.radiusSm
+                    color: SwbTheme.withAlpha(SwbTheme.foreground, 0.028)
+                    implicitHeight: trafficColumn.implicitHeight + 28
 
                     ColumnLayout {
-                        Layout.fillWidth: true
+                        id: trafficColumn
+                        anchors.fill: parent
+                        anchors.margins: 14
                         spacing: SwbTheme.spaceSm
 
-                        // 标题行：图例（下行/上行）+ 当前速率
+                        // 标题行：图例（下行/上行）+ 当前速率 + 累计量
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: SwbTheme.spaceSm
 
                             SwbLabel {
                                 text: qsTr("实时流量")
+                                font.pixelSize: 13
+                                font.weight: Font.DemiBold
+                                color: SwbTheme.foreground
                             }
 
                             Rectangle {
@@ -247,7 +293,7 @@ ColumnLayout {
 
                             SwbLabel {
                                 text: qsTr("下行 %1").arg(root.rxRateText)
-                                font: FontHelper.smallFont
+                                font.pixelSize: 11
                                 color: SwbTheme.mutedForeground
                             }
 
@@ -260,7 +306,7 @@ ColumnLayout {
 
                             SwbLabel {
                                 text: qsTr("上行 %1").arg(root.txRateText)
-                                font: FontHelper.smallFont
+                                font.pixelSize: 11
                                 color: SwbTheme.mutedForeground
                             }
 
@@ -270,7 +316,7 @@ ColumnLayout {
                             SwbLabel {
                                 visible: root.rxTotalText !== ""
                                 text: qsTr("累计 ↓%1 ↑%2").arg(root.rxTotalText).arg(root.txTotalText)
-                                font: FontHelper.smallFont
+                                font.pixelSize: 11
                                 color: SwbTheme.mutedForeground
                             }
                         }
@@ -295,13 +341,16 @@ ColumnLayout {
 
                     SwbLabel {
                         text: qsTr("在线节点（%1）").arg(VpnRuntimeService.nodeInfoModel.count)
+                        font.pixelSize: 13
+                        font.weight: Font.DemiBold
+                        color: SwbTheme.foreground
                     }
 
                     Item { Layout.fillWidth: true }
 
                     SwbLabel {
                         text: qsTr("按延迟排序")
-                        font: FontHelper.smallFont
+                        font.pixelSize: 11
                         color: SwbTheme.mutedForeground
                     }
 
@@ -311,112 +360,162 @@ ColumnLayout {
                     }
                 }
 
-                // 节点信息列表
+                // 节点列表：紧凑两行行 —— IP/主机名 + 延迟；协议 + 累计收发
                 ListView {
                     id: nodeListView
                     visible: VpnRuntimeService.nodeInfoModel.count > 0
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     model: VpnRuntimeService.nodeInfoModel
-                    spacing: SwbTheme.spaceMd
+                    spacing: SwbTheme.spaceXs
                     clip: true
 
                     ScrollBar.vertical: SwbScrollBar {}
 
-                    // 每个节点用 Card 组件展示（紧凑档：14 内边距）
-                    delegate: Card {
+                    // 两行信息行：上行「色点 + 虚拟IP + 主机名 + 类型 + 延迟」，下行「协议 + 累计收发」。
+                    // 行高固定、上行始终顶对齐，字段缺失时不改变行高，保证整列节奏一致
+                    delegate: Rectangle {
+                        id: nodeRow
+
+                        required property string virtualIp
+                        required property string hostname
+                        required property bool isLocalNode
+                        required property string connectionTypeText
+                        required property string connectionTypeLevel
+                        required property string latencyText
+                        required property string latencyLevel
+                        required property bool showLatency
+                        required property string protocol
+                        required property real rxBytes
+                        required property real txBytes
+
+                        readonly property bool hasTraffic: rxBytes > 0 || txBytes > 0
+                        readonly property color typeColor: root.statusColor(connectionTypeLevel)
+
                         width: nodeListView.width
-                        density: "tight"
-                        contentSpacing: 6
+                        height: 56
+                        radius: SwbTheme.radiusSm
+                        color: rowHover.hovered
+                               ? SwbTheme.withAlpha(SwbTheme.foreground, 0.05)
+                               : SwbTheme.withAlpha(SwbTheme.foreground, 0.022)
 
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 6
+                        Behavior on color {
+                            ColorAnimation { duration: SwbTheme.animationDuration }
+                        }
 
-                            // 第一行：虚拟IP + 主机名 + 本机标记 + 连接类型标记
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: SwbTheme.spaceSm
+                        HoverHandler {
+                            id: rowHover
+                        }
 
-                                // 虚拟 IP（加粗前景色强调）
-                                SwbLabel {
-                                    text: virtualIp || ""
-                                    font.bold: true
-                                }
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
+                            anchors.topMargin: 9
+                            anchors.bottomMargin: 9
+                            spacing: SwbTheme.spaceSm
 
-                                // 主机名
-                                SwbLabel {
-                                    text: hostname || ""
-                                }
-
-                                Item { Layout.fillWidth: true }
-
-                                // 本机标记：柔和前景色徽章
-                                Rectangle {
-                                    visible: isLocalNode === true
-                                    radius: 4
-                                    color: SwbTheme.withAlpha(SwbTheme.foreground, 0.12)
-                                    implicitWidth: localLabel.implicitWidth + 8
-                                    implicitHeight: localLabel.implicitHeight + 4
-
-                                    SwbLabel {
-                                        id: localLabel
-                                        anchors.centerIn: parent
-                                        text: qsTr("本机")
-                                        font: FontHelper.smallFont
-                                    }
-                                }
-
-                                // 连接类型标记：颜色通过状态色统一管理
-                                Rectangle {
-                                    visible: !(isLocalNode === true)
-                                    radius: 4
-                                    color: statusColor(connectionTypeLevel)
-                                    implicitWidth: typeLabel.implicitWidth + 8
-                                    implicitHeight: typeLabel.implicitHeight + 4
-
-                                    SwbLabel {
-                                        id: typeLabel
-                                        anchors.centerIn: parent
-                                        text: connectionTypeText || ""
-                                        font: FontHelper.smallFont
-                                        color: connectionTypeTextColor === "onColor" ? appTheme.textOnColor : SwbTheme.foreground
-                                    }
-                                }
+                            // 连接类型色点：直连绿 / 中转橙 / 服务器蓝 / 本机弱前景
+                            Rectangle {
+                                Layout.alignment: Qt.AlignTop
+                                Layout.topMargin: 5
+                                width: 7
+                                height: 7
+                                radius: 4
+                                color: nodeRow.isLocalNode
+                                       ? SwbTheme.withAlpha(SwbTheme.foreground, 0.35)
+                                       : nodeRow.typeColor
                             }
 
-                            // 第二行：延迟 + 协议信息 + 收发流量
-                            RowLayout {
+                            ColumnLayout {
                                 Layout.fillWidth: true
-                                spacing: 12
+                                Layout.alignment: Qt.AlignTop
+                                spacing: 1
 
-                                // 延迟显示：绿(<60ms) / 橙(<200ms) / 红(>=200ms)
-                                SwbLabel {
-                                    text: latencyText
-                                    font: FontHelper.smallFont
-                                    color: latencyLevel === "unknown" ? SwbTheme.mutedForeground : statusColor(latencyLevel)
-                                    // 非本机节点或本机有延迟时显示
-                                    visible: showLatency
+                                // 第一行：虚拟 IP + 主机名 + 类型标记 + 延迟
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 6
+
+                                    // 虚拟 IP：等宽字体定宽，各行列对齐
+                                    SwbLabel {
+                                        Layout.alignment: Qt.AlignVCenter
+                                        Layout.preferredWidth: 96
+                                        text: nodeRow.virtualIp
+                                        font.pixelSize: 12
+                                        font.weight: Font.DemiBold
+                                        font.family: "monospace"
+                                        color: SwbTheme.foreground
+                                        elide: Text.ElideRight
+                                    }
+
+                                    // 主机名：占据剩余宽度
+                                    SwbLabel {
+                                        Layout.fillWidth: true
+                                        Layout.alignment: Qt.AlignVCenter
+                                        text: nodeRow.hostname
+                                        font.pixelSize: 12
+                                        color: SwbTheme.mutedForeground
+                                        elide: Text.ElideRight
+                                    }
+
+                                    // 类型标记：本机用弱前景，其他用连接类型色淡底
+                                    Rectangle {
+                                        Layout.alignment: Qt.AlignVCenter
+                                        height: 16
+                                        width: typeLabel.implicitWidth + 12
+                                        radius: 4
+                                        color: nodeRow.isLocalNode
+                                               ? SwbTheme.withAlpha(SwbTheme.foreground, 0.10)
+                                               : SwbTheme.withAlpha(nodeRow.typeColor, 0.16)
+
+                                        SwbLabel {
+                                            id: typeLabel
+                                            anchors.centerIn: parent
+                                            text: nodeRow.isLocalNode ? qsTr("本机") : nodeRow.connectionTypeText
+                                            font.pixelSize: 10
+                                            color: nodeRow.isLocalNode
+                                                   ? SwbTheme.mutedForeground
+                                                   : nodeRow.typeColor
+                                        }
+                                    }
+
+                                    // 延迟：绿(<60ms) / 橙(<200ms) / 红(>=200ms)
+                                    SwbLabel {
+                                        Layout.alignment: Qt.AlignVCenter
+                                        Layout.preferredWidth: 54
+                                        visible: nodeRow.showLatency
+                                        text: nodeRow.latencyText
+                                        font.pixelSize: 11
+                                        color: nodeRow.latencyLevel === "unknown"
+                                               ? SwbTheme.mutedForeground
+                                               : root.statusColor(nodeRow.latencyLevel)
+                                        horizontalAlignment: Text.AlignRight
+                                    }
                                 }
 
-                                // 协议信息（如 UDP/TCP）
-                                SwbLabel {
-                                    text: protocol || ""
-                                    font: FontHelper.smallFont
-                                    color: SwbTheme.mutedForeground
-                                    visible: (protocol || "") !== ""
-                                }
+                                // 第二行：传输协议 + 该节点累计收发流量
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 6
 
-                                Item { Layout.fillWidth: true }
+                                    SwbLabel {
+                                        visible: nodeRow.protocol !== ""
+                                        text: nodeRow.protocol
+                                        font.pixelSize: 10
+                                        color: SwbTheme.mutedForeground
+                                    }
 
-                                // 该节点的累计收发流量（有数据时右对齐显示）
-                                SwbLabel {
-                                    visible: rxBytes > 0 || txBytes > 0
-                                    text: qsTr("↓%1 ↑%2")
-                                        .arg(root.formatBytes(rxBytes))
-                                        .arg(root.formatBytes(txBytes))
-                                    font: FontHelper.smallFont
-                                    color: SwbTheme.mutedForeground
+                                    Item { Layout.fillWidth: true }
+
+                                    SwbLabel {
+                                        visible: nodeRow.hasTraffic
+                                        text: qsTr("↓%1 ↑%2")
+                                              .arg(root.formatBytes(nodeRow.rxBytes))
+                                              .arg(root.formatBytes(nodeRow.txBytes))
+                                        font.pixelSize: 11
+                                        color: SwbTheme.mutedForeground
+                                    }
                                 }
                             }
                         }
@@ -430,39 +529,83 @@ ColumnLayout {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: SwbTheme.spaceMd
-                spacing: 0
+                anchors.margins: SwbTheme.spaceLg
+                spacing: SwbTheme.spaceMd
 
-                // 空状态：暂无日志
-                SwbLabel {
+                // 空状态：图标 + 说明
+                ColumnLayout {
                     visible: VpnRuntimeService.daemonLogModel.count === 0
-                    text: qsTr("暂无日志")
-                    font.pixelSize: 24
-                    color: SwbTheme.mutedForeground
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
+                    anchors.centerIn: parent
+                    width: Math.min(parent.width, 360)
+                    spacing: SwbTheme.spaceSm
+
+                    Rectangle {
+                        Layout.alignment: Qt.AlignHCenter
+                        width: 52
+                        height: 52
+                        radius: 16
+                        color: SwbTheme.withAlpha(SwbTheme.primary, 0.10)
+
+                        IconImage {
+                            anchors.centerIn: parent
+                            source: "qrc:/icons/log.svg"
+                            color: SwbTheme.primary
+                            sourceSize.width: 22
+                            sourceSize.height: 22
+                            width: 22
+                            height: 22
+                            fillMode: Image.PreserveAspectFit
+                        }
+                    }
+
+                    Item { Layout.preferredHeight: 2 }
+
+                    SwbLabel {
+                        Layout.fillWidth: true
+                        text: qsTr("暂无日志")
+                        font.pixelSize: 14
+                        font.bold: true
+                        color: SwbTheme.foreground
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+
+                    SwbLabel {
+                        Layout.fillWidth: true
+                        text: qsTr("网络运行后，daemon 输出的日志会实时滚动显示在这里。")
+                        font.pixelSize: 12
+                        color: SwbTheme.mutedForeground
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                    }
                 }
 
-                // 日志文本框：使用控件内置滚动条，文本自动避开滚动区域边界
-                SwbScrollView {
-                    id: logScrollView
+                // 日志面板：与流量面板同款内嵌浅表面，文本避开滚动条边界
+                Rectangle {
                     visible: VpnRuntimeService.daemonLogModel.count > 0
                     Layout.fillWidth: true
                     Layout.fillHeight: true
+                    radius: SwbTheme.radiusSm
+                    color: SwbTheme.withAlpha(SwbTheme.foreground, 0.028)
                     clip: true
 
-                    SwbTextArea {
-                        id: runtimeLogTextArea
-                        text: VpnRuntimeService.daemonLogModel.plainText
-                        readOnly: true
-                        selectByMouse: true
-                        wrapMode: TextEdit.WrapAnywhere
-                        // 日志展示用无背景纯文本形态
-                        background: null
+                    SwbScrollView {
+                        id: logScrollView
+                        anchors.fill: parent
+                        anchors.margins: 12
+                        clip: true
 
-                        onTextChanged: cursorPosition = length
+                        SwbTextArea {
+                            id: runtimeLogTextArea
+                            text: VpnRuntimeService.daemonLogModel.plainText
+                            readOnly: true
+                            selectByMouse: true
+                            wrapMode: TextEdit.WrapAnywhere
+                            font.pixelSize: 12
+                            // 日志展示用无背景纯文本形态
+                            background: null
+
+                            onTextChanged: cursorPosition = length
+                        }
                     }
                 }
             }
@@ -489,10 +632,22 @@ ColumnLayout {
         clipboardHelper.copy()
     }
 
-    // 页面底部工具栏：复制虚拟 IP / 管理密钥 / 导出日志（运行状态 / 运行日志两个标签页均可见）
+    // ==================== 底部工具栏 ====================
+    // 与内容区同样的左右边距，上方加一条内嵌分隔线，两个标签页均可见
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.leftMargin: SwbTheme.spaceLg
+        Layout.rightMargin: SwbTheme.spaceLg
+        height: 1
+        color: SwbTheme.withAlpha(SwbTheme.border, 0.8)
+    }
+
     RowLayout {
         Layout.fillWidth: true
-        Layout.margins: SwbTheme.spaceMd
+        Layout.leftMargin: SwbTheme.spaceLg
+        Layout.rightMargin: SwbTheme.spaceLg
+        Layout.topMargin: SwbTheme.spaceMd
+        Layout.bottomMargin: SwbTheme.spaceMd
         spacing: SwbTheme.spaceSm
 
         // 本机虚拟 IP 快捷复制：运行时显示 IP 文本，点击复制到剪贴板（按钮文字短暂反馈）

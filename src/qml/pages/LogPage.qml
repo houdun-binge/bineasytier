@@ -79,8 +79,10 @@ Rectangle {
         }
 
         // ==================== 级别筛选 ====================
+        // 芯片组随内容收窄成一条工具条，不再通栏留白
         Card {
-            Layout.fillWidth: true
+            Layout.fillWidth: false
+            Layout.alignment: Qt.AlignLeft
             density: "tight"
             contentSpacing: 0
 
@@ -145,14 +147,6 @@ Rectangle {
                             }
                         }
                     }
-                }
-
-                Item { Layout.fillWidth: true }
-
-                SwbLabel {
-                    text: qsTr("按等级过滤当前列表")
-                    font.pixelSize: 11
-                    color: SwbTheme.mutedForeground
                 }
             }
         }
