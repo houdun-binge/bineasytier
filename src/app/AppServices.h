@@ -29,6 +29,7 @@ class ConfigCommandService;
 class ConfigEditorViewModel;
 class ConfigImportExportService;
 class ConfigListModel;
+class ConfigFilterProxyModel;
 class CredentialService;
 class CredentialViewModel;
 class DaemonApi;
@@ -100,6 +101,8 @@ public:
     FontHelper *fontHelper() const;
     /// 获取配置列表 Model（网络配置的管理界面数据源）
     ConfigListModel *configListModel() const;
+    /// 获取配置过滤代理 Model（总览页的关键字/状态/标签筛选）
+    ConfigFilterProxyModel *configFilterProxyModel() const;
     /// 获取配置编辑器 ViewModel
     ConfigEditorViewModel *configEditorViewModel() const;
     /// 获取网络页面 ViewModel（配置启停、节点信息、日志综合视图）
@@ -175,6 +178,7 @@ private:
     ConfigCommandService *m_configCommandService = nullptr;
     ConfigImportExportService *m_configImportExportService = nullptr;
     ConfigListModel *m_configListModel = nullptr;
+    ConfigFilterProxyModel *m_configFilterProxyModel = nullptr;
     ConfigEditorViewModel *m_configEditorViewModel = nullptr;
     NetworkPageViewModel *m_networkPageViewModel = nullptr;
     FontHelper *m_fontHelper = nullptr;

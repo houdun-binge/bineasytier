@@ -15,6 +15,7 @@
 #include "platform/FontHelper.h"
 #include "core/viewmodels/AppState.h"
 #include "core/viewmodels/ConfigEditorViewModel.h"
+#include "core/viewmodels/ConfigFilterProxyModel.h"
 #include "core/viewmodels/ConfigListModel.h"
 #include "core/viewmodels/credential/CredentialViewModel.h"
 #include "core/viewmodels/FavoriteNodeViewModel.h"
@@ -59,6 +60,8 @@ void registerQmlSingletons(QQmlApplicationEngine &, AppServices &services)
     registerPrecreatedSingleton("AppState", services.appState());
     // 配置列表数据源
     registerPrecreatedSingleton("ConfigListModel", services.configListModel());
+    // 配置列表筛选代理（总览页关键字 / 状态 / 标签过滤）
+    registerPrecreatedSingleton("ConfigFilterProxyModel", services.configFilterProxyModel());
     // 配置编辑器
     registerPrecreatedSingleton("ConfigEditorViewModel", services.configEditorViewModel());
     // 网络页面综合视图（启停、节点、日志）

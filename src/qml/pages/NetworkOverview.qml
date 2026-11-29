@@ -336,9 +336,14 @@ Item {
                     }
 
                     SwbLabel {
-                        text: qsTr("共 %1 个配置").arg(ConfigListModel.count)
+                        // 有筛选时给出「筛出 X / 共 Y」，避免用户误以为配置丢失
+                        text: ConfigFilterProxyModel.hasActiveFilter
+                              ? qsTr("筛出 %1 个 / 共 %2 个").arg(ConfigFilterProxyModel.count).arg(ConfigListModel.count)
+                              : qsTr("共 %1 个配置").arg(ConfigListModel.count)
                         font.pixelSize: 11
-                        color: SwbTheme.mutedForeground
+                        color: ConfigFilterProxyModel.hasActiveFilter
+                               ? SwbTheme.primary
+                               : SwbTheme.mutedForeground
                     }
 
                     Item { Layout.fillWidth: true }
@@ -347,6 +352,188 @@ Item {
                         variant: "ghost"
                         text: qsTr("+ 新建配置")
                         onClicked: root.createRequested()
+                    }
+                }
+
+                // ==================== 筛选条 ====================
+                // 搜索 + 运行状态芯片（标签芯片在下一行）；三类条件互相取交集
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 4
+                    Layout.rightMargin: 4
+                    spacing: SwbTheme.spaceSm
+                    visible: ConfigListModel.count > 0
+
+                    SwbSearchField {
+                        id: searchField
+
+                        Layout.preferredWidth: 250
+                        Layout.alignment: Qt.AlignVCenter
+                        placeholderText: qsTr("搜索名称 / 虚拟 IP / 主机名")
+                        // 单向同步：控件 → 代理，避免归一化后的值回写造成光标跳动
+                        onTextChanged: ConfigFilterProxyModel.searchText = text
+                    }
+
+                    // 运行状态芯片组（与日志页筛选条同一套视觉）
+                    Row {
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: SwbTheme.spaceXs
+
+                        Repeater {
+                            model: [
+                                { label: qsTr("全部"), value: "all" },
+                                { label: qsTr("运行中"), value: "running" },
+                                { label: qsTr("已停止"), value: "stopped" }
+                            ]
+
+                            delegate: Rectangle {
+                                id: stateChip
+
+                                required property var modelData
+
+                                readonly property bool selected: ConfigFilterProxyModel.stateFilter === modelData.value
+
+                                width: stateChipText.implicitWidth + 22
+                                height: 30
+                                radius: SwbTheme.radiusSm
+                                color: selected
+                                       ? SwbTheme.withAlpha(SwbTheme.primary, 0.12)
+                                       : (stateChipHover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.05)
+                                                                 : "transparent")
+
+                                Behavior on color {
+                                    ColorAnimation { duration: SwbTheme.animationDuration }
+                                }
+
+                                HoverHandler {
+                                    id: stateChipHover
+                                    cursorShape: Qt.PointingHandCursor
+                                }
+
+                                TapHandler {
+                                    onTapped: ConfigFilterProxyModel.stateFilter = stateChip.modelData.value
+                                }
+
+                                SwbLabel {
+                                    id: stateChipText
+                                    anchors.centerIn: parent
+                                    text: stateChip.modelData.label
+                                    font.pixelSize: 12
+                                    color: stateChip.selected ? SwbTheme.primary : SwbTheme.mutedForeground
+                                }
+                            }
+                        }
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+
+                    // 一键清除：只有存在筛选条件时出现
+                    SwbButton {
+                        Layout.alignment: Qt.AlignVCenter
+                        visible: ConfigFilterProxyModel.hasActiveFilter
+                        variant: "ghost"
+                        text: qsTr("清除")
+                        onClicked: {
+                            searchField.clear()
+                            ConfigFilterProxyModel.clearFilters()
+                        }
+                    }
+                }
+
+                // ==================== 标签芯片行 ====================
+                // 只列出当前配置集合里实际出现过的标签，带数量；与搜索、状态筛选取交集。
+                // 直接放在 ColumnLayout 下的 Row：Flickable / Flow 包一层都会让子项的命中测试失效。
+                // 标签数量通常很少，超宽时由 clip 截断，不引入滚动。
+                Row {
+                    id: tagRow
+
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 4
+                    Layout.rightMargin: 4
+                    Layout.preferredHeight: 28
+                    spacing: SwbTheme.spaceXs
+                    clip: true
+                    visible: ConfigListModel.count > 0 && ConfigFilterProxyModel.tagFacets.length > 0
+
+                    // 「全部标签」承接取消标签筛选的语义
+                    Rectangle {
+                        id: allTagChip
+
+                        readonly property bool selected: ConfigFilterProxyModel.tagFilter === ""
+
+                        width: allTagText.implicitWidth + 22
+                        height: 28
+                        radius: SwbTheme.radiusSm
+                        color: selected
+                               ? SwbTheme.withAlpha(SwbTheme.primary, 0.12)
+                               : (allTagHover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.05)
+                                                      : "transparent")
+
+                        Behavior on color {
+                            ColorAnimation { duration: SwbTheme.animationDuration }
+                        }
+
+                        HoverHandler {
+                            id: allTagHover
+                            cursorShape: Qt.PointingHandCursor
+                        }
+
+                        TapHandler {
+                            onTapped: ConfigFilterProxyModel.tagFilter = ""
+                        }
+
+                        SwbLabel {
+                            id: allTagText
+                            anchors.centerIn: parent
+                            text: qsTr("全部标签")
+                            font.pixelSize: 12
+                            color: allTagChip.selected ? SwbTheme.primary : SwbTheme.mutedForeground
+                        }
+                    }
+
+                    Repeater {
+                        model: ConfigFilterProxyModel.tagFacets
+
+                        delegate: Rectangle {
+                            id: tagChip
+
+                            required property var modelData
+
+                            readonly property bool selected: ConfigFilterProxyModel.tagFilter === modelData.key
+
+                            width: tagChipText.implicitWidth + 22
+                            height: 28
+                            radius: SwbTheme.radiusSm
+                            color: selected
+                                   ? SwbTheme.withAlpha(SwbTheme.primary, 0.12)
+                                   : (tagChipHover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.05)
+                                                           : "transparent")
+
+                            Behavior on color {
+                                ColorAnimation { duration: SwbTheme.animationDuration }
+                            }
+
+                            HoverHandler {
+                                id: tagChipHover
+                                cursorShape: Qt.PointingHandCursor
+                            }
+
+                            TapHandler {
+                                onTapped: {
+                                    // 再次点击同一标签视为取消
+                                    ConfigFilterProxyModel.tagFilter = tagChip.selected ? "" : tagChip.modelData.key
+                                }
+                            }
+
+                            SwbLabel {
+                                id: tagChipText
+                                anchors.centerIn: parent
+                                text: root.tagLabel(tagChip.modelData.key) + " " + tagChip.modelData.count
+                                font.pixelSize: 12
+                                color: tagChip.selected ? SwbTheme.primary : SwbTheme.mutedForeground
+                            }
+                        }
                     }
                 }
 
@@ -404,15 +591,54 @@ Item {
                     Item { Layout.fillHeight: true }
                 }
 
+                // 筛选无匹配空态（与「还没有网络配置」区分开）
+                ColumnLayout {
+                    visible: ConfigListModel.count > 0 && ConfigFilterProxyModel.count === 0
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    spacing: SwbTheme.spaceSm
+
+                    Item { Layout.fillHeight: true }
+
+                    SwbLabel {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: qsTr("没有匹配的配置")
+                        font.pixelSize: 14
+                        font.bold: true
+                        color: SwbTheme.foreground
+                    }
+
+                    SwbLabel {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: qsTr("换个关键字，或清除筛选条件")
+                        font.pixelSize: 12
+                        color: SwbTheme.mutedForeground
+                    }
+
+                    SwbButton {
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.topMargin: SwbTheme.spaceXs
+                        variant: "outline"
+                        text: qsTr("清除筛选")
+                        onClicked: {
+                            searchField.clear()
+                            ConfigFilterProxyModel.clearFilters()
+                        }
+                    }
+
+                    Item { Layout.fillHeight: true }
+                }
+
                 // 配置卡片网格
                 GridView {
                     id: configGrid
 
-                    visible: ConfigListModel.count > 0
+                    // 有匹配才铺网格；无配置与无匹配分别走两套空态
+                    visible: ConfigFilterProxyModel.count > 0
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
-                    model: ConfigListModel
+                    model: ConfigFilterProxyModel
                     // 格子等分容器宽度；delegate 再让出一段间距，保证卡间留白
                     cellWidth: Math.floor(width / root.columnCount)
                     cellHeight: root.cardHeight + root.gridSpacing
@@ -652,4 +878,5 @@ Item {
             }
         }
     }
+
 }

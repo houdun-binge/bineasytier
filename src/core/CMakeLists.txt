@@ -38,6 +38,8 @@ add_binet_library(binet_appcore
     viewmodels/AppState.h
     viewmodels/ConfigListModel.cpp
     viewmodels/ConfigListModel.h
+    viewmodels/ConfigFilterProxyModel.cpp
+    viewmodels/ConfigFilterProxyModel.h
     viewmodels/ConfigEditorViewModel.cpp
     viewmodels/ConfigEditorViewModel.h
     viewmodels/SettingsViewModel.cpp

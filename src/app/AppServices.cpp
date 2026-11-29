@@ -32,6 +32,7 @@
 #include "core/viewmodels/AppState.h"
 #include "core/viewmodels/ConfigEditorViewModel.h"
 #include "LanguageController.h"
+#include "core/viewmodels/ConfigFilterProxyModel.h"
 #include "core/viewmodels/ConfigListModel.h"
 #include "core/viewmodels/credential/CredentialViewModel.h"
 #include "core/viewmodels/FavoriteNodeViewModel.h"
@@ -126,6 +127,9 @@ AppServices::AppServices(const QSqlDatabase &database,
         m_configCommandService = new ConfigCommandService(m_configRepository, parentObject);
         m_configImportExportService = new ConfigImportExportService(m_configRepository, m_daemonApi, parentObject);
         m_configListModel = new ConfigListModel(m_configCommandService, m_configImportExportService, parentObject);
+        // 总览页筛选代理：包装配置列表，提供关键字/状态/标签过滤
+        m_configFilterProxyModel = new ConfigFilterProxyModel(parentObject);
+        m_configFilterProxyModel->setSourceModel(m_configListModel);
         m_configEditorViewModel = new ConfigEditorViewModel(m_configCommandService, parentObject);
         m_networkPageViewModel = new NetworkPageViewModel(m_configListModel, m_configEditorViewModel,
                                                           m_vpnRuntimeService, m_backendStatusViewModel,
@@ -158,6 +162,7 @@ FavoriteNodeViewModel *AppServices::favoriteNodeViewModel() const { return m_fav
 LogViewModel *AppServices::logViewModel() const { return m_logViewModel; }
 FontHelper *AppServices::fontHelper() const { return m_fontHelper; }
 ConfigListModel *AppServices::configListModel() const { return m_configListModel; }
+ConfigFilterProxyModel *AppServices::configFilterProxyModel() const { return m_configFilterProxyModel; }
 ConfigEditorViewModel *AppServices::configEditorViewModel() const { return m_configEditorViewModel; }
 NetworkPageViewModel *AppServices::networkPageViewModel() const { return m_networkPageViewModel; }
 BackendStatusViewModel *AppServices::backendStatusViewModel() const { return m_backendStatusViewModel; }
