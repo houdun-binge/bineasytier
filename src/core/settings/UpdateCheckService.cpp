@@ -368,7 +368,8 @@ void UpdateCheckService::showUpdateDialog(const UpdateInfo &info)
 {
     QDialog dialog;
     dialog.setWindowTitle(tr("发现新版本"));
-    dialog.resize(560, 440);
+    // 高度需容纳标题 + 来源行 + 发布名 + 日志区 + 按钮行，过矮会把按钮挤出可视区域
+    dialog.resize(600, 580);
 
     auto *layout = new QVBoxLayout(&dialog);
 
@@ -401,6 +402,8 @@ void UpdateCheckService::showUpdateDialog(const UpdateInfo &info)
 
     auto *bodyBrowser = new QTextBrowser(&dialog);
     bodyBrowser->setOpenExternalLinks(true);
+    bodyBrowser->setMinimumHeight(160);
+    bodyBrowser->setMaximumHeight(380);
     bodyBrowser->setMarkdown(info.body.isEmpty() ? tr("暂无更新日志。") : info.body);
     layout->addWidget(bodyBrowser, 1);
 
