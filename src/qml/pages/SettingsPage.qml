@@ -215,6 +215,37 @@ Rectangle {
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                     }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 1
+                        color: SwbTheme.withAlpha(SwbTheme.border, 0.7)
+                    }
+
+                    // ---- 当前版本与手动检查 ----
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: SwbTheme.spaceSm
+
+                        SwbLabel {
+                            text: qsTr("当前版本 %1").arg(SettingsViewModel.frontendVersion)
+                            font.pixelSize: 11
+                            color: dimTextColor
+                        }
+
+                        Item {
+                            Layout.fillWidth: true
+                        }
+
+                        SwbButton {
+                            text: SettingsViewModel.updateCheckBusy ? qsTr("检查中…") : qsTr("检查更新")
+                            variant: "outline"
+                            size: "sm"
+                            enabled: !SettingsViewModel.updateCheckBusy
+                            Layout.preferredWidth: 96
+                            onClicked: SettingsViewModel.checkForUpdates()
+                        }
+                    }
                 }
             }
 
