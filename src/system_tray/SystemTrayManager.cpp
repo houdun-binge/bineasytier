@@ -11,7 +11,6 @@
 #include <QCoreApplication>
 #include <QEvent>
 #include <QIcon>
-#include <QMenu>
 #include <QTimer>
 #include <QWindow>
 
@@ -19,10 +18,26 @@ namespace {
 
 constexpr char kLogTag[] = "SystemTray";
 
+/// 托盘消息级别到系统通知气泡图标的映射（消息类型层刻意不依赖 QSystemTrayIcon，
+/// 这个转换只属于托盘输出端）
+QSystemTrayIcon::MessageIcon toQtMessageIcon(TrayMessageLevel level)
+{
+    switch (level) {
+    case TrayMessageLevel::Info:
+        return QSystemTrayIcon::Information;
+    case TrayMessageLevel::Warning:
+        return QSystemTrayIcon::Warning;
+    case TrayMessageLevel::Error:
+        return QSystemTrayIcon::Critical;
+    }
+    return QSystemTrayIcon::NoIcon;
+}
+
 } // namespace
 
 SystemTrayManager::SystemTrayManager(QObject *parent)
     : QObject(parent)
+    , m_menuController(new TrayMenuController(this))
     , m_tapScope(this)
 {
     buildTray();
@@ -99,11 +114,11 @@ void SystemTrayManager::setConfigRunState(const QString &instanceName, ConfigRun
 
     // 只有「运行集合真的变了」才需要重刷菜单：轮询式调用会反复回报同一状态
     const bool wasRunning = m_runningInstances.contains(instanceName);
-    const bool isRunning = state == ConfigRunState::Running;
-    if (wasRunning == isRunning)
+    const bool nowRunning = state == ConfigRunState::Running;
+    if (wasRunning == nowRunning)
         return;
 
-    if (isRunning)
+    if (nowRunning)
         m_runningInstances.insert(instanceName);
     else
         m_runningInstances.remove(instanceName);
@@ -174,20 +189,14 @@ void SystemTrayManager::buildTray()
         return;
     }
 
-    m_menu = std::make_unique<QMenu>();
-    m_daemonStatusAction = m_menu->addAction(QString());
-    m_networkCountAction = m_menu->addAction(QString());
-    m_menu->addSeparator();
-    m_toggleWindowAction = m_menu->addAction(QString());
-    m_quitAction = m_menu->addAction(QString());
-
-    QObject::connect(m_toggleWindowAction, &QAction::triggered,
-                     this, &SystemTrayManager::toggleMainWindow);
-    QObject::connect(m_quitAction, &QAction::triggered,
-                     this, &SystemTrayManager::requestQuit);
+    m_menuController->build();
+    connect(m_menuController, &TrayMenuController::toggleWindowRequested,
+            this, &SystemTrayManager::toggleMainWindow);
+    connect(m_menuController, &TrayMenuController::quitRequested,
+            this, &SystemTrayManager::requestQuit);
 
     m_trayIcon = new QSystemTrayIcon(QIcon(currentIconPath()), this);
-    m_trayIcon->setContextMenu(m_menu.get());
+    m_trayIcon->setContextMenu(m_menuController->menu());
     QObject::connect(m_trayIcon, &QSystemTrayIcon::activated,
                      this, [this](QSystemTrayIcon::ActivationReason reason) {
                          // 各桌面环境对单击的映射不一，Trigger 与 DoubleClick 都用来恢复窗口
@@ -205,28 +214,34 @@ void SystemTrayManager::refreshTray()
     // 快照先算：菜单文案与四个对外 getter 读同一份，语言切换时也只需重算一次
     m_status = binet::tray::describeStatus(m_daemonState, runningConfigCount());
 
-    // 托盘不可用时菜单与四个 action 都不存在（buildTray 已提前返回），
-    // 快照仍要保留，故仅在应用阶段早退
-    if (!m_menu)
+    // 托盘不可用时菜单不存在（buildTray 已提前返回），快照仍要保留，
+    // 故仅在应用文案阶段早退
+    if (!m_menuController->built())
         return;
 
     // 文本一律在刷新时重设，语言切换后无需区分「已创建 / 未创建」
-    m_quitAction->setText(tr("退出程序"));
-    updateWindowActionText();
-    m_daemonStatusAction->setText(m_status.daemonMenuText);
-    m_networkCountAction->setText(m_status.networkMenuText);
+    m_menuController->setTexts(m_status.daemonMenuText,
+                               m_status.networkMenuText,
+                               windowToggleText());
 
     m_trayIcon->setIcon(QIcon(m_status.iconPath));
     m_trayIcon->setToolTip(m_status.toolTip);
 }
 
+QString SystemTrayManager::windowToggleText() const
+{
+    const bool windowVisible = m_mainWindow && m_mainWindow->isVisible();
+    return windowVisible ? tr("关闭程序页面") : tr("开启程序页面");
+}
+
 void SystemTrayManager::updateWindowActionText()
 {
-    if (!m_toggleWindowAction)
+    if (!m_menuController->built())
         return;
 
-    const bool windowVisible = m_mainWindow && m_mainWindow->isVisible();
-    m_toggleWindowAction->setText(windowVisible ? tr("关闭程序页面") : tr("开启程序页面"));
+    m_menuController->setTexts(m_status.daemonMenuText,
+                               m_status.networkMenuText,
+                               windowToggleText());
 }
 
 void SystemTrayManager::detachMenu()
@@ -291,17 +306,4 @@ void SystemTrayManager::quitApplication()
     QTimer::singleShot(0, QCoreApplication::instance(), []() {
         QCoreApplication::quit();
     });
-}
-
-QSystemTrayIcon::MessageIcon SystemTrayManager::toQtMessageIcon(TrayMessageLevel level)
-{
-    switch (level) {
-    case TrayMessageLevel::Info:
-        return QSystemTrayIcon::Information;
-    case TrayMessageLevel::Warning:
-        return QSystemTrayIcon::Warning;
-    case TrayMessageLevel::Error:
-        return QSystemTrayIcon::Critical;
-    }
-    return QSystemTrayIcon::NoIcon;
 }

@@ -3,6 +3,8 @@
 add_binet_library(binet_system_tray
     SystemTrayManager.cpp
     SystemTrayManager.h
+    TrayMenuController.cpp
+    TrayMenuController.h
     TrayMessageBus.cpp
     TrayMessageBus.h
     TrayMessageTap.h

@@ -2,11 +2,12 @@
  * @file SystemTrayManager.h
  * @brief 系统托盘控制器
  *
- * 职责范围：托盘图标与右键菜单、窗口显隐切换、关闭拦截、真实通知输出。
+ * 职责范围：托盘图标与通知气泡输出、窗口显隐切换、关闭拦截、退出流程。
  *
  * 设计约束：
  * - 业务层不应直接依赖本类，发送通知统一走 binet::tray::info/warning/error；
- * - 状态文案与图标由 tray::describeStatus 纯函数推导，本类只负责搬运；
+ * - 菜单结构与文案刷新由 TrayMenuController 承担，状态文案与图标由
+ *   tray::describeStatus 纯函数推导，本类只负责搬运；
  * - 窗口用 QPointer 弱引用，QML 根窗口可能早于托盘管理器销毁。
  */
 #pragma once
@@ -14,6 +15,7 @@
 #include "config/ConfigRunState.h"
 #include "daemon_service/DaemonClient.h"
 #include "system_tray/TrayMessageTap.h"
+#include "system_tray/TrayMenuController.h"
 #include "system_tray/TrayStatusDescriptor.h"
 
 #include <QObject>
@@ -21,10 +23,6 @@
 #include <QSet>
 #include <QSystemTrayIcon>
 
-#include <memory>
-
-class QAction;
-class QMenu;
 class QWindow;
 
 /** @brief 应用系统托盘控制器 */
@@ -77,30 +75,25 @@ protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
-    /// 构造托盘图标与菜单；托盘不可用时只记日志，其余接口保持空操作
+    /// 创建托盘图标并挂接菜单控制器；托盘不可用时只记日志，其余接口保持空操作
     void buildTray();
     /// 重算状态快照，并按快照刷新菜单文案、图标与悬停提示
     void refreshTray();
     /// 只刷新窗口开关项的文案
     void updateWindowActionText();
-    /// 把菜单从托盘图标上摘下来：菜单由本类独占，图标只持有裸指针
+    /// 按窗口可见性计算开关项文案
+    QString windowToggleText() const;
+    /// 把菜单从托盘图标上摘下来：图标只持菜单裸指针，退出流程先解绑
     void detachMenu();
     void showMainWindow();
     void hideMainWindow();
     void toggleMainWindow();
     void requestQuit();
 
-    /// 托盘消息级别到系统通知图标的映射
-    static QSystemTrayIcon::MessageIcon toQtMessageIcon(TrayMessageLevel level);
-
-    QPointer<QWindow> m_mainWindow;          ///< QML 根窗口弱引用，销毁后自动置空
-    std::unique_ptr<QMenu> m_menu;           ///< 托盘右键菜单（无父对象，由本类独占）
-    QSystemTrayIcon *m_trayIcon = nullptr;   ///< 系统托盘图标，父对象为 this
-    QAction *m_daemonStatusAction = nullptr; ///< 只读项：后端状态
-    QAction *m_networkCountAction = nullptr; ///< 只读项：运行中网络数
-    QAction *m_toggleWindowAction = nullptr; ///< 开启/关闭程序页面
-    QAction *m_quitAction = nullptr;         ///< 退出程序
-    QSet<QString> m_runningInstances;        ///< 处于 Running 的配置实例名
+    QPointer<QWindow> m_mainWindow;        ///< QML 根窗口弱引用，销毁后自动置空
+    QSystemTrayIcon *m_trayIcon = nullptr; ///< 系统托盘图标，父对象为 this
+    TrayMenuController *m_menuController;  ///< 托盘右键菜单（父对象为 this）
+    QSet<QString> m_runningInstances;      ///< 处于 Running 的配置实例名
     DaemonClient::ConnectionState m_daemonState = DaemonClient::ConnectionState::Disconnected;
     bool m_quitRequested = false; ///< 是否由托盘菜单请求真正退出
 
