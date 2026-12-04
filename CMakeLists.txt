@@ -202,6 +202,13 @@ foreach(qml_rel IN LISTS BINET_QML_FILES)
     list(APPEND BINET_QML_FILES_ABS "${CMAKE_SOURCE_DIR}/src/qml/${qml_rel}")
 endforeach()
 
+# 单例类型：必须在本作用域设置（set_source_files_properties 是目录级的，
+# 子目录里设置不会传到这里的 qt_add_qml_module）
+foreach(qml_rel IN LISTS BINET_QML_SINGLETON_FILES)
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/src/qml/${qml_rel}"
+        PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+endforeach()
+
 qt_add_qml_module(BinEasyTier
     URI BinEasyTier
     VERSION 1.0

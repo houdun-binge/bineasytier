@@ -5,6 +5,8 @@
 # 列表元素为相对 src/qml/ 的路径，由根 CMake 统一设置 QT_RESOURCE_ALIAS。
 
 set(_ui_qml_files
+    ui/BinetFormat.qml
+
     ui/primitives/BinetIconButton.qml
     ui/primitives/BinetRowAction.qml
     ui/primitives/BinetDialog.qml
@@ -29,3 +31,9 @@ set(_ui_qml_files
 
 # 用独立变量名回传，避免覆盖父作用域里已累积的 BINET_QML_SHARED_FILES
 set(BINET_QML_UI_FILES ${_ui_qml_files} PARENT_SCOPE)
+
+# pragma Singleton 的文件：qt_add_qml_module 对带 QT_RESOURCE_ALIAS 的嵌套路径
+# 不会自动识别，需在根目录（qt_add_qml_module 所在作用域）显式设置
+# QT_QML_SINGLETON_TYPE，否则 qmldir 里只生成普通类型条目，
+# 使用者拿到的是类型对象而不是实例（调用其函数会报 not a function）
+set(BINET_QML_SINGLETON_FILES ui/BinetFormat.qml PARENT_SCOPE)

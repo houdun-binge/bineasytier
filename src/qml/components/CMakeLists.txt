@@ -8,6 +8,8 @@ set(_components_shared_qml
     components/Sidebar.qml
     components/Card.qml
     components/CredentialManageDialog.qml
+    components/runtime/TrafficPanel.qml
+    components/runtime/NodeInfoRow.qml
 )
 list(APPEND BINET_QML_SHARED_FILES ${_components_shared_qml})
 
