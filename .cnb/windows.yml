@@ -1,5 +1,5 @@
 # =====================================================================
-# QtEasyTier CNB 流水线 —— Windows 构建（amd64）
+# BinEasyTier CNB 流水线 —— Windows 构建（amd64）
 # 注意：由于CNB中的Windows环境存在一些问题，现在不再在CNB引入Windows构建，此文件仅作备份
 # =====================================================================
 
@@ -7,9 +7,9 @@
 .st-win-extract-version: &st-win-extract-version
   name: extract-version
   script: |
-    $line = Select-String -Path CMakeLists.txt -Pattern '^project\(QtEasyTier VERSION ' | Select-Object -First 1
+    $line = Select-String -Path CMakeLists.txt -Pattern '^project\(BinEasyTier VERSION ' | Select-Object -First 1
     if (-not $line) { throw '无法从 CMakeLists.txt 提取版本号' }
-    $version = $line.Line -replace '^project\(QtEasyTier VERSION ([0-9]+\.[0-9]+\.[0-9]+).*', '$1'
+    $version = $line.Line -replace '^project\(BinEasyTier VERSION ([0-9]+\.[0-9]+\.[0-9]+).*', '$1'
     Write-Output "##[set-output VERSION=$version]"
   exports:
     VERSION: QTET_VERSION
@@ -21,7 +21,7 @@
     $branch = $env:CNB_BRANCH
     if (-not $branch.StartsWith('v')) { throw "分支 $branch 不是 v* release 分支" }
     $version = $branch.Substring(1)
-    $pattern = '^project\(QtEasyTier VERSION ' + [regex]::Escape($version) + '\)'
+    $pattern = '^project\(BinEasyTier VERSION ' + [regex]::Escape($version) + '\)'
     $line = Select-String -Path CMakeLists.txt -Pattern $pattern | Select-Object -First 1
     if (-not $line) { throw "CMakeLists.txt 中的版本与分支 $branch 不一致" }
     Write-Output "##[set-output VERSION=$version]"
@@ -89,7 +89,7 @@
     windeployqt.exe --release --force \
       --qmldir ../../src/qml \
       --qml-deploy-dir ./share/qt6/qml \
-      ./appQtEasyTier.exe
+      ./BinEasyTier.exe
 
     # 3. 迭代补齐缺失 DLL（objdump 扫描导入表，最多 10 轮覆盖传递依赖）
     iter=0
@@ -120,7 +120,7 @@
     QTET_VERSION: $QTET_VERSION
   script: |
     $version = $env:QTET_VERSION
-    $zipPath = "build\Output\qteasytier_v${version}_windows_amd64.zip"
+    $zipPath = "build\Output\bineasytier_v${version}_windows_amd64.zip"
     if (Test-Path $zipPath) { Remove-Item $zipPath }
     Compress-Archive -Path "build\Output\*" -DestinationPath $zipPath -Force
     Write-Output "已创建 $zipPath"
@@ -164,8 +164,8 @@
 
     # PR 事件无安装包，此处过滤不存在的文件，只上传实际产物
     $files = @(
-      "build\Output\qteasytier_v${version}_windows_amd64.zip",
-      "build\Package\qteasytier_v${version}_windows_amd64.exe"
+      "build\Output\bineasytier_v${version}_windows_amd64.zip",
+      "build\Package\bineasytier_v${version}_windows_amd64.exe"
     ) | Where-Object { Test-Path $_ }
 
     foreach ($f in $files) {
@@ -208,8 +208,8 @@
     if (-not $releaseId) { throw "未找到 tag=$version 对应的 release" }
 
     $files = @(
-      "build\Output\qteasytier_v${version}_windows_amd64.zip",
-      "build\Package\qteasytier_v${version}_windows_amd64.exe"
+      "build\Output\bineasytier_v${version}_windows_amd64.zip",
+      "build\Package\bineasytier_v${version}_windows_amd64.exe"
     ) | Where-Object { Test-Path $_ }
 
     foreach ($f in $files) {

@@ -1,9 +1,9 @@
-pkgbase = qteasytier
+pkgbase = bineasytier
 	pkgdesc = 基于 EasyTier, 一款美观实用的远程组网联机工具!
 	pkgver = 0.0.0
 	pkgrel = 1
-	url = https://cnb.cool/myqfeng/qteasytier/qt-easy-tier
-	install = qteasytier.install
+	url = https://gitee.com/Ru_Liu/binet
+	install = bineasytier.install
 	arch = x86_64
 	license = LGPL3
 	makedepends = base-devel
@@ -20,7 +20,7 @@ pkgbase = qteasytier
 	depends = qt6-svg
 	depends = polkit
 	options = !debug
-	source = qteasytier::git+https://cnb.cool/myqfeng/qteasytier/qt-easy-tier#tag=0.0.0
+	source = bineasytier::git+https://gitee.com/Ru_Liu/binet.git#tag=0.0.0
 	sha256sums = SKIP
 
-pkgname = qteasytier
+pkgname = bineasytier

@@ -1,6 +1,6 @@
 ---
 name: 功能建议（Feature Request）
-about: 为 QtEasyTier 提出新功能或改进建议
+about: 为 BinEasyTier 提出新功能或改进建议
 title: "[Feature] 简要描述建议"
 labels: enhancement
 assignees: ''

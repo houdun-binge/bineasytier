@@ -49,7 +49,7 @@ OUTPUT_DIR="$(pwd)"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ASSETS_DIR="$(cd "$SCRIPT_DIR/../../assets" && pwd)"
 
-PACKAGE_NAME="qteasytier"
+PACKAGE_NAME="bineasytier"
 BUILD_DIR="$OUTPUT_DIR/${PACKAGE_NAME}_${ARCH}"
 DEB_NAME="${PACKAGE_NAME}_v${VERSION}_linux_${ARCH}.deb"
 
@@ -61,7 +61,7 @@ echo "[INFO] 包名: $DEB_NAME"
 rm -rf "$BUILD_DIR"
 
 mkdir -p "$BUILD_DIR/DEBIAN"
-mkdir -p "$BUILD_DIR/opt/qteasytier"
+mkdir -p "$BUILD_DIR/opt/bineasytier"
 mkdir -p "$BUILD_DIR/usr/share/applications"
 mkdir -p "$BUILD_DIR/etc/systemd/system"
 
@@ -73,12 +73,18 @@ for f in "$OUTPUT_DIR"/*; do
             echo "[INFO] 跳过: $basename_f"
             continue
         fi
-        cp -a "$f" "$BUILD_DIR/opt/qteasytier/"
+        cp -a "$f" "$BUILD_DIR/opt/bineasytier/"
     fi
 done
 
 echo "[INFO] 复制图标..."
-cp -a "$ASSETS_DIR/favicon/binet.png" "$BUILD_DIR/opt/qteasytier/"
+cp -a "$ASSETS_DIR/favicon/binet.png" "$BUILD_DIR/opt/bineasytier/"
+
+# 主程序统一为小写 bineasytier（CMake 目标名是 BinEasyTier；
+# 安装名与 desktop 的 Exec、DDE 托盘 dde-am bineasytier 保持一致）
+if [[ -f "$BUILD_DIR/opt/bineasytier/BinEasyTier" ]]; then
+    mv "$BUILD_DIR/opt/bineasytier/BinEasyTier" "$BUILD_DIR/opt/bineasytier/bineasytier"
+fi
 
 echo "[INFO] 复制控制文件..."
 sed \
@@ -88,16 +94,16 @@ sed \
 cp -a "$SCRIPT_DIR/DEBIAN/postinst" "$BUILD_DIR/DEBIAN/postinst"
 cp -a "$SCRIPT_DIR/DEBIAN/prerm" "$BUILD_DIR/DEBIAN/prerm"
 
-cp -a "$SCRIPT_DIR/qteasytier.desktop" "$BUILD_DIR/usr/share/applications/"
+cp -a "$SCRIPT_DIR/bineasytier.desktop" "$BUILD_DIR/usr/share/applications/"
 cp -a "$SCRIPT_DIR/binet-daemon.service" "$BUILD_DIR/etc/systemd/system/"
 
 chmod 755 "$BUILD_DIR/DEBIAN/postinst"
 chmod 755 "$BUILD_DIR/DEBIAN/prerm"
 chmod 644 "$BUILD_DIR/DEBIAN/control"
 
-find "$BUILD_DIR/opt/qteasytier" -type f -exec chmod 755 {} +
-find "$BUILD_DIR/opt/qteasytier" -type d -exec chmod 755 {} +
-chmod 644 "$BUILD_DIR/usr/share/applications/qteasytier.desktop"
+find "$BUILD_DIR/opt/bineasytier" -type f -exec chmod 755 {} +
+find "$BUILD_DIR/opt/bineasytier" -type d -exec chmod 755 {} +
+chmod 644 "$BUILD_DIR/usr/share/applications/bineasytier.desktop"
 chmod 644 "$BUILD_DIR/etc/systemd/system/binet-daemon.service"
 
 echo "[INFO] 构建 Debian 包..."

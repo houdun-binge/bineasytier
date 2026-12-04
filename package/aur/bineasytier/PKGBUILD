@@ -1,17 +1,17 @@
 # Maintainer: Myqfeng <viagrahuang@outlook.com>
 
-pkgname=qteasytier
+pkgname=bineasytier
 pkgver=0.0.0
 pkgrel=1
 pkgdesc="基于 EasyTier, 一款美观实用的远程组网联机工具!"
 arch=('x86_64')
 options=('!debug')
-url="https://cnb.cool/myqfeng/qteasytier/qt-easy-tier"
+url="https://gitee.com/Ru_Liu/binet"
 license=('LGPL3')
 depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'polkit')
 makedepends=('base-devel' 'cmake' 'git' 'qt6-base' 'qt6-declarative' 'qt6-svg' 'ninja' 'openssl-static' 'boost')
-install=qteasytier.install
-source=("${pkgname}::git+https://cnb.cool/myqfeng/qteasytier/qt-easy-tier#tag=${pkgver}")
+install=bineasytier.install
+source=("${pkgname}::git+https://gitee.com/Ru_Liu/binet.git#tag=${pkgver}")
 sha256sums=('SKIP')
 
 build() {
@@ -23,33 +23,34 @@ build() {
 package() {
     cd "${srcdir}/${pkgname}"
 
-    # 主程序
-    install -Dm755 "build/Output/appQtEasyTier" \
-        "${pkgdir}/opt/qteasytier/appQtEasyTier"
+    # 主程序（CMake 目标名 BinEasyTier，安装为小写 bineasytier，
+    # 与 DDE 托盘插件 dde-am bineasytier 的启动入口保持一致）
+    install -Dm755 "build/Output/BinEasyTier" \
+        "${pkgdir}/opt/bineasytier/bineasytier"
 
     # 后端守护进程
     install -Dm755 "build/Output/binet-daemon" \
-        "${pkgdir}/opt/qteasytier/binet-daemon"
+        "${pkgdir}/opt/bineasytier/binet-daemon"
 
     # 动态库
     for lib in build/Output/*.so; do
-        [ -f "$lib" ] && install -Dm644 "$lib" "${pkgdir}/opt/qteasytier/"
+        [ -f "$lib" ] && install -Dm644 "$lib" "${pkgdir}/opt/bineasytier/"
     done
 
     # 图标
     install -Dm644 "assets/favicon/binet.png" \
-        "${pkgdir}/opt/qteasytier/binet.png"
+        "${pkgdir}/opt/bineasytier/binet.png"
 
     # systemd 服务
-    install -Dm644 "assets/package/linux/binet-daemon.service" \
+    install -Dm644 "package/linux/binet-daemon.service" \
         "${pkgdir}/etc/systemd/system/binet-daemon.service"
 
     # 桌面文件
-    install -Dm644 "assets/package/linux/qteasytier.desktop" \
-        "${pkgdir}/usr/share/applications/qteasytier.desktop"
+    install -Dm644 "package/linux/bineasytier.desktop" \
+        "${pkgdir}/usr/share/applications/bineasytier.desktop"
 
     # 创建 /usr/bin 软链接
     install -dm755 "${pkgdir}/usr/bin"
-    ln -sf "/opt/qteasytier/appQtEasyTier" \
-        "${pkgdir}/usr/bin/appQtEasyTier"
+    ln -sf "/opt/bineasytier/bineasytier" \
+        "${pkgdir}/usr/bin/bineasytier"
 }

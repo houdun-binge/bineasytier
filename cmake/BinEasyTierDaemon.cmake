@@ -13,7 +13,15 @@ function(binet_configure_daemon)
     if(NOT DEFINED CLONE_DAEMON_FROM OR CLONE_DAEMON_FROM STREQUAL "")
         set(CLONE_DAEMON_FROM "GITHUB")
     endif()
-    if(CLONE_DAEMON_FROM STREQUAL "CNB")
+
+    # binet-daemon 运行时来自独立的上游仓库 et-daemon.asio（外部第三方组件，
+    # 不在本仓库内维护）。默认地址指向该上游；自建镜像时用
+    # -DBINET_DAEMON_REPO_URL=<url> 覆盖，或 -DCLONE_DAEMON_FROM=CNB/GITHUB 切换镜像源。
+    set(BINET_DAEMON_REPO_URL "" CACHE STRING
+        "et-daemon.asio 上游仓库地址（覆盖 CLONE_DAEMON_FROM 的默认镜像）")
+    if(BINET_DAEMON_REPO_URL AND NOT BINET_DAEMON_REPO_URL STREQUAL "")
+        set(binet_daemon_repo_url "${BINET_DAEMON_REPO_URL}")
+    elseif(CLONE_DAEMON_FROM STREQUAL "CNB")
         set(binet_daemon_repo_url "https://cnb.cool/myqfeng/qteasytier/et-daemon.asio")
     else()
         set(binet_daemon_repo_url "https://github.com/qteasytier/et-daemon.asio.git")

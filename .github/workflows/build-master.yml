@@ -46,9 +46,9 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: qteasytier-v${{ steps.build.outputs.version }}-linux-${{ matrix.arch }}
+          name: bineasytier-v${{ steps.build.outputs.version }}-linux-${{ matrix.arch }}
           path: |
-            build/Output/qteasytier_v${{ steps.build.outputs.version }}_linux_${{ matrix.arch }}.deb
+            build/Output/bineasytier_v${{ steps.build.outputs.version }}_linux_${{ matrix.arch }}.deb
           if-no-files-found: error
 
   windows-zip:
@@ -82,7 +82,7 @@ jobs:
           windeployqt.exe --release --force \
             --qmldir ../../src/qml \
             --qml-deploy-dir ./share/qt6/qml \
-            ./appQtEasyTier.exe
+            ./BinEasyTier.exe
 
           iter=0
           changed=1
@@ -129,7 +129,7 @@ jobs:
         shell: pwsh
         run: |
           $version = "${{ steps.build.outputs.version }}"
-          $zipPath = "build/Output/qteasytier_v${version}_windows_amd64.zip"
+          $zipPath = "build/Output/bineasytier_v${version}_windows_amd64.zip"
           if (Test-Path $zipPath) {
             Remove-Item $zipPath -Force
           }
@@ -138,15 +138,15 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: qteasytier-v${{ steps.build.outputs.version }}-windows-amd64
+          name: bineasytier-v${{ steps.build.outputs.version }}-windows-amd64
           path: |
-            build/Output/qteasytier_v${{ steps.build.outputs.version }}_windows_amd64.zip
+            build/Output/bineasytier_v${{ steps.build.outputs.version }}_windows_amd64.zip
           if-no-files-found: error
 
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: qteasytier-v${{ steps.build.outputs.version }}-windows-amd64-installer
+          name: bineasytier-v${{ steps.build.outputs.version }}-windows-amd64-installer
           path: |
-            build/Package/qteasytier_v${{ steps.build.outputs.version }}_windows_amd64.exe
+            build/Package/bineasytier_v${{ steps.build.outputs.version }}_windows_amd64.exe
           if-no-files-found: error

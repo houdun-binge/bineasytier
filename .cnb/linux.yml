@@ -1,5 +1,5 @@
 # =====================================================================
-# QtEasyTier CNB 流水线 —— Linux 构建（amd64 / arm64）
+# BinEasyTier CNB 流水线 —— Linux 构建（amd64 / arm64）
 #
 # 本文件由根目录 .cnb.yml 通过 include 引入，与 .cnb/windows.yml 合并。
 #
@@ -21,7 +21,7 @@
 .st-extract-version: &st-extract-version
   name: extract-version
   script: |
-    VERSION="$(grep -E '^project\(QtEasyTier VERSION ' CMakeLists.txt | sed -E 's/^project\(QtEasyTier VERSION ([0-9]+\.[0-9]+\.[0-9]+).*/\1/')"
+    VERSION="$(grep -E '^project\(BinEasyTier VERSION ' CMakeLists.txt | sed -E 's/^project\(BinEasyTier VERSION ([0-9]+\.[0-9]+\.[0-9]+).*/\1/')"
     if [ -z "$VERSION" ]; then
       echo "无法从 CMakeLists.txt 提取版本号" >&2
       exit 1
@@ -79,7 +79,7 @@
   image: cnbcool/attachments:latest
   settings:
     attachments:
-      - "./build/Output/qteasytier_v*.deb"
+      - "./build/Output/bineasytier_v*.deb"
 
 # =====================================================================
 # Pipeline 基础配置（YAML 锚点，供各事件引用）
@@ -152,7 +152,7 @@ master:
       <<: *lnx-amd64
       name: Linux amd64 (master)
       stages:
-        - name: QtEasyTier master build (amd64)
+        - name: BinEasyTier master build (amd64)
           if: *st-if-not-docs
           jobs:
             - *st-extract-version
@@ -165,7 +165,7 @@ master:
       <<: *lnx-arm64
       name: Linux arm64 (master)
       stages:
-        - name: QtEasyTier master build (arm64)
+        - name: BinEasyTier master build (arm64)
           if: *st-if-not-docs
           jobs:
             - *st-extract-version

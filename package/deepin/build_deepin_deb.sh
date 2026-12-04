@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# QtEasyTier Deepin (DDE) 打包脚本
+# BinEasyTier Deepin (DDE) 打包脚本
 # 用法: build_deepin_deb.sh -v <版本号> [-a <架构>]
-# 产物: qteasytier-dde_v<版本号>_deepin_<架构>.deb
+# 产物: bineasytier-dde_v<版本号>_deepin_<架构>.deb
 #
 # 与 package/linux/build_deb.sh 的区别：
 #   - 额外收集 DDE 托盘插件（Output/Plugins/libbinetDdeTrayPlugin.so，与 dcc-setting 图标，安装到 dde-dock 标准目录；
@@ -59,7 +59,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ASSETS_DIR="$(cd "$SCRIPT_DIR/../../assets" && pwd)"
 PLUGIN_DIR="$OUTPUT_DIR/Plugins"
 
-PACKAGE_NAME="qteasytier-dde"
+PACKAGE_NAME="bineasytier-dde"
 BUILD_DIR="$OUTPUT_DIR/${PACKAGE_NAME}_deepin_${ARCH}"
 DEB_NAME="${PACKAGE_NAME}_v${VERSION}_deepin_${ARCH}.deb"
 
@@ -68,7 +68,7 @@ DEB_NAME="${PACKAGE_NAME}_v${VERSION}_deepin_${ARCH}.deb"
 DDE_PLUGIN_INSTALL_DIR="usr/lib/dde-dock/plugins/system-trays"
 DDE_DCC_ICON_INSTALL_DIR="usr/share/dde-dock/icons/dcc-setting"
 # dde-tray-loader 固定读取 dcc-setting/<pluginName>.svg，文件名不可随意更改
-DDE_DCC_ICON_NAME="qteasytier-dde-tray-plugin.svg"
+DDE_DCC_ICON_NAME="bineasytier-dde-tray-plugin.svg"
 
 echo "[INFO] 输出目录: $OUTPUT_DIR"
 echo "[INFO] 版本号: $VERSION"
@@ -78,7 +78,7 @@ echo "[INFO] 包名: $DEB_NAME"
 rm -rf "$BUILD_DIR"
 
 mkdir -p "$BUILD_DIR/DEBIAN"
-mkdir -p "$BUILD_DIR/opt/qteasytier"
+mkdir -p "$BUILD_DIR/opt/bineasytier"
 mkdir -p "$BUILD_DIR/usr/share/applications"
 mkdir -p "$BUILD_DIR/etc/systemd/system"
 mkdir -p "$BUILD_DIR/$DDE_PLUGIN_INSTALL_DIR"
@@ -92,12 +92,18 @@ for f in "$OUTPUT_DIR"/*; do
             echo "[INFO] 跳过: $basename_f"
             continue
         fi
-        cp -a "$f" "$BUILD_DIR/opt/qteasytier/"
+        cp -a "$f" "$BUILD_DIR/opt/bineasytier/"
     fi
 done
 
 echo "[INFO] 复制图标..."
-cp -a "$ASSETS_DIR/favicon/binet.png" "$BUILD_DIR/opt/qteasytier/"
+cp -a "$ASSETS_DIR/favicon/binet.png" "$BUILD_DIR/opt/bineasytier/"
+
+# 主程序统一为小写 bineasytier（CMake 目标名是 BinEasyTier；
+# 安装名与 desktop 的 Exec、dde-am bineasytier 启动入口保持一致）
+if [[ -f "$BUILD_DIR/opt/bineasytier/BinEasyTier" ]]; then
+    mv "$BUILD_DIR/opt/bineasytier/BinEasyTier" "$BUILD_DIR/opt/bineasytier/bineasytier"
+fi
 
 echo "[INFO] 复制 DDE 托盘插件..."
 if [[ ! -f "$PLUGIN_DIR/libbinetDdeTrayPlugin.so" ]]; then
@@ -118,18 +124,18 @@ sed \
 cp -a "$SCRIPT_DIR/DEBIAN/postinst" "$BUILD_DIR/DEBIAN/postinst"
 cp -a "$SCRIPT_DIR/DEBIAN/prerm" "$BUILD_DIR/DEBIAN/prerm"
 
-cp -a "$SCRIPT_DIR/qteasytier.desktop" "$BUILD_DIR/usr/share/applications/"
+cp -a "$SCRIPT_DIR/bineasytier.desktop" "$BUILD_DIR/usr/share/applications/"
 cp -a "$SCRIPT_DIR/binet-daemon.service" "$BUILD_DIR/etc/systemd/system/"
 
 chmod 755 "$BUILD_DIR/DEBIAN/postinst"
 chmod 755 "$BUILD_DIR/DEBIAN/prerm"
 chmod 644 "$BUILD_DIR/DEBIAN/control"
 
-find "$BUILD_DIR/opt/qteasytier" -type f -exec chmod 755 {} +
-find "$BUILD_DIR/opt/qteasytier" -type d -exec chmod 755 {} +
+find "$BUILD_DIR/opt/bineasytier" -type f -exec chmod 755 {} +
+find "$BUILD_DIR/opt/bineasytier" -type d -exec chmod 755 {} +
 chmod 755 "$BUILD_DIR/$DDE_PLUGIN_INSTALL_DIR/libbinetDdeTrayPlugin.so"
 chmod 644 "$BUILD_DIR/$DDE_DCC_ICON_INSTALL_DIR/$DDE_DCC_ICON_NAME"
-chmod 644 "$BUILD_DIR/usr/share/applications/qteasytier.desktop"
+chmod 644 "$BUILD_DIR/usr/share/applications/bineasytier.desktop"
 chmod 644 "$BUILD_DIR/etc/systemd/system/binet-daemon.service"
 
 echo "[INFO] 构建 Debian 包..."

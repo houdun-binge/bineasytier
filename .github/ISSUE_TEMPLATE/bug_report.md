@@ -1,6 +1,6 @@
 ---
 name: 问题反馈（Bug Report）
-about: 提交一个可复现的问题，帮助改进 QtEasyTier
+about: 提交一个可复现的问题，帮助改进 BinEasyTier
 title: "[Bug] 简要描述问题"
 labels: bug
 assignees: ''
@@ -35,7 +35,7 @@ assignees: ''
 
 **日志**
 
-如涉及运行错误，请粘贴应用日志（日志页可查看）或 `qteasytier.log` 中的相关片段：
+如涉及运行错误，请粘贴应用日志（日志页可查看）或 `bineasytier.log` 中的相关片段：
 
 ```text
 （粘贴日志）

@@ -1,23 +1,23 @@
 # Maintainer: Myqfeng <viagrahuang@outlook.com>
 
-pkgname=qteasytier-bin
+pkgname=bineasytier-bin
 pkgver=0.0.0
 pkgrel=1
 pkgdesc="基于 EasyTier, 一款美观实用的远程组网联机工具!"
 arch=('x86_64')
 options=('!debug')
-url="https://cnb.cool/myqfeng/qteasytier/qt-easy-tier"
+url="https://gitee.com/Ru_Liu/binet"
 license=('LGPL3')
 depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'polkit')
 makedepends=('binutils')
-provides=('qteasytier')
-conflicts=('qteasytier')
-install=qteasytier.install
-source=("https://cnb.cool/myqfeng/qteasytier/qt-easy-tier/-/releases/download/${pkgver}/qteasytier_v${pkgver}_linux_amd64.deb")
+provides=('bineasytier')
+conflicts=('bineasytier')
+install=bineasytier-bin.install
+source=("https://gitee.com/Ru_Liu/binet/releases/download/v${pkgver}/bineasytier_v${pkgver}_linux_amd64.deb")
 sha256sums=('SHA256SUMS')
 
 package() {
     cd "${srcdir}"
-    ar x "qteasytier_v${pkgver}_linux_amd64.deb"
+    ar x "bineasytier_v${pkgver}_linux_amd64.deb"
     tar -xf data.tar.* -C "${pkgdir}"
 }

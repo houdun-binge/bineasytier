@@ -1,5 +1,5 @@
 # =====================================================================
-# QtEasyTier CNB 流水线 —— AUR 版本更新（qteasytier / qteasytier-bin）
+# BinEasyTier CNB 流水线 —— AUR 版本更新（bineasytier / bineasytier-bin）
 #
 # 本文件由根目录 .cnb.yml 通过 include 引入。
 #
@@ -8,18 +8,18 @@
 #   本流水线不配置任何自动触发（无 push / crontab 事件）。
 #
 # 流水线逻辑（详见 scripts/update_aur.sh）：
-#   - 版本号从根 CMakeLists.txt 的 project(QtEasyTier VERSION x.y.z) 提取；
+#   - 版本号从根 CMakeLists.txt 的 project(BinEasyTier VERSION x.y.z) 提取；
 #   - 分别克隆 AUR 仓库 ssh://aur@aur.archlinux.org/<pkg>.git，
 #     清空其全部文件后写入 package/aur/<pkg> 下的构建配置；
 #   - 把配置中的占位版本号 0.0.0 替换为真实版本号；
-#   - qteasytier-bin 额外按替换后的 source 地址下载 .deb 并计算 sha256，
+#   - bineasytier-bin 额外按替换后的 source 地址下载 .deb 并计算 sha256，
 #     替换 sha256sums 中的 SHA256SUMS 占位符；
 #   - 使用密钥仓库 myqfeng/keys 的 aur.yml 中 PRIVATE_KEY 私钥，
 #     以 --force 推送更新（AUR 侧历史可能与本地分叉，强推保证一致）。
 #
 # 前置条件：AUR 侧配置引用的 release 产物必须已就绪后再点击按钮。
-#   - qteasytier（源码包）依赖 git tag <版本号>；
-#   - qteasytier-bin 依赖本仓库 release <版本号> 下的 deb 附件。
+#   - bineasytier（源码包）依赖 git tag <版本号>；
+#   - bineasytier-bin 依赖本仓库 release <版本号> 下的 deb 附件。
 #   二者缺一时任务会直接失败（产物未就绪不再自动等待，重新发布后再点一次按钮即可）。
 # =====================================================================
 
@@ -40,7 +40,7 @@
     key: aur-update
     wait: true
   stages:
-    - name: 更新 qteasytier / qteasytier-bin
+    - name: 更新 bineasytier / bineasytier-bin
       script: |
         export DEBIAN_FRONTEND=noninteractive
         export LANG=C.UTF-8

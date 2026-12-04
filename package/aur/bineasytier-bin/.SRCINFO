@@ -1,0 +1,20 @@
+pkgbase = bineasytier-bin
+	pkgdesc = 基于 EasyTier, 一款美观实用的远程组网联机工具!
+	pkgver = 0.0.0
+	pkgrel = 1
+	url = https://gitee.com/Ru_Liu/binet
+	install = bineasytier-bin.install
+	arch = x86_64
+	license = LGPL3
+	makedepends = binutils
+	depends = qt6-base
+	depends = qt6-declarative
+	depends = qt6-svg
+	depends = polkit
+	provides = bineasytier
+	conflicts = bineasytier
+	options = !debug
+	source = https://gitee.com/Ru_Liu/binet/releases/download/v0.0.0/bineasytier_v0.0.0_linux_amd64.deb
+	sha256sums = SHA256SUMS
+
+pkgname = bineasytier-bin

@@ -39,7 +39,7 @@ jobs:
           fi
 
           VERSION="${BRANCH_NAME#v}"
-          CMAKE_VERSION="$(grep -E '^project\(QtEasyTier VERSION ' CMakeLists.txt | sed -E 's/.*VERSION ([0-9]+\.[0-9]+\.[0-9]+).*/\1/')"
+          CMAKE_VERSION="$(grep -E '^project\(BinEasyTier VERSION ' CMakeLists.txt | sed -E 's/.*VERSION ([0-9]+\.[0-9]+\.[0-9]+).*/\1/')"
 
           if [[ -z "$CMAKE_VERSION" ]]; then
             echo "Failed to read project version from CMakeLists.txt" >&2
@@ -52,7 +52,7 @@ jobs:
           fi
 
           RELEASE_TAG="$VERSION"
-          RELEASE_TITLE="QtEasyTier v${VERSION} (Desktop)"
+          RELEASE_TITLE="BinEasyTier v${VERSION} (Desktop)"
 
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "release_tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
@@ -95,9 +95,9 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: qteasytier-v${{ needs.release-info.outputs.version }}-linux-${{ matrix.arch }}
+          name: bineasytier-v${{ needs.release-info.outputs.version }}-linux-${{ matrix.arch }}
           path: |
-            build/Output/qteasytier_v${{ needs.release-info.outputs.version }}_linux_${{ matrix.arch }}.deb
+            build/Output/bineasytier_v${{ needs.release-info.outputs.version }}_linux_${{ matrix.arch }}.deb
           if-no-files-found: error
 
   windows-zip:
@@ -130,7 +130,7 @@ jobs:
           windeployqt.exe --release --force \
             --qmldir ../../src/qml \
             --qml-deploy-dir ./share/qt6/qml \
-            ./appQtEasyTier.exe
+            ./BinEasyTier.exe
 
           iter=0
           changed=1
@@ -177,7 +177,7 @@ jobs:
         shell: pwsh
         run: |
           $version = "${{ needs.release-info.outputs.version }}"
-          $zipPath = "build/Output/qteasytier_v${version}_windows_amd64.zip"
+          $zipPath = "build/Output/bineasytier_v${version}_windows_amd64.zip"
           if (Test-Path $zipPath) {
             Remove-Item $zipPath -Force
           }
@@ -186,17 +186,17 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: qteasytier-v${{ needs.release-info.outputs.version }}-windows-amd64
+          name: bineasytier-v${{ needs.release-info.outputs.version }}-windows-amd64
           path: |
-            build/Output/qteasytier_v${{ needs.release-info.outputs.version }}_windows_amd64.zip
+            build/Output/bineasytier_v${{ needs.release-info.outputs.version }}_windows_amd64.zip
           if-no-files-found: error
 
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: qteasytier-v${{ needs.release-info.outputs.version }}-windows-amd64-installer
+          name: bineasytier-v${{ needs.release-info.outputs.version }}-windows-amd64-installer
           path: |
-            build/Package/qteasytier_v${{ needs.release-info.outputs.version }}_windows_amd64.exe
+            build/Package/bineasytier_v${{ needs.release-info.outputs.version }}_windows_amd64.exe
           if-no-files-found: error
 
   publish-release:
@@ -207,7 +207,7 @@ jobs:
       - linux-deb
       - windows-zip
     environment:
-      name: qteasytier-release
+      name: bineasytier-release
 
     steps:
       - name: Wait for release approval
@@ -216,9 +216,9 @@ jobs:
           secret: ${{ github.token }}
           approvers: ${{ github.actor }}
           minimum-approvals: 1
-          issue-title: Approve QtEasyTier v${{ needs.release-info.outputs.version }} release
+          issue-title: Approve BinEasyTier v${{ needs.release-info.outputs.version }} release
           issue-body: |
-            QtEasyTier Desktop artifacts have been built and are ready to publish.
+            BinEasyTier Desktop artifacts have been built and are ready to publish.
 
             Reply with `approved`, `approve`, `lgtm`, or `yes` to publish the Release.
             Reply with `denied`, `deny`, or `no` to stop the workflow.
