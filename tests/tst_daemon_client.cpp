@@ -63,7 +63,90 @@ private slots:
         QCOMPARE(IpcMessage::fromJson(frames[1]).id, 2);
     }
 
-    /// 测试目标: 验证异步请求-响应完整流程
+    /// 测试目标: 长度头超出上限时应判为垃圾数据并清空缓冲区
+    void frameTooLargeClearsBuffer()
+    {
+        QByteArray buffer;
+        const quint32 bogus = FrameProtocol::kMaxPayloadSize + 1;
+        buffer.append(static_cast<char>((bogus >> 24) & 0xFF));
+        buffer.append(static_cast<char>((bogus >> 16) & 0xFF));
+        buffer.append(static_cast<char>((bogus >> 8) & 0xFF));
+        buffer.append(static_cast<char>(bogus & 0xFF));
+        buffer.append(QByteArrayLiteral("trailing"));
+
+        const auto frames = FrameProtocol::decode(buffer);
+        // 不可信的长度头意味着后续字节没有对齐基准，只能整体丢弃
+        QVERIFY(frames.isEmpty());
+        QVERIFY(buffer.isEmpty());
+    }
+
+    /// 测试目标: 合法 JSON 但不是对象时不应被当作通知
+    void nonObjectJsonIsRejected()
+    {
+        const auto arrayMessage = IpcMessage::fromJson(QByteArrayLiteral("[1,2,3]"));
+        QVERIFY(!arrayMessage.parseOk);
+
+        const auto scalarMessage = IpcMessage::fromJson(QByteArrayLiteral("42"));
+        QVERIFY(!scalarMessage.parseOk);
+    }
+
+    /// 测试目标: 失败响应只携带 error，不携带 result
+    void errorResponseOmitsResult()
+    {
+        IpcMessage message = IpcMessage::error(7, "run", "boom");
+        message.result = QJsonObject{{QStringLiteral("ignored"), true}};
+
+        const QByteArray json = message.toJson();
+        QVERIFY(json.contains("\"error\""));
+        QVERIFY(!json.contains("\"result\""));
+    }
+
+    /// 测试目标: 并发请求按 id 匹配，而非依赖响应先后顺序
+    void concurrentRequestsMatchedById()
+    {
+        QLocalServer server;
+        const QString sockPath = QDir::temp().filePath(QStringLiteral("binet-test-%1.sock")
+            .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
+        QVERIFY(server.listen(sockPath));
+
+        connect(&server, &QLocalServer::newConnection, [&]() {
+            auto *sock = server.nextPendingConnection();
+            auto received = std::make_shared<QList<IpcMessage>>();
+            connect(sock, &QLocalSocket::readyRead, [sock, received]() {
+                QByteArray buf = sock->readAll();
+                const auto frames = FrameProtocol::decode(buf);
+                for (const QByteArray &f : frames)
+                    received->append(IpcMessage::fromJson(f));
+
+                // 两个请求都到齐后逆序回复，验证客户端按 id 而非顺序配对
+                if (received->size() < 2)
+                    return;
+                for (auto it = received->crbegin(); it != received->crend(); ++it) {
+                    const auto resp = IpcMessage::response(it->id, it->method,
+                                                           {{"echo", it->method}});
+                    sock->write(FrameProtocol::encode(resp.toJson()));
+                }
+                sock->flush();
+            });
+        });
+
+        DaemonClient client;
+        client.connectToDaemon(sockPath);
+        QTRY_VERIFY_WITH_TIMEOUT(client.connectionState() == DaemonClient::ConnectionState::Connected, 3000);
+
+        auto first = client.call(QStringLiteral("m1"), {});
+        auto second = client.call(QStringLiteral("m2"), {});
+        QTRY_VERIFY_WITH_TIMEOUT(first.isFinished() && second.isFinished(), 3000);
+
+        QCOMPARE(first.result().value(QStringLiteral("echo")).toString(), QStringLiteral("m1"));
+        QCOMPARE(second.result().value(QStringLiteral("echo")).toString(), QStringLiteral("m2"));
+
+        client.disconnectFromDaemon();
+        server.close();
+        QFile::remove(sockPath);
+    }
+
+
     /// 通过 QLocalServer 模拟 daemon，使用 QFuture 异步获取响应结果
     /// 使用随机 socket 路径避免并发测试冲突
     void requestResponseRoundTrip()
