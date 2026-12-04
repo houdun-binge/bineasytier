@@ -2,21 +2,21 @@
   "version": "1.0.1",
   "title": "BinEasyTier 1.0.1",
   "notes": "## BinEasyTier 1.0.1\n\n- 修复暗色主题下设置、日志、节点收藏等页面卡片出现纯白描边的问题（组件库缺失 shadow 颜色令牌所致）\n- 彻底移除上游 qteasytier 命名残留，安装包、AUR、desktop 文件、CI 与文档统一为 BinEasyTier / bineasytier\n- AUR 包更名为 bineasytier / bineasytier-bin 并修复失效路径引用\n\n### 安装说明\n\n- Windows 安装版：`bineasytier_v1.0.1_windows_amd64_setup.exe`（推荐，含安装向导）\n- Windows 便携版：`BinEasyTier-1.0.1.exe`（单文件，免安装）\n",
-  "page": "https://gitee.com/Ru_Liu/binet/releases/tag/v1.0.1",
+  "page": "https://gitee.com/Ru_Liu/bineasytier/releases/tag/v1.0.1",
   "published_at": "2026-12-04",
   "downloads": [
     {
       "platform": "windows-x64",
       "kind": "setup",
       "name": "bineasytier_v1.0.1_windows_amd64_setup.exe",
-      "url": "https://gitee.com/Ru_Liu/binet/releases/download/v1.0.1/bineasytier_v1.0.1_windows_amd64_setup.exe",
+      "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.0.1/bineasytier_v1.0.1_windows_amd64_setup.exe",
       "size": 45092319
     },
     {
       "platform": "windows-x64",
       "kind": "portable",
       "name": "BinEasyTier-1.0.1.exe",
-      "url": "https://gitee.com/Ru_Liu/binet/releases/download/v1.0.1/BinEasyTier-1.0.1.exe",
+      "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.0.1/BinEasyTier-1.0.1.exe",
       "size": 43298797
     }
   ]
