@@ -177,65 +177,19 @@ Rectangle {
 
         // ==================== 导入 ====================
         // 两个来源（本地文件 / 网络链接）先选其一，再进各自的输入方式
-        BinetDialog {
+        BinetChoiceDialog {
             id: importChoiceDialog
 
             title: qsTr("导入配置")
-            preferredWidth: 420
-            standardButtons: Dialog.Cancel
+            primaryText: qsTr("从文件导入")
+            secondaryText: qsTr("从 URL 导入")
 
-            RowLayout {
-                spacing: SwbTheme.spaceMd
-
-                SwbButton {
-                    text: qsTr("从文件导入")
-                    Layout.fillWidth: true
-                    onClicked: {
-                        importChoiceDialog.close()
-                        importFileDialog.open()
-                    }
-                }
-
-                SwbButton {
-                    variant: "outline"
-                    text: qsTr("从 URL 导入")
-                    Layout.fillWidth: true
-                    onClicked: {
-                        importChoiceDialog.close()
-                        importUrlDialog.open()
-                    }
-                }
-            }
+            onPrimaryChosen: importFileDialog.open()
+            onSecondaryChosen: importUrlDialog.open()
         }
 
-        BinetDialog {
+        ConfigUrlImportDialog {
             id: importUrlDialog
-
-            title: qsTr("从 URL 导入")
-            preferredWidth: 520
-            standardButtons: Dialog.Ok | Dialog.Cancel
-
-            ColumnLayout {
-                width: parent ? parent.width : 480
-                spacing: SwbTheme.spaceSm
-
-                SwbLabel { text: qsTr("粘贴 bin:// 开头的配置 URL：") }
-
-                SwbScrollView {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 80
-
-                    SwbTextArea {
-                        id: importUrlField
-                        placeholderText: "bin://..."
-                        wrapMode: TextEdit.WrapAnywhere
-                    }
-                }
-            }
-
-            onAccepted: NetworkPageViewModel.importConfigUrl(importUrlField.text)
-            // 取消也要清：上次粘进去的链接不该留在下一次的输入框里
-            onClosed: importUrlField.text = ""
         }
 
         FileDialog {

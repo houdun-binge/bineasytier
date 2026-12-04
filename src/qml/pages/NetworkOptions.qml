@@ -49,8 +49,7 @@ ColumnLayout {
         const url = ConfigListModel.exportConfigUrl(ConfigEditorViewModel.currentInstanceName)
         if (url === "")
             return
-        exportUrlField.text = url
-        exportUrlDialog.open()
+        exportUrlDialog.openWith(url)
     }
 
     /* 导出为文件：FileDialog 已保证路径，补全后缀后交给 ConfigListModel */
@@ -199,49 +198,8 @@ ColumnLayout {
     }
 
     /* 导出 URL 展示：只读文本域 + 复制 */
-    BinetDialog {
+    ConfigUrlExportDialog {
         id: exportUrlDialog
-
-        title: qsTr("导出 URL")
-        preferredWidth: 520
-
-        BinetClipboard { id: clipboard }
-
-        ColumnLayout {
-            width: parent ? parent.width : 480
-            spacing: SwbTheme.spaceSm
-
-            SwbLabel { text: qsTr("复制以下 URL 即可分享配置：") }
-
-            SwbScrollView {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 100
-
-                SwbTextArea {
-                    id: exportUrlField
-                    readOnly: true
-                    wrapMode: TextEdit.WrapAnywhere
-                }
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: SwbTheme.spaceSm
-
-                Item { Layout.fillWidth: true }
-
-                SwbButton {
-                    text: qsTr("复制")
-                    onClicked: clipboard.copy(exportUrlField.text)
-                }
-
-                SwbButton {
-                    variant: "outline"
-                    text: qsTr("确定")
-                    onClicked: exportUrlDialog.close()
-                }
-            }
-        }
     }
 
     /* 导出为文件：默认落在用户主目录并以实例名命名 */

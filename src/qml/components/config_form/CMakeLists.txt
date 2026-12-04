@@ -14,6 +14,8 @@ set(_config_form_qml
     components/config_form/ProxyNetworkEditDialog.qml
     components/config_form/ImportNodesDialog.qml
     components/config_form/ImportNodeRow.qml
+    components/config_form/ConfigUrlImportDialog.qml
+    components/config_form/ConfigUrlExportDialog.qml
 )
 list(APPEND BINET_QML_SHARED_FILES ${_config_form_qml})
 

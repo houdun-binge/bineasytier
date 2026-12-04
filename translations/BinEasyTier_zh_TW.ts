@@ -156,6 +156,42 @@
     </message>
 </context>
 <context>
+    <name>ConfigUrlExportDialog</name>
+    <message>
+        <location filename="../src/qml/components/config_form/ConfigUrlExportDialog.qml" line="16"/>
+        <source>导出 URL</source>
+        <translation>匯出 URL</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/config_form/ConfigUrlExportDialog.qml" line="31"/>
+        <source>复制以下 URL 即可分享配置：</source>
+        <translation>複製以下 URL 即可分享設定：</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/config_form/ConfigUrlExportDialog.qml" line="51"/>
+        <source>复制</source>
+        <translation>複製</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/config_form/ConfigUrlExportDialog.qml" line="57"/>
+        <source>确定</source>
+        <translation>確定</translation>
+    </message>
+</context>
+<context>
+    <name>ConfigUrlImportDialog</name>
+    <message>
+        <location filename="../src/qml/components/config_form/ConfigUrlImportDialog.qml" line="16"/>
+        <source>从 URL 导入</source>
+        <translation>從 URL 匯入</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/config_form/ConfigUrlImportDialog.qml" line="24"/>
+        <source>粘贴 bin:// 开头的配置 URL：</source>
+        <translation>貼上 bin:// 開頭的設定 URL：</translation>
+    </message>
+</context>
+<context>
     <name>ConfirmDialog</name>
     <message>
         <location filename="../src/qml/dde/components/ConfirmDialog.qml" line="30"/>
@@ -1515,16 +1551,16 @@
     <message>
         <location filename="../src/qml/dde/pages/NetworkOptions.qml" line="69"/>
         <location filename="../src/qml/dde/pages/NetworkOptions.qml" line="116"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="81"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="123"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="80"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="122"/>
         <source>基础设置</source>
         <translation>基礎設定</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkOptions.qml" line="69"/>
         <location filename="../src/qml/dde/pages/NetworkOptions.qml" line="187"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="86"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="133"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="85"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="132"/>
         <source>高级设置</source>
         <translation>進階設定</translation>
     </message>
@@ -1532,17 +1568,17 @@
         <location filename="../src/qml/dde/pages/NetworkOptions.qml" line="241"/>
         <location filename="../src/qml/dde/pages/NetworkOptions.qml" line="302"/>
         <location filename="../src/qml/dde/pages/NetworkOptions.qml" line="416"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="148"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="193"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="251"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="147"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="192"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="209"/>
         <source>导出配置</source>
         <translation>匯出設定</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkOptions.qml" line="248"/>
         <location filename="../src/qml/dde/pages/NetworkOptions.qml" line="272"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="155"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="181"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="154"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="180"/>
         <source>清空配置</source>
         <translation>清空全部設定</translation>
     </message>
@@ -1553,7 +1589,7 @@
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkOptions.qml" line="276"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="183"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="182"/>
         <source>将把当前实例「%1」的全部网络设置恢复为默认值。此操作不可恢复！
 
 是否继续？</source>
@@ -1563,49 +1599,45 @@
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkOptions.qml" line="315"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="194"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="193"/>
         <source>导出为文件</source>
         <translation>匯出為檔案</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkOptions.qml" line="324"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="195"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="194"/>
         <source>导出为 URL</source>
         <translation>匯出為 URL</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkOptions.qml" line="358"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="205"/>
         <source>导出 URL</source>
         <translation>匯出 URL</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkOptions.qml" line="371"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="214"/>
         <source>复制以下 URL 即可分享配置：</source>
         <translation>複製以下 URL 即可分享設定：</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkOptions.qml" line="398"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="234"/>
         <source>复制</source>
         <translation>複製</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkOptions.qml" line="406"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="240"/>
         <source>确定</source>
         <translation>確定</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkOptions.qml" line="417"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="252"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="210"/>
         <source>TOML 文件 (*.toml)</source>
         <translation>TOML 檔案 (*.toml)</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkOptions.qml" line="417"/>
-        <location filename="../src/qml/pages/NetworkOptions.qml" line="252"/>
+        <location filename="../src/qml/pages/NetworkOptions.qml" line="210"/>
         <source>所有文件 (*)</source>
         <translation>所有檔案 (*)</translation>
     </message>
@@ -1868,27 +1900,25 @@
         <location filename="../src/qml/dde/pages/NetworkPage.qml" line="137"/>
         <location filename="../src/qml/dde/pages/NetworkPage.qml" line="261"/>
         <location filename="../src/qml/pages/NetworkPage.qml" line="183"/>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="244"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="198"/>
         <source>导入配置</source>
         <translation>匯入設定</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkPage.qml" line="150"/>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="191"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="184"/>
         <source>从文件导入</source>
         <translation>從檔案匯入</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkPage.qml" line="159"/>
         <location filename="../src/qml/dde/pages/NetworkPage.qml" line="206"/>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="201"/>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="214"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="185"/>
         <source>从 URL 导入</source>
         <translation>從 URL 匯入</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkPage.qml" line="219"/>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="222"/>
         <source>粘贴 bin:// 开头的配置 URL：</source>
         <translation>貼上 bin:// 開頭的設定 URL：</translation>
     </message>
@@ -1904,13 +1934,13 @@
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkPage.qml" line="262"/>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="245"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="199"/>
         <source>TOML 文件 (*.toml)</source>
         <translation>TOML 檔案 (*.toml)</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkPage.qml" line="262"/>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="245"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="199"/>
         <source>所有文件 (*)</source>
         <translation>所有檔案 (*)</translation>
     </message>
