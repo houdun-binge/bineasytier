@@ -1,35 +1,28 @@
 /**
  * @file ImportNodesViewModel.cpp
  * @brief ImportNodesViewModel 实现
- *
- * reload() 从收藏节点构建可选列表（BinEasyTier 已移除公共服务器节点数据源）。
- * 支持通过 CheckedRole 编辑勾选状态，selectedNodes() 返回已勾选的节点列表。
  */
 #include "ImportNodesViewModel.h"
 
 #include "core/viewmodels/FavoriteNodeViewModel.h"
 
-ImportNodesViewModel::ImportNodesViewModel(FavoriteNodeViewModel *favoriteNodes,
-                                           QObject *parent)
-    : QAbstractListModel(parent)
+namespace {
+/// 当前唯一的数据来源。保留分组字段是为了列表仍按「分区」渲染，未来加数据源时不必改 QML。
+const QString kFavoriteSection = QStringLiteral("收藏节点");
+}  // namespace
+
+ImportNodesViewModel::ImportNodesViewModel(FavoriteNodeViewModel *favoriteNodes, QObject *parent)
+    : ItemListModel<ImportNodeItem>(parent)
     , m_favoriteNodes(favoriteNodes)
 {
 }
 
-int ImportNodesViewModel::rowCount(const QModelIndex &parent) const
-{
-    // 标准扁平列表
-    if (parent.isValid())
-        return 0;
-    return m_items.size();
-}
-
 QVariant ImportNodesViewModel::data(const QModelIndex &index, int role) const
 {
-    if (!index.isValid() || index.row() < 0 || index.row() >= m_items.size())
+    if (!index.isValid() || index.row() >= items().size())
         return {};
 
-    const ImportNodeItem &item = m_items.at(index.row());
+    const ImportNodeItem &item = items().at(index.row());
     switch (role) {
     case NameRole:
     case Qt::DisplayRole:
@@ -49,25 +42,26 @@ QVariant ImportNodesViewModel::data(const QModelIndex &index, int role) const
 
 bool ImportNodesViewModel::setData(const QModelIndex &index, const QVariant &value, int role)
 {
-    // 仅允许修改 CheckedRole
-    if (!index.isValid() || index.row() < 0 || index.row() >= m_items.size() || role != CheckedRole)
+    // 本模型只有勾选状态可写，其余角色来自仓库，改不动
+    if (!index.isValid() || role != CheckedRole)
         return false;
 
-    ImportNodeItem &item = m_items[index.row()];
-    const bool checked = value.toBool();
-    // 值未变化时跳过信号发射
-    if (item.checked == checked)
-        return true;
+    const int row = index.row();
+    if (row < 0 || row >= items().size())
+        return false;
 
-    item.checked = checked;
-    emit dataChanged(index, index, { CheckedRole });
+    const bool checked = value.toBool();
+    if (items().at(row).checked == checked)
+        return true;  // 值未变：视为成功但不惊动视图
+
+    mutateRow(row, [checked](ImportNodeItem &item) { item.checked = checked; });
     return true;
 }
 
 Qt::ItemFlags ImportNodesViewModel::flags(const QModelIndex &index) const
 {
     Qt::ItemFlags itemFlags = QAbstractListModel::flags(index);
-    // 有效索引设置为可编辑，以支持 CheckedRole 的 CheckBox 交互
+    // 可编辑标志是 QML CheckBox 能回写勾选状态的前提
     if (index.isValid())
         itemFlags |= Qt::ItemIsEditable;
     return itemFlags;
@@ -76,66 +70,52 @@ Qt::ItemFlags ImportNodesViewModel::flags(const QModelIndex &index) const
 QHash<int, QByteArray> ImportNodesViewModel::roleNames() const
 {
     return {
-        { NameRole, "name" },
-        { UriRole, "uri" },
-        { PublicKeyRole, "publicKey" },
-        { CheckedRole, "checked" },
-        { SectionRole, "section" }
+        {NameRole, "name"},
+        {UriRole, "uri"},
+        {PublicKeyRole, "publicKey"},
+        {CheckedRole, "checked"},
+        {SectionRole, "section"},
     };
 }
 
 void ImportNodesViewModel::reload()
 {
-    beginResetModel();
-    m_items.clear();
-
-    // 数据源 1：收藏节点
+    QList<ImportNodeItem> rebuilt;
     if (m_favoriteNodes) {
-        for (int row = 0; row < m_favoriteNodes->rowCount(); ++row) {
-            const QModelIndex idx = m_favoriteNodes->index(row, 0);
-            const QString uri = m_favoriteNodes->data(idx, FavoriteNodeViewModel::UriRole).toString();
-            // 跳过无 URI 的空条目
-            if (uri.isEmpty())
-                continue;
-
-            ImportNodeItem item;
-            item.name = m_favoriteNodes->data(idx, FavoriteNodeViewModel::NameRole).toString();
-            item.uri = uri;
-            item.publicKey = m_favoriteNodes->data(idx, FavoriteNodeViewModel::PublicKeyRole).toString();
-            item.section = QStringLiteral("收藏节点");
-            m_items.append(item);
+        const QList<FavoriteNode> favorites = m_favoriteNodes->nodes();
+        rebuilt.reserve(favorites.size());
+        for (const FavoriteNode &node : favorites) {
+            if (node.uri.isEmpty())
+                continue;  // 没有地址的条目导不进来
+            rebuilt.append(ImportNodeItem{node.name, node.uri, node.publicKey, false, kFavoriteSection});
         }
     }
 
-    // 公共节点数据源已移除：BinEasyTier 不内置任何第三方公益节点，仅保留用户收藏节点
-
-    endResetModel();
-    emit countChanged();
+    // 公共节点数据源已移除：不内置任何第三方公益节点，仅保留用户收藏
+    replaceAll(std::move(rebuilt));
 }
 
 void ImportNodesViewModel::setChecked(int row, bool checked)
 {
-    // 代理到 setData，通过 CheckedRole 设置勾选状态
     setData(index(row, 0), checked, CheckedRole);
 }
 
 QVariantList ImportNodesViewModel::selectedNodes() const
 {
     QVariantList selected;
-    // 遍历所有条目，收集已勾选的节点
-    for (const ImportNodeItem &item : m_items) {
+    for (const ImportNodeItem &item : items()) {
         if (!item.checked)
             continue;
-
-        QVariantMap node;
-        node[QStringLiteral("uri")] = item.uri;
-        node[QStringLiteral("publicKey")] = item.publicKey;
-        selected.append(node);
+        selected.append(QVariantMap{
+            {QStringLiteral("uri"), item.uri},
+            {QStringLiteral("publicKey"), item.publicKey},
+        });
     }
     return selected;
 }
 
-int ImportNodesViewModel::count() const
+void ImportNodesViewModel::itemsReplaced(int previousCount)
 {
-    return m_items.size();
+    if (previousCount != count())
+        emit countChanged();
 }

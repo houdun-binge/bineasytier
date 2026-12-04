@@ -73,6 +73,9 @@ public:
     /// 获取指定行节点的 URI（行号越界返回空串，供连通性批量测试遍历）
     Q_INVOKABLE QString uriAt(int row) const;
 
+    /// 条目快照：下游（如导入节点列表）需要直接遍历，而不是逐行问 data()
+    const QList<FavoriteNode> &nodes() const { return items(); }
+
 signals:
     /// 操作失败时发射，QML 层展示错误提示
     void errorOccurred(const QString &message);
