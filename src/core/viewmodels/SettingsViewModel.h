@@ -2,39 +2,33 @@
  * @file SettingsViewModel.h
  * @brief 全局应用设置 ViewModel
  *
- * 管理开机自启、本地设置、自动回连与版本更新检查。
- * autoReconnect 不再本地持久化，通过注入的 DaemonApi 以 RPC 读写后端状态；
- * 本类直接持有自动回连 / 更新检查的忙状态与最新值。
- * autoStart 不再由 settings3.json 持久化，改为直接以系统实际状态为唯一权威源
- * （Windows 注册表 / Linux XDG Autostart），通过 AutoStartHelper 读写。
- * 本地设置持久化到系统标准配置路径下的 settings3.json，
- * 不走 SQLite（app_settings 表已删除）。
+ * 三类状态各有各的权威源，不要混：
+ * - autoStart：系统实际自启动状态（Windows 注册表 / Linux XDG Autostart），
+ *   只经 AutoStartHelper 读写，不落 JSON
+ * - autoReconnect：daemon 端状态，经注入的 DaemonApi 以 RPC 读写
+ * - 其余偏好：本地 settings3.json，经 SettingsStore 读写
  *
- * 作为 QML 单例注入，所有所有权归属于 QQmlApplicationEngine。
- * DaemonApi / UpdateCheckService 由 AppServices 创建并注入（非所有权），
- * 本类不直接构造底层对象；autoStart 直接调用平台 AutoStartHelper，
- * 属于获取系统自启动状态的明确例外。
+ * 本地偏好直接以 SettingsStore::Settings 作为存储，不再逐字段镜像一份成员，
+ * 因此「读设置 / 写设置」两处也不需要各自列一遍字段清单。
+ *
+ * 作为 QML 单例注入，所有权归属于 QQmlApplicationEngine。DaemonApi /
+ * UpdateCheckService 由 AppServices 创建并注入（非所有权）。
  */
 #pragma once
 #include "core/settings/SettingsStore.h"
 
+#include <QFuture>
+#include <QJsonObject>
 #include <QObject>
 #include <QString>
+
+#include <optional>
 
 class DaemonApi;
 class UpdateCheckService;
 
 /**
- * @class SettingsViewModel
  * @brief 应用设置数据模型与持久化管理器
- *
- * 职责：
- *   - 管理 autoStart（开机自启）：直接读写系统自启动状态，不持久化到 JSON
- *   - 管理 autoReconnect（自动回连）：通过 DaemonApi RPC 读写后端开关
- *   - 管理 updateCheckBusy（更新检查忙状态）：通过 UpdateCheckService 发起检查
- *   - 提供 load() / save() 对 settings3.json 的读写
- *   - setAutoStart() 委托 AutoStartHelper 管理系统级自启动项
- *   - Q_INVOKABLE 方法直接暴露给 QML 绑定和调用
  */
 class SettingsViewModel : public QObject {
     Q_OBJECT
@@ -103,34 +97,30 @@ public:
     /**
      * @brief 从 settings3.json 加载本地设置到内存
      *
-     * 文件不存在时不报错，保持默认值。
-     * 加载后会发射 autoStartChanged、hideServerNodesChanged 等信号。
+     * 文件不存在时不报错，缺失字段以当前内存值为默认。加载后广播全部设置项。
      */
     Q_INVOKABLE void load();
 
     /**
      * @brief 将当前内存中的本地设置持久化到 settings3.json
      *
-     * 自动创建父目录（若不存在）。
-     * 以紧凑 JSON 格式写入（无缩进换行）。
+     * 自动创建父目录（若不存在），以紧凑 JSON 格式原子写入。
      */
     Q_INVOKABLE void save();
 
     /**
      * @brief 从后端查询当前自动回连状态
      *
-     * 通过 DaemonApi 发出 get_auto_reconnect 请求，
-     * 成功后通过 autoReconnectChanged 信号通知 QML。
-     * 请求期间 autoReconnectBusy 为 true。
+     * 通过 DaemonApi 发出 get_auto_reconnect 请求，成功后以 daemon 返回值为准
+     * 更新 autoReconnect。请求期间 autoReconnectBusy 为 true。
      */
     Q_INVOKABLE void refreshAutoReconnect();
 
     /**
      * @brief 向后端设置自动回连开关
      *
-     * 通过 DaemonApi 发出 set_auto_reconnect 请求，
-     * 成功后通过 autoReconnectChanged 信号通知 QML。
-     * 请求期间 autoReconnectBusy 为 true。
+     * 通过 DaemonApi 发出 set_auto_reconnect 请求，成功后以 daemon 返回的实际
+     * 状态为准；失败则回滚到调用前的值并发出 autoReconnectOperationFailed。
      *
      * @param enabled true 为启用，false 为禁用
      */
@@ -145,19 +135,13 @@ public:
      *   3. 操作后再查询系统状态，若实际状态发生改变则发射 autoStartChanged
      *   4. 若操作失败或系统最终未达到目标状态，输出警告日志并返回 false
      *
-     * 不再持久化到 settings3.json。
-     *
      * @param enabled true 为开启，false 为取消
      * @return 是否成功且系统最终达到目标状态
      */
     Q_INVOKABLE bool setAutoStart(bool enabled);
 
-    /**
-     * @brief 刷新自启动开关显示状态
-     *
-     * 重新发射 autoStartChanged，使 QML 重新读取系统真实自启动状态
-     * （用户可能在应用外修改了注册表或 autostart 文件）。
-     */
+    /// 重新发射 autoStartChanged，使 QML 重读系统真实状态
+    /// （用户可能在应用外修改了注册表或 autostart 文件）
     Q_INVOKABLE void refreshAutoStart();
 
     Q_INVOKABLE void checkForUpdates();
@@ -189,28 +173,48 @@ signals:
     void languageChanged();
 
 private:
-    SettingsStore::Settings settings() const;
-    void applySettings(const SettingsStore::Settings &settings);
+    /**
+     * @brief 写入一个本地设置项：值变了才落盘并发信号
+     *
+     * 本地设置体积很小，改一次写一次；不做防抖是因为这里没有「连续输入」的场景，
+     * 每个改动都来自一次明确的用户操作。
+     */
+    template <typename T>
+    void updateField(T &field, const T &value, void (SettingsViewModel::*notify)());
+
+    /**
+     * @brief 广播全部本地设置项
+     *
+     * 遍历自身属性表触发 NOTIFY，无需再维护一份「load 后要发哪些信号」的清单——
+     * 新增设置项只补 Q_PROPERTY 即可。RPC 会话状态（自动回连、忙标记）由各自
+     * 的流程驱动，不在此广播范围内。
+     */
+    void emitAllChanged();
 
     /// 触发一次版本更新检查（手动/启动共用）
     void checkForUpdatesInternal(bool manual);
 
-    /// 设置自动回连请求进行中状态并发射信号
+    /**
+     * @brief 发起一次自动回连 RPC，并按结果收敛本地开关与忙状态
+     *
+     * @param future RPC 的异步结果
+     * @param action 动作名（拼进日志与失败提示，如"设置自动回连"）
+     * @param rollbackTo 失败时回滚到的值；查询类操作传 nullopt（只记日志，不打扰界面）
+     */
+    void awaitAutoReconnect(const QFuture<QJsonObject> &future, const QString &action,
+                            std::optional<bool> rollbackTo);
+
+    /// 采纳 daemon 返回的开关状态（变了才发信号）
+    void adoptAutoReconnect(bool enabled);
+
     void setAutoReconnectBusy(bool busy);
-    /// 设置更新检查请求进行中状态并发射信号
     void setUpdateCheckBusy(bool busy);
 
-    DaemonApi *m_daemonApi = nullptr;               ///< daemon API（非所有权）
-    UpdateCheckService *m_updateCheckService = nullptr; ///< 版本更新检查服务（非所有权）
-    SettingsStore m_store;
-    bool m_autoReconnect = false;      ///< 自动回连开关状态缓存
-    bool m_autoReconnectBusy = false;  ///< 自动回连请求进行中
-    bool m_updateCheckBusy = false;    ///< 更新检查进行中
-    bool m_autoCheckUpdates = true;
-    bool m_hideServerNodes = false;
-    bool m_showExitPrompt = true;
-    int m_logLevel = 1;
-    int m_maxLogEntries = 100;
-    QString m_themeMode = QStringLiteral("auto"); ///< 界面主题模式（auto/light/dark）
-    QString m_language = QStringLiteral("system"); ///< 界面语言（system/zh_CN/zh_TW/en）
+    DaemonApi *m_daemonApi = nullptr;                   ///< daemon API（非所有权）
+    UpdateCheckService *m_updateCheckService = nullptr;  ///< 版本更新检查服务（非所有权）
+    SettingsStore m_store;                              ///< settings3.json 读写
+    SettingsStore::Settings m_settings;                 ///< 本地设置的唯一存储
+    bool m_autoReconnect = false;                       ///< 自动回连开关（daemon 权威）
+    bool m_autoReconnectBusy = false;                   ///< 自动回连请求进行中
+    bool m_updateCheckBusy = false;                     ///< 更新检查进行中
 };

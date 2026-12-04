@@ -2,20 +2,34 @@
  * @file SettingsViewModel.cpp
  * @brief SettingsViewModel 实现
  *
- * 本地设置（settings3.json）由本类直接管理；开机自启以系统实际状态为唯一权威源，
- * 直接通过 AutoStartHelper 读写，不持久化到 JSON。
- * 自动回连通过注入的 DaemonApi 发起 RPC 并持有状态/忙状态；
- * 版本更新检查通过注入的 UpdateCheckService 发起，并监听其终态信号收敛忙状态。
+ * 本地设置（settings3.json）直接存在 SettingsStore::Settings 里；开机自启以系统
+ * 实际状态为唯一权威源；自动回连与更新检查各自只维护「忙」标记，结果值一律
+ * 以对方返回的为准。
  */
 #include "SettingsViewModel.h"
+
 #include "AppVersion.h"
-#include "platform/AutoStartHelper.h"
 #include "core/settings/UpdateCheckService.h"
-#include "log/LogBus.h"
 #include "daemon_service/DaemonApi.h"
+#include "log/LogBus.h"
+#include "platform/AutoStartHelper.h"
 
 #include <QFutureWatcher>
-#include <QJsonObject>
+#include <QMetaMethod>
+#include <QMetaProperty>
+#include <QSet>
+
+namespace {
+
+using Self = SettingsViewModel;
+
+/// 设置项的落盘与广播都走这一层，日志上下文统一为 Settings
+constexpr const char *kLogContext = "Settings";
+
+/// 守护进程返回的字段名
+constexpr const char *kAutoReconnectField = "autoReconnect";
+
+}  // namespace
 
 SettingsViewModel::SettingsViewModel(DaemonApi *daemonApi,
                                      UpdateCheckService *updateCheckService,
@@ -28,32 +42,95 @@ SettingsViewModel::SettingsViewModel(DaemonApi *daemonApi,
 {
     load();
 
-    // 更新检查的任意结束信号都表示请求已收敛，解除忙状态
+    // 更新检查的任意终态都表示请求已收敛，解除忙状态
     if (m_updateCheckService) {
         connect(m_updateCheckService, &UpdateCheckService::updateCheckFailed,
                 this, [this](const QString &message) {
+                    binet::log::warning(binet::log::Channel::Settings, message, kLogContext);
                     setUpdateCheckBusy(false);
-                    binet::log::warning(binet::log::Channel::Settings, message, "Settings");
                 });
         connect(m_updateCheckService, &UpdateCheckService::noUpdateAvailable,
                 this, [this](const QString &message) {
+                    binet::log::info(binet::log::Channel::Settings, message, kLogContext);
                     setUpdateCheckBusy(false);
-                    binet::log::info(binet::log::Channel::Settings, message, "Settings");
                 });
         connect(m_updateCheckService, &UpdateCheckService::updateAvailable,
-                this, [this](const UpdateCheckService::UpdateInfo &) {
-                    setUpdateCheckBusy(false);
-                });
+                this, [this](const UpdateCheckService::UpdateInfo &) { setUpdateCheckBusy(false); });
         connect(m_updateCheckService, &UpdateCheckService::checkFinished,
                 this, [this]() { setUpdateCheckBusy(false); });
     }
 }
 
+// ==================== 字段读写 ====================
+
+template <typename T>
+void SettingsViewModel::updateField(T &field, const T &value, void (SettingsViewModel::*notify)())
+{
+    if (field == value)
+        return;
+    field = value;
+    (this->*notify)();
+    save();
+}
+
+void SettingsViewModel::emitAllChanged()
+{
+    // 除 RPC 会话状态外，其余属性都来自本地设置或系统状态，整体广播一次即可
+    static const QSet<QByteArray> sessionProperties = {
+        QByteArrayLiteral("autoReconnect"),
+        QByteArrayLiteral("autoReconnectBusy"),
+        QByteArrayLiteral("updateCheckBusy"),
+    };
+
+    const QMetaObject *meta = metaObject();
+    for (int i = meta->propertyOffset(); i < meta->propertyCount(); ++i) {
+        const QMetaProperty property = meta->property(i);
+        if (sessionProperties.contains(property.name()))
+            continue;
+        const QMetaMethod notify = property.notifySignal();
+        if (notify.isValid())
+            notify.invoke(this, Qt::DirectConnection);
+    }
+}
+
+// ==================== 自启动（系统权威） ====================
+
 bool SettingsViewModel::autoStart() const
 {
-    // 以系统实际自启动状态为唯一权威源，每次读取实时查询
+    // 以系统实际状态为唯一权威源：用户可能在应用外改过注册表或 autostart 文件
     return AutoStartHelper::isAutoStartEnabled();
 }
+
+bool SettingsViewModel::setAutoStart(bool enabled)
+{
+    const bool before = AutoStartHelper::isAutoStartEnabled();
+    if (before == enabled)
+        return true;  // 已是目标状态：不产生多余的系统调用
+
+    const bool operationOk = AutoStartHelper::setAutoStart(enabled);
+    const bool after = AutoStartHelper::isAutoStartEnabled();
+
+    if (after != before)
+        emit autoStartChanged();
+
+    const QString target = enabled ? QStringLiteral("开启") : QStringLiteral("关闭");
+    if (!operationOk || after != enabled) {
+        binet::log::warning(binet::log::Channel::Settings,
+                            QStringLiteral("开机自启动状态%1失败，保持原状态").arg(target), kLogContext);
+        return false;
+    }
+
+    binet::log::info(binet::log::Channel::Settings,
+                     QStringLiteral("开机自启动已%1").arg(target), kLogContext);
+    return true;
+}
+
+void SettingsViewModel::refreshAutoStart()
+{
+    emit autoStartChanged();
+}
+
+// ==================== 自动回连（daemon 权威） ====================
 
 bool SettingsViewModel::autoReconnect() const
 {
@@ -65,265 +142,160 @@ bool SettingsViewModel::autoReconnectBusy() const
     return m_autoReconnectBusy;
 }
 
-bool SettingsViewModel::autoCheckUpdates() const
-{
-    return m_autoCheckUpdates;
-}
-
-void SettingsViewModel::setAutoCheckUpdates(bool value)
-{
-    if (m_autoCheckUpdates == value)
-        return;
-
-    m_autoCheckUpdates = value;
-    emit autoCheckUpdatesChanged();
-    save();
-}
-
-bool SettingsViewModel::updateCheckBusy() const
-{
-    return m_updateCheckBusy;
-}
-
-bool SettingsViewModel::hideServerNodes() const
-{
-    return m_hideServerNodes;
-}
-
-void SettingsViewModel::setHideServerNodes(bool value)
-{
-    if (m_hideServerNodes == value)
-        return;
-
-    m_hideServerNodes = value;
-    emit hideServerNodesChanged();
-    save();
-}
-
-bool SettingsViewModel::showExitPrompt() const
-{
-    return m_showExitPrompt;
-}
-
-void SettingsViewModel::setShowExitPrompt(bool value)
-{
-    if (m_showExitPrompt == value)
-        return;
-
-    m_showExitPrompt = value;
-    emit showExitPromptChanged();
-    save();
-}
-
-void SettingsViewModel::load()
-{
-    applySettings(m_store.load(settings()));
-
-    emit autoStartChanged();
-    emit autoCheckUpdatesChanged();
-    emit hideServerNodesChanged();
-    emit showExitPromptChanged();
-    emit logLevelChanged();
-    emit maxLogEntriesChanged();
-    emit themeModeChanged();
-    emit languageChanged();
-}
-
-void SettingsViewModel::save()
-{
-    m_store.save(settings());
-}
-
 void SettingsViewModel::refreshAutoReconnect()
 {
     if (!m_daemonApi) {
-        binet::log::warning(binet::log::Channel::Settings, QStringLiteral("DaemonApi 不可用，无法查询自动回连状态"), "Settings");
+        binet::log::warning(binet::log::Channel::Settings,
+                            QStringLiteral("DaemonApi 不可用，无法查询自动回连状态"), kLogContext);
         return;
     }
-
-    setAutoReconnectBusy(true);
-
-    auto *watcher = new QFutureWatcher<QJsonObject>(this);
-    connect(watcher, &QFutureWatcher<QJsonObject>::finished, this, [this, watcher]() {
-        setAutoReconnectBusy(false);
-        try {
-            const QJsonObject result = watcher->result();
-            const bool enabled = result.value(QStringLiteral("autoReconnect")).toBool(false);
-            if (m_autoReconnect != enabled) {
-                m_autoReconnect = enabled;
-                emit autoReconnectChanged();
-            }
-        } catch (const QException &e) {
-            binet::log::warning(binet::log::Channel::Settings, QStringLiteral("查询自动回连状态失败: %1").arg(e.what()), "Settings");
-        }
-        watcher->deleteLater();
-    });
-
-    watcher->setFuture(m_daemonApi->getAutoReconnect());
+    awaitAutoReconnect(m_daemonApi->getAutoReconnect(), QStringLiteral("查询自动回连状态"), std::nullopt);
 }
 
 void SettingsViewModel::setAutoReconnectEnabled(bool enabled)
 {
     if (!m_daemonApi) {
-        binet::log::warning(binet::log::Channel::Settings, QStringLiteral("DaemonApi 不可用，无法设置自动回连"), "Settings");
+        binet::log::warning(binet::log::Channel::Settings,
+                            QStringLiteral("DaemonApi 不可用，无法设置自动回连"), kLogContext);
         emit autoReconnectOperationFailed(QStringLiteral("后端未连接，无法设置自动回连"));
         return;
     }
+    // 失败时回滚到调用前的值：界面上的开关不能停留在「看起来开了其实没开」
+    awaitAutoReconnect(m_daemonApi->setAutoReconnect(enabled), QStringLiteral("设置自动回连"),
+                       m_autoReconnect);
+}
 
+void SettingsViewModel::awaitAutoReconnect(const QFuture<QJsonObject> &future, const QString &action,
+                                           std::optional<bool> rollbackTo)
+{
     setAutoReconnectBusy(true);
 
-    const bool previous = m_autoReconnect;
-
     auto *watcher = new QFutureWatcher<QJsonObject>(this);
-    connect(watcher, &QFutureWatcher<QJsonObject>::finished, this, [this, watcher, previous]() {
-        setAutoReconnectBusy(false);
-        try {
-            // 以 daemon 返回的实际状态为准，而非用户传入值
-            const QJsonObject result = watcher->result();
-            const bool actual = result.value(QStringLiteral("autoReconnect")).toBool(false);
-            if (m_autoReconnect != actual) {
-                m_autoReconnect = actual;
-                emit autoReconnectChanged();
-            }
-        } catch (const QException &e) {
-            binet::log::warning(binet::log::Channel::Settings, QStringLiteral("设置自动回连失败: %1").arg(e.what()), "Settings");
-            if (m_autoReconnect != previous) {
-                m_autoReconnect = previous;
-                emit autoReconnectChanged();
-            }
-            emit autoReconnectOperationFailed(QStringLiteral("设置自动回连失败: %1").arg(e.what()));
-        }
-        watcher->deleteLater();
-    });
+    connect(watcher, &QFutureWatcher<QJsonObject>::finished, this,
+            [this, watcher, action, rollbackTo]() {
+                setAutoReconnectBusy(false);
+                try {
+                    const QJsonObject result = watcher->result();
+                    adoptAutoReconnect(result.value(QLatin1String(kAutoReconnectField)).toBool(false));
+                } catch (const QException &e) {
+                    const QString reason = QStringLiteral("%1失败: %2").arg(action, QString::fromUtf8(e.what()));
+                    binet::log::warning(binet::log::Channel::Settings, reason, kLogContext);
+                    if (rollbackTo.has_value()) {
+                        // 只有设置类操作需要回滚并告知界面；查询失败保持原值、不打扰用户
+                        adoptAutoReconnect(rollbackTo.value());
+                        emit autoReconnectOperationFailed(reason);
+                    }
+                }
+                watcher->deleteLater();
+            });
 
-    watcher->setFuture(m_daemonApi->setAutoReconnect(enabled));
+    watcher->setFuture(future);
 }
 
-bool SettingsViewModel::setAutoStart(bool enabled)
+void SettingsViewModel::adoptAutoReconnect(bool enabled)
 {
-    // 以系统实际状态为准：已处于目标状态则直接成功，不产生多余系统调用
-    const bool before = AutoStartHelper::isAutoStartEnabled();
-    if (before == enabled)
-        return true;
-
-    const bool operationOk = AutoStartHelper::setAutoStart(enabled);
-    const bool after = AutoStartHelper::isAutoStartEnabled();
-
-    // 系统实际状态发生变化时通知 QML 刷新
-    if (after != before)
-        emit autoStartChanged();
-
-    // 操作失败或系统最终未达到目标状态，保持警告并返回失败
-    if (!operationOk || after != enabled) {
-        binet::log::warning(binet::log::Channel::Settings, QStringLiteral("开机自启动状态%1失败，保持原状态")
-                                  .arg(enabled ? QStringLiteral("开启") : QStringLiteral("关闭")), "Settings");
-        return false;
-    }
-
-    binet::log::info(binet::log::Channel::Settings, QStringLiteral("开机自启动已%1")
-        .arg(enabled ? QStringLiteral("开启") : QStringLiteral("关闭")), "Settings");
-    return true;
-}
-
-void SettingsViewModel::refreshAutoStart()
-{
-    // 重新发射属性通知，使 QML 读取系统真实自启动状态
-    emit autoStartChanged();
-}
-
-void SettingsViewModel::checkForUpdates()
-{
-    checkForUpdatesInternal(true);
-}
-
-void SettingsViewModel::checkForUpdatesOnStartup()
-{
-    if (!m_autoCheckUpdates)
+    if (m_autoReconnect == enabled)
         return;
-    checkForUpdatesInternal(false);
+    m_autoReconnect = enabled;
+    emit autoReconnectChanged();
 }
 
-void SettingsViewModel::checkForUpdatesInternal(bool manual)
+void SettingsViewModel::setAutoReconnectBusy(bool busy)
 {
-    if (!m_updateCheckService) {
-        binet::log::warning(binet::log::Channel::Settings, QStringLiteral("UpdateCheckService 不可用，无法检查更新"), "Settings");
+    if (m_autoReconnectBusy == busy)
         return;
-    }
+    m_autoReconnectBusy = busy;
+    emit autoReconnectBusyChanged();
+}
 
-    if (m_updateCheckBusy)
-        return;
+// ==================== 本地设置 ====================
 
-    setUpdateCheckBusy(true);
-    m_updateCheckService->checkLatestRelease(frontendVersion(), manual);
+void SettingsViewModel::load()
+{
+    // 以当前内存值为默认：文件里缺失的字段保持原状，不会被悄悄重置成出厂值
+    m_settings = SettingsStore::normalized(m_store.load(m_settings));
+    emitAllChanged();
+}
+
+void SettingsViewModel::save()
+{
+    m_store.save(m_settings);
+}
+
+bool SettingsViewModel::autoCheckUpdates() const
+{
+    return m_settings.autoCheckUpdates;
+}
+
+void SettingsViewModel::setAutoCheckUpdates(bool value)
+{
+    updateField(m_settings.autoCheckUpdates, value, &Self::autoCheckUpdatesChanged);
+}
+
+bool SettingsViewModel::hideServerNodes() const
+{
+    return m_settings.hideServerNodes;
+}
+
+void SettingsViewModel::setHideServerNodes(bool value)
+{
+    updateField(m_settings.hideServerNodes, value, &Self::hideServerNodesChanged);
+}
+
+bool SettingsViewModel::showExitPrompt() const
+{
+    return m_settings.showExitPrompt;
+}
+
+void SettingsViewModel::setShowExitPrompt(bool value)
+{
+    updateField(m_settings.showExitPrompt, value, &Self::showExitPromptChanged);
 }
 
 int SettingsViewModel::logLevel() const
 {
-    return m_logLevel;
+    return m_settings.logLevel;
 }
 
 void SettingsViewModel::setLogLevel(int value)
 {
-    if (value < 0 || value > 3)
-        value = 1;
-    if (m_logLevel == value)
-        return;
-    m_logLevel = value;
-    emit logLevelChanged();
-    save();
+    // 0=Info 1=Warning 2=Error 3=关闭；越界值收回 Warning
+    updateField(m_settings.logLevel, (value < 0 || value > 3) ? 1 : value, &Self::logLevelChanged);
 }
 
 int SettingsViewModel::maxLogEntries() const
 {
-    return m_maxLogEntries;
+    return m_settings.maxLogEntries;
 }
 
 void SettingsViewModel::setMaxLogEntries(int value)
 {
-    if (value < 1)
-        value = 1;
-    if (value > 1000)
-        value = 1000;
-    if (m_maxLogEntries == value)
-        return;
-    m_maxLogEntries = value;
-    emit maxLogEntriesChanged();
-    save();
+    updateField(m_settings.maxLogEntries, qBound(1, value, 1000), &Self::maxLogEntriesChanged);
 }
 
 QString SettingsViewModel::themeMode() const
 {
-    return m_themeMode;
+    return m_settings.themeMode;
 }
 
 void SettingsViewModel::setThemeMode(const QString &value)
 {
-    // 仅接受合法三态，非法值按规范化规则回退为 auto
-    const QString normalized = (value == QLatin1String("light") || value == QLatin1String("dark"))
-            ? value : QStringLiteral("auto");
-    if (m_themeMode == normalized)
-        return;
-    m_themeMode = normalized;
-    emit themeModeChanged();
-    save();
+    // 仅接受合法三态，其余值一律回退 auto
+    const bool known = value == QLatin1String("light") || value == QLatin1String("dark");
+    updateField(m_settings.themeMode, known ? value : QStringLiteral("auto"), &Self::themeModeChanged);
 }
 
 QString SettingsViewModel::language() const
 {
-    return m_language;
+    return m_settings.language;
 }
 
 void SettingsViewModel::setLanguage(const QString &value)
 {
-    // 仅接受合法四值，非法值按规范化规则回退为 system
-    const QString normalized = (value == QLatin1String("zh_CN") || value == QLatin1String("zh_TW")
-                                 || value == QLatin1String("en"))
-            ? value : QStringLiteral("system");
-    if (m_language == normalized)
-        return;
-    m_language = normalized;
-    emit languageChanged();
-    save();
+    // 仅接受合法四值，其余值一律回退 system
+    const bool known = value == QLatin1String("zh_CN") || value == QLatin1String("zh_TW")
+                       || value == QLatin1String("en");
+    updateField(m_settings.language, known ? value : QStringLiteral("system"), &Self::languageChanged);
 }
 
 QString SettingsViewModel::frontendVersion() const
@@ -336,12 +308,37 @@ QString SettingsViewModel::easyTierVersion() const
     return QStringLiteral(BINET_EASYTIER_VERSION);
 }
 
-void SettingsViewModel::setAutoReconnectBusy(bool busy)
+// ==================== 更新检查 ====================
+
+bool SettingsViewModel::updateCheckBusy() const
 {
-    if (m_autoReconnectBusy == busy)
+    return m_updateCheckBusy;
+}
+
+void SettingsViewModel::checkForUpdates()
+{
+    checkForUpdatesInternal(true);
+}
+
+void SettingsViewModel::checkForUpdatesOnStartup()
+{
+    if (!m_settings.autoCheckUpdates)
         return;
-    m_autoReconnectBusy = busy;
-    emit autoReconnectBusyChanged();
+    checkForUpdatesInternal(false);
+}
+
+void SettingsViewModel::checkForUpdatesInternal(bool manual)
+{
+    if (!m_updateCheckService) {
+        binet::log::warning(binet::log::Channel::Settings,
+                            QStringLiteral("UpdateCheckService 不可用，无法检查更新"), kLogContext);
+        return;
+    }
+    if (m_updateCheckBusy)
+        return;  // 上一次还没收敛，重复发起只会打出两次 RPC
+
+    setUpdateCheckBusy(true);
+    m_updateCheckService->checkLatestRelease(frontendVersion(), manual);
 }
 
 void SettingsViewModel::setUpdateCheckBusy(bool busy)
@@ -350,29 +347,4 @@ void SettingsViewModel::setUpdateCheckBusy(bool busy)
         return;
     m_updateCheckBusy = busy;
     emit updateCheckBusyChanged();
-}
-
-SettingsStore::Settings SettingsViewModel::settings() const
-{
-    SettingsStore::Settings settings;
-    settings.autoCheckUpdates = m_autoCheckUpdates;
-    settings.showExitPrompt = m_showExitPrompt;
-    settings.hideServerNodes = m_hideServerNodes;
-    settings.logLevel = m_logLevel;
-    settings.maxLogEntries = m_maxLogEntries;
-    settings.themeMode = m_themeMode;
-    settings.language = m_language;
-    return settings;
-}
-
-void SettingsViewModel::applySettings(const SettingsStore::Settings &settings)
-{
-    const SettingsStore::Settings normalizedSettings = SettingsStore::normalized(settings);
-    m_autoCheckUpdates = normalizedSettings.autoCheckUpdates;
-    m_showExitPrompt = normalizedSettings.showExitPrompt;
-    m_hideServerNodes = normalizedSettings.hideServerNodes;
-    m_logLevel = normalizedSettings.logLevel;
-    m_maxLogEntries = normalizedSettings.maxLogEntries;
-    m_themeMode = normalizedSettings.themeMode;
-    m_language = normalizedSettings.language;
 }
