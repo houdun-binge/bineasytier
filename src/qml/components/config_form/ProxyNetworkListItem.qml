@@ -1,4 +1,13 @@
-/* @brief 代理子网列表组件：管理 cidr + mappedCidr + allow 列表（allow 以逗号字符串角色存储），支持添加、编辑、删除和去重检测，Swb 控件迁移版 */
+/*
+ * 代理子网列表编辑器
+ *
+ * 每项是 cidr + mappedCidr + allow（允许协议）。allow 在 ListModel 里以逗号字符串
+ * 存储——Qt6 ListModel 的数组角色经 get/setProperty 读写并不可靠——对外仍兼容数组入参。
+ * 行渲染走通用的 EditableListItem（双行：网段 + 协议），本组件只负责数据与对话框。
+ *
+ * 写入前做三重校验：CIDR 非空、协议至少选一项、CIDR 不与既有项重复。
+ * 问题不直接弹窗，而是发 duplicateDetected(msg)，交由页面统一提示。
+ */
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -8,124 +17,69 @@ import SwbControls
 ColumnLayout {
     id: root
 
+    /* 内部列表模型，每项含 cidr / mappedCidr / allow */
     property alias model: listModel
 
+    /* 列表增删改后发出，外层据此写回 ViewModel */
     signal changed()
+    /* 校验未通过时发出，参数为提示文案 */
     signal duplicateDetected(string msg)
 
-    spacing: 4
+    /* 双行行高，与列表高度计算共用 */
+    readonly property int rowHeight: 42
 
-    // 状态色(添加按钮文字统一用 statusGreen)
+    /* 支持的协议，顺序即对话框内复选框顺序 */
+    readonly property var protocols: ["tcp", "udp", "icmp"]
+
+    spacing: SwbTheme.spaceXs
+
     Theme { id: appTheme }
 
-    function allProtocols() {
-        return ["tcp", "udp", "icmp"]
-    }
-
-    // allow 在 ListModel 中以逗号字符串存储（Qt6 ListModel 的数组角色 get/setProperty 读写不可靠），兼容数组入参
+    /* allow 归一化：过滤未知协议与重复项；空结果按「全选」处理 */
     function normalizedAllow(allow) {
-        var list = Array.isArray(allow) ? allow : (allow ? String(allow).split(",") : [])
-
-        var result = []
-        for (var i = 0; i < list.length; i++) {
-            var protocol = list[i]
-            if ((protocol === "tcp" || protocol === "udp" || protocol === "icmp")
-                    && result.indexOf(protocol) === -1) {
-                result.push(protocol)
-            }
+        const raw = Array.isArray(allow) ? allow : (allow ? String(allow).split(",") : [])
+        const picked = []
+        for (let i = 0; i < raw.length; ++i) {
+            const protocol = raw[i]
+            if (root.protocols.indexOf(protocol) !== -1 && picked.indexOf(protocol) === -1)
+                picked.push(protocol)
         }
-        return result.length > 0 ? result : allProtocols()
+        return picked.length > 0 ? picked : root.protocols
     }
 
     function allowText(allow) {
-        return normalizedAllow(allow).join(", ")
+        return root.normalizedAllow(allow).join(", ")
     }
 
     ListModel { id: listModel }
 
     ListView {
         id: listView
+
         Layout.fillWidth: true
-        // 动态计算高度（行高 42，分隔线风格无行距）
-        Layout.preferredHeight: listModel.count === 0 ? 0 : listModel.count * 42
+        Layout.preferredHeight: listModel.count === 0 ? 0 : listModel.count * root.rowHeight
         spacing: 0
         model: listModel
         interactive: false
 
-        delegate: Rectangle {
-            id: proxyRow
-
+        delegate: EditableListItem {
             required property int index
             required property var model
 
-            width: ListView.view.width
-            height: 42
-            color: rowHover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.04)
-                 : "transparent"
-            radius: SwbTheme.radiusSm
+            itemIndex: index
+            rowHeight: root.rowHeight
+            itemText: model.mappedCidr ? model.cidr + " -> " + model.mappedCidr : model.cidr
+            itemSubtitle: qsTr("协议: ") + root.allowText(model.allow)
 
-            Behavior on color {
-                ColorAnimation { duration: SwbTheme.animationDuration }
-            }
-
-            HoverHandler {
-                id: rowHover
-            }
-
-            // 行底分隔线（最后一行不显示）
-            Rectangle {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                height: 1
-                color: SwbTheme.border
-                visible: proxyRow.index < listView.count - 1
-            }
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 8
-                anchors.rightMargin: 4
-                spacing: 4
-
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 0
-
-                    SwbLabel {
-                        Layout.fillWidth: true
-                        text: model.mappedCidr ? model.cidr + " -> " + model.mappedCidr : model.cidr
-                        elide: Text.ElideRight
-                        verticalAlignment: Text.AlignVCenter
-                    }
-
-                    SwbLabel {
-                        Layout.fillWidth: true
-                        text: qsTr("协议: ") + root.allowText(model.allow)
-                        color: SwbTheme.mutedForeground
-                        font.pixelSize: 11
-                        elide: Text.ElideRight
-                    }
-                }
-
-                BinetIconButton {
-                    source: "qrc:/icons/edit.svg"
-                    onClicked: addDialog.openForEdit(proxyRow.index)
-                }
-
-                BinetIconButton {
-                    source: "qrc:/icons/delete.svg"
-                    onClicked: {
-                        listModel.remove(index)
-                        root.changed()
-                    }
-                }
+            onEditRequested: addDialog.openForEdit(index)
+            onRemoveRequested: function(idx) {
+                listModel.remove(idx)
+                root.changed()
             }
         }
     }
 
     SwbButton {
-        id: addButton
         Layout.fillWidth: true
         variant: "ghost"
         size: "sm"
@@ -134,110 +88,115 @@ ColumnLayout {
         onClicked: addDialog.openForAdd()
     }
 
-    // 添加/编辑代理子网对话框（editingIndex 区分模式：-1 添加，>=0 编辑）
-    SwbDialog {
+    /* 添加/编辑对话框：editingIndex 区分模式（-1 添加，>=0 编辑） */
+    BinetDialog {
         id: addDialog
-        title: editingIndex >= 0 ? qsTr("编辑代理子网") : qsTr("添加代理子网")
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        width: Math.min(420, parent ? parent.width - 48 : 360)
 
-        // 当前对话框模式：-1 添加，>=0 为正在编辑的列表项索引
+        title: editingIndex >= 0 ? qsTr("编辑代理子网") : qsTr("添加代理子网")
+        preferredWidth: 420
+
         property int editingIndex: -1
 
-        property alias cidrText: cidrField.text
-        property alias mappedCidrText: mappedCidrField.text
+        /* 协议复选框：顺序与 root.protocols 一致 */
+        readonly property var protocolChecks: [tcpCheck, udpCheck, icmpCheck]
 
-        // 以添加模式打开：清空输入并勾选全部协议
         function openForAdd() {
             editingIndex = -1
-            cidrText = ""
-            mappedCidrText = ""
-            tcpCheck.checked = true
-            udpCheck.checked = true
-            icmpCheck.checked = true
+            cidrField.text = ""
+            mappedCidrField.text = ""
+            setAllowChecked(root.protocols)
             open()
         }
 
-        // 以编辑模式打开：预填当前项的网段与协议勾选
         function openForEdit(idx) {
             editingIndex = idx
-            var item = listModel.get(idx)
-            cidrText = item.cidr
-            mappedCidrText = item.mappedCidr || ""
-            var allow = root.normalizedAllow(item.allow)
-            tcpCheck.checked = allow.indexOf("tcp") !== -1
-            udpCheck.checked = allow.indexOf("udp") !== -1
-            icmpCheck.checked = allow.indexOf("icmp") !== -1
+            const item = listModel.get(idx)
+            cidrField.text = item.cidr
+            mappedCidrField.text = item.mappedCidr || ""
+            setAllowChecked(root.normalizedAllow(item.allow))
             open()
         }
 
-        function acceptProxyNetwork() {
-            var cidr = cidrField.text.trim()
+        /* 按协议清单同步复选框状态 */
+        function setAllowChecked(allow) {
+            for (let i = 0; i < protocolChecks.length; ++i)
+                protocolChecks[i].checked = allow.indexOf(protocolChecks[i].text) !== -1
+        }
+
+        /* 当前勾选的协议 */
+        function checkedProtocols() {
+            const picked = []
+            for (let i = 0; i < protocolChecks.length; ++i) {
+                if (protocolChecks[i].checked)
+                    picked.push(protocolChecks[i].text)
+            }
+            return picked
+        }
+
+        /* 提交：CIDR 非空 → 协议至少一项 → CIDR 去重（编辑时排除自身）→ 原位更新或追加 */
+        function submit() {
+            const cidr = cidrField.text.trim()
             if (!cidr)
                 return
 
-            var allow = []
-            if (tcpCheck.checked) allow.push("tcp")
-            if (udpCheck.checked) allow.push("udp")
-            if (icmpCheck.checked) allow.push("icmp")
-
+            const allow = checkedProtocols()
             if (allow.length === 0) {
                 root.duplicateDetected(qsTr("代理协议至少选择一项"))
                 return
             }
 
-            for (var i = 0; i < listModel.count; i++) {
+            for (let i = 0; i < listModel.count; ++i) {
                 if (i !== editingIndex && listModel.get(i).cidr === cidr) {
                     root.duplicateDetected(qsTr("子网代理 CIDR 已存在"))
                     return
                 }
             }
 
-            if (editingIndex >= 0) {
-                listModel.set(editingIndex, {
-                    cidr: cidr,
-                    mappedCidr: mappedCidrField.text.trim(),
-                    allow: allow.join(",")
-                })
-                editingIndex = -1
-            } else {
-                listModel.append({
-                    cidr: cidr,
-                    mappedCidr: mappedCidrField.text.trim(),
-                    allow: allow.join(",")
-                })
+            const entry = {
+                cidr: cidr,
+                mappedCidr: mappedCidrField.text.trim(),
+                allow: allow.join(",")
             }
+            if (editingIndex >= 0)
+                listModel.set(editingIndex, entry)
+            else
+                listModel.append(entry)
+
+            editingIndex = -1
             root.changed()
             close()
         }
 
         ColumnLayout {
             width: parent ? parent.width : 360
-            spacing: 8
+            spacing: SwbTheme.spaceSm
 
             SwbLabel { text: qsTr("CIDR（必填）") }
 
             SwbTextField {
                 id: cidrField
+
                 Layout.fillWidth: true
                 placeholderText: "192.168.1.0/24"
-                onAccepted: addDialog.acceptProxyNetwork()
+                onAccepted: addDialog.submit()
             }
 
             SwbLabel { text: qsTr("映射网段（选填）") }
 
             SwbTextField {
                 id: mappedCidrField
+
                 Layout.fillWidth: true
                 placeholderText: "192.168.10.0/24"
-                onAccepted: addDialog.acceptProxyNetwork()
+                onAccepted: addDialog.submit()
             }
 
             SwbLabel { text: qsTr("允许协议") }
 
             RowLayout {
                 Layout.fillWidth: true
+                spacing: SwbTheme.spaceSm
+
                 SwbCheckBox { id: tcpCheck; text: "tcp"; checked: true }
                 SwbCheckBox { id: udpCheck; text: "udp"; checked: true }
                 SwbCheckBox { id: icmpCheck; text: "icmp"; checked: true }
@@ -245,11 +204,11 @@ ColumnLayout {
         }
 
         footer: DialogButtonBox {
-            spacing: 8
-            leftPadding: 16
-            rightPadding: 16
-            topPadding: 8
-            bottomPadding: 12
+            spacing: SwbTheme.spaceSm
+            leftPadding: SwbTheme.spaceLg
+            rightPadding: SwbTheme.spaceLg
+            topPadding: SwbTheme.spaceSm
+            bottomPadding: SwbTheme.spaceMd
 
             SwbButton {
                 variant: "outline"
@@ -259,7 +218,7 @@ ColumnLayout {
 
             SwbButton {
                 text: addDialog.editingIndex >= 0 ? qsTr("保存") : qsTr("添加")
-                onClicked: addDialog.acceptProxyNetwork()
+                onClicked: addDialog.submit()
             }
         }
 

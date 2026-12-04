@@ -54,7 +54,9 @@ function(binet_add_qml_smoke_test name)
     add_core_test(${name} ${name}.cpp ${CMAKE_SOURCE_DIR}/assets/resources.qrc)
     # 静态集成：按上游 README 同时链接 SwbControlsplugin（QML 插件与类型注册）
     target_link_libraries(${name} PRIVATE binet_appsupport SwbControls SwbControlsplugin)
-    target_compile_definitions(${name} PRIVATE BINET_TEST_QML_DIR="${CMAKE_BINARY_DIR}")
+    target_compile_definitions(${name} PRIVATE
+        BINET_TEST_QML_DIR="${CMAKE_BINARY_DIR}"
+        BINET_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 
     # BINET_QML_FILES 元素为相对 src/qml 的路径，兼作 QT_RESOURCE_ALIAS
     set(qml_abs "")
@@ -70,6 +72,9 @@ binet_add_qml_smoke_test(tst_network_options_smoke)
 
 # 临时节点密钥对话框：验证五种视图状态各渲染一次且无 QML 错误
 binet_add_qml_smoke_test(tst_credential_dialog_smoke)
+
+# 表单三个列表编辑器：塞入数据后验证行 delegate 的角色绑定
+binet_add_qml_smoke_test(tst_list_editor_smoke)
 
 add_core_test(tst_favorite_node_repository tst_favorite_node_repository.cpp)
 target_link_libraries(tst_favorite_node_repository PRIVATE binet_sqlite_repository)
