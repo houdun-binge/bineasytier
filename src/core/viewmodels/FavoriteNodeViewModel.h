@@ -1,28 +1,27 @@
 /**
  * @file FavoriteNodeViewModel.h
- * @brief 收藏节点列表视图模型（QAbstractListModel）
+ * @brief 收藏节点列表视图模型
  *
- * 管理 favorite_nodes 数据库表（通过 FavoriteNodeRepository）的 CRUD 操作，
- * 作为 QML ListView 的数据源，暴露节点名称、URI、公钥等数据给视图。
+ * 管理 favorite_nodes 表（经 FavoriteNodeRepository）的增删改查，作为 QML ListView
+ * 的数据源。列表骨架（整表替换 / 增量插入 / 逐行改写 / 数量通知）来自
+ * binet::runtime::ItemListModel，本类只写字段映射与 CRUD 语义。
  */
 #pragma once
 #include <QAbstractListModel>
-#include <QList>
-#include <QSqlDatabase>
+
+#include "core/runtime/ItemListModel.h"
 #include "sqlite_repository/FavoriteNode.h"
 
 class FavoriteNodeImportExportService;
 class FavoriteNodeRepository;
-class QQmlEngine;
-class QJSEngine;
 
 /**
  * @brief 收藏节点列表 ViewModel，封装 FavoriteNodeRepository 的 CRUD 操作，作为 QML ListView 数据源
  */
-class FavoriteNodeViewModel : public QAbstractListModel {
+class FavoriteNodeViewModel : public binet::runtime::ItemListModel<FavoriteNode> {
     Q_OBJECT
 
-    /// 当前收藏节点数量（便于 QML 中显示"共 N 个"或控制空状态视图）
+    /// 当前收藏节点数量（便于 QML 显示"共 N 个"或控制空状态视图）
     Q_PROPERTY(int count READ count NOTIFY countChanged FINAL)
 
 public:
@@ -39,8 +38,6 @@ public:
                                    FavoriteNodeImportExportService *importExportService,
                                    QObject *parent = nullptr);
 
-    // ---- QAbstractListModel 核心接口 ----
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
     QHash<int, QByteArray> roleNames() const override;
 
@@ -76,9 +73,6 @@ public:
     /// 获取指定行节点的 URI（行号越界返回空串，供连通性批量测试遍历）
     Q_INVOKABLE QString uriAt(int row) const;
 
-    /// 获取当前节点数量
-    int count() const;
-
 signals:
     /// 操作失败时发射，QML 层展示错误提示
     void errorOccurred(const QString &message);
@@ -90,9 +84,20 @@ signals:
     void countChanged();
 
 private:
+    /// 行数变化后回调：模型只暴露数量，内容变化由 insert/remove/dataChanged 自己通知
+    void itemsReplaced(int previousCount) override;
+
+    /// 统一失败出口：发出错误信号并返回 false，避免每个分支重复两行
+    bool failWith(const QString &message);
+
+    /// 名称与地址都不得为空；通过时返回空串
+    QString validateInput(const QString &name, const QString &uri) const;
+
+    /// 按主键定位行号，找不到返回 -1
+    int rowOfId(qint64 id) const;
+
     void wireImportExportService();
 
-    FavoriteNodeRepository *m_repo = nullptr; ///< 节点持久化仓库，非所有权
-    FavoriteNodeImportExportService *m_importExportService = nullptr; ///< 批量导入导出服务，非所有权
-    QList<FavoriteNode> m_nodes;       ///< 内存中的完整节点列表缓存
+    FavoriteNodeRepository *m_repo = nullptr;                         ///< 节点持久化仓库，非所有权
+    FavoriteNodeImportExportService *m_importExportService = nullptr;  ///< 批量导入导出服务，非所有权
 };

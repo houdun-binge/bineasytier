@@ -1,17 +1,23 @@
 /**
  * @file FavoriteNodeViewModel.cpp
  * @brief FavoriteNodeViewModel 实现
+ *
+ * CRUD 的统一顺序是：先校验输入 → 再写仓库 → 最后改模型。仓库是唯一事实来源，
+ * 模型只跟着走：新增插头、更新就地改写、删除移除对应行，都不做整表重载。
  */
 #include "FavoriteNodeViewModel.h"
+
 #include "core/favorite/FavoriteNodeImportExportService.h"
 #include "sqlite_repository/FavoriteNodeRepository.h"
 
 #include <QUrl>
 
+#include <optional>
+
 FavoriteNodeViewModel::FavoriteNodeViewModel(FavoriteNodeRepository *repository,
                                              FavoriteNodeImportExportService *importExportService,
                                              QObject *parent)
-    : QAbstractListModel(parent)
+    : ItemListModel<FavoriteNode>(parent)
     , m_repo(repository)
     , m_importExportService(importExportService)
 {
@@ -19,188 +25,143 @@ FavoriteNodeViewModel::FavoriteNodeViewModel(FavoriteNodeRepository *repository,
     loadNodes();
 }
 
-int FavoriteNodeViewModel::rowCount(const QModelIndex &parent) const
-{
-    // 标准扁平 ListModel 模式：顶层项数 = 列表大小
-    if (parent.isValid()) return 0;
-    return m_nodes.size();
-}
+// ==================== 字段映射 ====================
 
 QVariant FavoriteNodeViewModel::data(const QModelIndex &index, int role) const
 {
-    // 越界检查：索引无效或超出范围时返回空值
-    if (!index.isValid() || index.row() >= m_nodes.size())
+    if (!index.isValid() || index.row() >= items().size())
         return {};
 
-    const auto &node = m_nodes.at(index.row());
-
-    // 按角色分发数据
+    const FavoriteNode &node = items().at(index.row());
     switch (role) {
-    case IdRole:        return node.id;
-    case NameRole:      return node.name;
-    case UriRole:       return node.uri;
-    case PublicKeyRole: return node.publicKey;
-    case Qt::DisplayRole: return node.name; // 默认显示为节点名称
-    default: return {};
+    case IdRole:
+        return node.id;
+    case NameRole:
+    case Qt::DisplayRole:
+        return node.name;
+    case UriRole:
+        return node.uri;
+    case PublicKeyRole:
+        return node.publicKey;
+    default:
+        return {};
     }
 }
 
 QHash<int, QByteArray> FavoriteNodeViewModel::roleNames() const
 {
-    // 将 C++ 角色枚举映射到 QML 属性名
-    // 例如：在 QML 中通过 model.nodeName / model.nodeUri / model.nodePublicKey 访问
     return {
-        { IdRole,        "nodeId" },
-        { NameRole,      "nodeName" },
-        { UriRole,       "nodeUri" },
-        { PublicKeyRole, "nodePublicKey" }
+        {IdRole, "nodeId"},
+        {NameRole, "nodeName"},
+        {UriRole, "nodeUri"},
+        {PublicKeyRole, "nodePublicKey"},
     };
 }
+
+// ==================== 列表维护 ====================
 
 void FavoriteNodeViewModel::loadNodes()
 {
     if (!m_repo)
         return;
-
-    // 完整的模型重置加载
-    beginResetModel();
-    m_nodes = m_repo->loadAll();
-    endResetModel();
-    emit countChanged();
+    replaceAll(m_repo->loadAll());
 }
+
+void FavoriteNodeViewModel::itemsReplaced(int previousCount)
+{
+    if (previousCount != count())
+        emit countChanged();
+}
+
+// ==================== CRUD ====================
 
 bool FavoriteNodeViewModel::addNode(const QString &name, const QString &uri, const QString &publicKey)
 {
-    if (!m_repo) {
-        emit errorOccurred(QStringLiteral("收藏节点仓库不可用"));
-        return false;
-    }
+    if (!m_repo)
+        return failWith(QStringLiteral("收藏节点仓库不可用"));
 
-    // 步骤 1：输入校验（名称和地址都不能为空）
-    if (name.trimmed().isEmpty() || uri.trimmed().isEmpty()) {
-        emit errorOccurred(QStringLiteral("节点名称和地址不能为空"));
-        return false;
-    }
+    const QString invalid = validateInput(name, uri);
+    if (!invalid.isEmpty())
+        return failWith(invalid);
 
-    // 步骤 2：URI 去重检查
-    if (m_repo->existsByUri(uri.trimmed())) {
-        emit errorOccurred(QStringLiteral("节点地址已存在"));
-        return false;
-    }
+    if (m_repo->existsByUri(uri.trimmed()))
+        return failWith(QStringLiteral("节点地址已存在"));
 
-    // 步骤 3：写入数据库
-    auto result = m_repo->add(name, uri, publicKey);
-    if (!result.has_value()) {
-        emit errorOccurred(QStringLiteral("添加节点失败"));
-        return false;
-    }
+    const std::optional<FavoriteNode> created = m_repo->add(name, uri, publicKey);
+    if (!created.has_value())
+        return failWith(QStringLiteral("添加节点失败"));
 
-    // 步骤 4：在模型头部插入新行（与 loadNodes 的最新在前排序一致）
-    beginInsertRows(QModelIndex(), 0, 0);
-    m_nodes.prepend(result.value());
-    endInsertRows();
-    emit countChanged();
+    // 与 loadAll 的"最新在前"排序一致：新行插在头部
+    prependItem(created.value());
     return true;
 }
 
-bool FavoriteNodeViewModel::updateNode(qint64 id, const QString &name, const QString &uri, const QString &publicKey)
+bool FavoriteNodeViewModel::updateNode(qint64 id, const QString &name, const QString &uri,
+                                       const QString &publicKey)
 {
-    if (!m_repo) {
-        emit errorOccurred(QStringLiteral("收藏节点仓库不可用"));
-        return false;
-    }
+    if (!m_repo)
+        return failWith(QStringLiteral("收藏节点仓库不可用"));
 
-    // 步骤 1：空值校验
-    if (name.trimmed().isEmpty() || uri.trimmed().isEmpty()) {
-        emit errorOccurred(QStringLiteral("节点名称和地址不能为空"));
-        return false;
-    }
+    const QString invalid = validateInput(name, uri);
+    if (!invalid.isEmpty())
+        return failWith(invalid);
 
-    // 步骤 2：写回数据库
-    if (!m_repo->update(id, name, uri, publicKey)) {
-        emit errorOccurred(QStringLiteral("更新节点失败"));
-        return false;
-    }
+    if (!m_repo->update(id, name, uri, publicKey))
+        return failWith(QStringLiteral("更新节点失败"));
 
-    // 步骤 3：在内存列表中查找并更新对应行
-    for (int i = 0; i < m_nodes.size(); ++i) {
-        if (m_nodes[i].id == id) {
-            // 更新内存中的缓存数据
-            m_nodes[i].name = name.trimmed();
-            m_nodes[i].uri = uri.trimmed();
-            m_nodes[i].publicKey = publicKey.trimmed();
+    const int row = rowOfId(id);
+    if (row < 0)
+        return false;  // 仓库已更新但模型里没有该行：如实报告失败，等下一次重载
 
-            // 通知视图该行所有角色均已变化
-            const QModelIndex idx = index(i);
-            emit dataChanged(idx, idx); // 空角色列表 = 所有角色
-            return true;
-        }
-    }
-    return false;
+    mutateRow(row, [&](FavoriteNode &node) {
+        node.name = name.trimmed();
+        node.uri = uri.trimmed();
+        node.publicKey = publicKey.trimmed();
+    });
+    return true;
 }
 
 bool FavoriteNodeViewModel::removeNode(qint64 id)
 {
-    if (!m_repo) {
-        emit errorOccurred(QStringLiteral("收藏节点仓库不可用"));
+    if (!m_repo)
+        return failWith(QStringLiteral("收藏节点仓库不可用"));
+
+    const int row = rowOfId(id);
+    if (row < 0)
         return false;
-    }
 
-    // 在内存列表中查找目标节点
-    for (int i = 0; i < m_nodes.size(); ++i) {
-        if (m_nodes[i].id == id) {
-            // 步骤 1：从数据库删除
-            if (!m_repo->remove(id)) {
-                emit errorOccurred(QStringLiteral("删除节点失败"));
-                return false;
-            }
+    if (!m_repo->remove(id))
+        return failWith(QStringLiteral("删除节点失败"));
 
-            // 步骤 2：从模型中移除对应行（增量删除）
-            beginRemoveRows(QModelIndex(), i, i);
-            m_nodes.removeAt(i);
-            endRemoveRows();
-            emit countChanged();
-            return true;
-        }
-    }
-    // 未找到指定节点
-    return false;
+    removeRowAt(row);
+    return true;
 }
 
 bool FavoriteNodeViewModel::clearAll()
 {
-    if (!m_repo) {
-        emit errorOccurred(QStringLiteral("收藏节点仓库不可用"));
-        return false;
-    }
+    if (!m_repo)
+        return failWith(QStringLiteral("收藏节点仓库不可用"));
 
-    // 步骤 1：清空数据库中的全部记录
-    if (!m_repo->clear()) {
-        emit errorOccurred(QStringLiteral("清空节点列表失败"));
-        return false;
-    }
+    if (!m_repo->clear())
+        return failWith(QStringLiteral("清空节点列表失败"));
 
-    // 步骤 2：清空内存列表并通知模型重置
-    beginResetModel();
-    m_nodes.clear();
-    endResetModel();
-    emit countChanged();
+    replaceAll({});
     return true;
 }
 
+// ==================== 导入导出 ====================
+
 bool FavoriteNodeViewModel::importNodesFromFile(const QString &fileUrl)
 {
-    if (!m_importExportService) {
-        emit errorOccurred(QStringLiteral("收藏节点导入导出服务不可用"));
-        return false;
-    }
+    if (!m_importExportService)
+        return failWith(QStringLiteral("收藏节点导入导出服务不可用"));
     return m_importExportService->importFromFile(QUrl(fileUrl));
 }
 
 void FavoriteNodeViewModel::importNodesFromUrl(const QString &url)
 {
     if (!m_importExportService) {
-        emit errorOccurred(QStringLiteral("收藏节点导入导出服务不可用"));
+        failWith(QStringLiteral("收藏节点导入导出服务不可用"));
         return;
     }
     m_importExportService->importFromUrl(QUrl(url.trimmed()));
@@ -208,33 +169,47 @@ void FavoriteNodeViewModel::importNodesFromUrl(const QString &url)
 
 bool FavoriteNodeViewModel::exportNodesToFile(const QString &fileUrl)
 {
-    if (!m_importExportService) {
-        emit errorOccurred(QStringLiteral("收藏节点导入导出服务不可用"));
-        return false;
-    }
-    return m_importExportService->exportToFile(QUrl(fileUrl), m_nodes);
+    if (!m_importExportService)
+        return failWith(QStringLiteral("收藏节点导入导出服务不可用"));
+    return m_importExportService->exportToFile(QUrl(fileUrl), items());
 }
+
+// ==================== 查询 ====================
 
 bool FavoriteNodeViewModel::uriExists(const QString &uri, qint64 excludeId)
 {
-    if (!m_repo)
-        return false;
-
-    // 代理到 Repository 层查询 URI 是否已存在
-    // excludeId 用于编辑场景：检查时排除当前节点自身
-    return m_repo->existsByUri(uri.trimmed(), excludeId);
+    return m_repo && m_repo->existsByUri(uri.trimmed(), excludeId);
 }
 
 QString FavoriteNodeViewModel::uriAt(int row) const
 {
-    if (row < 0 || row >= m_nodes.size())
-        return QString();
-    return m_nodes.at(row).uri;
+    if (row < 0 || row >= items().size())
+        return {};
+    return items().at(row).uri;
 }
 
-int FavoriteNodeViewModel::count() const
+// ==================== 内部辅助 ====================
+
+bool FavoriteNodeViewModel::failWith(const QString &message)
 {
-    return m_nodes.size();
+    emit errorOccurred(message);
+    return false;
+}
+
+QString FavoriteNodeViewModel::validateInput(const QString &name, const QString &uri) const
+{
+    if (name.trimmed().isEmpty() || uri.trimmed().isEmpty())
+        return QStringLiteral("节点名称和地址不能为空");
+    return {};
+}
+
+int FavoriteNodeViewModel::rowOfId(qint64 id) const
+{
+    for (int row = 0; row < items().size(); ++row) {
+        if (items().at(row).id == id)
+            return row;
+    }
+    return -1;
 }
 
 void FavoriteNodeViewModel::wireImportExportService()
@@ -244,6 +219,7 @@ void FavoriteNodeViewModel::wireImportExportService()
 
     connect(m_importExportService, &FavoriteNodeImportExportService::operationFailed,
             this, &FavoriteNodeViewModel::errorOccurred);
+    // 批量导入会一次写入多行：仓库是权威，重载一次比逐条插入更省事也更快
     connect(m_importExportService, &FavoriteNodeImportExportService::importCompleted,
             this, [this](int importedCount, int skippedCount) {
                 loadNodes();

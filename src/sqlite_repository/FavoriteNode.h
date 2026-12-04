@@ -16,4 +16,7 @@ struct FavoriteNode {
     QString uri;          ///< 节点地址，如 tcp://host:11010
     QString publicKey;    ///< 可选公钥
     qint64 createdAt = 0; ///< 收藏时间（UTC 毫秒）
+
+    /// 逐字段相等：列表模型据此判断「重新加载出来的还是同一批数据」
+    bool operator==(const FavoriteNode &) const = default;
 };
