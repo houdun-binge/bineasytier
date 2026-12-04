@@ -56,13 +56,16 @@ signals:
     void retranslated();
 
 private:
-    /// 解析语言设置为目标 locale（zh_CN/zh_TW/en）；system 按 QLocale::system() 推导
-    QString resolvedLocale(const QString &language) const;
-    /// 装卸翻译器并触发 QML 重翻译
-    void applyLanguage(const QString &language);
+    /// 采用新的语言设置：解析 locale → 装卸翻译器 → 广播
+    void adoptSetting(const QString &value);
+    /// 卸载现有翻译器；locale 需翻译时再安装对应翻译器（简体源语言不装）
+    void installFor(const QString &locale);
 
     QQmlApplicationEngine *m_engine = nullptr;
     SettingsViewModel *m_settingsViewModel = nullptr;
     QTranslator *m_translator = nullptr;
-    QString m_language;
+    /// 当前生效的设置值（规范化后），用于识别设置未变时的空转
+    QString m_setting;
+    /// 当前实际生效的翻译 locale，用于避免重复装卸
+    QString m_appliedLocale;
 };

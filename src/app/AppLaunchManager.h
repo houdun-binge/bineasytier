@@ -24,8 +24,15 @@ public:
     /** @brief 前端单实例使用的本地 socket 名称 */
     static QString singleInstanceServerName();
 
-    /** @brief 尝试连接已有前端实例；成功表示当前进程应退出 */
-    bool tryConnectToExistingInstance(const QString &serverName = singleInstanceServerName(), int timeoutMs = 100);
+    /**
+     * @brief 探测是否已有前端实例在监听
+     * @return true 表示已有实例，当前进程应直接退出
+     *
+     * 纯探测、不触碰自身监听状态，因此无需实例。
+     */
+    static bool tryConnectToExistingInstance(const QString &serverName = singleInstanceServerName(),
+                                             int timeoutMs = 100);
+
     /** @brief 作为首实例监听本地 socket，收到连接时发出 activationRequested */
     bool listenForSingleInstance(const QString &serverName = singleInstanceServerName());
     /** @brief 当前是否已成功监听单实例 socket */
@@ -36,7 +43,10 @@ signals:
     void activationRequested();
 
 private:
-    void handlePendingActivationRequests();
+    /** @brief 关闭监听并清理残留 socket 文件（析构与重听前复用） */
+    void stopListening();
+    /** @brief 清空积压连接并通知一次激活请求 */
+    void drainPendingActivations();
 
     QLocalServer *m_singleInstanceServer = nullptr;
     QString m_singleInstanceServerName;

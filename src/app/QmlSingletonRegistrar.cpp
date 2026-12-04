@@ -2,8 +2,8 @@
  * @file QmlSingletonRegistrar.cpp
  * @brief QML 单例注册实现
  *
- * 使用模板函数 registerPrecreatedSingleton 批量注册所有 C++ 对象为 QML 单例。
- * 每个注册对象均设置为 CppOwnership，确保 QML 引擎不接管其所有权。
+ * 统一把 AppServices 预创建的对象注册为 QML 单例：所有权留在 C++（CppOwnership），
+ * QML 侧通过 import BinEasyTier 直接按名字访问。
  */
 #include "QmlSingletonRegistrar.h"
 
@@ -25,67 +25,60 @@
 #include "core/viewmodels/runtime/BackendStatusViewModel.h"
 #include "core/viewmodels/runtime/NetworkPageViewModel.h"
 
-#include <QJSEngine>
+#include <QDebug>
 #include <QQmlApplicationEngine>
 
 namespace {
 
+constexpr char kModuleUri[] = "BinEasyTier";
+constexpr int kModuleMajor = 1;
+constexpr int kModuleMinor = 0;
+
 /**
  * @brief 将已有 C++ 对象注册为 QML 单例
- * @tparam T  对象的静态类型
- * @param name   在 QML 中使用的单例名称（如 "AppState"）
+ * @tparam T     对象的静态类型（决定 QML 侧看到的属性表）
+ * @param name   在 QML 中使用的单例名称
  * @param object 已创建的 C++ 对象指针
  *
- * 先设置为 CppOwnership 防止 QML 双删，再通过 lambda 工厂注册为 QML singleton。
+ * 空指针不再静默注册：缺服务的 QML 属性访问会得到 undefined 而不是明确的
+ * 注册缺失，排查成本极高，这里直接告警并跳过。
  */
 template <typename T>
 void registerPrecreatedSingleton(const char *name, T *object)
 {
-    // 设置 C++ 所有权，防止 QML 引擎在清理时 delete 该对象
-    if (object)
-        QQmlEngine::setObjectOwnership(object, QQmlEngine::CppOwnership);
+    if (!object) {
+        qWarning() << "QmlSingletonRegistrar: 单例对象为空，跳过注册" << name;
+        return;
+    }
 
-    // 注册为 QML 模块 "BinEasyTier" 下的单例类型，QML 中通过名称直接访问
-    qmlRegisterSingletonType<T>("BinEasyTier", 1, 0, name,
-        [object](QQmlEngine *, QJSEngine *) -> QObject * {
-            return object;
-        });
+    // QML 引擎清理时不得 delete：对象由 AppServices 持有
+    QQmlEngine::setObjectOwnership(object, QQmlEngine::CppOwnership);
+    qmlRegisterSingletonInstance<T>(kModuleUri, kModuleMajor, kModuleMinor, name, object);
 }
 
 } // namespace
 
 void registerQmlSingletons(QQmlApplicationEngine &, AppServices &services)
 {
-    // 应用全局状态（消息通知、页面切换）
     registerPrecreatedSingleton("AppState", services.appState());
-    // 配置列表数据源
     registerPrecreatedSingleton("ConfigListModel", services.configListModel());
-    // 配置列表筛选代理（总览页关键字 / 状态 / 标签过滤）
+    // 总览页关键字 / 状态 / 标签过滤
     registerPrecreatedSingleton("ConfigFilterProxyModel", services.configFilterProxyModel());
-    // 配置编辑器
     registerPrecreatedSingleton("ConfigEditorViewModel", services.configEditorViewModel());
-    // 网络页面综合视图（启停、节点、日志）
+    // 网络页综合视图：启停、节点、日志
     registerPrecreatedSingleton("NetworkPageViewModel", services.networkPageViewModel());
-    // 全局设置（日志级别、自启动等）
     registerPrecreatedSingleton("SettingsViewModel", services.settingsViewModel());
-    // 收藏节点管理
     registerPrecreatedSingleton("FavoriteNodeViewModel", services.favoriteNodeViewModel());
-    // 从收藏节点导入（BinEasyTier 不再内置公共节点）
+    // 从收藏节点导入（不再内置公共节点）
     registerPrecreatedSingleton("ImportNodesViewModel", services.importNodesViewModel());
-    // 节点连通性测试（TCP 拨测）
+    // TCP 拨测
     registerPrecreatedSingleton("NodeLatencyTester", services.nodeLatencyTester());
-    // 日志查看
     registerPrecreatedSingleton("LogViewModel", services.logViewModel());
-    // 后端 daemon 连接状态
     registerPrecreatedSingleton("BackendStatusViewModel", services.backendStatusViewModel());
-    // VPN 运行服务（启停控制、运行状态、节点与日志展示模型）
     registerPrecreatedSingleton("VpnRuntimeService", services.vpnRuntimeService());
-    // 临时节点密钥（签发安全模式临时凭证）
     registerPrecreatedSingleton("CredentialViewModel", services.credentialViewModel());
-    // 危险操作（后端安装/卸载、清空全部数据）：为兼容既有 QML 保持注册名 DangerousOperationViewModel
+    // 注册名沿用 DangerousOperationViewModel：QML 侧既有引用不改
     registerPrecreatedSingleton("DangerousOperationViewModel", services.dangerousOperationService());
-    // 中文字体辅助
     registerPrecreatedSingleton("FontHelper", services.fontHelper());
-    // 界面语言（装卸翻译器与即时重翻译）
     registerPrecreatedSingleton("LanguageController", services.languageController());
 }

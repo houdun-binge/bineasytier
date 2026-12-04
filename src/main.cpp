@@ -4,11 +4,11 @@
  *
  * 按顺序完成初始化：
  * 1. 创建 QApplication，设置组织名和应用名
- * 2. 打开 SQLite 数据库并建表/迁移
- * 3. 创建 QQmlApplicationEngine
- * 4. 装配所有服务对象（AppServices）并以引擎为父级
+ * 2. 抢占单实例（已有实例则唤起它并退出）
+ * 3. 打开 SQLite 数据库并建表/迁移
+ * 4. 创建 QQmlApplicationEngine，装配所有服务对象（AppServices）
  * 5. 将所有服务对象注册为 QML 单例
- * 6. 加载 QML 主界面
+ * 6. 加载 QML 主界面，绑定窗口与托盘的生命周期
  * 7. 进入事件循环
  */
 #include <QApplication>
@@ -24,6 +24,58 @@
 #include "system_tray/SystemTrayManager.h"
 #include "log/LogBus.h"
 
+namespace {
+
+/**
+ * @brief 加载主界面，并把窗口生命周期交给托盘管理器
+ *
+ * 三件事绑定在这里：托盘持有主窗口、其他实例的激活请求转发给托盘、
+ * 「关闭即退出 / 后台常驻」的策略与首帧是否显示。
+ *
+ * @param autoStartLaunch 本次是否为开机自启动（自启动且托盘可用时不显示窗口）
+ * @return false 表示 QML 根对象不是窗口，调用方应退出
+ */
+bool loadMainUi(QQmlApplicationEngine &engine,
+                AppLaunchManager &launchManager,
+                SystemTrayManager *tray,
+                bool autoStartLaunch)
+{
+    // 从内嵌 QRC 加载，避免依赖程序目录中的本地 QML 文件
+#ifdef BINET_WITH_DDE
+    engine.load(QUrl(QStringLiteral("qrc:/BinEasyTier/dde/DdeMain.qml")));
+#else
+    engine.load(QUrl(QStringLiteral("qrc:/BinEasyTier/Main.qml")));
+#endif
+
+    if (engine.rootObjects().isEmpty()) {
+        binet::log::error(binet::log::Channel::Core, QStringLiteral("QML 主界面加载失败"));
+        return false;
+    }
+
+    auto *mainWindow = qobject_cast<QWindow *>(engine.rootObjects().first());
+    if (!mainWindow) {
+        binet::log::error(binet::log::Channel::Core,
+                          QStringLiteral("QML 根对象不是窗口，无法绑定系统托盘"));
+        return false;
+    }
+
+    tray->setMainWindow(mainWindow);
+    QObject::connect(&launchManager, &AppLaunchManager::activationRequested,
+                     tray, &SystemTrayManager::showMainWindowFromTray);
+
+    // 只有托盘可用时才保持后台运行；否则沿用 Qt 默认的关闭即退出行为
+    const bool trayAvailable = tray->isAvailable();
+    QApplication::setQuitOnLastWindowClosed(!trayAvailable);
+
+    // 普通启动显示主窗口；自启动且托盘可用时保持隐藏，避免登录后窗口闪现
+    if (!autoStartLaunch || !trayAvailable)
+        tray->showMainWindowFromTray();
+
+    return true;
+}
+
+} // namespace
+
 int main(int argc, char *argv[])
 {
     // 使用软件渲染降低资源占用
@@ -35,7 +87,7 @@ int main(int argc, char *argv[])
     app.setWindowIcon(QIcon(":/icons/binet.png"));
 
     AppLaunchManager launchManager;
-    if (launchManager.tryConnectToExistingInstance())
+    if (AppLaunchManager::tryConnectToExistingInstance())
         return 0;
 
     if (!launchManager.listenForSingleInstance()) {
@@ -52,38 +104,13 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    // 创建 QML 引擎，作为所有服务对象的父级（管理生命周期）
+    // 引擎作为所有服务对象的父级，负责其生命周期
     QQmlApplicationEngine engine;
     AppServices services(db.database(), &engine);
-    // 将所有 C++ 服务对象注册为 QML 单例，供 QML 界面绑定
     registerQmlSingletons(engine, services);
 
-    // 从内嵌 QRC 加载主 QML 界面，避免依赖程序目录中的本地 QML 文件。
-#ifdef BINET_WITH_DDE
-    engine.load(QUrl(QStringLiteral("qrc:/BinEasyTier/dde/DdeMain.qml")));
-#else
-    engine.load(QUrl(QStringLiteral("qrc:/BinEasyTier/Main.qml")));
-#endif
-
-    if (engine.rootObjects().isEmpty()) {
-        binet::log::error(binet::log::Channel::Core, QStringLiteral("QML 主界面加载失败"));
+    if (!loadMainUi(engine, launchManager, services.systemTrayManager(), autoStartLaunch))
         return 1;
-    }
 
-    auto *mainWindow = qobject_cast<QWindow *>(engine.rootObjects().first());
-    if (!mainWindow) {
-        binet::log::error(binet::log::Channel::Core, QStringLiteral("QML 根对象不是窗口，无法绑定系统托盘"));
-        return 1;
-    }
-
-    services.systemTrayManager()->setMainWindow(mainWindow);
-    QObject::connect(&launchManager, &AppLaunchManager::activationRequested,
-                     services.systemTrayManager(), &SystemTrayManager::showMainWindowFromTray);
-    // 只有系统托盘可用时才保持后台运行；否则沿用 Qt 默认的关闭即退出行为。
-    const bool trayAvailable = services.systemTrayManager()->isAvailable();
-    QApplication::setQuitOnLastWindowClosed(!trayAvailable);
-    // 普通启动显示主窗口；自启动且托盘可用时保持隐藏，避免登录后窗口闪现。
-    if (!autoStartLaunch || !trayAvailable)
-        services.systemTrayManager()->showMainWindowFromTray();
     return QApplication::exec();
 }
