@@ -155,8 +155,16 @@ private:
     void wireNotifications();
     /// 连线收藏节点批量操作通知（FavoriteNodeViewModel ↔ 系统托盘消息分发器）
     void wireFavoriteNodeNotifications();
-    /// 连线运行时信号与槽（VpnRuntimeService ↔ AppState ↔ ConfigListModel）
+    /// 连线运行时信号与槽：按事件源分成四组，见下面四个私有方法
     void wireRuntime();
+    /// 设置项 → 运行服务（隐藏服务节点）
+    void wireRuntimeSettings();
+    /// daemon 连接状态 → 托盘图标 + 断线拉起服务
+    void wireDaemonState();
+    /// 配置生命周期：启停、增删、状态与统计回灌
+    void wireConfigLifecycle();
+    /// 外部实例集合变化 → 列表条目与当前选中
+    void wireInstanceSelection();
     /// 连线配置协调信号与槽（ConfigListModel ↔ ConfigEditorViewModel / NetworkPageViewModel）
     void wireConfigCoordination();
     /// daemon 断开时尝试确保系统服务已注册并启动（每次应用生命周期最多一次）

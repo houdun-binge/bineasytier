@@ -11,6 +11,8 @@ set(BINET_PLATFORM_SOURCES
     DaemonServicePrompt.h
     FontHelper.cpp
     FontHelper.h
+    MessagePrompt.cpp
+    MessagePrompt.h
     ProcessRunner.cpp
     ProcessRunner.h
 )

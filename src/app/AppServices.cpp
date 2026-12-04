@@ -30,6 +30,7 @@
 #include "platform/DaemonRegisterHelper.h"
 #include "platform/DaemonServicePrompt.h"
 #include "platform/FontHelper.h"
+#include "platform/MessagePrompt.h"
 #include "core/viewmodels/AppState.h"
 #include "core/viewmodels/ConfigEditorViewModel.h"
 #include "LanguageController.h"
@@ -45,8 +46,6 @@
 #include "core/runtime/StatusMonitor.h"
 
 #include <QCoreApplication>
-#include <QCheckBox>
-#include <QMessageBox>
 #include <QQmlApplicationEngine>
 #include <QUrl>
 
@@ -274,57 +273,92 @@ void AppServices::wireFavoriteNodeNotifications()
                      });
 }
 
+namespace {
+
+/// 运行时连线的公共前提：这几个对象缺一个，后面的 connect 都会是空目标
+bool runtsReady(const VpnRuntimeService *runtime, const AppState *state,
+                const ConfigListModel *list, const NetworkPageViewModel *page)
+{
+    return runtime && state && list && page;
+}
+
+}  // namespace
+
 void AppServices::wireRuntime()
 {
-    if (!m_vpnRuntimeService || !m_appState || !m_configListModel || !m_networkPageViewModel)
+    if (!runtsReady(m_vpnRuntimeService, m_appState, m_configListModel, m_networkPageViewModel))
         return;
 
-    // 设置页的服务节点隐藏开关只影响运行状态 UI 展示，作用于 VPN 运行服务的节点信息模型。
-    if (m_settingsViewModel) {
-        m_vpnRuntimeService->setHideServerNodes(m_settingsViewModel->hideServerNodes());
-        QObject::connect(m_settingsViewModel, &SettingsViewModel::hideServerNodesChanged,
-                         m_vpnRuntimeService, [this]() {
-                             m_vpnRuntimeService->setHideServerNodes(m_settingsViewModel->hideServerNodes());
-                         });
-    }
+    wireRuntimeSettings();
+    wireDaemonState();
+    wireConfigLifecycle();
+    wireInstanceSelection();
+}
 
-    // daemon 状态变化 → 更新托盘菜单状态与红色/普通/绿色图标优先级。
+void AppServices::wireRuntimeSettings()
+{
+    if (!m_settingsViewModel || !m_vpnRuntimeService)
+        return;
+
+    // 「隐藏服务节点」只影响运行状态 UI 展示，作用于 VPN 运行服务的节点信息模型
+    m_vpnRuntimeService->setHideServerNodes(m_settingsViewModel->hideServerNodes());
+    QObject::connect(m_settingsViewModel, &SettingsViewModel::hideServerNodesChanged,
+                     m_vpnRuntimeService, [this]() {
+                         m_vpnRuntimeService->setHideServerNodes(m_settingsViewModel->hideServerNodes());
+                     });
+}
+
+void AppServices::wireDaemonState()
+{
+    // daemon 状态变化 → 托盘图标优先级（红/普通/绿）
     QObject::connect(m_daemonClient, &DaemonClient::connectionStateChanged,
                      m_systemTrayManager, &SystemTrayManager::setDaemonConnectionState);
+
+    // 断开后尝试拉起系统服务（整个生命周期最多一次，由 ensureDaemonServiceOnce 自己兜住）
     QObject::connect(m_daemonClient, &DaemonClient::connectionStateChanged,
                      this, [this](DaemonClient::ConnectionState state) {
                          if (state == DaemonClient::ConnectionState::Disconnected)
                              ensureDaemonServiceOnce();
                      });
-    // VPN 配置运行状态变化 → 托盘只统计 Running 状态的网络连接数量。
+}
+
+void AppServices::wireConfigLifecycle()
+{
+    // 运行中的配置数 → 托盘标题里的统计
     QObject::connect(m_vpnRuntimeService, &VpnRuntimeService::configStateChanged,
                      m_systemTrayManager, &SystemTrayManager::setConfigRunState);
-    // VPN 停止失败 → 显示全局错误消息
+    // 停止失败 → 全局错误消息
     QObject::connect(m_vpnRuntimeService, &VpnRuntimeService::stopFailed,
                      m_appState, &AppState::showError);
-    // 配置列表请求停止配置 → 经 VPN 运行服务执行停止
+
+    // 列表请求停止 → 运行服务
     QObject::connect(m_configListModel, &ConfigListModel::requestStopConfig,
                      m_vpnRuntimeService, &VpnRuntimeService::stopConfig);
-    // 配置被删除 → 经 VPN 运行服务通知清理对应的 controller
+    // 配置删除 → 清理对应 controller
     QObject::connect(m_configListModel, &ConfigListModel::configDeleted,
                      m_vpnRuntimeService, &VpnRuntimeService::cleanupController);
-    // 配置被创建/导入 → 经 VPN 运行服务同步本地 controller（与数据库配置集合保持一致）
+    // 配置新建/导入 → 同步本地 controller，与数据库配置集合保持一致
     QObject::connect(m_configListModel, &ConfigListModel::configCreated,
                      m_vpnRuntimeService, &VpnRuntimeService::ensureLocalController);
-    // VPN 状态变更 → 同步更新配置列表的显示状态
+
+    // 状态变化 → 列表卡片显示状态。先于下面的页面刷新，保证页面读到已更新的缓存。
     QObject::connect(m_vpnRuntimeService, &VpnRuntimeService::configStateChanged,
                      m_configListModel, &ConfigListModel::onRunningStateChanged);
-    // 心跳解析出运行实例统计（IP/节点数/延迟）→ 配置列表卡片展示
+    // 心跳统计（IP / 节点数 / 延迟）→ 列表卡片副行
     QObject::connect(m_vpnRuntimeService, &VpnRuntimeService::instanceStatsChanged,
                      m_configListModel, &ConfigListModel::onInstanceStatsChanged);
-    // VPN 状态变更 → 页面 ViewModel 刷新当前实例状态。
-    // 连接顺序保证在 onRunningStateChanged 之后，确保读取到已更新的状态缓存。
+    // 状态变化 → 页面 ViewModel 刷新当前实例
     QObject::connect(m_vpnRuntimeService, &VpnRuntimeService::configStateChanged,
                      m_networkPageViewModel, &NetworkPageViewModel::refreshRunning);
-    // 外部实例集合变化 → 配置列表末尾追加/移除外部实例条目
+}
+
+void AppServices::wireInstanceSelection()
+{
+    // 外部实例增减 → 列表尾部追加或移除条目
     QObject::connect(m_vpnRuntimeService, &VpnRuntimeService::externalInstancesChanged,
                      m_configListModel, &ConfigListModel::onExternalInstancesChanged);
-    // 外部实例从 daemon 消失时，若恰为当前选中实例则清空选中，避免右侧残留失效实例
+
+    // 当前选中的外部实例消失 → 清空选中，避免右侧残留失效实例
     QObject::connect(m_vpnRuntimeService, &VpnRuntimeService::externalInstancesChanged,
                      this, [this](const QStringList &instanceNames) {
                          const QString current = m_networkPageViewModel->currentInstanceName();
@@ -333,7 +367,6 @@ void AppServices::wireRuntime()
                          // 本地配置不受外部实例集合变化影响
                          if (m_configListModel->isLocalInstance(current))
                              return;
-                         // 既非本地配置又不在新的外部实例列表中 → 当前选中的外部实例已消失，清空选中
                          if (!instanceNames.contains(current))
                              m_networkPageViewModel->clearSelection();
                      });
@@ -367,29 +400,28 @@ void AppServices::ensureDaemonServiceOnce()
         return;
     }
 
-    // 提示文案按平台区分（Windows 服务 / systemd unit），由平台层提供
+    // 后端程序不在位：说什么都无法继续，直接提示后退出
     if (action == DaemonRegisterHelper::RequiredAction::DaemonBinaryMissing) {
-        QMessageBox::critical(nullptr, QStringLiteral("后端程序缺失"),
-                              binet::platform::describeMissingDaemonBinary(DaemonRegisterHelper::daemonBinaryPath()));
+        binet::platform::showCritical(
+            QStringLiteral("后端程序缺失"),
+            binet::platform::describeMissingDaemonBinary(DaemonRegisterHelper::daemonBinaryPath()));
         QCoreApplication::quit();
         return;
     }
 
-    const auto answer = QMessageBox::question(nullptr,
-                                              QStringLiteral("需要后端服务"),
-                                              binet::platform::describeServiceRequirement(action),
-                                              QMessageBox::Yes | QMessageBox::No,
-                                              QMessageBox::Yes);
-    if (answer != QMessageBox::Yes) {
+    // 提示文案按平台区分（Windows 服务 / systemd unit），由平台层提供
+    if (!binet::platform::askConfirm(QStringLiteral("需要后端服务"),
+                                     binet::platform::describeServiceRequirement(action), true)) {
         QCoreApplication::quit();
         return;
     }
 
     const auto result = DaemonRegisterHelper::ensureDaemonService();
-    if (result == DaemonRegisterHelper::EnsureResult::RegisterFailed ||
-        result == DaemonRegisterHelper::EnsureResult::StartFailed) {
-        QMessageBox::critical(nullptr, QStringLiteral("后端服务启动失败"),
-                              binet::platform::describeServiceEnsureFailure());
+    const bool failed = result == DaemonRegisterHelper::EnsureResult::RegisterFailed ||
+                        result == DaemonRegisterHelper::EnsureResult::StartFailed;
+    if (failed) {
+        binet::platform::showCritical(QStringLiteral("后端服务启动失败"),
+                                      binet::platform::describeServiceEnsureFailure());
         QCoreApplication::quit();
     }
 }
@@ -424,24 +456,6 @@ void AppServices::handleUserQuitRequest()
 
 AppServices::ExitPromptResult AppServices::showExitPromptDialog()
 {
-    QMessageBox box;
-    box.setWindowTitle(QStringLiteral("退出前端程序"));
-    box.setIcon(QMessageBox::Information);
-    box.setText(QStringLiteral("退出 BinEasyTier 前端程序不会结束正在运行的后端 VPN 实例。"));
-    box.setInformativeText(QStringLiteral("如需断开 VPN，请先在网络页面手动点击「停止」按钮。"));
-
-    auto *checkBox = new QCheckBox(QStringLiteral("不再显示此提示"), &box);
-    box.setCheckBox(checkBox);
-
-    box.setStandardButtons(QMessageBox::Ok | QMessageBox::Cancel);
-    box.setDefaultButton(QMessageBox::Cancel);
-    box.button(QMessageBox::Ok)->setText(QStringLiteral("退出程序"));
-    box.button(QMessageBox::Cancel)->setText(QStringLiteral("取消"));
-
-    const auto result = box.exec();
-
-    return ExitPromptResult{
-        result == QMessageBox::Ok,
-        checkBox->isChecked()
-    };
+    const auto choice = binet::platform::askExitConfirmation();
+    return ExitPromptResult{choice.confirmed, choice.dontShowAgain};
 }
