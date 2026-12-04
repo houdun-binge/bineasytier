@@ -2,18 +2,17 @@
  * @file VpnRuntimeService.h
  * @brief VPN 运行协调器
  *
- * 跨实例的协调都汇聚在这里：
+ * 职责边界（单实例状态机在 VpnController，载荷解码在 StatusMonitor，
+ * 心跳对账在 DaemonInstanceReconciler，统计聚合在 InstanceStatsAggregator）：
  * - 配置启停入口与 controller 生命周期（本地表 / 外部临时表）
- * - 心跳轮询 daemon，把状态机纠偏到 daemon 的事实
+ * - 心跳轮询 daemon 并把结果交给对账器纠偏
  * - stopAll 的收敛等待与安全超时
- * - 当前查看实例的展示模型填充
- *
- * 单实例状态机属于 VpnController，载荷解码属于 StatusMonitor，
- * 本类不重复这些逻辑，只做编排。
+ * - 当前查看实例的展示模型填充与统计/流量信号发布
  */
 #pragma once
 
 #include "config/ConfigRunState.h"
+#include "core/runtime/DaemonInstanceReconciler.h"
 #include "core/runtime/DaemonLogModel.h"
 #include "core/runtime/NodeInfoModel.h"
 #include "core/runtime/StopAllSession.h"
@@ -111,9 +110,6 @@ private slots:
     void onStopAllTimeout();
 
 private:
-    /// controller 表：本地配置与 daemon 外部实例各一张，操作方式完全相同
-    using ControllerTable = QHash<QString, VpnController *>;
-
     /// 用当前查看实例的缓存刷新两个展示模型
     void refreshModels();
     /// 填充展示模型并通知查看实例已变化
@@ -122,10 +118,11 @@ private:
     /// 本地表优先、外部表兜底
     VpnController *findController(const QString &instanceName) const;
     /// 取表中已有 controller，没有则新建并接线（kind 只用于日志，如「本地」「外部」）
-    VpnController *ensureController(const QString &instanceName, ControllerTable &table,
+    VpnController *ensureController(const QString &instanceName,
+                                    binet::runtime::ControllerTable &table,
                                     const QString &kind);
     /// 从表中摘除并销毁 controller；外部表移除后通知列表
-    void dropController(const QString &instanceName, ControllerTable &table);
+    void dropController(const QString &instanceName, binet::runtime::ControllerTable &table);
     /// 连接 controller 的状态与失败信号到本服务
     void wireController(VpnController *ctrl);
 
@@ -134,22 +131,15 @@ private:
 
     /// 心跳响应中的实例名集合
     static QSet<QString> instanceNamesOf(const QJsonArray &instances);
-    /// 把内部状态机对齐到 daemon 返回的实例列表
+    /// 把实例清单交给对账器，完成本地纠偏与外部表增删
     void syncStatesFromDaemon(const QJsonArray &instances);
-    /// 本地 controller 与 daemon 事实对齐
-    void syncLocalStates(const QSet<QString> &daemonInstances);
-    /// 移除已消失或已被本地接管的外部 controller
-    void pruneExternalControllers(const QSet<QString> &daemonInstances);
-    /// 为 daemon 中新出现的外部实例建立 controller
-    void adoptNewExternalControllers(const QSet<QString> &daemonInstances);
-
-    /// 从节点列表提取本机虚拟 IP 与最快延迟并发 instanceStatsChanged
+    /// 统计与流量信号发布
     void publishInstanceStats(const QString &instanceName, const QVariantList &nodeInfos);
-    /// 汇总节点流量做差分并发 instanceTrafficChanged
     void publishInstanceTraffic(const QString &instanceName, const QVariantList &nodeInfos);
 
-    ControllerTable m_localControllers;
-    ControllerTable m_externalControllers;
+    /// 表声明在前，对账器持其引用，必须后初始化
+    binet::runtime::ControllerTable m_localControllers;
+    binet::runtime::ControllerTable m_externalControllers;
 
     DaemonClient *m_client;
     DaemonApi *m_daemonApi;
@@ -170,6 +160,9 @@ private:
     binet::runtime::StopAllSession m_stopAll;
 
     binet::runtime::TrafficRateTracker m_traffic;
+
+    /// 心跳纠偏：两张表的引用在此声明位置之后绑定
+    binet::runtime::DaemonInstanceReconciler m_reconciler;
 
     static constexpr int kHeartbeatIntervalMs = 3000;
     static constexpr int kStopAllTimeoutMs = 30000;

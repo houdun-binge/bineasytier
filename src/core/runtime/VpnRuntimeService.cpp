@@ -4,6 +4,7 @@
  */
 #include "core/runtime/VpnRuntimeService.h"
 
+#include "core/runtime/InstanceStatsAggregator.h"
 #include "core/runtime/StatusMonitor.h"
 #include "daemon_service/DaemonApi.h"
 #include "log/LogBus.h"
@@ -23,13 +24,6 @@ namespace {
 constexpr char kLogTag[] = "VpnRuntimeService";
 constexpr char kFieldInstances[] = "instances";
 constexpr char kFieldKey[] = "key";
-
-// 节点条目字段名，与 InstanceInfoDecoder 的输出约定一致
-constexpr char kFieldIsLocalNode[] = "isLocalNode";
-constexpr char kFieldVirtualIp[] = "virtualIp";
-constexpr char kFieldLatencyMs[] = "latencyMs";
-constexpr char kFieldRxBytes[] = "rxBytes";
-constexpr char kFieldTxBytes[] = "txBytes";
 
 constexpr char kFieldTimestamp[] = "timestamp";
 constexpr char kFieldMessage[] = "message";
@@ -59,6 +53,19 @@ VpnRuntimeService::VpnRuntimeService(DaemonClient *client,
     , m_statusMonitor(statusMonitor)
     , m_heartbeatTimer(new QTimer(this))
     , m_stopAllTimer(new QTimer(this))
+    , m_reconciler(m_localControllers,
+                   m_externalControllers,
+                   binet::runtime::ReconcileHooks{
+                       [this](const QString &name) {
+                           return ensureController(name, m_externalControllers,
+                                                   QStringLiteral("外部"));
+                       },
+                       [this](const QString &name) {
+                           dropController(name, m_externalControllers);
+                       },
+                       [this](const QStringList &names) {
+                           emit externalInstancesChanged(names);
+                       }})
 {
     m_nodeInfoModel = new NodeInfoModel(this);
     m_daemonLogModel = new DaemonLogModel(this);
@@ -133,7 +140,7 @@ void VpnRuntimeService::stopAll()
 
     // 收集所有非 Unstarted 的实例：Starting 也要等，否则会漏停
     QStringList pending;
-    const auto collect = [&pending](const ControllerTable &controllers) {
+    const auto collect = [&pending](const binet::runtime::ControllerTable &controllers) {
         for (auto it = controllers.cbegin(); it != controllers.cend(); ++it) {
             if (it.value()->state() != VpnController::State::Unstarted)
                 pending.append(it.key());
@@ -338,43 +345,18 @@ void VpnRuntimeService::onInstanceInfoParsed(const QString &instName,
 void VpnRuntimeService::publishInstanceStats(const QString &instanceName,
                                              const QVariantList &nodeInfos)
 {
-    QString localIp;
-    int fastestLatencyMs = -1;
-
-    for (const QVariant &entry : nodeInfos) {
-        const QVariantMap info = entry.toMap();
-        if (info.value(QLatin1String(kFieldIsLocalNode)).toBool()) {
-            localIp = info.value(QLatin1String(kFieldVirtualIp)).toString();
-            continue;
-        }
-        const int latencyMs = info.value(QLatin1String(kFieldLatencyMs)).toInt();
-        if (latencyMs > 0 && (fastestLatencyMs < 0 || latencyMs < fastestLatencyMs))
-            fastestLatencyMs = latencyMs;
-    }
-
-    emit instanceStatsChanged(instanceName, localIp, nodeInfos.size(), fastestLatencyMs);
+    const binet::runtime::InstanceStats stats =
+        binet::runtime::aggregateInstanceStats(nodeInfos);
+    emit instanceStatsChanged(instanceName, stats.localIp, stats.nodeCount,
+                              stats.fastestLatencyMs);
 }
 
 void VpnRuntimeService::publishInstanceTraffic(const QString &instanceName,
                                                const QVariantList &nodeInfos)
 {
-    // 本机节点的收发已是所有 peer 的合计；没有本机节点时退化为远端求和
-    qint64 rxTotal = 0;
-    qint64 txTotal = 0;
-    bool hasLocal = false;
-    for (const QVariant &entry : nodeInfos) {
-        const QVariantMap info = entry.toMap();
-        if (info.value(QLatin1String(kFieldIsLocalNode)).toBool()) {
-            rxTotal = info.value(QLatin1String(kFieldRxBytes)).toLongLong();
-            txTotal = info.value(QLatin1String(kFieldTxBytes)).toLongLong();
-            hasLocal = true;
-        } else if (!hasLocal) {
-            rxTotal += info.value(QLatin1String(kFieldRxBytes)).toLongLong();
-            txTotal += info.value(QLatin1String(kFieldTxBytes)).toLongLong();
-        }
-    }
-
-    const auto reading = m_traffic.sample(instanceName, rxTotal, txTotal,
+    const binet::runtime::TrafficTotals totals =
+        binet::runtime::aggregateTrafficTotals(nodeInfos);
+    const auto reading = m_traffic.sample(instanceName, totals.rxTotal, totals.txTotal,
                                           QDateTime::currentMSecsSinceEpoch());
     emit instanceTrafficChanged(instanceName, reading.rxRate, reading.txRate,
                                 reading.rxTotal, reading.txTotal);
@@ -494,7 +476,7 @@ VpnController *VpnRuntimeService::findController(const QString &instanceName) co
 }
 
 VpnController *VpnRuntimeService::ensureController(const QString &instanceName,
-                                                   ControllerTable &table,
+                                                   binet::runtime::ControllerTable &table,
                                                    const QString &kind)
 {
     const auto it = table.find(instanceName);
@@ -509,7 +491,8 @@ VpnController *VpnRuntimeService::ensureController(const QString &instanceName,
     return ctrl;
 }
 
-void VpnRuntimeService::dropController(const QString &instanceName, ControllerTable &table)
+void VpnRuntimeService::dropController(const QString &instanceName,
+                                       binet::runtime::ControllerTable &table)
 {
     const auto it = table.find(instanceName);
     if (it == table.end())
@@ -561,70 +544,5 @@ QSet<QString> VpnRuntimeService::instanceNamesOf(const QJsonArray &instances)
 
 void VpnRuntimeService::syncStatesFromDaemon(const QJsonArray &instances)
 {
-    const QSet<QString> daemonInstances = instanceNamesOf(instances);
-    syncLocalStates(daemonInstances);
-    pruneExternalControllers(daemonInstances);
-    adoptNewExternalControllers(daemonInstances);
-}
-
-void VpnRuntimeService::syncLocalStates(const QSet<QString> &daemonInstances)
-{
-    for (auto it = m_localControllers.begin(); it != m_localControllers.end(); ++it) {
-        VpnController *ctrl = it.value();
-        const bool inDaemon = daemonInstances.contains(it.key());
-
-        if (inDaemon && ctrl->state() != VpnController::State::Running) {
-            // 正在停止时不能覆盖，否则会把停止流程的回调状态冲掉
-            if (ctrl->state() == VpnController::State::Stopping)
-                continue;
-            logInfo(QStringLiteral("心跳发现 %1 在 daemon 中存在，纠正为 Running").arg(it.key()));
-            ctrl->setState(VpnController::State::Running);
-        } else if (!inDaemon && ctrl->state() != VpnController::State::Unstarted) {
-            // daemon 里没有但本地还认为在跑：多半是 daemon 侧重启或崩溃了
-            logWarning(QStringLiteral("心跳发现 %1 在 daemon 中已消失，重置为 Unstarted").arg(it.key()));
-            ctrl->reset();
-        }
-    }
-}
-
-void VpnRuntimeService::pruneExternalControllers(const QSet<QString> &daemonInstances)
-{
-    // 两种情况下外部 controller 该移除：daemon 不再返回它，或本地配置接管了同名实例
-    QStringList vanished;
-    for (const QString &name : m_externalControllers.keys()) {
-        if (!daemonInstances.contains(name) || m_localControllers.contains(name))
-            vanished.append(name);
-    }
-
-    for (const QString &name : std::as_const(vanished)) {
-        logInfo(m_localControllers.contains(name)
-                    ? QStringLiteral("外部实例 %1 已成为本地配置，移除临时 controller").arg(name)
-                    : QStringLiteral("外部实例 %1 已从 daemon 消失，移除 controller").arg(name));
-        dropController(name, m_externalControllers);
-    }
-}
-
-void VpnRuntimeService::adoptNewExternalControllers(const QSet<QString> &daemonInstances)
-{
-    // 存量外部实例若在断连期间被重置为 Unstarted，这里按 daemon 事实拉回 Running
-    for (auto *ctrl : std::as_const(m_externalControllers)) {
-        if (ctrl->state() == VpnController::State::Unstarted)
-            ctrl->setState(VpnController::State::Running);
-    }
-
-    // 既不在本地表也不在外部表的实例名 = 新出现的外部实例
-    bool adopted = false;
-    for (const QString &name : daemonInstances) {
-        if (m_localControllers.contains(name) || m_externalControllers.contains(name))
-            continue;
-
-        logInfo(QStringLiteral("心跳发现外部实例 %1，创建临时 controller").arg(name));
-        ensureController(name, m_externalControllers, QStringLiteral("外部"))
-            ->setState(VpnController::State::Running);
-        adopted = true;
-    }
-
-    // 移除路径已由 dropController 各自通知，这里只补新增
-    if (adopted)
-        emit externalInstancesChanged(m_externalControllers.keys());
+    m_reconciler.reconcile(instanceNamesOf(instances));
 }

@@ -19,6 +19,8 @@ add_binet_library(binet_appcore
     logging/SqliteLogTap.h
     runtime/InstanceInfoDecoder.cpp
     runtime/InstanceInfoDecoder.h
+    runtime/InstanceStatsAggregator.cpp
+    runtime/InstanceStatsAggregator.h
     runtime/ItemListModel.h
     runtime/RunningStatusCache.cpp
     runtime/RunningStatusCache.h
@@ -26,6 +28,8 @@ add_binet_library(binet_appcore
     runtime/StopAllSession.h
     runtime/TrafficRateTracker.cpp
     runtime/TrafficRateTracker.h
+    runtime/DaemonInstanceReconciler.cpp
+    runtime/DaemonInstanceReconciler.h
     runtime/NodeInfoModel.cpp
     runtime/NodeInfoModel.h
     runtime/DaemonLogModel.cpp
