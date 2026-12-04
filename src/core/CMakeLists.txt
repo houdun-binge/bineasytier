@@ -17,6 +17,15 @@ add_binet_library(binet_appcore
     nettools/NodeLatencyTester.h
     logging/SqliteLogTap.cpp
     logging/SqliteLogTap.h
+    runtime/InstanceInfoDecoder.cpp
+    runtime/InstanceInfoDecoder.h
+    runtime/ItemListModel.h
+    runtime/RunningStatusCache.cpp
+    runtime/RunningStatusCache.h
+    runtime/StopAllSession.cpp
+    runtime/StopAllSession.h
+    runtime/TrafficRateTracker.cpp
+    runtime/TrafficRateTracker.h
     runtime/NodeInfoModel.cpp
     runtime/NodeInfoModel.h
     runtime/DaemonLogModel.cpp

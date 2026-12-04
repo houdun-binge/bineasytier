@@ -15,6 +15,7 @@
 #include <QTemporaryDir>
 #include <QUuid>
 #include <QFile>
+#include <QJsonArray>
 
 #include "core/settings/DangerousOperationService.h"
 #include "sqlite_repository/DatabaseConnection.h"

@@ -104,6 +104,9 @@ target_link_libraries(tst_app_services PRIVATE binet_appsupport)
 add_core_test(tst_vpn_runtime_service tst_vpn_runtime_service.cpp)
 target_link_libraries(tst_vpn_runtime_service PRIVATE binet_appcore)
 
+add_core_test(tst_runtime_decoder tst_runtime_decoder.cpp)
+target_link_libraries(tst_runtime_decoder PRIVATE binet_appcore)
+
 add_core_test(tst_dangerous_operation_service tst_dangerous_operation_service.cpp)
 target_link_libraries(tst_dangerous_operation_service PRIVATE binet_appcore)
 

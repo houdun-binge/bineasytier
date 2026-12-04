@@ -19,6 +19,7 @@
 #include <QDir>
 #include <QUuid>
 #include <QFile>
+#include <QJsonArray>
 
 #include "sqlite_repository/DatabaseConnection.h"
 #include "sqlite_repository/NetworkConfigRepository.h"

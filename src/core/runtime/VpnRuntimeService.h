@@ -1,23 +1,25 @@
 /**
  * @file VpnRuntimeService.h
- * @brief VPN 运行服务（应用核心层）
+ * @brief VPN 运行协调器
  *
- * 应用级 VPN runtime 协调器，统一管理：
- * - 所有网络配置实例的生命周期（本地 / 外部 controller 集合）
- * - 启停、状态查询、stopAll 收敛
- * - daemon 心跳轮询与实例真实状态同步
- * - 当前查看实例与运行状态展示模型（NodeInfoModel / DaemonLogModel）
+ * 跨实例的协调都汇聚在这里：
+ * - 配置启停入口与 controller 生命周期（本地表 / 外部临时表）
+ * - 心跳轮询 daemon，把状态机纠偏到 daemon 的事实
+ * - stopAll 的收敛等待与安全超时
+ * - 当前查看实例的展示模型填充
  *
- * 单实例生命周期状态机由 VpnController 承担，daemon 数据异步解析由
- * StatusMonitor 承担，本服务不复制这些逻辑，只负责跨实例协调与展示数据注入。
+ * 单实例状态机属于 VpnController，载荷解码属于 StatusMonitor，
+ * 本类不重复这些逻辑，只做编排。
  */
 #pragma once
 
-#include "core/runtime/NodeInfoModel.h"
-#include "core/runtime/DaemonLogModel.h"
 #include "config/ConfigRunState.h"
+#include "core/runtime/DaemonLogModel.h"
+#include "core/runtime/NodeInfoModel.h"
+#include "core/runtime/StopAllSession.h"
+#include "core/runtime/TrafficRateTracker.h"
 #include "daemon_service/DaemonClient.h"
-#include "VpnController.h"
+#include "core/runtime/VpnController.h"
 
 #include <QHash>
 #include <QObject>
@@ -31,166 +33,118 @@ class NetworkConfigRepository;
 class StatusMonitor;
 class QJsonArray;
 
-/** @brief VPN 运行服务：应用级 runtime 协调器，管理实例生命周期、心跳同步与展示模型 */
+/** @brief VPN 运行协调器 */
 class VpnRuntimeService : public QObject {
     Q_OBJECT
 
-    /// 当前正在查看的实例名称（运行状态页数据源指向）
+    /// 运行状态页当前查看的实例
     Q_PROPERTY(QString activeInstanceName READ activeInstanceName
-               WRITE setActiveInstanceName NOTIFY activeInstanceNameChanged FINAL)
-
-    /// 节点信息模型（当前查看实例的节点列表）
+                   WRITE setActiveInstanceName NOTIFY activeInstanceNameChanged FINAL)
     Q_PROPERTY(NodeInfoModel *nodeInfoModel READ nodeInfoModel CONSTANT)
-    /// daemon 事件日志模型（当前查看实例的后端运行日志）
     Q_PROPERTY(DaemonLogModel *daemonLogModel READ daemonLogModel CONSTANT)
 
 public:
-    /**
-     * @brief 构造函数
-     * @param client        daemon IPC 客户端（用于发送 run/delete/list 等 RPC 调用）
-     * @param daemonApi     daemon API 封装
-     * @param repo          配置仓库（启动时读取 TOML 配置）
-     * @param statusMonitor 状态监视器（接收 collect_network_infos 结果并异步解析）
-     * @param parent        父对象
-     */
     explicit VpnRuntimeService(DaemonClient *client,
                                DaemonApi *daemonApi,
                                NetworkConfigRepository *repo,
                                StatusMonitor *statusMonitor,
                                QObject *parent = nullptr);
 
-    /// 请求启动指定配置（如果未运行则创建 controller 并进入 Starting 状态）
     void startConfig(const QString &instanceName);
-
-    /// 请求停止指定配置（仅 Running 状态下有效，进入 Stopping 状态）
     void stopConfig(const QString &instanceName);
-
-    /// 请求停止所有正在运行的实例（危险操作前置清理），全部收敛后发射 allStopped
+    /// 停止所有非 Unstarted 实例，收敛后发 allStopped
     void stopAll();
 
-    /// 查询指定配置的当前状态（ConfigRunState 枚举整数值）
+    /// 配置当前运行状态（ConfigRunState 整数值）
     int configState(const QString &instanceName) const;
-
-    /// 查询指定配置是否正在运行中
     bool isRunning(const QString &instanceName) const;
 
-    /// 导出当前选中实例的运行日志到本地文件（供 QML 直接调用，须为 Q_INVOKABLE）
+    /// 导出当前查看实例的 daemon 事件日志
     Q_INVOKABLE bool exportLog(const QString &filePath);
-
-    /// 设置运行状态页是否隐藏公共服务器节点（作用于节点信息模型）
+    /// 运行状态页是否隐藏公共服务器节点
     void setHideServerNodes(bool value);
 
-    // ---- QML 属性访问器 ----
-
-    /// 获取当前查看的实例名
     QString activeInstanceName() const;
-    /// 设置当前查看的实例名，并刷新节点与日志展示模型
     void setActiveInstanceName(const QString &name);
-    /// 获取节点信息模型（当前查看实例的节点数据）
     NodeInfoModel *nodeInfoModel() const;
-    /// 获取 daemon 事件日志模型（当前查看实例的后端运行日志）
     DaemonLogModel *daemonLogModel() const;
 
-    /// 获取指定实例的节点信息列表（当前缓存，供展示模型填充）
     QVariantList nodeInfosFor(const QString &instanceName) const;
-    /// 获取指定实例的 daemon 事件日志列表（当前缓存，供展示模型填充）
     QVariantList logEntriesFor(const QString &instanceName) const;
-    /// 获取当前全部外部实例名列表（daemon 中存在但本地配置列表中不存在的运行中实例）
+    /// daemon 中存在但本地无配置的实例名
     QStringList externalInstances() const;
 
 public slots:
-    /// 清理指定配置的 controller 资源（由外部在删除配置后调用）
+    /// 配置被删除后清理对应 controller
     void cleanupController(const QString &instanceName);
-
-    /// 同步本地 controller（配置创建/导入成功后调用，保持与数据库配置集合一致）
+    /// 配置创建/导入后同步本地 controller
     void ensureLocalController(const QString &instanceName);
-
-    /// StatusMonitor 异步解析完成后回调：缓存解析结果并刷新当前查看实例的展示模型
+    /// StatusMonitor 解析完成回调
     void onInstanceInfoParsed(const QString &instName,
                               const QVariantList &nodeInfos,
                               const QVariantList &logEntries);
 
 signals:
-    /// 通知 UI 层：某配置的状态已变更
     void configStateChanged(const QString &instanceName, ConfigRunState state);
-
-    /// 通知 UI 层：某配置的停止操作失败（daemon 返回错误或超时）
     void stopFailed(const QString &instanceName, const QString &error);
-
-    /// 通知 UI 层：stopAll() 已收敛完成，success 为 false 表示有实例停止失败或超时
     void allStopped(bool success);
-
-    /// 通知 UI 层：当前查看实例名已变更
     void activeInstanceNameChanged();
-
-    /// 通知 UI 层：外部实例集合已变化（新增/移除外部运行中实例）
     void externalInstancesChanged(const QStringList &instanceNames);
-
-    /// 通知 UI 层：某运行实例的心跳统计已解析完成（本地与外部实例均有效）。
-    /// ip 为空表示未获取到（含已停止）；latencyMs 为最快节点延迟毫秒，无有效数据时为 -1
+    /// 本机虚拟 IP / 节点数 / 最快节点延迟（-1 表示无有效数据）
     void instanceStatsChanged(const QString &instanceName, const QString &ip,
                               int nodeCount, int latencyMs);
-
-    /// 通知 UI 层：某运行实例的实时流量已更新（每次心跳约 3 秒一次）。
-    /// rxRate/txRate 为本轮心跳间隔内的平均速率（字节/秒），首次采样为 0；
-    /// rxTotal/txTotal 为累计收发字节。仅当前查看实例的曲线在 QML 消费
+    /// 实时流量：速率为字节/秒，首次采样为 0
     void instanceTrafficChanged(const QString &instanceName, double rxRate, double txRate,
                                 qint64 rxTotal, qint64 txTotal);
 
 private slots:
-    /// 心跳定时器到期回调：向 daemon 发送 list_instances 请求
     void onHeartbeat();
-
-    /// daemon 连接状态变更回调：连接时启动心跳，断开时停止心跳并重置所有 controller
     void onDaemonConnectionChanged(DaemonClient::ConnectionState state);
-
-    /// 收到 list_instances 响应：同步 daemon 中的运行状态，并发起 collect_network_infos 请求
     void onGotInstList(const QJsonObject &result);
-
-    /// 收到 collect_network_infos 响应：将原始 JSON 交给 StatusMonitor 异步解析
     void onGotNetworkInfos(const QJsonObject &result);
 
-    /// stopAll 收敛追踪：某个等待实例状态变化时更新收敛集合
+    /// stopAll 追踪：某实例状态变化
     void onStopAllStateChanged(const QString &instanceName, VpnController::State state);
-
-    /// stopAll 收敛追踪：某个等待实例停止失败（回到 Running）时按失败收敛
+    /// stopAll 追踪：某实例停止失败
     void onStopAllStopFailed(const QString &instanceName);
-
-    /// stopAll 安全超时：超过时限仍未收敛时按失败结束
+    /// stopAll 安全超时
     void onStopAllTimeout();
 
 private:
-    /// 根据当前查看实例的 controller 缓存刷新两个展示模型
+    /// 用当前查看实例的缓存刷新两个展示模型
     void refreshModels();
+    /// 填充展示模型并通知查看实例已变化
+    void resetActiveInstance();
 
-    /// 统一查找 controller：本地表优先，外部表兜底
+    /// 本地表优先、外部表兜底
     VpnController *findController(const QString &instanceName) const;
-
-    /// 获取或懒创建一个本地配置的 VpnController 实例（本地表）
     VpnController *getOrCreateLocal(const QString &instanceName);
-
-    /// 创建外部临时 controller（外部表，daemon 存在而本地无对应配置的实例）
     VpnController *createExternal(const QString &instanceName);
-
-    /// 删除本地配置的 controller（配置删除路径）
     void removeLocalController(const QString &instanceName);
-
-    /// 删除外部临时 controller 并通知上层外部实例集合变化
     void removeExternal(const QString &instanceName);
-
-    /// 连接 controller 信号到本服务（状态转发、stopAll 收敛追踪）
+    /// 连接 controller 的状态与失败信号到本服务
     void wireController(VpnController *ctrl);
 
-    /// 检查 stopAll 是否全部收敛，是则停止超时定时器并发射 allStopped
+    /// 检查 stopAll 是否收敛，是则停表并发 allStopped
     void tryFinishStopAll();
 
-    /// 根据 daemon 返回的实例列表，与内部状态机对比纠偏
+    /// 心跳响应中的实例名集合
+    static QSet<QString> instanceNamesOf(const QJsonArray &instances);
+    /// 把内部状态机对齐到 daemon 返回的实例列表
     void syncStatesFromDaemon(const QJsonArray &instances);
+    /// 本地 controller 与 daemon 事实对齐
+    void syncLocalStates(const QSet<QString> &daemonInstances);
+    /// 移除已消失或已被本地接管的外部 controller
+    void pruneExternalControllers(const QSet<QString> &daemonInstances);
+    /// 为 daemon 中新出现的外部实例建立 controller
+    void adoptNewExternalControllers(const QSet<QString> &daemonInstances);
 
-    /// 本地配置 controller 哈希表：key=实例名, value=VpnController 实例
+    /// 从节点列表提取本机虚拟 IP 与最快延迟并发 instanceStatsChanged
+    void publishInstanceStats(const QString &instanceName, const QVariantList &nodeInfos);
+    /// 汇总节点流量做差分并发 instanceTrafficChanged
+    void publishInstanceTraffic(const QString &instanceName, const QVariantList &nodeInfos);
+
     QHash<QString, VpnController *> m_localControllers;
-
-    /// 外部临时 controller 哈希表：daemon 中存在但本地配置列表中不存在的运行中实例
     QHash<QString, VpnController *> m_externalControllers;
 
     DaemonClient *m_client;
@@ -198,45 +152,21 @@ private:
     NetworkConfigRepository *m_repo;
     StatusMonitor *m_statusMonitor;
 
-    /// 心跳定时器：每 kHeartbeatIntervalMs 毫秒触发一次，向 daemon 轮询运行状态
     QTimer *m_heartbeatTimer;
-
-    /// stopAll 安全超时定时器（仅停止流程运行时生效）
     QTimer *m_stopAllTimer;
 
-    /// 节点信息展示模型（本服务所有）
     NodeInfoModel *m_nodeInfoModel = nullptr;
-    /// daemon 事件日志展示模型（本服务所有）
     DaemonLogModel *m_daemonLogModel = nullptr;
 
-    /// 当前查看的实例名（运行状态页数据源指向）
     QString m_activeInstanceName;
 
-    /// 心跳进行中标志：上一轮心跳未完成时跳过本次，防止并发堆积
+    /// 上一轮心跳未结束时跳过本轮，避免请求堆积
     bool m_heartbeatInFlight = false;
 
-    /// 已发停止请求的实例集合（stopAll 使用，避免对 Starting→Running 的实例重复发停止）
-    QSet<QString> m_stopAllStopIssued;
+    binet::runtime::StopAllSession m_stopAll;
 
-    /// 流量速率采样快照：上一次心跳的累计收发字节与采样时刻（毫秒）
-    struct TrafficSnapshot {
-        qint64 rxBytes = 0;
-        qint64 txBytes = 0;
-        qint64 timestampMs = 0;
-    };
+    binet::runtime::TrafficRateTracker m_traffic;
 
-    /// 每实例最后一次流量采样（key=实例名），用于差分计算速率
-    QHash<QString, TrafficSnapshot> m_lastTraffic;
-
-    /// 仍在等待停止收敛的实例集合（stopAll 使用）
-    QSet<QString> m_stopAllPending;
-
-    /// stopAll 是否已有实例停止失败（任一失败则整体按失败结束）
-    bool m_stopAllFailed = false;
-
-    /// 心跳间隔（毫秒）
     static constexpr int kHeartbeatIntervalMs = 3000;
-
-    /// stopAll 安全超时（毫秒）
     static constexpr int kStopAllTimeoutMs = 30000;
 };

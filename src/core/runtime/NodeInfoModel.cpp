@@ -1,56 +1,57 @@
 /**
  * @file NodeInfoModel.cpp
- * @brief NodeInfoModel 实现
- *
- * 包含匿名命名空间中的工具函数，用于将原始连接类型和延迟毫秒数
- * 转换为 QML 显示所需的文本和等级标签。
- * setFromVariantList 将 VpnRuntimeService 传入的 QVariantList 反序列化为 NodeInfoItem 列表。
+ * @brief 在线节点列表模型实现
  */
-#include "NodeInfoModel.h"
+#include "core/runtime/NodeInfoModel.h"
 
 #include <QVariantMap>
 
 #include <algorithm>
 
 namespace {
-/**
- * @brief 将连接类型枚举映射为中文显示文本
- * @param connType 连接类型（"P2P" / "Relay" / "Server"）
- * @param connMethod 连接方式（作为回退显示值）
- * @return 中文连接类型文本
- */
-QString connectionTypeText(const QString &connType, const QString &connMethod)
+
+// 解码层输出的字段名，与 InstanceInfoDecoder 的 QVariantMap 约定一致
+constexpr char kFieldVirtualIp[] = "virtualIp";
+constexpr char kFieldHostname[] = "hostname";
+constexpr char kFieldIsLocalNode[] = "isLocalNode";
+constexpr char kFieldConnType[] = "connType";
+constexpr char kFieldConnMethod[] = "connMethod";
+constexpr char kFieldLatencyMs[] = "latencyMs";
+constexpr char kFieldProtocol[] = "protocol";
+constexpr char kFieldRxBytes[] = "rxBytes";
+constexpr char kFieldTxBytes[] = "txBytes";
+
+constexpr char kTypeLocal[] = "Local";
+constexpr char kTypeP2P[] = "P2P";
+constexpr char kTypeRelay[] = "Relay";
+constexpr char kTypeServer[] = "Server";
+
+/// 连接类型 → 中文文本
+QString connectionTypeText(const QString &type, const QString &method)
 {
-    if (connType == QStringLiteral("P2P"))
+    if (type == QLatin1String(kTypeP2P))
         return QStringLiteral("直连");
-    if (connType == QStringLiteral("Relay"))
+    if (type == QLatin1String(kTypeRelay))
         return QStringLiteral("中转");
-    if (connType == QStringLiteral("Server"))
+    if (type == QLatin1String(kTypeServer))
         return QStringLiteral("服务器");
-    return connMethod;
+    // 未知类型回退到 daemon 给的原始描述，避免显示空白
+    return method;
 }
 
-/**
- * @brief 将连接类型映射为 UI 等级标签（对应 Theme 中的颜色等级）
- * @param connType 连接类型
- * @return 等级字符串（"green" / "orange" / "blue" / "neutral"）
- */
-QString connectionTypeLevel(const QString &connType)
+/// 连接类型 → 颜色等级（对应 Theme 里的语义色）
+QString connectionTypeLevel(const QString &type)
 {
-    if (connType == QStringLiteral("P2P"))
+    if (type == QLatin1String(kTypeP2P))
         return QStringLiteral("green");
-    if (connType == QStringLiteral("Relay"))
+    if (type == QLatin1String(kTypeRelay))
         return QStringLiteral("orange");
-    if (connType == QStringLiteral("Server"))
+    if (type == QLatin1String(kTypeServer))
         return QStringLiteral("blue");
     return QStringLiteral("neutral");
 }
 
-/**
- * @brief 将延迟毫秒数映射为 UI 等级标签
- * @param latencyMs 延迟（毫秒），<=0 视为未知
- * @return 等级字符串（"unknown" / "green" / "orange" / "red"）
- */
+/// 延迟 → 颜色等级；<=0 视为未知
 QString latencyLevel(int latencyMs)
 {
     if (latencyMs <= 0)
@@ -61,24 +62,26 @@ QString latencyLevel(int latencyMs)
         return QStringLiteral("orange");
     return QStringLiteral("red");
 }
+
+/// 未知延迟统一排到末尾，本机（0ms）自然排首位
+int sortKey(const NodeInfoItem &item)
+{
+    return item.latencyMsValue < 0 ? INT_MAX : item.latencyMsValue;
 }
+
+} // namespace
 
 NodeInfoModel::NodeInfoModel(QObject *parent)
-    : QAbstractListModel(parent)
+    : ItemListModel(parent)
 {
-}
-
-int NodeInfoModel::rowCount(const QModelIndex &parent) const
-{
-    return parent.isValid() ? 0 : m_items.size();
 }
 
 QVariant NodeInfoModel::data(const QModelIndex &index, int role) const
 {
-    if (!index.isValid() || index.row() < 0 || index.row() >= m_items.size())
+    if (!index.isValid() || index.row() < 0 || index.row() >= items().size())
         return {};
 
-    const auto &item = m_items.at(index.row());
+    const auto &item = items().at(index.row());
     switch (role) {
     case VirtualIpRole: return item.virtualIp;
     case HostnameRole: return item.hostname;
@@ -114,11 +117,6 @@ QHash<int, QByteArray> NodeInfoModel::roleNames() const
     };
 }
 
-int NodeInfoModel::count() const
-{
-    return m_items.size();
-}
-
 bool NodeInfoModel::hideServerNodes() const
 {
     return m_hideServerNodes;
@@ -128,7 +126,6 @@ void NodeInfoModel::setHideServerNodes(bool value)
 {
     if (m_hideServerNodes == value)
         return;
-
     m_hideServerNodes = value;
     emit hideServerNodesChanged();
     rebuildVisibleItems();
@@ -143,7 +140,6 @@ void NodeInfoModel::setSortByLatency(bool value)
 {
     if (m_sortByLatency == value)
         return;
-
     m_sortByLatency = value;
     emit sortByLatencyChanged();
     rebuildVisibleItems();
@@ -151,7 +147,7 @@ void NodeInfoModel::setSortByLatency(bool value)
 
 QString NodeInfoModel::localVirtualIp() const
 {
-    for (const NodeInfoItem &item : m_items) {
+    for (const NodeInfoItem &item : items()) {
         if (item.isLocalNode)
             return item.virtualIp;
     }
@@ -160,47 +156,35 @@ QString NodeInfoModel::localVirtualIp() const
 
 void NodeInfoModel::setItems(const QList<NodeInfoItem> &items)
 {
-    // 数据与当前缓存完全一致时直接返回：运行状态页每 3 秒心跳都会重新注入一次，
-    // 无变化还整表重置会让 QML 反复销毁/重建列表委托，白白制造分配与 GC 压力。
-    if (m_sourceItems == items)
-        return;
-
     m_sourceItems = items;
     rebuildVisibleItems();
 }
 
 void NodeInfoModel::rebuildVisibleItems()
 {
-    QList<NodeInfoItem> visibleItems;
-    visibleItems.reserve(m_sourceItems.size());
+    QList<NodeInfoItem> visible;
+    visible.reserve(m_sourceItems.size());
     for (const NodeInfoItem &item : m_sourceItems) {
-        // 只在展示层隐藏公共服务器节点，保留 m_sourceItems 供关闭过滤后恢复。
-        if (m_hideServerNodes && item.connectionType == QStringLiteral("Server"))
+        // 只在展示层过滤，原始缓存保留，关掉开关即可恢复
+        if (m_hideServerNodes && item.connectionType == QLatin1String(kTypeServer))
             continue;
-        visibleItems.append(item);
+        visible.append(item);
     }
 
-    // 按延迟升序排序：本机（0ms）恒排首位，未知延迟（-1）排末尾；稳定排序保持原有相对次序
     if (m_sortByLatency) {
-        std::stable_sort(visibleItems.begin(), visibleItems.end(),
-                         [](const NodeInfoItem &a, const NodeInfoItem &b) {
-            const int la = a.latencyMsValue < 0 ? INT_MAX : a.latencyMsValue;
-            const int lb = b.latencyMsValue < 0 ? INT_MAX : b.latencyMsValue;
-            return la < lb;
-        });
+        // stable_sort 保证同延迟节点维持 daemon 给出的相对顺序
+        std::stable_sort(visible.begin(), visible.end(),
+                         [](const NodeInfoItem &lhs, const NodeInfoItem &rhs) {
+                             return sortKey(lhs) < sortKey(rhs);
+                         });
     }
 
-    // 可见集合未变化时不做任何通知（例如隐藏服务节点开关切换后可见行不变）
-    if (m_items == visibleItems)
-        return;
+    replaceAll(std::move(visible));
+}
 
-    const int oldCount = m_items.size();
-    // 全量替换 UI 可见模型数据
-    beginResetModel();
-    m_items = visibleItems;
-    endResetModel();
-    // 仅在数量变化时发射信号，避免无谓的 QML 属性刷新
-    if (oldCount != m_items.size())
+void NodeInfoModel::itemsReplaced(int previousCount)
+{
+    if (previousCount != count())
         emit countChanged();
 }
 
@@ -210,33 +194,34 @@ void NodeInfoModel::setFromVariantList(const QVariantList &items)
     converted.reserve(items.size());
     for (const QVariant &value : items) {
         const QVariantMap map = value.toMap();
-        // 从 QVariantMap 中提取原始数据
-        const QString connType = map.value(QStringLiteral("connType")).toString();
-        const QString connMethod = map.value(QStringLiteral("connMethod")).toString();
-        const int latencyMs = map.value(QStringLiteral("latencyMs"), -1).toInt();
-        const bool isLocalNode = map.value(QStringLiteral("isLocalNode")).toBool();
+
+        const QString type = map.value(QLatin1String(kFieldConnType)).toString();
+        const int latencyMs = map.value(QLatin1String(kFieldLatencyMs), -1).toInt();
+        const bool isLocalNode = map.value(QLatin1String(kFieldIsLocalNode)).toBool();
+        const QString level = connectionTypeLevel(type);
 
         NodeInfoItem item;
-        item.virtualIp = map.value(QStringLiteral("virtualIp")).toString();
-        item.hostname = map.value(QStringLiteral("hostname")).toString();
+        item.virtualIp = map.value(QLatin1String(kFieldVirtualIp)).toString();
+        item.hostname = map.value(QLatin1String(kFieldHostname)).toString();
         item.isLocalNode = isLocalNode;
-        item.connectionType = connType;
-        // 调用工具函数将连接类型和延迟转换为显示文本和等级
-        item.connectionTypeText = connectionTypeText(connType, connMethod);
-        item.connectionTypeLevel = connectionTypeLevel(connType);
-        item.connectionTypeTextColor = item.connectionTypeLevel == QStringLiteral("neutral")
-            ? QStringLiteral("normal") : QStringLiteral("onColor");
-        item.latencyText = latencyMs >= 0
-            ? QStringLiteral("%1 ms").arg(latencyMs)
-            : QStringLiteral("未知延迟");
+        item.connectionType = type;
+        item.connectionTypeText =
+            connectionTypeText(type, map.value(QLatin1String(kFieldConnMethod)).toString());
+        item.connectionTypeLevel = level;
+        item.connectionTypeTextColor = level == QStringLiteral("neutral")
+                                           ? QStringLiteral("normal")
+                                           : QStringLiteral("onColor");
+        item.latencyText = latencyMs >= 0 ? QStringLiteral("%1 ms").arg(latencyMs)
+                                          : QStringLiteral("未知延迟");
         item.latencyLevel = latencyLevel(latencyMs);
         item.latencyMsValue = latencyMs;
-        // 本地节点且无有效延迟时不显示延迟信息
+        // 本机没有往返延迟，0 时不展示，避免显示 "0 ms"
         item.showLatency = !isLocalNode || latencyMs > 0;
-        item.protocol = map.value(QStringLiteral("protocol")).toString();
-        item.rxBytes = map.value(QStringLiteral("rxBytes")).toLongLong();
-        item.txBytes = map.value(QStringLiteral("txBytes")).toLongLong();
+        item.protocol = map.value(QLatin1String(kFieldProtocol)).toString();
+        item.rxBytes = map.value(QLatin1String(kFieldRxBytes)).toLongLong();
+        item.txBytes = map.value(QLatin1String(kFieldTxBytes)).toLongLong();
         converted.append(item);
     }
+
     setItems(converted);
 }

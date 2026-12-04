@@ -1,80 +1,85 @@
 /**
  * @file VpnRuntimeService.cpp
- * @brief VpnRuntimeService 实现
- *
- * 应用级 VPN runtime 协调器，实现：
- * - 配置启停的入口方法（startConfig / stopConfig）
- * - 心跳驱动的状态同步（轮询 daemon 运行实例列表）
- * - stopAll 收敛、失败处理与安全超时
- * - controller 生命周期管理（懒创建 / 移除）
- * - 当前查看实例与运行状态展示模型（NodeInfoModel / DaemonLogModel）填充
- *
- * 单实例状态机由 VpnController 承担，daemon 数据异步解析由 StatusMonitor 承担。
+ * @brief VPN 运行协调器实现
  */
-#include "VpnRuntimeService.h"
-#include "StatusMonitor.h"
-#include "sqlite_repository/NetworkConfigRepository.h"
+#include "core/runtime/VpnRuntimeService.h"
+
+#include "core/runtime/StatusMonitor.h"
 #include "daemon_service/DaemonApi.h"
 #include "log/LogBus.h"
-#include <QFutureWatcher>
-#include <QJsonObject>
-#include <QJsonArray>
+#include "sqlite_repository/NetworkConfigRepository.h"
+
 #include <QDateTime>
 #include <QFile>
+#include <QFutureWatcher>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QUrl>
 
-// ==================== 构造与初始化 ====================
+#include <utility>
 
-VpnRuntimeService::VpnRuntimeService(DaemonClient *client, DaemonApi *daemonApi,
+namespace {
+
+constexpr char kLogTag[] = "VpnRuntimeService";
+constexpr char kFieldInstances[] = "instances";
+constexpr char kFieldKey[] = "key";
+
+// 节点条目字段名，与 InstanceInfoDecoder 的输出约定一致
+constexpr char kFieldIsLocalNode[] = "isLocalNode";
+constexpr char kFieldVirtualIp[] = "virtualIp";
+constexpr char kFieldLatencyMs[] = "latencyMs";
+constexpr char kFieldRxBytes[] = "rxBytes";
+constexpr char kFieldTxBytes[] = "txBytes";
+
+constexpr char kFieldTimestamp[] = "timestamp";
+constexpr char kFieldMessage[] = "message";
+
+} // namespace
+
+VpnRuntimeService::VpnRuntimeService(DaemonClient *client,
+                                     DaemonApi *daemonApi,
                                      NetworkConfigRepository *repo,
-                                     StatusMonitor *statusMonitor, QObject *parent)
+                                     StatusMonitor *statusMonitor,
+                                     QObject *parent)
     : QObject(parent)
     , m_client(client)
     , m_daemonApi(daemonApi)
     , m_repo(repo)
     , m_statusMonitor(statusMonitor)
+    , m_heartbeatTimer(new QTimer(this))
+    , m_stopAllTimer(new QTimer(this))
 {
-    // 创建运行状态展示模型，本服务持有所有权（父对象为本服务）
     m_nodeInfoModel = new NodeInfoModel(this);
     m_daemonLogModel = new DaemonLogModel(this);
 
-    // 创建心跳定时器，每 3 秒触发一次
-    m_heartbeatTimer = new QTimer(this);
     m_heartbeatTimer->setInterval(kHeartbeatIntervalMs);
     connect(m_heartbeatTimer, &QTimer::timeout, this, &VpnRuntimeService::onHeartbeat);
 
-    // 创建 stopAll 安全超时定时器（仅停止流程运行时生效）
-    m_stopAllTimer = new QTimer(this);
-    m_stopAllTimer->setInterval(kStopAllTimeoutMs);
     m_stopAllTimer->setSingleShot(true);
+    m_stopAllTimer->setInterval(kStopAllTimeoutMs);
     connect(m_stopAllTimer, &QTimer::timeout, this, &VpnRuntimeService::onStopAllTimeout);
 
-    // 监听 daemon 连接状态变更
     connect(m_client, &DaemonClient::connectionStateChanged,
             this, &VpnRuntimeService::onDaemonConnectionChanged);
-
-    // 监听 StatusMonitor 解析完成事件
     connect(m_statusMonitor, &StatusMonitor::instanceInfoParsed,
             this, &VpnRuntimeService::onInstanceInfoParsed);
 
-    // 为每个已保存的配置预创建本地 controller，确保心跳纠偏时有对应的状态机
-    const auto allConfigs = m_repo->loadAll();
-    for (const auto &cfg : allConfigs) {
-        getOrCreateLocal(cfg.instanceName());
-    }
+    // 预建本地 controller：心跳纠偏时需要状态机已存在，否则会误判为「外部实例」
+    const auto savedConfigs = m_repo->loadAll();
+    for (const auto &config : savedConfigs)
+        getOrCreateLocal(config.instanceName());
 
-    binet::log::info(binet::log::Channel::Runtime, QStringLiteral("VpnRuntimeService 初始化完成，心跳间隔=%1ms，预创建 controller=%2个")
-            .arg(kHeartbeatIntervalMs).arg(allConfigs.size()), "VpnRuntimeService");
-
-    // 如果 daemon 已连接，立即启动心跳；否则等待连接信号触发
-    if (m_client->connectionState() == DaemonClient::ConnectionState::Connected) {
+    const bool connected = m_client->connectionState() == DaemonClient::ConnectionState::Connected;
+    if (connected)
         m_heartbeatTimer->start();
-        binet::log::info(binet::log::Channel::Runtime, "daemon 已连接，心跳已启动", "VpnRuntimeService");
-    } else {
-        binet::log::info(binet::log::Channel::Runtime, "daemon 未连接，等待连接后启动心跳", "VpnRuntimeService");
-    }
 
-    // 初始填充：若装配时已有查看实例（通常为空），同步一次展示数据
+    binet::log::info(binet::log::Channel::Runtime,
+                     QStringLiteral("VpnRuntimeService 初始化完成：心跳间隔=%1ms，预创建 controller=%2，daemon=%3")
+                         .arg(kHeartbeatIntervalMs)
+                         .arg(savedConfigs.size())
+                         .arg(connected ? QStringLiteral("已连接") : QStringLiteral("未连接")),
+                     kLogTag);
+
     refreshModels();
 }
 
@@ -82,78 +87,82 @@ VpnRuntimeService::VpnRuntimeService(DaemonClient *client, DaemonApi *daemonApi,
 
 void VpnRuntimeService::startConfig(const QString &instanceName)
 {
-    binet::log::info(binet::log::Channel::Runtime, QStringLiteral("收到启动请求: %1").arg(instanceName), "VpnRuntimeService");
+    binet::log::info(binet::log::Channel::Runtime,
+                     QStringLiteral("收到启动请求：%1").arg(instanceName),
+                     kLogTag);
 
-    // 懒创建本地 controller
     auto *ctrl = getOrCreateLocal(instanceName);
-
-    // 只允许从未启动状态启动
-    if (ctrl->state() == VpnController::State::Running) {
-        binet::log::warning(binet::log::Channel::Runtime, QStringLiteral("启动忽略: %1 已在运行中").arg(instanceName), "VpnRuntimeService");
-        return;
-    }
-    if (ctrl->state() == VpnController::State::Starting) {
-        binet::log::warning(binet::log::Channel::Runtime, QStringLiteral("启动忽略: %1 已在启动中").arg(instanceName), "VpnRuntimeService");
+    // 已在运行/启动中就直接忽略，避免重复下发 run_network_instance
+    if (ctrl->state() == VpnController::State::Running
+        || ctrl->state() == VpnController::State::Starting) {
+        binet::log::warning(binet::log::Channel::Runtime,
+                            QStringLiteral("启动忽略：%1 已在运行或启动中").arg(instanceName),
+                            kLogTag);
         return;
     }
 
-    // VpnController::start() 内部会进一步检查状态（Stopping / Unstarted 状态也会被拦截）
     ctrl->start();
 }
 
 void VpnRuntimeService::stopConfig(const QString &instanceName)
 {
-    binet::log::info(binet::log::Channel::Runtime, QStringLiteral("收到停止请求: %1").arg(instanceName), "VpnRuntimeService");
+    binet::log::info(binet::log::Channel::Runtime,
+                     QStringLiteral("收到停止请求：%1").arg(instanceName),
+                     kLogTag);
 
     auto *ctrl = findController(instanceName);
     if (!ctrl) {
-        binet::log::info(binet::log::Channel::Runtime, QStringLiteral("停止忽略: %1 无对应的 controller").arg(instanceName), "VpnRuntimeService");
+        binet::log::info(binet::log::Channel::Runtime,
+                         QStringLiteral("停止忽略：%1 无对应的 controller").arg(instanceName),
+                         kLogTag);
         return;
     }
 
     if (ctrl->state() != VpnController::State::Running) {
-        binet::log::warning(binet::log::Channel::Runtime, QStringLiteral("停止忽略: %1 当前未在运行中").arg(instanceName), "VpnRuntimeService");
+        binet::log::warning(binet::log::Channel::Runtime,
+                            QStringLiteral("停止忽略：%1 当前未在运行中").arg(instanceName),
+                            kLogTag);
         return;
     }
+
     ctrl->stop();
 }
 
 void VpnRuntimeService::stopAll()
 {
-    binet::log::info(binet::log::Channel::Runtime, "收到停止所有实例请求", "VpnRuntimeService");
+    binet::log::info(binet::log::Channel::Runtime,
+                     QStringLiteral("收到停止所有实例请求"),
+                     kLogTag);
 
-    // 重置收敛追踪状态
-    m_stopAllPending.clear();
-    m_stopAllStopIssued.clear();
-    m_stopAllFailed = false;
+    // 收集所有非 Unstarted 的实例：Starting 也要等，否则会漏停
+    QStringList pending;
+    const auto collect = [&pending](const QHash<QString, VpnController *> &controllers) {
+        for (auto it = controllers.cbegin(); it != controllers.cend(); ++it) {
+            if (it.value()->state() != VpnController::State::Unstarted)
+                pending.append(it.key());
+        }
+    };
+    collect(m_localControllers);
+    collect(m_externalControllers);
 
-    // 收集所有非 Unstarted 的实例（Starting / Running / Stopping 均需等待收敛）
-    // 本地配置与外部临时实例都要停止
-    for (auto it = m_localControllers.begin(); it != m_localControllers.end(); ++it) {
-        if (it.value()->state() != VpnController::State::Unstarted)
-            m_stopAllPending.insert(it.key());
-    }
-    for (auto it = m_externalControllers.begin(); it != m_externalControllers.end(); ++it) {
-        if (it.value()->state() != VpnController::State::Unstarted)
-            m_stopAllPending.insert(it.key());
-    }
+    m_stopAll.begin(pending);
 
-    // 没有需要停止的实例，直接按成功收敛
-    if (m_stopAllPending.isEmpty()) {
-        binet::log::info(binet::log::Channel::Runtime, "停止所有实例: 无运行中的实例", "VpnRuntimeService");
+    if (m_stopAll.isEmpty()) {
+        binet::log::info(binet::log::Channel::Runtime,
+                         QStringLiteral("停止所有实例：无运行中的实例"),
+                         kLogTag);
         emit allStopped(true);
         return;
     }
 
-    // 启动安全超时，防止 daemon 无响应导致流程挂死
+    // 安全超时：daemon 无响应时不能让流程一直挂着
     m_stopAllTimer->start();
 
-    // 对 Running 状态的实例立即发送停止请求
-    // Starting 状态的实例等待其收敛到 Running 后再补发（见 onStopAllStateChanged）
-    for (const QString &name : std::as_const(m_stopAllPending)) {
+    // Running 的立即发停止；Starting 的等它收敛到 Running 后再补发
+    for (const QString &name : pending) {
         auto *ctrl = findController(name);
         if (ctrl && ctrl->state() == VpnController::State::Running) {
-            m_stopAllStopIssued.insert(name);
+            m_stopAll.markStopIssued(name);
             ctrl->stop();
         }
     }
@@ -161,20 +170,18 @@ void VpnRuntimeService::stopAll()
 
 void VpnRuntimeService::onStopAllStateChanged(const QString &instanceName, VpnController::State state)
 {
-    if (!m_stopAllPending.contains(instanceName))
+    if (!m_stopAll.contains(instanceName))
         return;
 
-    // 实例已收敛到 Unstarted，视为该实例停止成功
     if (state == VpnController::State::Unstarted) {
-        m_stopAllPending.remove(instanceName);
-        m_stopAllStopIssued.remove(instanceName);
+        m_stopAll.markSettled(instanceName);
         tryFinishStopAll();
         return;
     }
 
-    // Starting 收敛到 Running 后补发停止请求
-    if (state == VpnController::State::Running && !m_stopAllStopIssued.contains(instanceName)) {
-        m_stopAllStopIssued.insert(instanceName);
+    // Starting 收敛到 Running：现在才轮到发停止请求
+    if (state == VpnController::State::Running && !m_stopAll.stopIssued(instanceName)) {
+        m_stopAll.markStopIssued(instanceName);
         if (auto *ctrl = findController(instanceName))
             ctrl->stop();
     }
@@ -182,35 +189,35 @@ void VpnRuntimeService::onStopAllStateChanged(const QString &instanceName, VpnCo
 
 void VpnRuntimeService::onStopAllStopFailed(const QString &instanceName)
 {
-    if (!m_stopAllPending.contains(instanceName))
+    if (!m_stopAll.contains(instanceName))
         return;
 
-    // 停止失败：实例回到 Running 状态，无法继续等待，标记整体失败后收敛
-    binet::log::warning(binet::log::Channel::Runtime, QStringLiteral("停止所有实例: %1 停止失败").arg(instanceName), "VpnRuntimeService");
-    m_stopAllFailed = true;
-    m_stopAllPending.remove(instanceName);
-    m_stopAllStopIssued.remove(instanceName);
+    binet::log::warning(binet::log::Channel::Runtime,
+                        QStringLiteral("停止所有实例：%1 停止失败").arg(instanceName),
+                        kLogTag);
+    m_stopAll.markFailed(instanceName);
     tryFinishStopAll();
 }
 
 void VpnRuntimeService::onStopAllTimeout()
 {
-    binet::log::warning(binet::log::Channel::Runtime, "停止所有实例超时，按失败结束", "VpnRuntimeService");
-    m_stopAllPending.clear();
-    m_stopAllStopIssued.clear();
-    m_stopAllFailed = true;
+    binet::log::warning(binet::log::Channel::Runtime,
+                        QStringLiteral("停止所有实例超时，按失败结束"),
+                        kLogTag);
+    m_stopAll.abort();
     tryFinishStopAll();
 }
 
 void VpnRuntimeService::tryFinishStopAll()
 {
-    if (!m_stopAllPending.isEmpty())
+    if (!m_stopAll.isEmpty())
         return;
 
     m_stopAllTimer->stop();
-    const bool success = !m_stopAllFailed;
-    m_stopAllFailed = false;
-    binet::log::info(binet::log::Channel::Runtime, QStringLiteral("停止所有实例完成: success=%1").arg(success), "VpnRuntimeService");
+    const bool success = m_stopAll.finish();
+    binet::log::info(binet::log::Channel::Runtime,
+                     QStringLiteral("停止所有实例完成：success=%1").arg(success),
+                     kLogTag);
     emit allStopped(success);
 }
 
@@ -238,62 +245,29 @@ bool VpnRuntimeService::exportLog(const QString &filePath)
     if (!ctrl || !ctrl->hasRunningStatus())
         return false;
 
-    const QVariantList entries = ctrl->logEntries();
-
-    // 拼接日志文本
     QString text;
-    for (const QVariant &entry : entries) {
+    for (const QVariant &entry : ctrl->logEntries()) {
         const QVariantMap map = entry.toMap();
         text += QStringLiteral("[%1] %2\n")
-                    .arg(map.value(QStringLiteral("timestamp")).toString(),
-                         map.value(QStringLiteral("message")).toString());
+                    .arg(map.value(QLatin1String(kFieldTimestamp)).toString(),
+                         map.value(QLatin1String(kFieldMessage)).toString());
     }
 
-    // 通过 QUrl 解析 file:// 等 URL 为本地路径
+    // QML 传进来的是 file:// URL，需要先转成本地路径
     QFile file(QUrl(filePath).toLocalFile());
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
         return false;
+
     file.write(text.toUtf8());
-    file.close();
     return true;
 }
 
-// ==================== 展示模型控制 ====================
+// ==================== 展示模型 ====================
 
 void VpnRuntimeService::setHideServerNodes(bool value)
 {
-    if (m_nodeInfoModel)
-        m_nodeInfoModel->setHideServerNodes(value);
+    m_nodeInfoModel->setHideServerNodes(value);
 }
-
-// ==================== Controller 生命周期 ====================
-
-void VpnRuntimeService::cleanupController(const QString &instanceName)
-{
-    // 实例已删除，同步清理其流量速率采样基线，避免差分跨生命周期误算
-    m_lastTraffic.remove(instanceName);
-    removeLocalController(instanceName);
-}
-
-void VpnRuntimeService::removeLocalController(const QString &instanceName)
-{
-    auto it = m_localControllers.find(instanceName);
-    if (it == m_localControllers.end())
-        return;
-
-    // 如果当前正查看的实例被删除，清空查看状态并刷新展示模型
-    if (it.value()->instanceName() == m_activeInstanceName) {
-        m_activeInstanceName.clear();
-        refreshModels();
-        emit activeInstanceNameChanged();
-    }
-
-    // 删除 controller 对象（同时删除其子 QObject，包括正在执行的 QFutureWatcher）
-    delete it.value();
-    m_localControllers.erase(it);
-}
-
-// ==================== QML 属性 ====================
 
 QString VpnRuntimeService::activeInstanceName() const
 {
@@ -305,7 +279,6 @@ void VpnRuntimeService::setActiveInstanceName(const QString &name)
     if (m_activeInstanceName == name)
         return;
     m_activeInstanceName = name;
-    // 刷新展示模型并通知 UI
     refreshModels();
     emit activeInstanceNameChanged();
 }
@@ -334,91 +307,96 @@ QVariantList VpnRuntimeService::logEntriesFor(const QString &instanceName) const
 
 QStringList VpnRuntimeService::externalInstances() const
 {
-    // 返回当前全部外部实例名（顺序不保证，仅供诊断/测试使用）
     return m_externalControllers.keys();
 }
 
-// ==================== StatusMonitor 回调 ====================
+void VpnRuntimeService::refreshModels()
+{
+    m_nodeInfoModel->setFromVariantList(nodeInfosFor(m_activeInstanceName));
+    m_daemonLogModel->setFromVariantList(logEntriesFor(m_activeInstanceName));
+}
+
+void VpnRuntimeService::resetActiveInstance()
+{
+    m_activeInstanceName.clear();
+    refreshModels();
+    emit activeInstanceNameChanged();
+}
+
+// ==================== 解析结果回调 ====================
 
 void VpnRuntimeService::onInstanceInfoParsed(const QString &instName,
-                                             const QVariantList &nodeInfos,
-                                             const QVariantList &logEntries)
+                                            const QVariantList &nodeInfos,
+                                            const QVariantList &logEntries)
 {
-    // 提取本机虚拟 IP / 节点数 / 最快节点延迟，供实例列表卡片展示：
-    // 放在 findController 之前，外部实例（无本地 controller）同样能上列表
-    QString localVirtualIp;
-    int latencyMs = -1;
-    for (const QVariant &entry : nodeInfos) {
-        const QVariantMap info = entry.toMap();
-        if (!info.value(QStringLiteral("isLocalNode")).toBool()) {
-            const int nodeLatency = info.value(QStringLiteral("latencyMs")).toInt();
-            if (nodeLatency > 0 && (latencyMs < 0 || nodeLatency < latencyMs))
-                latencyMs = nodeLatency;
-        } else {
-            localVirtualIp = info.value(QStringLiteral("virtualIp")).toString();
-        }
-    }
-    emit instanceStatsChanged(instName, localVirtualIp, nodeInfos.size(), latencyMs);
-
-    // ============ 实时流量统计：累计收发字节 + 心跳差分速率 ============
-    // 本机节点的 rx/tx 已是所有 peers 连接的汇总，直接采用；
-    // 无本机节点信息时退化为远端节点之和（中继节点记 0，不影响直连场景）
-    qint64 rxTotal = 0;
-    qint64 txTotal = 0;
-    bool hasLocalTraffic = false;
-    for (const QVariant &entry : nodeInfos) {
-        const QVariantMap info = entry.toMap();
-        if (info.value(QStringLiteral("isLocalNode")).toBool()) {
-            rxTotal = info.value(QStringLiteral("rxBytes")).toLongLong();
-            txTotal = info.value(QStringLiteral("txBytes")).toLongLong();
-            hasLocalTraffic = true;
-        } else if (!hasLocalTraffic) {
-            rxTotal += info.value(QStringLiteral("rxBytes")).toLongLong();
-            txTotal += info.value(QStringLiteral("txBytes")).toLongLong();
-        }
-    }
-
-    // 差分计算本轮心跳间隔的平均速率；计数器回退（重连归零）时按 0 速率重新基线
-    const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
-    double rxRate = 0;
-    double txRate = 0;
-    auto trafficIt = m_lastTraffic.find(instName);
-    if (trafficIt != m_lastTraffic.end()) {
-        const double dtSec = (nowMs - trafficIt->timestampMs) / 1000.0;
-        if (dtSec > 0.2) {
-            const qint64 deltaRx = rxTotal - trafficIt->rxBytes;
-            const qint64 deltaTx = txTotal - trafficIt->txBytes;
-            if (deltaRx > 0)
-                rxRate = deltaRx / dtSec;
-            if (deltaTx > 0)
-                txRate = deltaTx / dtSec;
-        }
-    }
-    m_lastTraffic.insert(instName, {rxTotal, txTotal, nowMs});
-    emit instanceTrafficChanged(instName, rxRate, txRate, rxTotal, txTotal);
+    // 统计与流量先发：外部实例（没有本地 controller）也要能在列表上显示数据
+    publishInstanceStats(instName, nodeInfos);
+    publishInstanceTraffic(instName, nodeInfos);
 
     auto *ctrl = findController(instName);
     if (!ctrl)
         return;
 
-    // 将 StatusMonitor 异步解析的结果缓存到对应 controller（含日志去重合并）
     ctrl->setRunningStatus(nodeInfos, logEntries);
 
-    // 若该实例是当前查看实例，直接刷新展示模型
+    // 只有当前查看的实例才需要刷新展示模型
     if (instName == m_activeInstanceName) {
         m_nodeInfoModel->setFromVariantList(ctrl->nodeInfos());
         m_daemonLogModel->setFromVariantList(ctrl->logEntries());
     }
 }
 
-// ==================== 心跳机制 ====================
+void VpnRuntimeService::publishInstanceStats(const QString &instanceName,
+                                             const QVariantList &nodeInfos)
+{
+    QString localIp;
+    int fastestLatencyMs = -1;
+
+    for (const QVariant &entry : nodeInfos) {
+        const QVariantMap info = entry.toMap();
+        if (info.value(QLatin1String(kFieldIsLocalNode)).toBool()) {
+            localIp = info.value(QLatin1String(kFieldVirtualIp)).toString();
+            continue;
+        }
+        const int latencyMs = info.value(QLatin1String(kFieldLatencyMs)).toInt();
+        if (latencyMs > 0 && (fastestLatencyMs < 0 || latencyMs < fastestLatencyMs))
+            fastestLatencyMs = latencyMs;
+    }
+
+    emit instanceStatsChanged(instanceName, localIp, nodeInfos.size(), fastestLatencyMs);
+}
+
+void VpnRuntimeService::publishInstanceTraffic(const QString &instanceName,
+                                               const QVariantList &nodeInfos)
+{
+    // 本机节点的收发已是所有 peer 的合计；没有本机节点时退化为远端求和
+    qint64 rxTotal = 0;
+    qint64 txTotal = 0;
+    bool hasLocal = false;
+    for (const QVariant &entry : nodeInfos) {
+        const QVariantMap info = entry.toMap();
+        if (info.value(QLatin1String(kFieldIsLocalNode)).toBool()) {
+            rxTotal = info.value(QLatin1String(kFieldRxBytes)).toLongLong();
+            txTotal = info.value(QLatin1String(kFieldTxBytes)).toLongLong();
+            hasLocal = true;
+        } else if (!hasLocal) {
+            rxTotal += info.value(QLatin1String(kFieldRxBytes)).toLongLong();
+            txTotal += info.value(QLatin1String(kFieldTxBytes)).toLongLong();
+        }
+    }
+
+    const auto reading = m_traffic.sample(instanceName, rxTotal, txTotal,
+                                          QDateTime::currentMSecsSinceEpoch());
+    emit instanceTrafficChanged(instanceName, reading.rxRate, reading.txRate,
+                                reading.rxTotal, reading.txTotal);
+}
+
+// ==================== 心跳 ====================
 
 void VpnRuntimeService::onHeartbeat()
 {
-    // 上一轮心跳（list_instances + collect_network_infos）未完成时跳过
     if (m_heartbeatInFlight)
         return;
-
     m_heartbeatInFlight = true;
 
     auto *watcher = new QFutureWatcher<QJsonObject>(this);
@@ -427,9 +405,11 @@ void VpnRuntimeService::onHeartbeat()
         try {
             onGotInstList(watcher->result());
         } catch (...) {
-            // 心跳请求失败的原因通常是 daemon 未连接或临时不可用
+            // 失败多半是 daemon 刚断开，下一轮心跳会自然重试
             m_heartbeatInFlight = false;
-            binet::log::info(binet::log::Channel::Runtime, "心跳请求失败 (daemon 可能未连接)", "VpnRuntimeService");
+            binet::log::info(binet::log::Channel::Runtime,
+                             QStringLiteral("心跳请求失败（daemon 可能未连接）"),
+                             kLogTag);
         }
     });
 
@@ -438,36 +418,34 @@ void VpnRuntimeService::onHeartbeat()
 
 void VpnRuntimeService::onGotInstList(const QJsonObject &result)
 {
-    // 步骤 1：从返回的 JSON 中提取 instances 数组，与内部状态机对比纠偏
-    const QJsonArray instances = result[QStringLiteral("instances")].toArray();
+    const QJsonArray instances = result.value(QLatin1String(kFieldInstances)).toArray();
     syncStatesFromDaemon(instances);
 
-    const int count = instances.size();
-
-    // 如果没有运行中的实例，释放心跳锁，无需请求更详细的信息
-    if (count == 0) {
+    if (instances.isEmpty()) {
+        // 没有运行中的实例，不必再拉网络详情
         m_heartbeatInFlight = false;
         return;
     }
 
-    // 步骤 2：发起 collect_network_infos 请求，获取节点信息和事件日志
     auto *watcher = new QFutureWatcher<QJsonObject>(this);
     connect(watcher, &QFutureWatcher<QJsonObject>::finished, this, [this, watcher]() {
         watcher->deleteLater();
         try {
             onGotNetworkInfos(watcher->result());
         } catch (...) {
-            binet::log::info(binet::log::Channel::Runtime, "collect_network_infos 请求失败", "VpnRuntimeService");
+            binet::log::info(binet::log::Channel::Runtime,
+                             QStringLiteral("collect_network_infos 请求失败"),
+                             kLogTag);
         }
         m_heartbeatInFlight = false;
     });
 
-    watcher->setFuture(m_daemonApi->collectNetworkInfos(count));
+    watcher->setFuture(m_daemonApi->collectNetworkInfos(instances.size()));
 }
 
 void VpnRuntimeService::onGotNetworkInfos(const QJsonObject &result)
 {
-    // 将原始 JSON 交给 StatusMonitor，由它异步解码 Base64 并解析
+    // 解码与结构化交给 StatusMonitor，本类只等 instanceInfoParsed 回来
     m_statusMonitor->processNetworkInfos(result);
 }
 
@@ -476,69 +454,107 @@ void VpnRuntimeService::onGotNetworkInfos(const QJsonObject &result)
 void VpnRuntimeService::onDaemonConnectionChanged(DaemonClient::ConnectionState state)
 {
     if (state == DaemonClient::ConnectionState::Connected) {
-        binet::log::info(binet::log::Channel::Runtime, "daemon 已连接，启动心跳", "VpnRuntimeService");
+        binet::log::info(binet::log::Channel::Runtime,
+                         QStringLiteral("daemon 已连接，启动心跳"),
+                         kLogTag);
         m_heartbeatTimer->start();
         return;
     }
 
-    // Connecting 是重连过程中的瞬态，不触发断连处理
+    // Connecting 是重连途中的瞬态，不触发断连处理
     if (state == DaemonClient::ConnectionState::Connecting)
         return;
 
-    binet::log::warning(binet::log::Channel::Runtime, "daemon 已断开，即将尝试重连", "VpnRuntimeService");
+    binet::log::warning(binet::log::Channel::Runtime,
+                        QStringLiteral("daemon 已断开，即将尝试重连"),
+                        kLogTag);
 
-    // 停止心跳，避免在 daemon 不可用时继续发起无效请求
     m_heartbeatTimer->stop();
     m_heartbeatInFlight = false;
 
-    // 使用 QTimer::singleShot(0) 延迟重置，而非直接重置：
-    // 这样在 daemon 快速重连（断开→重连在同一个事件循环周期内）时，
-    // 可以避免不必要的重置操作——回调中会重新检查连接状态
+    // 延后一轮再判定：daemon 可能在同一个事件循环内重连，那样就不必重置状态
     QTimer::singleShot(0, this, [this]() {
         if (m_client->connectionState() == DaemonClient::ConnectionState::Connected)
             return;
 
-        // daemon 确实断开了：本地 controller 强制重置为 Unstarted；
-        // 外部临时 controller 的唯一信息来源是 daemon，全部移除并通知列表清空
-        for (auto it = m_localControllers.begin(); it != m_localControllers.end(); ++it) {
-            it.value()->reset();
-        }
-        if (!m_externalControllers.isEmpty()) {
-            qDeleteAll(m_externalControllers);
-            m_externalControllers.clear();
-            emit externalInstancesChanged(QStringList{});
-        }
+        for (auto *ctrl : std::as_const(m_localControllers))
+            ctrl->reset();
+
+        // 外部实例的唯一信息来源是 daemon，断开后只能整体移除
+        if (m_externalControllers.isEmpty())
+            return;
+        qDeleteAll(m_externalControllers);
+        m_externalControllers.clear();
+        emit externalInstancesChanged(QStringList{});
     });
 }
 
-// ==================== 内部辅助 ====================
+// ==================== controller 生命周期 ====================
 
-void VpnRuntimeService::refreshModels()
+void VpnRuntimeService::cleanupController(const QString &instanceName)
 {
-    // 从 controller 缓存中读取当前查看实例的节点与日志数据并填充模型
-    const QString name = m_activeInstanceName;
-    m_nodeInfoModel->setFromVariantList(nodeInfosFor(name));
-    m_daemonLogModel->setFromVariantList(logEntriesFor(name));
+    // 同步丢弃流量基线，避免同名配置重建后算出跨生命周期的速率
+    m_traffic.forget(instanceName);
+    removeLocalController(instanceName);
+}
+
+void VpnRuntimeService::removeLocalController(const QString &instanceName)
+{
+    const auto it = m_localControllers.find(instanceName);
+    if (it == m_localControllers.end())
+        return;
+
+    if (it.value()->instanceName() == m_activeInstanceName)
+        resetActiveInstance();
+
+    delete it.value();
+    m_localControllers.erase(it);
+}
+
+void VpnRuntimeService::ensureLocalController(const QString &instanceName)
+{
+    // 本地配置接管同名外部实例：先摘掉外部身份
+    if (m_externalControllers.contains(instanceName))
+        removeExternal(instanceName);
+    getOrCreateLocal(instanceName);
+}
+
+void VpnRuntimeService::removeExternal(const QString &instanceName)
+{
+    const auto it = m_externalControllers.find(instanceName);
+    if (it == m_externalControllers.end())
+        return;
+
+    if (it.value()->instanceName() == m_activeInstanceName)
+        resetActiveInstance();
+
+    delete it.value();
+    m_externalControllers.erase(it);
+    m_traffic.forget(instanceName);
+
+    emit externalInstancesChanged(m_externalControllers.keys());
 }
 
 VpnController *VpnRuntimeService::findController(const QString &instanceName) const
 {
-    auto local = m_localControllers.constFind(instanceName);
+    const auto local = m_localControllers.constFind(instanceName);
     if (local != m_localControllers.constEnd())
         return local.value();
-    auto external = m_externalControllers.constFind(instanceName);
+
+    const auto external = m_externalControllers.constFind(instanceName);
     return external != m_externalControllers.constEnd() ? external.value() : nullptr;
 }
 
 VpnController *VpnRuntimeService::getOrCreateLocal(const QString &instanceName)
 {
-    auto it = m_localControllers.find(instanceName);
+    const auto it = m_localControllers.find(instanceName);
     if (it != m_localControllers.end())
         return it.value();
 
-    binet::log::info(binet::log::Channel::Runtime, QStringLiteral("新建本地 VpnController: %1").arg(instanceName), "VpnRuntimeService");
+    binet::log::info(binet::log::Channel::Runtime,
+                     QStringLiteral("新建本地 VpnController：%1").arg(instanceName),
+                     kLogTag);
 
-    // 创建新的 controller 并连接信号到本服务，转发给上层
     auto *ctrl = new VpnController(instanceName, m_daemonApi, m_repo, this);
     wireController(ctrl);
     m_localControllers.insert(instanceName, ctrl);
@@ -547,11 +563,13 @@ VpnController *VpnRuntimeService::getOrCreateLocal(const QString &instanceName)
 
 VpnController *VpnRuntimeService::createExternal(const QString &instanceName)
 {
-    auto it = m_externalControllers.find(instanceName);
+    const auto it = m_externalControllers.find(instanceName);
     if (it != m_externalControllers.end())
         return it.value();
 
-    binet::log::info(binet::log::Channel::Runtime, QStringLiteral("新建外部临时 VpnController: %1").arg(instanceName), "VpnRuntimeService");
+    binet::log::info(binet::log::Channel::Runtime,
+                     QStringLiteral("新建外部 VpnController：%1").arg(instanceName),
+                     kLogTag);
 
     auto *ctrl = new VpnController(instanceName, m_daemonApi, m_repo, this);
     wireController(ctrl);
@@ -567,6 +585,7 @@ void VpnRuntimeService::wireController(VpnController *ctrl)
                     emit configStateChanged(name, controller->runState());
                 onStopAllStateChanged(name, state);
             });
+
     connect(ctrl, &VpnController::stopFailed, this,
             [this](const QString &name, const QString &error) {
                 emit stopFailed(name, error);
@@ -574,102 +593,93 @@ void VpnRuntimeService::wireController(VpnController *ctrl)
             });
 }
 
-void VpnRuntimeService::ensureLocalController(const QString &instanceName)
+// ==================== 心跳纠偏 ====================
+
+QSet<QString> VpnRuntimeService::instanceNamesOf(const QJsonArray &instances)
 {
-    // 若该名字此前是外部临时实例，先清除外部身份（本地配置接管该实例名）
-    if (m_externalControllers.contains(instanceName))
-        removeExternal(instanceName);
-
-    getOrCreateLocal(instanceName);
-}
-
-void VpnRuntimeService::removeExternal(const QString &instanceName)
-{
-    auto it = m_externalControllers.find(instanceName);
-    if (it == m_externalControllers.end())
-        return;
-
-    // 如果当前正查看的外部实例被移除，清空查看状态并刷新展示模型
-    if (it.value()->instanceName() == m_activeInstanceName) {
-        m_activeInstanceName.clear();
-        refreshModels();
-        emit activeInstanceNameChanged();
+    QSet<QString> names;
+    names.reserve(instances.size());
+    for (const QJsonValue &value : instances) {
+        const QString key = value.toObject().value(QLatin1String(kFieldKey)).toString();
+        if (!key.isEmpty())
+            names.insert(key);
     }
-
-    // 删除 controller 对象（同时删除其子 QObject，包括正在执行的 QFutureWatcher）
-    delete it.value();
-    m_externalControllers.erase(it);
-    m_lastTraffic.remove(instanceName);
-
-    emit externalInstancesChanged(m_externalControllers.keys());
+    return names;
 }
 
 void VpnRuntimeService::syncStatesFromDaemon(const QJsonArray &instances)
 {
-    // 构建 daemon 中存在的实例名集合
-    QSet<QString> daemonInstances;
-    for (const auto &val : instances) {
-        const QJsonObject obj = val.toObject();
-        const QString key = obj[QStringLiteral("key")].toString();
-        if (!key.isEmpty())
-            daemonInstances.insert(key);
-    }
+    const QSet<QString> daemonInstances = instanceNamesOf(instances);
+    syncLocalStates(daemonInstances);
+    pruneExternalControllers(daemonInstances);
+    adoptNewExternalControllers(daemonInstances);
+}
 
-    // 步骤 1：本地 controller 与 daemon 实际状态对比纠偏
+void VpnRuntimeService::syncLocalStates(const QSet<QString> &daemonInstances)
+{
     for (auto it = m_localControllers.begin(); it != m_localControllers.end(); ++it) {
-        const QString &name = it.key();
         VpnController *ctrl = it.value();
-        const bool inDaemon = daemonInstances.contains(name);
+        const bool inDaemon = daemonInstances.contains(it.key());
 
         if (inDaemon && ctrl->state() != VpnController::State::Running) {
-            // 跳过正在停止中的 controller，避免覆盖 stop 操作的回调
+            // 正在停止时不能覆盖，否则会把停止流程的回调状态冲掉
             if (ctrl->state() == VpnController::State::Stopping)
                 continue;
-            binet::log::info(binet::log::Channel::Runtime, QStringLiteral("心跳发现 daemon 中存在 %1，纠正为 Running").arg(name), "VpnRuntimeService");
+            binet::log::info(binet::log::Channel::Runtime,
+                             QStringLiteral("心跳发现 %1 在 daemon 中存在，纠正为 Running").arg(it.key()),
+                             kLogTag);
             ctrl->setState(VpnController::State::Running);
         } else if (!inDaemon && ctrl->state() != VpnController::State::Unstarted) {
-            // daemon 中没有但状态不是 Unstarted → 该实例可能在 daemon 侧已崩溃或被其他途径停止
-            binet::log::warning(binet::log::Channel::Runtime, QStringLiteral("心跳发现 %1 在 daemon 中已消失，重置为 Unstarted").arg(name), "VpnRuntimeService");
+            // daemon 里没有但本地还认为在跑：多半是 daemon 侧重启或崩溃了
+            binet::log::warning(binet::log::Channel::Runtime,
+                                QStringLiteral("心跳发现 %1 在 daemon 中已消失，重置为 Unstarted").arg(it.key()),
+                                kLogTag);
             ctrl->reset();
         }
     }
+}
 
-    // 步骤 2：清理外部临时 controller
-    // - daemon 不再返回该实例 → 外部实例已消失
-    // - 本地 controller 表已出现同名实例（外部与本地 instance_name 一致）→ 心跳纠偏为本地
-    QList<QString> vanishedExternal;
+void VpnRuntimeService::pruneExternalControllers(const QSet<QString> &daemonInstances)
+{
+    // 两种情况下外部 controller 该移除：daemon 不再返回它，或本地配置接管了同名实例
+    QStringList vanished;
     for (const QString &name : m_externalControllers.keys()) {
         if (!daemonInstances.contains(name) || m_localControllers.contains(name))
-            vanishedExternal.append(name);
+            vanished.append(name);
     }
-    for (const QString &name : std::as_const(vanishedExternal)) {
-        if (m_localControllers.contains(name)) {
-            binet::log::info(binet::log::Channel::Runtime, QStringLiteral("心跳发现外部实例 %1 已成为本地配置，移除外部临时 controller").arg(name), "VpnRuntimeService");
-        } else {
-            binet::log::info(binet::log::Channel::Runtime, QStringLiteral("心跳发现外部实例 %1 已从 daemon 消失，移除 controller").arg(name), "VpnRuntimeService");
-        }
+
+    for (const QString &name : std::as_const(vanished)) {
+        binet::log::info(binet::log::Channel::Runtime,
+                         m_localControllers.contains(name)
+                             ? QStringLiteral("外部实例 %1 已成为本地配置，移除临时 controller").arg(name)
+                             : QStringLiteral("外部实例 %1 已从 daemon 消失，移除 controller").arg(name),
+                         kLogTag);
         removeExternal(name);
     }
+}
 
-    // 步骤 3：外部临时实例保持 Running（修复 daemon 断连重连后遗留的 Unstarted；
-    // 跳过 Stopping，避免覆盖正在进行的停止流程）
-    for (auto it = m_externalControllers.begin(); it != m_externalControllers.end(); ++it) {
-        if (it.value()->state() == VpnController::State::Unstarted)
-            it.value()->setState(VpnController::State::Running);
+void VpnRuntimeService::adoptNewExternalControllers(const QSet<QString> &daemonInstances)
+{
+    // 存量外部实例若在断连期间被重置为 Unstarted，这里按 daemon 事实拉回 Running
+    for (auto *ctrl : std::as_const(m_externalControllers)) {
+        if (ctrl->state() == VpnController::State::Unstarted)
+            ctrl->setState(VpnController::State::Running);
     }
 
-    // 步骤 4：发现新的外部实例（daemon 中存在、本地无 controller 且外部表无记录）
-    bool newExternalFound = false;
-    for (const QString &name : std::as_const(daemonInstances)) {
+    // 既不在本地表也不在外部表的实例名 = 新出现的外部实例
+    bool adopted = false;
+    for (const QString &name : daemonInstances) {
         if (m_localControllers.contains(name) || m_externalControllers.contains(name))
             continue;
-        binet::log::info(binet::log::Channel::Runtime, QStringLiteral("心跳发现外部实例 %1，创建外部临时 controller").arg(name), "VpnRuntimeService");
-        auto *ctrl = createExternal(name);
-        ctrl->setState(VpnController::State::Running);
-        newExternalFound = true;
+
+        binet::log::info(binet::log::Channel::Runtime,
+                         QStringLiteral("心跳发现外部实例 %1，创建临时 controller").arg(name),
+                         kLogTag);
+        createExternal(name)->setState(VpnController::State::Running);
+        adopted = true;
     }
 
-    // 步骤 5：新增外部实例后统一通知上层（删除路径由 removeExternal 各自发射）
-    if (newExternalFound)
+    // 移除路径已由 removeExternal 各自通知，这里只补新增
+    if (adopted)
         emit externalInstancesChanged(m_externalControllers.keys());
 }
