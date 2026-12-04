@@ -94,21 +94,14 @@ Rectangle {
         renameDialog.open()
     }
 
-    /* 选中并加载指定配置实例到右侧编辑面板 */
-    function selectInstance(instanceName) {
-        root.configSelected(instanceName)
-    }
-
     // ============================================
     // 删除确认对话框
     // ============================================
-    SwbDialog {
+    BinetDialog {
         id: deleteDialog
         title: qsTr("删除配置")
+        preferredWidth: 360
         standardButtons: Dialog.Yes | Dialog.No
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        width: Math.min(360, parent ? parent.width - 48 : 320)
 
         property string messageText: ""
 
@@ -130,13 +123,11 @@ Rectangle {
     // ============================================
     // 重命名对话框
     // ============================================
-    SwbDialog {
+    BinetDialog {
         id: renameDialog
         title: qsTr("重命名配置")
+        preferredWidth: 420
         standardButtons: Dialog.Ok | Dialog.Cancel
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        width: Math.min(420, parent ? parent.width - 48 : 360)
 
         SwbTextField {
             id: renameField
@@ -366,16 +357,16 @@ Rectangle {
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     onClicked: function(mouse) {
                         if (mouse.button === Qt.LeftButton) {
-                            root.selectInstance(instanceName)
+                            root.configSelected(instanceName)
                         } else {
-                            root.selectInstance(instanceName)
+                            root.configSelected(instanceName)
                             // 外部实例无右键菜单（重命名/删除对无本地配置的实例无意义）
                             if (!isExternal)
                                 contextMenu.popup()
                         }
                     }
                     onPressAndHold: {
-                        root.selectInstance(instanceName)
+                        root.configSelected(instanceName)
                         if (!isExternal)
                             contextMenu.popup()
                     }
@@ -445,9 +436,8 @@ Rectangle {
                                 visible: !itemRoot.isRunning
                                 text: itemRoot.statusText
                                 font.pixelSize: 11
-                                color: itemRoot.runState === 4 ? appTheme.statusRed
-                                     : itemRoot.isBusy ? appTheme.statusOrange
-                                     : SwbTheme.mutedForeground
+                                // 未运行时只有「错误 / 过渡」两态需要着色，与状态点同源
+                                color: itemRoot.statusColor
                             }
 
                             // 虚拟 IP（点击复制）
@@ -507,44 +497,26 @@ Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 6
 
-                            BinetIconButton {
+                            BinetRowAction {
                                 source: "qrc:/icons/edit.svg"
-                                tint: hoverEdit.hovered ? SwbTheme.primary
-                                                            : SwbTheme.mutedForeground
+                                tooltip: qsTr("重命名")
+                                rowHovered: itemHover.hovered
+                                activeTint: SwbTheme.primary
                                 glyph: 13
                                 dimension: 22
                                 enabled: itemHover.hovered
                                 onClicked: root.requestRename(instanceName, labelText)
-
-                                HoverHandler {
-                                    id: hoverEdit
-                                    cursorShape: Qt.PointingHandCursor
-                                }
-
-                                SwbToolTip {
-                                    text: qsTr("重命名")
-                                    visible: parent.hovered
-                                }
                             }
 
-                            BinetIconButton {
+                            BinetRowAction {
                                 source: "qrc:/icons/delete.svg"
-                                tint: hoverDelete.hovered ? SwbTheme.destructive
-                                                              : SwbTheme.mutedForeground
+                                tooltip: qsTr("删除")
+                                rowHovered: itemHover.hovered
+                                activeTint: SwbTheme.destructive
                                 glyph: 13
                                 dimension: 22
                                 enabled: itemHover.hovered
                                 onClicked: root.requestDelete(instanceName, labelText)
-
-                                HoverHandler {
-                                    id: hoverDelete
-                                    cursorShape: Qt.PointingHandCursor
-                                }
-
-                                SwbToolTip {
-                                    text: qsTr("删除")
-                                    visible: parent.hovered
-                                }
                             }
                         }
                     }
@@ -592,7 +564,7 @@ Rectangle {
                         TapHandler {
                             enabled: !itemRoot.isBusy
                             onTapped: {
-                                root.selectInstance(instanceName)
+                                root.configSelected(instanceName)
                                 if (itemRoot.isRunning)
                                     root.stopRequested(instanceName)
                                 else

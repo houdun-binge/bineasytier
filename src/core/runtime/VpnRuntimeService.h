@@ -111,6 +111,9 @@ private slots:
     void onStopAllTimeout();
 
 private:
+    /// controller 表：本地配置与 daemon 外部实例各一张，操作方式完全相同
+    using ControllerTable = QHash<QString, VpnController *>;
+
     /// 用当前查看实例的缓存刷新两个展示模型
     void refreshModels();
     /// 填充展示模型并通知查看实例已变化
@@ -118,10 +121,11 @@ private:
 
     /// 本地表优先、外部表兜底
     VpnController *findController(const QString &instanceName) const;
-    VpnController *getOrCreateLocal(const QString &instanceName);
-    VpnController *createExternal(const QString &instanceName);
-    void removeLocalController(const QString &instanceName);
-    void removeExternal(const QString &instanceName);
+    /// 取表中已有 controller，没有则新建并接线（kind 只用于日志，如「本地」「外部」）
+    VpnController *ensureController(const QString &instanceName, ControllerTable &table,
+                                    const QString &kind);
+    /// 从表中摘除并销毁 controller；外部表移除后通知列表
+    void dropController(const QString &instanceName, ControllerTable &table);
     /// 连接 controller 的状态与失败信号到本服务
     void wireController(VpnController *ctrl);
 
@@ -144,8 +148,8 @@ private:
     /// 汇总节点流量做差分并发 instanceTrafficChanged
     void publishInstanceTraffic(const QString &instanceName, const QVariantList &nodeInfos);
 
-    QHash<QString, VpnController *> m_localControllers;
-    QHash<QString, VpnController *> m_externalControllers;
+    ControllerTable m_localControllers;
+    ControllerTable m_externalControllers;
 
     DaemonClient *m_client;
     DaemonApi *m_daemonApi;

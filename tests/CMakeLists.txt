@@ -82,6 +82,9 @@ binet_add_qml_smoke_test(tst_favorite_nodes_smoke)
 # 页面容器：四个页面依次加载并完成进场动画
 binet_add_qml_smoke_test(tst_page_container_smoke)
 
+# 实例列表：有配置时行 delegate 实例化，两个对话框可打开
+binet_add_qml_smoke_test(tst_instance_list_smoke)
+
 add_core_test(tst_favorite_node_repository tst_favorite_node_repository.cpp)
 target_link_libraries(tst_favorite_node_repository PRIVATE binet_sqlite_repository)
 
