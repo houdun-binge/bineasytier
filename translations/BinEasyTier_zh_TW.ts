@@ -760,6 +760,49 @@
     </message>
 </context>
 <context>
+    <name>FavoriteNodeEditDialog</name>
+    <message>
+        <location filename="../src/qml/components/favorite/FavoriteNodeEditDialog.qml" line="16"/>
+        <source>编辑节点</source>
+        <translation>編輯節點</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/favorite/FavoriteNodeEditDialog.qml" line="16"/>
+        <source>添加节点</source>
+        <translation>新增節點</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/favorite/FavoriteNodeEditDialog.qml" line="38"/>
+        <source>节点名称（必填）</source>
+        <translation>節點名稱（必填）</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/favorite/FavoriteNodeEditDialog.qml" line="43"/>
+        <source>请输入节点名称</source>
+        <translation>請輸入節點名稱</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/favorite/FavoriteNodeEditDialog.qml" line="46"/>
+        <source>节点地址（必填）</source>
+        <translation>節點位址（必填）</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/favorite/FavoriteNodeEditDialog.qml" line="51"/>
+        <source>例如：tcp://example.com:27773</source>
+        <translation>例如：tcp://example.com:27773</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/favorite/FavoriteNodeEditDialog.qml" line="54"/>
+        <source>节点公钥（选填）</source>
+        <translation>節點公鑰（選填）</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/favorite/FavoriteNodeEditDialog.qml" line="59"/>
+        <source>留空表示不使用公钥验证</source>
+        <translation>留空表示不使用公鑰驗證</translation>
+    </message>
+</context>
+<context>
     <name>FavoriteNodeRow</name>
     <message>
         <location filename="../src/qml/components/favorite/FavoriteNodeRow.qml" line="98"/>
@@ -786,7 +829,7 @@
     <name>FavoriteNodesPage</name>
     <message>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="41"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="135"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="125"/>
         <source>节点收藏</source>
         <translation>節點收藏</translation>
     </message>
@@ -803,8 +846,7 @@
     <message>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="171"/>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="348"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="152"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="329"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="142"/>
         <source>添加节点</source>
         <translation>新增節點</translation>
     </message>
@@ -812,17 +854,17 @@
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="186"/>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="229"/>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="283"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="226"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="256"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="303"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="216"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="246"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="263"/>
         <source>导入节点</source>
         <translation>匯入節點</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="193"/>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="292"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="232"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="312"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="222"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="272"/>
         <source>导出节点</source>
         <translation>匯出節點</translation>
     </message>
@@ -833,19 +875,18 @@
     </message>
     <message>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="242"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="258"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="248"/>
         <source>从本地文件导入</source>
         <translation>從本機檔案匯入</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="251"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="259"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="249"/>
         <source>从 URL 导入</source>
         <translation>從 URL 匯入</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="267"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="272"/>
         <source>从 URL 导入节点</source>
         <translation>從 URL 匯入節點</translation>
     </message>
@@ -856,96 +897,87 @@
     </message>
     <message>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="270"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="280"/>
         <source>节点 JSON 地址（http/https）</source>
         <translation>節點 JSON 位址（http/https）</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="271"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="286"/>
         <source>https://example.com/nodes.json</source>
         <translation>https://example.com/nodes.json</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="284"/>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="293"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="304"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="313"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="264"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="273"/>
         <source>JSON 文件 (*.json)</source>
         <translation>JSON 檔案 (*.json)</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="284"/>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="293"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="304"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="313"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="264"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="273"/>
         <source>所有文件 (*)</source>
         <translation>所有檔案 (*)</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="348"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="329"/>
         <source>编辑节点</source>
         <translation>編輯節點</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="144"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="134"/>
         <source>已收藏 %1 个节点</source>
         <translation>已收藏 %1 個節點</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="173"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="163"/>
         <source>还没有收藏节点</source>
         <translation>還沒有收藏節點</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="174"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="164"/>
         <source>收藏常用节点后，可以在创建网络时直接选用，也方便统一测速。</source>
         <translation>收藏常用節點後，可以在建立網路時直接選用，也方便統一測速。</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="179"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="169"/>
         <source>添加第一个节点</source>
         <translation>新增第一個節點</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="241"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="231"/>
         <source>清空列表</source>
         <translation>清空列表</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="360"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="337"/>
         <source>节点名称（必填）</source>
         <translation>節點名稱（必填）</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="366"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="342"/>
         <source>请输入节点名称</source>
         <translation>請輸入節點名稱</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="370"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="345"/>
         <source>节点地址（必填）</source>
         <translation>節點位址（必填）</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="376"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="350"/>
         <source>例如：tcp://example.com:27773</source>
         <translation>例如：tcp://example.com:27773</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="380"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="353"/>
         <source>节点公钥（选填）</source>
         <translation>節點公鑰（選填）</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="386"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="358"/>
         <source>留空表示不使用公钥验证</source>
         <translation>留空表示不使用公鑰驗證</translation>
     </message>
@@ -966,7 +998,7 @@
     </message>
     <message>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="418"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="386"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="297"/>
         <source>确认删除</source>
         <translation>確認刪除</translation>
     </message>
@@ -981,33 +1013,33 @@
         <translation>確定要刪除節點「%1」嗎？</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="58"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="52"/>
         <source>测试中…</source>
         <translation>測試中…</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="60"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="54"/>
         <source>%1 ms</source>
         <translation>%1 ms</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="61"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="55"/>
         <source>失败：%1</source>
         <translation>失敗：%1</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="219"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="209"/>
         <source>全部测速</source>
         <translation>全部測速</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="387"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="298"/>
         <source>确定要删除节点 &quot;%1&quot; 吗？</source>
         <translation>確定要刪除節點「%1」嗎？</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="435"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="399"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="310"/>
         <source>确认清空</source>
         <translation>確認清空</translation>
     </message>
@@ -1018,9 +1050,27 @@
     </message>
     <message>
         <location filename="../src/qml/dde/pages/FavoriteNodesPage.qml" line="438"/>
-        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="400"/>
+        <location filename="../src/qml/pages/FavoriteNodesPage.qml" line="311"/>
         <source>确定要清空所有节点吗？此操作不可恢复。</source>
         <translation>確定要清空所有節點嗎？此操作不可復原。</translation>
+    </message>
+</context>
+<context>
+    <name>FavoriteUrlImportDialog</name>
+    <message>
+        <location filename="../src/qml/components/favorite/FavoriteUrlImportDialog.qml" line="15"/>
+        <source>从 URL 导入节点</source>
+        <translation>從 URL 匯入節點</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/favorite/FavoriteUrlImportDialog.qml" line="23"/>
+        <source>节点 JSON 地址（http/https）</source>
+        <translation>節點 JSON 位址（http/https）</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/favorite/FavoriteUrlImportDialog.qml" line="29"/>
+        <source>https://example.com/nodes.json</source>
+        <translation>https://example.com/nodes.json</translation>
     </message>
 </context>
 <context>

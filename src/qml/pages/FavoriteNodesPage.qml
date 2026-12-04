@@ -7,7 +7,6 @@
  * - testResults 是 var 属性，QML 对其内部改写不发变更通知。任何写入都必须
  *   换成新对象整体赋值（setResult() 统一处理），否则结果文本的绑定不会刷新，
  *   表现为「点了测速但界面不动」。
- * - editNodeId < 0 即新增模式；editMode 由它派生，不再单独维护一个布尔量。
  */
 import QtQuick
 import QtQuick.Controls
@@ -24,11 +23,6 @@ Rectangle {
 
     /* 测速结果分级用色 */
     Theme { id: appTheme }
-
-    /* 正在编辑的节点 ID；-1 表示新增 */
-    property int editNodeId: -1
-    /* 是否编辑既有节点：由 editNodeId 派生，避免两个字段各写一遍导致错位 */
-    readonly property bool editMode: root.editNodeId >= 0
 
     /* 测速结果缓存：uri → { state, ok, latency, message } */
     property var testResults: ({})
@@ -90,13 +84,9 @@ Rectangle {
 
     /* ================= 对话框入口 ================= */
 
-    /* 新增（id < 0）与编辑共用：先填字段再打开，模式由 id 决定 */
+    /* 新增（id < 0）与编辑共用：字段预填转发给编辑对话框 */
     function openNodeDialog(nodeId, name, uri, publicKey) {
-        root.editNodeId = nodeId
-        nameField.text = name || ""
-        uriField.text = uri || ""
-        publicKeyField.text = publicKey || ""
-        nodeDialog.open()
+        nodeDialog.openFor(nodeId, name, uri, publicKey)
     }
 
     /* ================= 生命周期与回执 ================= */
@@ -259,42 +249,12 @@ Rectangle {
         secondaryText: qsTr("从 URL 导入")
 
         onPrimaryChosen: importFileDialog.open()
-        onSecondaryChosen: {
-            importUrlField.text = ""
-            importUrlDialog.open()
-        }
+        onSecondaryChosen: importUrlDialog.openAndFocus()
     }
 
     /* 从 URL 导入 */
-    BinetDialog {
+    FavoriteUrlImportDialog {
         id: importUrlDialog
-
-        title: qsTr("从 URL 导入节点")
-        preferredWidth: 420
-        standardButtons: Dialog.Ok | Dialog.Cancel
-
-        ColumnLayout {
-            width: parent ? parent.width : 360
-            spacing: SwbTheme.spaceSm
-
-            SwbLabel { text: qsTr("节点 JSON 地址（http/https）") }
-
-            SwbTextField {
-                id: importUrlField
-
-                Layout.fillWidth: true
-                placeholderText: qsTr("https://example.com/nodes.json")
-                inputMethodHints: Qt.ImhUrlCharactersOnly
-            }
-        }
-
-        onOpened: importUrlField.forceActiveFocus()
-
-        onAccepted: {
-            const url = importUrlField.text.trim()
-            if (url)
-                FavoriteNodeViewModel.importNodesFromUrl(url)
-        }
     }
 
     FileDialog {
@@ -323,57 +283,8 @@ Rectangle {
     }
 
     /* 新增 / 编辑节点：标题与提交目标都由 editMode 决定 */
-    BinetDialog {
+    FavoriteNodeEditDialog {
         id: nodeDialog
-
-        title: root.editMode ? qsTr("编辑节点") : qsTr("添加节点")
-        preferredWidth: 420
-        standardButtons: Dialog.Ok | Dialog.Cancel
-
-        ColumnLayout {
-            width: parent ? parent.width : 360
-            spacing: SwbTheme.spaceSm
-
-            SwbLabel { text: qsTr("节点名称（必填）") }
-
-            SwbTextField {
-                id: nameField
-                Layout.fillWidth: true
-                placeholderText: qsTr("请输入节点名称")
-            }
-
-            SwbLabel { text: qsTr("节点地址（必填）") }
-
-            SwbTextField {
-                id: uriField
-                Layout.fillWidth: true
-                placeholderText: qsTr("例如：tcp://example.com:27773")
-            }
-
-            SwbLabel { text: qsTr("节点公钥（选填）") }
-
-            SwbTextField {
-                id: publicKeyField
-                Layout.fillWidth: true
-                placeholderText: qsTr("留空表示不使用公钥验证")
-            }
-        }
-
-        onOpened: nameField.forceActiveFocus()
-
-        onAccepted: {
-            const name = nameField.text.trim()
-            const uri = uriField.text.trim()
-            const publicKey = publicKeyField.text.trim()
-
-            if (!name || !uri)
-                return
-
-            if (root.editMode)
-                FavoriteNodeViewModel.updateNode(root.editNodeId, name, uri, publicKey)
-            else
-                FavoriteNodeViewModel.addNode(name, uri, publicKey)
-        }
     }
 
     /* 删除单条确认 */
