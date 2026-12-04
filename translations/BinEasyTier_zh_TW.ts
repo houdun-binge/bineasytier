@@ -1103,6 +1103,14 @@
     </message>
 </context>
 <context>
+    <name>ImportNodeRow</name>
+    <message>
+        <location filename="../src/qml/components/config_form/ImportNodeRow.qml" line="57"/>
+        <source>【安全】</source>
+        <translation>【安全】</translation>
+    </message>
+</context>
+<context>
     <name>ImportNodesDialog</name>
     <message>
         <location filename="../src/qml/components/config_form/ImportNodesDialog.qml" line="17"/>
@@ -1111,13 +1119,12 @@
         <translation>從收藏匯入節點</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/config_form/ImportNodesDialog.qml" line="101"/>
         <location filename="../src/qml/dde/config_form/ImportNodesDialog.qml" line="111"/>
         <source>【安全】</source>
         <translation>【安全】</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/config_form/ImportNodesDialog.qml" line="127"/>
+        <location filename="../src/qml/components/config_form/ImportNodesDialog.qml" line="77"/>
         <source>暂无收藏节点，请先在&quot;节点收藏&quot;页面添加</source>
         <translation>暫無收藏節點，請先在「節點收藏」頁面新增</translation>
     </message>
@@ -1196,7 +1203,7 @@
     <name>InstanceList</name>
     <message>
         <location filename="../src/qml/dde/pages/InstanceList.qml" line="68"/>
-        <location filename="../src/qml/pages/InstanceList.qml" line="67"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="87"/>
         <source>确定要删除配置「%1」吗？此操作不可撤销。</source>
         <translation>確定要刪除設定「%1」嗎？此操作不可撤銷。</translation>
     </message>
@@ -1208,24 +1215,24 @@
     </message>
     <message>
         <location filename="../src/qml/dde/pages/InstanceList.qml" line="90"/>
-        <location filename="../src/qml/pages/InstanceList.qml" line="111"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="104"/>
         <source>重命名配置</source>
         <translation>重新命名設定</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/InstanceList.qml" line="93"/>
-        <location filename="../src/qml/pages/InstanceList.qml" line="119"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="112"/>
         <source>请输入新的配置名称</source>
         <translation>請輸入新的設定名稱</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="192"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="185"/>
         <source>总览</source>
         <translation>總覽</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/InstanceList.qml" line="120"/>
-        <location filename="../src/qml/pages/InstanceList.qml" line="203"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="196"/>
         <source>实例列表</source>
         <translation>實例列表</translation>
     </message>
@@ -1282,24 +1289,24 @@
     </message>
     <message>
         <location filename="../src/qml/dde/pages/InstanceList.qml" line="304"/>
-        <location filename="../src/qml/pages/InstanceList.qml" line="269"/>
-        <location filename="../src/qml/pages/InstanceList.qml" line="316"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="219"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="264"/>
         <source>新建配置</source>
         <translation>新建設定</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/InstanceList.qml" line="310"/>
-        <location filename="../src/qml/pages/InstanceList.qml" line="323"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="271"/>
         <source>导入配置</source>
         <translation>匯入設定</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="254"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="212"/>
         <source>还没有网络配置</source>
         <translation>還沒有網路設定</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="261"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="213"/>
         <source>新建配置或从文件 / URL 导入，
 即可开始组网</source>
         <translation>新建設定或從檔案 / URL 匯入，
@@ -1378,13 +1385,13 @@
     </message>
     <message>
         <location filename="../src/qml/dde/pages/LogPage.qml" line="143"/>
-        <location filename="../src/qml/pages/LogPage.qml" line="171"/>
+        <location filename="../src/qml/pages/LogPage.qml" line="131"/>
         <source>没有可显示的日志</source>
         <translation>沒有可顯示的日誌</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/LogPage.qml" line="150"/>
-        <location filename="../src/qml/pages/LogPage.qml" line="172"/>
+        <location filename="../src/qml/pages/LogPage.qml" line="132"/>
         <source>当应用产生达到当前输出等级的日志时，会自动出现在这里。</source>
         <translation>當程式產生達到目前輸出等級的日誌時，會自動出現在這裡。</translation>
     </message>
@@ -1648,7 +1655,7 @@
     </message>
     <message>
         <location filename="../src/qml/pages/NetworkOverview.qml" line="117"/>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="587"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="471"/>
         <source>新建配置</source>
         <translation>新增設定</translation>
     </message>
@@ -1688,98 +1695,98 @@
         <translation>全部</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="436"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="407"/>
         <source>清除</source>
         <translation>清除</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="489"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="435"/>
         <source>全部标签</source>
         <translation>全部標籤</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="571"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="465"/>
         <source>还没有网络配置</source>
         <translation>尚無網路設定</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="579"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="466"/>
         <source>新建配置或从文件 / URL 导入，即可开始组网</source>
         <translation>新增設定，或從檔案 / URL 匯入，即可開始組網</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="605"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="485"/>
         <source>没有匹配的配置</source>
         <translation>沒有符合的設定</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="613"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="486"/>
         <source>换个关键字，或清除筛选条件</source>
         <translation>換個關鍵字，或清除篩選條件</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="622"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="492"/>
         <source>清除筛选</source>
         <translation>清除篩選</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="706"/>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="869"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="575"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="738"/>
         <source>查看详情</source>
         <translation>查看詳情</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="710"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="579"/>
         <source>重命名</source>
         <translation>重新命名</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="714"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="583"/>
         <source>删除</source>
         <translation>刪除</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="767"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="636"/>
         <source>%1 节点</source>
         <translation>%1 節點</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="769"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="638"/>
         <source>%1 ms</source>
         <translation>%1 ms</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="794"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="663"/>
         <source>虚拟 IP  %1</source>
         <translation>虛擬 IP  %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="796"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="665"/>
         <source>daemon 中运行的实例</source>
         <translation>daemon 中執行的實例</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="797"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="666"/>
         <source>未运行 · 点击卡片查看配置</source>
         <translation>未執行 · 點擊卡片查看設定</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="855"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="724"/>
         <source>启动中…</source>
         <translation>啟動中…</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="856"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="725"/>
         <source>停止中…</source>
         <translation>停止中…</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="857"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="726"/>
         <source>停止</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="857"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="726"/>
         <source>运行</source>
         <translation>啟動</translation>
     </message>
@@ -2393,56 +2400,58 @@
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/Sidebar.qml" line="84"/>
+        <location filename="../src/qml/components/Sidebar.qml" line="79"/>
         <source>BinEasyTier</source>
         <translation>BinEasyTier</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/Sidebar.qml" line="96"/>
+        <location filename="../src/qml/components/Sidebar.qml" line="91"/>
         <source>导航</source>
         <translation>導覽</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/Sidebar.qml" line="227"/>
         <location filename="../src/qml/dde/components/Sidebar.qml" line="97"/>
         <source>语言</source>
         <translation>語言</translation>
     </message>
+</context>
+<context>
+    <name>SidebarFooter</name>
     <message>
-        <location filename="../src/qml/components/Sidebar.qml" line="303"/>
+        <location filename="../src/qml/components/SidebarFooter.qml" line="31"/>
         <source>主题：自动</source>
         <translation>主題：自動</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/Sidebar.qml" line="304"/>
+        <location filename="../src/qml/components/SidebarFooter.qml" line="32"/>
         <source>主题：亮色</source>
         <translation>主題：亮色</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/Sidebar.qml" line="305"/>
+        <location filename="../src/qml/components/SidebarFooter.qml" line="33"/>
         <source>主题：暗色</source>
         <translation>主題：暗色</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SidebarFooter.qml" line="49"/>
+        <source>语言</source>
+        <translation>語言</translation>
     </message>
 </context>
 <context>
     <name>SystemTrayManager</name>
     <message>
-        <location filename="../src/system_tray/SystemTrayManager.cpp" line="162"/>
+        <location filename="../src/system_tray/SystemTrayManager.cpp" line="177"/>
         <source>程序已隐藏到系统托盘，右键托盘图标可退出程序。</source>
         <translation>程式已隱藏到系統匣，右鍵系統匣圖示可退出程式。</translation>
     </message>
     <message>
-        <location filename="../src/system_tray/SystemTrayManager.cpp" line="229"/>
+        <location filename="../src/system_tray/SystemTrayManager.cpp" line="234"/>
         <source>关闭程序页面</source>
         <translation>關閉程式頁面</translation>
     </message>
     <message>
-        <location filename="../src/system_tray/SystemTrayManager.cpp" line="214"/>
-        <source>退出程序</source>
-        <translation>退出程式</translation>
-    </message>
-    <message>
-        <location filename="../src/system_tray/SystemTrayManager.cpp" line="229"/>
+        <location filename="../src/system_tray/SystemTrayManager.cpp" line="234"/>
         <source>开启程序页面</source>
         <translation>開啟程式頁面</translation>
     </message>
@@ -2481,127 +2490,82 @@
 <context>
     <name>UpdateCheckService</name>
     <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="194"/>
+        <location filename="../src/core/settings/UpdateCheckService.cpp" line="157"/>
         <source>检查更新失败：%1</source>
         <translation>檢查更新失敗：%1</translation>
     </message>
     <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="201"/>
+        <location filename="../src/core/settings/UpdateCheckService.cpp" line="164"/>
         <source>检查更新失败：无法解析服务器返回的数据</source>
         <translation>檢查更新失敗：無法解析伺服器傳回的資料</translation>
     </message>
     <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="249"/>
+        <location filename="../src/core/settings/UpdateCheckService.cpp" line="212"/>
         <source>Gitee 仓库中暂未找到应用发布版本</source>
         <translation>Gitee 儲存庫中暫未找到應用發行版本</translation>
     </message>
     <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="347"/>
+        <location filename="../src/core/settings/UpdateCheckService.cpp" line="320"/>
         <source>当前已是最新版本：%1</source>
         <translation>目前已是最新版本：%1</translation>
     </message>
     <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="349"/>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="360"/>
+        <location filename="../src/core/settings/UpdateCheckService.cpp" line="322"/>
+        <location filename="../src/core/settings/UpdateCheckService.cpp" line="333"/>
         <source>检查更新</source>
         <translation>檢查更新</translation>
     </message>
     <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="367"/>
-        <source>发现新版本</source>
-        <translation>發現新版本</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="373"/>
-        <source>发现 BinEasyTier 新版本：%1</source>
-        <translation>發現 BinEasyTier 新版本：%1</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="388"/>
-        <source>更新来源：Gitee 仓库</source>
-        <translation>更新來源：Gitee 儲存庫</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="389"/>
-        <source>更新来源：Gitee 仓库 · 安装包约 %1</source>
-        <translation>更新來源：Gitee 儲存庫 · 安裝包約 %1</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="404"/>
-        <source>暂无更新日志。</source>
-        <translation>暫無更新日誌。</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="410"/>
-        <source>下载并安装</source>
-        <translation>下載並安裝</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="410"/>
-        <source>前往下载</source>
-        <translation>前往下載</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="414"/>
-        <source>发布页</source>
-        <translation>發佈頁</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="415"/>
-        <source>稍后</source>
-        <translation>稍後</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="456"/>
+        <location filename="../src/core/settings/UpdateCheckService.cpp" line="348"/>
         <source>下载失败：无法创建临时目录</source>
         <translation>下載失敗：無法建立暫存目錄</translation>
     </message>
     <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="458"/>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="472"/>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="479"/>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="521"/>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="535"/>
+        <location filename="../src/core/settings/UpdateCheckService.cpp" line="350"/>
+        <location filename="../src/core/settings/UpdateCheckService.cpp" line="364"/>
+        <location filename="../src/core/settings/UpdateCheckService.cpp" line="371"/>
+        <location filename="../src/core/settings/UpdateCheckService.cpp" line="413"/>
+        <location filename="../src/core/settings/UpdateCheckService.cpp" line="427"/>
         <source>下载更新</source>
         <translation>下載更新</translation>
     </message>
     <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="469"/>
+        <location filename="../src/core/settings/UpdateCheckService.cpp" line="361"/>
         <source>下载失败：无法写入临时文件</source>
         <translation>下載失敗：無法寫入暫存檔案</translation>
     </message>
     <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="478"/>
+        <location filename="../src/core/settings/UpdateCheckService.cpp" line="370"/>
         <source>正在从 Gitee 下载更新…</source>
         <translation>正在從 Gitee 下載更新…</translation>
     </message>
     <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="478"/>
+        <location filename="../src/core/settings/UpdateCheckService.cpp" line="370"/>
         <source>取消</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="494"/>
+        <location filename="../src/core/settings/UpdateCheckService.cpp" line="386"/>
         <source>正在从 Gitee 下载更新… %1 / %2</source>
         <translation>正在從 Gitee 下載更新… %1 / %2</translation>
     </message>
     <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="516"/>
+        <location filename="../src/core/settings/UpdateCheckService.cpp" line="408"/>
         <source>已取消下载</source>
         <translation>已取消下載</translation>
     </message>
     <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="517"/>
+        <location filename="../src/core/settings/UpdateCheckService.cpp" line="409"/>
         <source>下载失败：%1</source>
         <translation>下載失敗：%1</translation>
     </message>
     <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="529"/>
+        <location filename="../src/core/settings/UpdateCheckService.cpp" line="421"/>
         <source>下载完成</source>
         <translation>下載完成</translation>
     </message>
     <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="530"/>
+        <location filename="../src/core/settings/UpdateCheckService.cpp" line="422"/>
         <source>安装包已下载到：
 %1
 
@@ -2612,7 +2576,7 @@
 是否立即執行安裝程式？</translation>
     </message>
     <message>
-        <location filename="../src/core/settings/UpdateCheckService.cpp" line="536"/>
+        <location filename="../src/core/settings/UpdateCheckService.cpp" line="428"/>
         <source>无法启动安装程序，请手动运行：
 %1</source>
         <translation>無法啟動安裝程式，請手動執行：

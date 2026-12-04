@@ -65,57 +65,7 @@ BinetDialog {
                 }
             }
 
-            delegate: Rectangle {
-                id: importRow
-
-                width: listView.width
-                height: 48
-                color: rowHover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.04)
-                     : "transparent"
-
-                Behavior on color {
-                    ColorAnimation { duration: SwbTheme.animationDuration }
-                }
-
-                HoverHandler {
-                    id: rowHover
-                }
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 6
-                    anchors.rightMargin: 6
-                    spacing: 6
-
-                    // 勾选框：直接写回 model.checked
-                    SwbCheckBox {
-                        checked: model.checked
-                        onCheckedChanged: ImportNodesViewModel.setChecked(index, checked)
-                    }
-
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 1
-
-                        SwbLabel {
-                            text: model.name + (model.publicKey ? qsTr("【安全】") : "")
-                            font.pixelSize: 13
-                            font.bold: model.publicKey !== ""
-                            elide: Text.ElideRight
-                            Layout.fillWidth: true
-                        }
-
-                        SwbLabel {
-                            text: model.uri
-                            font.pixelSize: 10
-                            color: SwbTheme.mutedForeground
-                            font.family: "monospace"
-                            elide: Text.ElideMiddle
-                            Layout.fillWidth: true
-                        }
-                    }
-                }
-            }
+            delegate: ImportNodeRow {}
 
             ScrollBar.vertical: SwbScrollBar {}
         }
