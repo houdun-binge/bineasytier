@@ -71,8 +71,7 @@ Rectangle {
     /* 弹出重命名对话框，预填当前名称 */
     function requestRename(instanceName, labelText) {
         root.pendingRenameInstance = instanceName
-        renameField.text = labelText
-        renameDialog.open()
+        renameDialog.openWith(labelText)
     }
 
     // ============================================
@@ -98,31 +97,16 @@ Rectangle {
     // ============================================
     // 重命名对话框
     // ============================================
-    BinetDialog {
+    BinetInputDialog {
         id: renameDialog
 
         title: qsTr("重命名配置")
-        preferredWidth: 420
-        standardButtons: Dialog.Ok | Dialog.Cancel
+        placeholderText: qsTr("请输入新的配置名称")
 
-        SwbTextField {
-            id: renameField
-
-            width: parent.width
-            placeholderText: qsTr("请输入新的配置名称")
-        }
-
-        onOpened: {
-            renameField.forceActiveFocus()
-            renameField.selectAll()
-        }
-        onAccepted: {
-            const newName = renameField.text.trim()
-            if (newName === "" || root.pendingRenameInstance === "") {
-                root.pendingRenameInstance = ""
+        onSubmitted: {
+            if (root.pendingRenameInstance === "")
                 return
-            }
-            root.renameRequested(root.pendingRenameInstance, newName)
+            root.renameRequested(root.pendingRenameInstance, text)
             root.pendingRenameInstance = ""
         }
         onRejected: root.pendingRenameInstance = ""
@@ -145,48 +129,8 @@ Rectangle {
             Layout.bottomMargin: -SwbTheme.spaceXs
             spacing: SwbTheme.spaceXs
 
-            Rectangle {
-                id: backButton
-
-                Layout.preferredWidth: backRow.implicitWidth + 12
-                Layout.preferredHeight: 22
-                radius: 6
-                color: backHover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.06)
-                                         : "transparent"
-
-                Behavior on color {
-                    ColorAnimation { duration: SwbTheme.animationDuration }
-                }
-
-                HoverHandler {
-                    id: backHover
-                    cursorShape: Qt.PointingHandCursor
-                }
-
-                TapHandler {
-                    onTapped: root.backRequested()
-                }
-
-                Row {
-                    id: backRow
-
-                    anchors.centerIn: parent
-                    spacing: 3
-
-                    SwbLabel {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "‹"
-                        font.pixelSize: 14
-                        color: backHover.hovered ? SwbTheme.primary : SwbTheme.mutedForeground
-                    }
-
-                    SwbLabel {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("总览")
-                        font.pixelSize: 12
-                        color: backHover.hovered ? SwbTheme.primary : SwbTheme.mutedForeground
-                    }
-                }
+            BinetBackButton {
+                onBackRequested: root.backRequested()
             }
 
             Item { Layout.fillWidth: true }

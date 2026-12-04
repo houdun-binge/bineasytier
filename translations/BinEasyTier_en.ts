@@ -58,6 +58,14 @@
     </message>
 </context>
 <context>
+    <name>BinetBackButton</name>
+    <message>
+        <location filename="../src/qml/ui/primitives/BinetBackButton.qml" line="21"/>
+        <source>总览</source>
+        <translation>Overview</translation>
+    </message>
+</context>
+<context>
     <name>BinetFormat</name>
     <message>
         <location filename="../src/qml/ui/BinetFormat.qml" line="36"/>
@@ -1253,36 +1261,31 @@
     <name>InstanceList</name>
     <message>
         <location filename="../src/qml/dde/pages/InstanceList.qml" line="68"/>
-        <location filename="../src/qml/pages/InstanceList.qml" line="87"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="86"/>
         <source>确定要删除配置「%1」吗？此操作不可撤销。</source>
         <translation>Delete config &quot;%1&quot;? This cannot be undone.</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/InstanceList.qml" line="64"/>
-        <location filename="../src/qml/pages/InstanceList.qml" line="84"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="83"/>
         <source>删除配置</source>
         <translation>Delete Config</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/InstanceList.qml" line="90"/>
-        <location filename="../src/qml/pages/InstanceList.qml" line="104"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="103"/>
         <source>重命名配置</source>
         <translation>Rename Config</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/InstanceList.qml" line="93"/>
-        <location filename="../src/qml/pages/InstanceList.qml" line="112"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="104"/>
         <source>请输入新的配置名称</source>
         <translation>Enter a new config name</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="185"/>
-        <source>总览</source>
-        <translation>Overview</translation>
-    </message>
-    <message>
         <location filename="../src/qml/dde/pages/InstanceList.qml" line="120"/>
-        <location filename="../src/qml/pages/InstanceList.qml" line="196"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="140"/>
         <source>实例列表</source>
         <translation>Instances</translation>
     </message>
@@ -1339,24 +1342,24 @@
     </message>
     <message>
         <location filename="../src/qml/dde/pages/InstanceList.qml" line="304"/>
-        <location filename="../src/qml/pages/InstanceList.qml" line="219"/>
-        <location filename="../src/qml/pages/InstanceList.qml" line="264"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="163"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="208"/>
         <source>新建配置</source>
         <translation>New Config</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/InstanceList.qml" line="310"/>
-        <location filename="../src/qml/pages/InstanceList.qml" line="271"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="215"/>
         <source>导入配置</source>
         <translation>Import Config</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="212"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="156"/>
         <source>还没有网络配置</source>
         <translation>No network configs yet</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/InstanceList.qml" line="213"/>
+        <location filename="../src/qml/pages/InstanceList.qml" line="157"/>
         <source>新建配置或从文件 / URL 导入，
 即可开始组网</source>
         <translation>Create a config or import from file / URL
