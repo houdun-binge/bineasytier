@@ -76,6 +76,9 @@ binet_add_qml_smoke_test(tst_credential_dialog_smoke)
 # 表单三个列表编辑器：塞入数据后验证行 delegate 的角色绑定
 binet_add_qml_smoke_test(tst_list_editor_smoke)
 
+# 节点收藏页：带数据渲染行，并验证测速结果写入能刷新界面
+binet_add_qml_smoke_test(tst_favorite_nodes_smoke)
+
 add_core_test(tst_favorite_node_repository tst_favorite_node_repository.cpp)
 target_link_libraries(tst_favorite_node_repository PRIVATE binet_sqlite_repository)
 

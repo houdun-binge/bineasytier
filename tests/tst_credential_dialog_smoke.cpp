@@ -19,36 +19,12 @@
 #include <QUrl>
 #include <memory>
 
+#include "QmlSmokeSupport.h"
 #include "app/AppServices.h"
 #include "app/QmlSingletonRegistrar.h"
 #include "sqlite_repository/DatabaseConnection.h"
 
 namespace {
-
-/// 收集 QML 错误/警告的消息缓冲
-QStringList g_qmlMessages;
-
-/**
- * @brief 第三方主题库在离屏环境下的已知噪声（与 tst_network_options_smoke 一致）。
- *
- * SwbPalette 的派生色以 withAlpha(primary, ...) 求值，离屏引擎首帧拿到的调色板
- * 实例尚未完成注入，报 "Cannot read property 'r' of undefined"。真实窗口下不出现。
- */
-bool isKnownThemeNoise(const QMessageLogContext &context, const QString &message)
-{
-    const QString file = QString::fromUtf8(context.file ? context.file : "");
-    return file.endsWith(QStringLiteral("SwbStyle.qml"))
-        && message.contains(QStringLiteral("Cannot read property 'r' of undefined"));
-}
-
-void qmlMessageCollector(QtMsgType type, const QMessageLogContext &context, const QString &msg)
-{
-    if (type != QtWarningMsg && type != QtCriticalMsg && type != QtFatalMsg)
-        return;
-    if (isKnownThemeNoise(context, msg))
-        return;
-    g_qmlMessages.append(QStringLiteral("%1:%2 %3").arg(context.file).arg(context.line).arg(msg));
-}
 
 /// 承载对话框的最小窗口：Popup 需要 Overlay，因此不能把对话框单独当根对象加载
 constexpr char kHarness[] = R"QML(
@@ -156,13 +132,12 @@ private slots:
         AppServices services(m_db->database(), &engine, AppServices::SkipDaemonConnection);
         registerQmlSingletons(engine, services);
 
-        g_qmlMessages.clear();
-        const QtMessageHandler oldHandler = qInstallMessageHandler(qmlMessageCollector);
+        binet_test::MessageCapture capture;
         engine.loadData(QByteArray(kHarness));
 
         if (engine.rootObjects().isEmpty()) {
-            qInstallMessageHandler(oldHandler);
-            QFAIL(qPrintable(QStringLiteral("QML 加载失败:\n%1").arg(g_qmlMessages.join(u'\n'))));
+            capture.stop();
+            QFAIL(qPrintable(QStringLiteral("QML 加载失败:\n%1").arg(capture.report())));
         }
 
         QObject *dialog = engine.rootObjects().first()->findChild<QObject *>(
@@ -171,10 +146,9 @@ private slots:
 
         // 让 Timer（复制提示）等延迟任务走完，避免析构期才暴露问题
         QTest::qWait(100);
-        qInstallMessageHandler(oldHandler);
+        capture.stop();
 
-        QVERIFY2(g_qmlMessages.isEmpty(),
-                 qPrintable(QStringLiteral("QML 消息:\n%1").arg(g_qmlMessages.join(u'\n'))));
+        QVERIFY2(capture.isEmpty(), qPrintable(capture.report()));
     }
 };
 

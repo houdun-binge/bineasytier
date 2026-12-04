@@ -15,39 +15,13 @@
 #include <QUrl>
 #include <memory>
 
+#include "QmlSmokeSupport.h"
 #include "app/AppServices.h"
 #include "app/QmlSingletonRegistrar.h"
 #include "core/viewmodels/ConfigEditorViewModel.h"
 #include "sqlite_repository/DatabaseConnection.h"
 
-namespace {
-/// 收集 QML 错误/警告的消息缓冲（qt.qml 频道的消息视为失败）
-QStringList g_qmlMessages;
-
-/**
- * @brief 是否属于第三方主题库在离屏测试环境下的已知噪声。
- *
- * SwbPalette 的派生色以 withAlpha(primary, ...) 求值，而 SwbStyle 的
- * withAlpha() 在离屏引擎里首次求值时拿到的调色板实例尚未完成注入，
- * 于是报 "Cannot read property 'r' of undefined"。真实窗口下不会出现。
- * 只放行这一条，其余 SwbControls 的告警仍然算失败。
- */
-bool isKnownThemeNoise(const QMessageLogContext &context, const QString &message)
-{
-    const QString file = QString::fromUtf8(context.file ? context.file : "");
-    return file.endsWith(QStringLiteral("SwbStyle.qml"))
-        && message.contains(QStringLiteral("Cannot read property 'r' of undefined"));
-}
-
-void qmlMessageCollector(QtMsgType type, const QMessageLogContext &context, const QString &msg)
-{
-    if (type != QtWarningMsg && type != QtCriticalMsg && type != QtFatalMsg)
-        return;
-    if (isKnownThemeNoise(context, msg))
-        return;
-    g_qmlMessages.append(QStringLiteral("%1:%2 %3").arg(context.file).arg(context.line).arg(msg));
-}
-} // namespace
+using binet_test::MessageCapture;
 
 class TestNetworkOptionsSmoke : public QObject {
     Q_OBJECT
@@ -89,20 +63,19 @@ private slots:
         QVERIFY(editor->metaObject()->indexOfProperty("formSections") >= 0);
         QVERIFY(editor->metaObject()->indexOfMethod("flushAutoSave()") >= 0);
 
-        g_qmlMessages.clear();
-        const QtMessageHandler oldHandler = qInstallMessageHandler(qmlMessageCollector);
+        MessageCapture capture;
         engine.load(QUrl::fromLocalFile(buildDir + QStringLiteral("/BinEasyTier/pages/NetworkOptions.qml")));
-        qInstallMessageHandler(oldHandler);
 
         if (engine.rootObjects().isEmpty()) {
-            QFAIL(qPrintable(QStringLiteral("QML 加载失败:\n%1").arg(g_qmlMessages.join(u'\n'))));
+            capture.stop();
+            QFAIL(qPrintable(QStringLiteral("QML 加载失败:\n%1").arg(capture.report())));
         }
 
         // 让延迟求值的绑定（联动禁用等）完成一轮事件循环
         QTest::qWait(100);
 
-        QVERIFY2(g_qmlMessages.isEmpty(),
-                 qPrintable(QStringLiteral("QML 消息:\n%1").arg(g_qmlMessages.join(u'\n'))));
+        capture.stop();
+        QVERIFY2(capture.isEmpty(), qPrintable(capture.report()));
     }
 };
 

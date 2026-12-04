@@ -6,6 +6,7 @@
 
 set(_ui_qml_files
     ui/primitives/BinetIconButton.qml
+    ui/primitives/BinetRowAction.qml
     ui/primitives/BinetDialog.qml
     ui/primitives/BinetMessageDialog.qml
 

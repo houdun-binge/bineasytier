@@ -1,4 +1,14 @@
-/* @brief 节点收藏页面：管理常用节点的增删改查，支持节点名称/URI/公钥的编辑和清空操作，Swb 控件迁移页 */
+/*
+ * 节点收藏页
+ *
+ * 管理常用节点的增删改查与连通性测速。
+ *
+ * 两处状态需要注意：
+ * - testResults 是 var 属性，QML 对其内部改写不发变更通知。任何写入都必须
+ *   换成新对象整体赋值（setResult() 统一处理），否则结果文本的绑定不会刷新，
+ *   表现为「点了测速但界面不动」。
+ * - editNodeId < 0 即新增模式；editMode 由它派生，不再单独维护一个布尔量。
+ */
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.impl
@@ -7,115 +17,116 @@ import QtQuick.Layouts
 import BinEasyTier
 import SwbControls
 
-// 节点收藏页面：管理常用节点的增删改查
-/* @brief 收藏页面根容器，包含节点列表和添加/清空按钮 */
 Rectangle {
     id: root
 
     color: SwbTheme.background
 
-    // 状态色常量（连通性测试结果着色用）
+    /* 测速结果分级用色 */
     Theme { id: appTheme }
 
-    /* 当前正在编辑的节点数据库 ID，-1 表示新增模式 */
+    /* 正在编辑的节点 ID；-1 表示新增 */
     property int editNodeId: -1
-    /* 是否为编辑模式：true=编辑已有节点，false=新增节点 */
-    property bool editMode: false
+    /* 是否编辑既有节点：由 editNodeId 派生，避免两个字段各写一遍导致错位 */
+    readonly property bool editMode: root.editNodeId >= 0
 
-    /* 连通性测试结果缓存：uri → { ok, latency, message } */
+    /* 测速结果缓存：uri → { state, ok, latency, message } */
     property var testResults: ({})
 
-    /* 根据测试结果返回状态文本与颜色 */
+    /* ================= 测速结果 ================= */
+
+    /*
+     * 写入一条测速结果。
+     * var 属性原地改写不会触发 change 通知，必须构造新对象后整体赋值。
+     */
+    function setResult(uri, result) {
+        const next = Object.assign({}, root.testResults)
+        next[uri] = result
+        root.testResults = next
+    }
+
+    function resultFor(uri) {
+        return root.testResults[uri]
+    }
+
+    /* 结果文案：测试中 / 延迟 / 失败原因；无结果时为空串 */
     function resultText(uri) {
-        var r = testResults[uri]
-        if (r === undefined || r === null)
+        const result = root.resultFor(uri)
+        if (result === undefined || result === null)
             return ""
-        if (r.state === "testing")
+        if (result.state === "testing")
             return qsTr("测试中…")
-        if (r.ok)
-            return qsTr("%1 ms").arg(r.latency)
-        return qsTr("失败：%1").arg(r.message)
+        if (result.ok)
+            return qsTr("%1 ms").arg(result.latency)
+        return qsTr("失败：%1").arg(result.message)
     }
 
+    /* 结果着色：成功按延迟分绿/橙/红，失败为红 */
     function resultColor(uri) {
-        var r = testResults[uri]
-        if (r === undefined || r === null)
+        const result = root.resultFor(uri)
+        if (result === undefined || result === null)
             return "transparent"
-        if (r.state === "testing")
+        if (result.state === "testing")
             return SwbTheme.mutedForeground
-        if (r.ok)
-            return r.latency < 60 ? appTheme.statusGreen
-                 : r.latency < 200 ? appTheme.statusOrange
-                 : appTheme.statusRed
-        return appTheme.statusRed
+        if (!result.ok)
+            return appTheme.statusRed
+        if (result.latency < 60)
+            return appTheme.statusGreen
+        return result.latency < 200 ? appTheme.statusOrange : appTheme.statusRed
     }
 
-    /* 对指定 URI 发起连通性测试 */
     function startTest(uri) {
-        // 必须以新对象整体赋值：原地改写后回赋同一引用不会触发 var 属性 change 通知，
-        // 依赖 testResults 的结果文本绑定将永不刷新（测速结果不显示的根因）
-        testResults = Object.assign({}, testResults)
-        testResults[uri] = { state: "testing", ok: false, latency: 0, message: "" }
-        testResults = Object.assign({}, testResults)
+        root.setResult(uri, { state: "testing", ok: false, latency: 0, message: "" })
         NodeLatencyTester.testNode(uri)
     }
 
-    /* 对全部收藏节点发起连通性测试 */
     function testAllNodes() {
-        for (var i = 0; i < FavoriteNodeViewModel.count; ++i) {
-            var uri = FavoriteNodeViewModel.uriAt(i)
+        for (let i = 0; i < FavoriteNodeViewModel.count; ++i) {
+            const uri = FavoriteNodeViewModel.uriAt(i)
             if (uri !== "")
-                startTest(uri)
+                root.startTest(uri)
         }
     }
 
-    // 页面加载时从数据库读取节点列表
+    /* ================= 对话框入口 ================= */
+
+    /* 新增（id < 0）与编辑共用：先填字段再打开，模式由 id 决定 */
+    function openNodeDialog(nodeId, name, uri, publicKey) {
+        root.editNodeId = nodeId
+        nameField.text = name || ""
+        uriField.text = uri || ""
+        publicKeyField.text = publicKey || ""
+        nodeDialog.open()
+    }
+
+    /* ================= 生命周期与回执 ================= */
+
     Component.onCompleted: FavoriteNodeViewModel.loadNodes()
 
-    // 监听连通性测试结果信号，写入缓存驱动 UI 刷新
     Connections {
         target: NodeLatencyTester
+
         function onTestFinished(uri, ok, latencyMs, message) {
-            // 以新对象整体赋值触发绑定刷新（同引用回赋不发射 change 通知）
-            var map = Object.assign({}, testResults)
-            map[uri] = { state: "done", ok: ok, latency: latencyMs, message: message }
-            testResults = map
+            root.setResult(uri, { state: "done", ok: ok, latency: latencyMs, message: message })
         }
     }
 
-    // 监听 ViewModel 错误信号，转发到全局错误提示
     Connections {
         target: FavoriteNodeViewModel
-        function onErrorOccurred(message) { AppState.showError(message) }
+
+        function onErrorOccurred(message) {
+            AppState.showError(message)
+        }
     }
 
-    // 打开新增节点对话框：清空编辑字段并进入新增模式
-    function openAddDialog() {
-        editNameField.text = ""
-        editUriField.text = ""
-        editPublicKeyField.text = ""
-        editNodeId = -1
-        editMode = false
-        nodeDialog.open()
-    }
+    /* ================= 主体 ================= */
 
-    // 打开编辑节点对话框：带入当前行数据
-    function openEditDialog(id, name, uri, publicKey) {
-        editNameField.text = name
-        editUriField.text = uri
-        editPublicKeyField.text = publicKey
-        editNodeId = id
-        editMode = true
-        nodeDialog.open()
-    }
-
-    // 主布局：标题行 + 节点卡片 + 底部操作栏，与日志页/设置页共用同一套卡片节奏
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: SwbTheme.spaceXl
         spacing: SwbTheme.spaceLg
 
-        // ==================== 标题行 ====================
+        /* 标题行 */
         RowLayout {
             Layout.fillWidth: true
             spacing: SwbTheme.spaceSm
@@ -139,11 +150,11 @@ Rectangle {
 
             SwbButton {
                 text: qsTr("添加节点")
-                onClicked: root.openAddDialog()
+                onClicked: root.openNodeDialog(-1)
             }
         }
 
-        // ==================== 节点列表 ====================
+        /* 节点列表卡片 */
         Card {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -154,11 +165,11 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
-                // 空状态：图标 + 说明 + 主操作，替代单行灰字
+                /* 空状态：图标 + 说明 + 主操作 */
                 ColumnLayout {
-                    visible: FavoriteNodeViewModel.count === 0
                     anchors.centerIn: parent
                     width: Math.min(parent.width, 360)
+                    visible: FavoriteNodeViewModel.count === 0
                     spacing: SwbTheme.spaceSm
 
                     Rectangle {
@@ -204,15 +215,16 @@ Rectangle {
                         Layout.alignment: Qt.AlignHCenter
                         Layout.topMargin: SwbTheme.spaceSm
                         text: qsTr("添加第一个节点")
-                        onClicked: root.openAddDialog()
+                        onClicked: root.openNodeDialog(-1)
                     }
                 }
 
-                // 节点列表：紧凑行（状态点 + 名称/URI + 测速结果 + 行内操作）
+                /* 节点列表：状态点 + 名称/URI + 测速结果 + 行内操作 */
                 ListView {
                     id: nodeListView
-                    visible: FavoriteNodeViewModel.count > 0
+
                     anchors.fill: parent
+                    visible: FavoriteNodeViewModel.count > 0
                     clip: true
                     spacing: SwbTheme.spaceXs
                     model: FavoriteNodeViewModel
@@ -227,9 +239,9 @@ Rectangle {
                         required property string nodeUri
                         required property string nodePublicKey
 
-                        /* 是否已有测速结果（测试中/成功/失败都算） */
+                        /* 是否已有测速结果（测试中 / 成功 / 失败都算） */
                         readonly property bool hasResult: root.resultText(nodeUri) !== ""
-                        /* 测速结果的语义色：成功按延迟分级，失败为红 */
+                        /* 结果语义色：成功按延迟分级，失败为红 */
                         readonly property color resultTone: root.resultColor(nodeUri)
 
                         width: nodeListView.width
@@ -249,13 +261,13 @@ Rectangle {
 
                         RowLayout {
                             anchors.fill: parent
-                            anchors.leftMargin: 12
-                            anchors.rightMargin: 8
-                            anchors.topMargin: 8
-                            anchors.bottomMargin: 8
+                            anchors.leftMargin: SwbTheme.spaceMd
+                            anchors.rightMargin: SwbTheme.spaceSm
+                            anchors.topMargin: SwbTheme.spaceSm
+                            anchors.bottomMargin: SwbTheme.spaceSm
                             spacing: SwbTheme.spaceSm
 
-                            // 测速状态点：有结果时按延迟着色，未测为弱前景色
+                            /* 测速状态点：有结果为语义色，未测为弱前景色 */
                             Rectangle {
                                 Layout.alignment: Qt.AlignVCenter
                                 width: 7
@@ -266,7 +278,7 @@ Rectangle {
                                        : SwbTheme.withAlpha(SwbTheme.foreground, 0.25)
                             }
 
-                            // 名称 + URI（公钥节点在副行前置「安全」标记）
+                            /* 名称 + URI（带公钥的节点在副行加「安全」标记） */
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 Layout.alignment: Qt.AlignVCenter
@@ -285,12 +297,11 @@ Rectangle {
                                     Layout.fillWidth: true
                                     spacing: 5
 
-                                    // 公钥校验标记：浅主色底的极小标签
                                     Rectangle {
-                                        visible: nodeRow.nodePublicKey !== ""
-                                        height: 16
                                         width: secureText.implicitWidth + 12
+                                        height: 16
                                         radius: 4
+                                        visible: nodeRow.nodePublicKey !== ""
                                         color: SwbTheme.withAlpha(SwbTheme.primary, 0.12)
 
                                         SwbLabel {
@@ -313,7 +324,7 @@ Rectangle {
                                 }
                             }
 
-                            // 测速结果：测试中 / 延迟 / 失败原因
+                            /* 测速结果：测试中 / 延迟 / 失败原因 */
                             SwbLabel {
                                 Layout.alignment: Qt.AlignVCenter
                                 Layout.preferredWidth: 76
@@ -325,63 +336,33 @@ Rectangle {
                                 elide: Text.ElideRight
                             }
 
-                            // 行内操作：静息半透明、悬浮加深，避免常驻高对比图标抢视线
-                            BinetIconButton {
+                            BinetRowAction {
                                 source: "qrc:/icons/test.svg"
-                                tint: rowHover.hovered ? SwbTheme.foreground
-                                                           : SwbTheme.mutedForeground
-                                opacity: rowHover.hovered ? 1.0 : 0.6
+                                tooltip: qsTr("测试连通性")
+                                rowHovered: rowHover.hovered
+                                activeTint: SwbTheme.foreground
                                 enabled: NodeLatencyTester.isTestable(nodeRow.nodeUri)
                                 onClicked: root.startTest(nodeRow.nodeUri)
-
-                                Behavior on opacity {
-                                    NumberAnimation { duration: SwbTheme.animationDuration }
-                                }
-
-                                SwbToolTip {
-                                    text: qsTr("测试连通性")
-                                    visible: parent.hovered
-                                }
                             }
 
-                            BinetIconButton {
+                            BinetRowAction {
                                 source: "qrc:/icons/edit.svg"
-                                tint: rowHover.hovered ? SwbTheme.primary
-                                                           : SwbTheme.mutedForeground
-                                opacity: rowHover.hovered ? 1.0 : 0.6
-                                onClicked: root.openEditDialog(nodeRow.nodeId,
-                                                               nodeRow.nodeName,
-                                                               nodeRow.nodeUri,
-                                                               nodeRow.nodePublicKey)
-
-                                Behavior on opacity {
-                                    NumberAnimation { duration: SwbTheme.animationDuration }
-                                }
-
-                                SwbToolTip {
-                                    text: qsTr("编辑节点")
-                                    visible: parent.hovered
-                                }
+                                tooltip: qsTr("编辑节点")
+                                rowHovered: rowHover.hovered
+                                activeTint: SwbTheme.primary
+                                onClicked: root.openNodeDialog(nodeRow.nodeId, nodeRow.nodeName,
+                                                               nodeRow.nodeUri, nodeRow.nodePublicKey)
                             }
 
-                            BinetIconButton {
+                            BinetRowAction {
                                 source: "qrc:/icons/delete.svg"
-                                tint: rowHover.hovered ? SwbTheme.destructive
-                                                           : SwbTheme.mutedForeground
-                                opacity: rowHover.hovered ? 1.0 : 0.6
+                                tooltip: qsTr("删除节点")
+                                rowHovered: rowHover.hovered
+                                activeTint: SwbTheme.destructive
                                 onClicked: {
                                     deleteConfirmDialog.nodeName = nodeRow.nodeName
                                     deleteConfirmDialog.nodeId = nodeRow.nodeId
                                     deleteConfirmDialog.open()
-                                }
-
-                                Behavior on opacity {
-                                    NumberAnimation { duration: SwbTheme.animationDuration }
-                                }
-
-                                SwbToolTip {
-                                    text: qsTr("删除节点")
-                                    visible: parent.hovered
                                 }
                             }
                         }
@@ -390,7 +371,7 @@ Rectangle {
             }
         }
 
-        // ==================== 底部操作栏 ====================
+        /* 底部操作栏 */
         RowLayout {
             Layout.fillWidth: true
             spacing: SwbTheme.spaceSm
@@ -412,7 +393,7 @@ Rectangle {
                 text: qsTr("导出节点")
                 variant: "outline"
                 enabled: FavoriteNodeViewModel.count > 0
-                onClicked: exportNodesFileDialog.open()
+                onClicked: exportFileDialog.open()
             }
 
             Item { Layout.fillWidth: true }
@@ -427,31 +408,32 @@ Rectangle {
         }
     }
 
-    // 批量导入方式选择对话框
-    SwbDialog {
+    /* ================= 对话框 ================= */
+
+    /* 导入方式二选一 */
+    BinetDialog {
         id: importModeDialog
+
         title: qsTr("导入节点")
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        width: Math.min(360, parent ? parent.width - 48 : 320)
+        preferredWidth: 360
 
         ColumnLayout {
             width: parent ? parent.width : 320
-            spacing: 8
+            spacing: SwbTheme.spaceSm
 
             SwbButton {
                 Layout.fillWidth: true
                 text: qsTr("从本地文件导入")
                 onClicked: {
                     importModeDialog.close()
-                    importNodesFileDialog.open()
+                    importFileDialog.open()
                 }
             }
 
             SwbButton {
                 Layout.fillWidth: true
-                text: qsTr("从 URL 导入")
                 variant: "outline"
+                text: qsTr("从 URL 导入")
                 onClicked: {
                     importModeDialog.close()
                     importUrlField.text = ""
@@ -461,25 +443,23 @@ Rectangle {
         }
     }
 
-    // 批量导入 URL 输入对话框
-    SwbDialog {
+    /* 从 URL 导入 */
+    BinetDialog {
         id: importUrlDialog
+
         title: qsTr("从 URL 导入节点")
+        preferredWidth: 420
         standardButtons: Dialog.Ok | Dialog.Cancel
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        width: Math.min(420, parent ? parent.width - 48 : 360)
 
         ColumnLayout {
             width: parent ? parent.width : 360
-            spacing: 8
+            spacing: SwbTheme.spaceSm
 
-            SwbLabel {
-                text: qsTr("节点 JSON 地址（http/https）")
-            }
+            SwbLabel { text: qsTr("节点 JSON 地址（http/https）") }
 
             SwbTextField {
                 id: importUrlField
+
                 Layout.fillWidth: true
                 placeholderText: qsTr("https://example.com/nodes.json")
                 inputMethodHints: Qt.ImhUrlCharactersOnly
@@ -487,118 +467,108 @@ Rectangle {
         }
 
         onOpened: importUrlField.forceActiveFocus()
+
         onAccepted: {
-            var url = importUrlField.text.trim()
+            const url = importUrlField.text.trim()
             if (url)
                 FavoriteNodeViewModel.importNodesFromUrl(url)
         }
     }
 
-    // 批量导入收藏节点文件对话框
     FileDialog {
-        id: importNodesFileDialog
+        id: importFileDialog
+
         title: qsTr("导入节点")
         nameFilters: [qsTr("JSON 文件 (*.json)"), qsTr("所有文件 (*)")]
         fileMode: FileDialog.OpenFile
         onAccepted: FavoriteNodeViewModel.importNodesFromFile(selectedFile.toString())
     }
 
-    // 批量导出收藏节点文件对话框
     FileDialog {
-        id: exportNodesFileDialog
+        id: exportFileDialog
+
         title: qsTr("导出节点")
         nameFilters: [qsTr("JSON 文件 (*.json)"), qsTr("所有文件 (*)")]
         fileMode: FileDialog.SaveFile
         currentFile: AppState.homeDirectory + "/favorite_nodes.json"
+
         onAccepted: {
-            var url = selectedFile.toString()
-            if (!url.endsWith(".json"))
-                url += ".json"
-            FavoriteNodeViewModel.exportNodesToFile(url)
+            let target = selectedFile.toString()
+            if (!target.endsWith(".json"))
+                target += ".json"
+            FavoriteNodeViewModel.exportNodesToFile(target)
         }
     }
 
-    // 节点编辑/添加对话框
-    SwbDialog {
+    /* 新增 / 编辑节点：标题与提交目标都由 editMode 决定 */
+    BinetDialog {
         id: nodeDialog
-        title: editMode ? qsTr("编辑节点") : qsTr("添加节点")
+
+        title: root.editMode ? qsTr("编辑节点") : qsTr("添加节点")
+        preferredWidth: 420
         standardButtons: Dialog.Ok | Dialog.Cancel
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        width: Math.min(420, parent ? parent.width - 48 : 360)
 
         ColumnLayout {
             width: parent ? parent.width : 360
-            spacing: 8
+            spacing: SwbTheme.spaceSm
 
-            SwbLabel {
-                text: qsTr("节点名称（必填）")
-            }
+            SwbLabel { text: qsTr("节点名称（必填）") }
 
             SwbTextField {
-                id: editNameField
+                id: nameField
                 Layout.fillWidth: true
                 placeholderText: qsTr("请输入节点名称")
             }
 
-            SwbLabel {
-                text: qsTr("节点地址（必填）")
-            }
+            SwbLabel { text: qsTr("节点地址（必填）") }
 
             SwbTextField {
-                id: editUriField
+                id: uriField
                 Layout.fillWidth: true
                 placeholderText: qsTr("例如：tcp://example.com:27773")
             }
 
-            SwbLabel {
-                text: qsTr("节点公钥（选填）")
-            }
+            SwbLabel { text: qsTr("节点公钥（选填）") }
 
             SwbTextField {
-                id: editPublicKeyField
+                id: publicKeyField
                 Layout.fillWidth: true
                 placeholderText: qsTr("留空表示不使用公钥验证")
             }
         }
 
-        // 对话框打开后自动聚焦名称输入框
-        onOpened: {
-            editNameField.forceActiveFocus()
-        }
+        onOpened: nameField.forceActiveFocus()
 
-        // 点击确定：校验必填字段后保存
         onAccepted: {
-            var name = editNameField.text.trim()
-            var uri = editUriField.text.trim()
-            var publicKey = editPublicKeyField.text.trim()
+            const name = nameField.text.trim()
+            const uri = uriField.text.trim()
+            const publicKey = publicKeyField.text.trim()
 
-            if (!name || !uri) return
+            if (!name || !uri)
+                return
 
-            if (editMode && editNodeId >= 0) {
-                FavoriteNodeViewModel.updateNode(editNodeId, name, uri, publicKey)
-            } else {
+            if (root.editMode)
+                FavoriteNodeViewModel.updateNode(root.editNodeId, name, uri, publicKey)
+            else
                 FavoriteNodeViewModel.addNode(name, uri, publicKey)
-            }
         }
     }
 
-    // 删除单个节点确认对话框
-    SwbDialog {
+    /* 删除单条确认 */
+    BinetDialog {
         id: deleteConfirmDialog
+
         title: qsTr("确认删除")
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        width: Math.min(320, parent.width - 32)
+        preferredWidth: 320
         standardButtons: Dialog.Yes | Dialog.No
 
         property string nodeName: ""
         property int nodeId: -1
 
         SwbLabel {
+            width: parent ? parent.width : 280
             text: qsTr("确定要删除节点 \"%1\" 吗？").arg(deleteConfirmDialog.nodeName)
             wrapMode: Text.WordWrap
-            width: parent ? parent.width : 280
         }
 
         onAccepted: {
@@ -607,19 +577,18 @@ Rectangle {
         }
     }
 
-    // 清空全部节点确认对话框
-    SwbDialog {
+    /* 清空全部确认 */
+    BinetDialog {
         id: clearConfirmDialog
+
         title: qsTr("确认清空")
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        width: Math.min(320, parent.width - 32)
+        preferredWidth: 320
         standardButtons: Dialog.Yes | Dialog.No
 
         SwbLabel {
+            width: parent ? parent.width : 280
             text: qsTr("确定要清空所有节点吗？此操作不可恢复。")
             wrapMode: Text.WordWrap
-            width: parent ? parent.width : 280
         }
 
         onAccepted: FavoriteNodeViewModel.clearAll()
