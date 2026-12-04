@@ -23,26 +23,10 @@ namespace detail {
 inline QStringList g_messages;
 }
 
-/**
- * @brief 第三方主题库在离屏环境下的已知噪声。
- *
- * SwbPalette 的派生色以 withAlpha(primary, ...) 求值，离屏引擎首帧拿到的调色板实例
- * 尚未完成注入，报 "Cannot read property 'r' of undefined"。真实窗口下不出现。
- * 只放行这一条，其余 SwbControls 的告警仍然算失败。
- */
-inline bool isKnownThemeNoise(const QMessageLogContext &context, const QString &message)
-{
-    const QString file = QString::fromUtf8(context.file ? context.file : "");
-    return file.endsWith(QStringLiteral("SwbStyle.qml"))
-        && message.contains(QStringLiteral("Cannot read property 'r' of undefined"));
-}
-
 inline void qmlMessageCollector(QtMsgType type, const QMessageLogContext &context,
                                 const QString &message)
 {
     if (type != QtWarningMsg && type != QtCriticalMsg && type != QtFatalMsg)
-        return;
-    if (isKnownThemeNoise(context, message))
         return;
     detail::g_messages.append(
         QStringLiteral("%1:%2 %3").arg(context.file).arg(context.line).arg(message));

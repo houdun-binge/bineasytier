@@ -125,3 +125,9 @@
 `components/SwbTabButton.qml` 的 `line` 变体指示条底色由 `theme.foreground`
 改为 `theme.primary`：默认黑/白粗条在米色底上过重，换成青绿强调色后与
 选中文字、侧边栏胶囊保持同一套语义。
+- **`components/SwbStyle.qml`**：补上缺失的 `shadow` 令牌（`property color shadow: palette.shadow`）。
+  SwbStyle 本应逐项镜像 SwbTheme 的颜色令牌，但唯独漏了 `shadow`——宿主 Card 组件
+  以 `theme.shadow`（SwbStyle 实例）读取时拿到 `undefined`，`Qt.rgba(undefined.r, …)`
+  绑定报错，Rectangle 颜色回退为默认纯白且不透明：亮色主题下卡片外圈是白环
+  （与米白底色几乎同色，看不出来），暗色主题下成为刺眼的 3px 纯白描边。
+  上游文件未改动此问题，属宿主实测发现的缺陷。

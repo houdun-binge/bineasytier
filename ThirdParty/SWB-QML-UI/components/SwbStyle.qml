@@ -23,6 +23,7 @@ QtObject {
     property color destructive:         palette.destructive
     property color destructiveForeground: palette.destructiveForeground
     property color ring:                palette.ring
+    property color shadow:              palette.shadow
 
     // Derived tokens follow the palette when it customized them away from the
     // default formulas (mirrored from SwbPalette); otherwise they re-derive from
