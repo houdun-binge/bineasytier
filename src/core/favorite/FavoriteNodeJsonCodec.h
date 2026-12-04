@@ -1,9 +1,11 @@
 /**
  * @file FavoriteNodeJsonCodec.h
- * @brief 收藏节点 JSON 编解码工具
+ * @brief 收藏节点列表的 JSON 读写。
  *
- * 统一解析和生成收藏节点 JSON 格式。内置公共服务器列表与用户收藏节点批量
- * 导入导出共用同一格式，字段为 uri / display_name / publicKey。
+ * 这个格式是对外的：内置节点列表与用户导出的收藏文件用同一套字段，
+ * 因此字段名不能单方面"美化"，必须与已分发的文件保持一致 ——
+ * uri / display_name / publicKey 三种命名风格并存就是历史包袱，
+ * 改动会让老文件导入后丢公钥。
  */
 #pragma once
 
@@ -14,26 +16,28 @@
 #include <QString>
 #include <QUrl>
 
-/** @brief 收藏节点 JSON 解析结果 */
 struct FavoriteNodeJsonParseResult {
-    QList<FavoriteNode> nodes; ///< 成功解析出的节点列表
-    QString error;             ///< 整体解析错误，非空表示输入不可用
-    int skippedCount = 0;      ///< 因条目无效被跳过的数量
+    QList<FavoriteNode> nodes; ///< 解析成功的节点
+    QString error;             ///< 整体性错误；非空时 nodes 无意义
+    int skippedCount = 0;      ///< 逐条跳过的数量（非对象或缺 uri）
 };
 
-/** @brief 收藏节点 JSON 编解码工具 */
 class FavoriteNodeJsonCodec {
 public:
-    /** @brief 缺少 display_name 时使用的默认显示名称 */
+    /**
+     * @brief 缺 display_name 时的占位名。
+     *
+     * 保留历史拼写 UNKNOW：已分发的文件里用它做过回填，
+     * 改成 UNKNOWN 会让导入前后名称不一致。
+     */
     static QString defaultDisplayName();
 
-    /** @brief 从 JSON 字节解析收藏节点数组 */
     static FavoriteNodeJsonParseResult parseNodes(const QByteArray &json);
-    /** @brief 将收藏节点列表序列化为 JSON 字节 */
     static QByteArray toJson(const QList<FavoriteNode> &nodes);
-    /** @brief 从本地文件或 qrc 资源 URL 加载收藏节点数组 */
+
     static FavoriteNodeJsonParseResult loadNodes(const QUrl &fileUrl);
-    /** @brief 将收藏节点数组保存到本地文件 URL */
+
+    /** @brief 写文件；失败原因通过 error 返回（可能为空指针）。 */
     static bool saveNodes(const QUrl &fileUrl, const QList<FavoriteNode> &nodes, QString *error = nullptr);
 
 private:

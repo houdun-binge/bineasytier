@@ -1,13 +1,10 @@
 /**
  * @file CredentialService.cpp
- * @brief CredentialService 实现
  *
- * 各操作流程：
- * 1. 构造 protobuf JSON 请求体（snake_case 字段，携带实例选择器）
- * 2. 通过 DaemonApi 的凭证语义方法（generateCredential 等）调用 daemon，
- *    服务名/方法名与 Base64 信封编解码由 DaemonApi 内部完成
- * 3. 用 QFutureWatcher 异步等待结果（响应已解码为 protobuf JSON 对象），提取字段
- * 4. 发射对应成功 / 失败信号
+ * 四个对外操作都收敛到 dispatch()：只有请求构造与响应解释不同。
+ * 另外把异常捕获从 QException 放宽到 std::exception —— daemon 通信层
+ * 抛出的多半是 std::runtime_error 及其派生，只接 QException 会让失败
+ * 悄悄变成"没有信号"，界面永远停在"正在签发"。
  */
 #include "CredentialService.h"
 
@@ -15,55 +12,44 @@
 #include "daemon_service/DaemonApi.h"
 
 #include <QDateTime>
-#include <QException>
 #include <QFutureWatcher>
 #include <QJsonArray>
-#include <QJsonObject>
+
+#include <exception>
 
 namespace {
 
-/**
- * @brief 从响应对象中提取过期时刻（Unix 秒级时间戳）
- *
- * easytier 的 protobuf uint64 字段在 JSON 序列化时可能输出为数字或字符串，
- * 两种形式都需要支持；字段缺失或非法时返回 0。
- */
-qint64 parseExpiryUnix(const QJsonObject &obj)
+/** @brief protobuf 的 uint64 在 JSON 里可能是数字，也可能是字符串。 */
+qint64 parseExpiryUnix(const QJsonObject &object)
 {
-    const QJsonValue v = obj.value(QStringLiteral("expiry_unix"));
-    if (v.isDouble())
-        return static_cast<qint64>(v.toDouble());
-    if (v.isString()) {
+    const QJsonValue value = object.value(QStringLiteral("expiry_unix"));
+    if (value.isDouble()) {
+        return static_cast<qint64>(value.toDouble());
+    }
+    if (value.isString()) {
         bool ok = false;
-        const qint64 val = v.toString().toLongLong(&ok);
-        return ok ? val : 0;
+        const qint64 parsed = value.toString().toLongLong(&ok);
+        return ok ? parsed : 0;
     }
     return 0;
 }
 
-/**
- * @brief 构造携带实例选择器的公共请求体
- * @param instanceName 目标实例名
- * @return 请求体对象（调用方继续插入业务字段）
- */
+/** @brief 所有凭证请求都要带的实例选择器。 */
 QJsonObject instancePayload(const QString &instanceName)
 {
-    return QJsonObject{{QStringLiteral("instance"),
-                        QJsonObject{{QStringLiteral("instance_selector"),
-                                     QJsonObject{{QStringLiteral("name"), instanceName}}}}}};
+    return QJsonObject{
+        {QStringLiteral("instance"),
+         QJsonObject{{QStringLiteral("instance_selector"),
+                      QJsonObject{{QStringLiteral("name"), instanceName}}}}}};
 }
 
-/**
- * @brief 将字符串列表转为 QJsonArray
- * @param list 字符串列表
- * @return 对应的 JSON 数组
- */
-QJsonArray toJsonArray(const QStringList &list)
+QJsonArray toJsonArray(const QStringList &values)
 {
-    QJsonArray arr;
-    for (const QString &s : list)
-        arr.append(s);
-    return arr;
+    QJsonArray array;
+    for (const QString &value : values) {
+        array.append(value);
+    }
+    return array;
 }
 
 } // namespace
@@ -71,8 +57,8 @@ QJsonArray toJsonArray(const QStringList &list)
 CredentialService::CredentialService(DaemonApi *daemonApi, QObject *parent)
     : QObject(parent)
     , m_daemonApi(daemonApi)
+    , m_credentialListModel(new CredentialListModel(this))
 {
-    m_credentialListModel = new CredentialListModel(this);
 }
 
 CredentialOperation CredentialService::operation() const
@@ -92,103 +78,99 @@ CredentialListModel *CredentialService::credentialListModel() const
 
 void CredentialService::setOperation(CredentialOperation op)
 {
-    if (m_operation == op)
+    if (m_operation == op) {
         return;
+    }
     m_operation = op;
     emit operationChanged();
 }
 
-void CredentialService::generateCredential(const GenerateRequest &request)
+void CredentialService::dispatch(CredentialOperation op,
+                                 const QString &unavailableMessage,
+                                 const Caller &call,
+                                 const ResponseHandler &onResponse,
+                                 const FailureHandler &onFailure)
 {
-    if (m_operation != CredentialOperation::Idle)
+    // 有操作在跑时静默忽略：UI 已按 busy 禁用入口，这里只作最后一道防线
+    if (m_operation != CredentialOperation::Idle) {
         return;
+    }
     if (!m_daemonApi) {
-        emit generateFailed(QStringLiteral("daemon API 不可用"));
+        onFailure(unavailableMessage);
         return;
     }
 
-    // 构造 protobuf JSON 请求体：实例选择器 + 凭证参数（字段名 snake_case）
+    setOperation(op);
+
+    auto *watcher = new QFutureWatcher<QJsonObject>(this);
+    connect(watcher, &QFutureWatcher<QJsonObject>::finished, this,
+            [this, watcher, onResponse, onFailure]() {
+                watcher->deleteLater();
+                // 先复位状态再分发结果：回调里可能立刻发起下一个操作
+                setOperation(CredentialOperation::Idle);
+                try {
+                    onResponse(watcher->result());
+                } catch (const std::exception &error) {
+                    onFailure(QString::fromUtf8(error.what()));
+                } catch (...) {
+                    onFailure(QStringLiteral("daemon 返回了无法识别的响应"));
+                }
+            });
+    watcher->setFuture(call(m_daemonApi));
+}
+
+void CredentialService::generateCredential(const GenerateRequest &request)
+{
+    // protobuf JSON 使用 snake_case 字段名，与 daemon 侧保持一致
     QJsonObject payload = instancePayload(request.instanceName);
     payload.insert(QStringLiteral("groups"), toJsonArray(request.groups));
     payload.insert(QStringLiteral("allow_relay"), request.allowRelay);
     payload.insert(QStringLiteral("allowed_proxy_cidrs"), toJsonArray(request.allowedProxyCidrs));
     payload.insert(QStringLiteral("ttl_seconds"), request.ttlSeconds);
-    if (!request.credentialId.isEmpty())
+    if (!request.credentialId.isEmpty()) {
         payload.insert(QStringLiteral("credential_id"), request.credentialId);
+    }
     payload.insert(QStringLiteral("reusable"), request.reusable);
 
-    setOperation(CredentialOperation::Generate);
-
-    QFuture<QJsonObject> future = m_daemonApi->generateCredential(payload);
-
-    auto *watcher = new QFutureWatcher<QJsonObject>(this);
-    connect(watcher, &QFutureWatcher<QJsonObject>::finished, this,
-            [this, watcher, request]() {
-                watcher->deleteLater();
-                setOperation(CredentialOperation::Idle);
-                try {
-                    // 响应信封（Base64）已由 DaemonApi 解码为 protobuf JSON 对象
-                    const QJsonObject obj = watcher->result();
-
-                    qint64 expiryUnix = parseExpiryUnix(obj);
-                    // 部分 daemon 版本不返回 expiry_unix 字段，用签发时刻 + ttl 估算过期时刻
-                    if (expiryUnix <= 0 && request.ttlSeconds > 0)
-                        expiryUnix = QDateTime::currentSecsSinceEpoch() + request.ttlSeconds;
-
-                    emit generateSucceeded(
-                        obj.value(QStringLiteral("credential_id")).toString(),
-                        obj.value(QStringLiteral("credential_secret")).toString(),
-                        expiryUnix);
-                } catch (const QException &e) {
-                    emit generateFailed(QString::fromUtf8(e.what()));
-                }
-            });
-    watcher->setFuture(future);
+    dispatch(
+        CredentialOperation::Generate, QStringLiteral("daemon API 不可用"),
+        [payload](DaemonApi *api) { return api->generateCredential(payload); },
+        [this, request](const QJsonObject &object) {
+            qint64 expiry = parseExpiryUnix(object);
+            // 部分 daemon 版本不回 expiry_unix，用签发时刻 + ttl 兜底，
+            // 否则界面会把这个凭证显示成"永不过期"
+            if (expiry <= 0 && request.ttlSeconds > 0) {
+                expiry = QDateTime::currentSecsSinceEpoch() + request.ttlSeconds;
+            }
+            emit generateSucceeded(object.value(QStringLiteral("credential_id")).toString(),
+                                   object.value(QStringLiteral("credential_secret")).toString(),
+                                   expiry);
+        },
+        [this](const QString &message) { emit generateFailed(message); });
 }
 
 void CredentialService::listCredentials(const QString &instanceName)
 {
-    if (m_operation != CredentialOperation::Idle)
-        return;
-    if (!m_daemonApi) {
-        emit listFailed(QStringLiteral("daemon API 不可用"));
-        return;
-    }
+    const QJsonObject payload = instancePayload(instanceName);
 
-    setOperation(CredentialOperation::List);
-
-    QFuture<QJsonObject> future = m_daemonApi->listCredentials(instancePayload(instanceName));
-
-    auto *watcher = new QFutureWatcher<QJsonObject>(this);
-    connect(watcher, &QFutureWatcher<QJsonObject>::finished, this, [this, watcher]() {
-        watcher->deleteLater();
-        setOperation(CredentialOperation::Idle);
-        try {
-            // 响应信封（Base64）已由 DaemonApi 解码为 protobuf JSON 对象
-            const QJsonObject obj = watcher->result();
-
+    dispatch(
+        CredentialOperation::List, QStringLiteral("daemon API 不可用"),
+        [payload](DaemonApi *api) { return api->listCredentials(payload); },
+        [this](const QJsonObject &object) {
             QVariantList items;
-            const QJsonArray creds = obj.value(QStringLiteral("credentials")).toArray();
-            for (const QJsonValue &v : creds)
-                items.append(v.toObject().toVariantMap());
+            const QJsonArray credentials = object.value(QStringLiteral("credentials")).toArray();
+            items.reserve(credentials.size());
+            for (const QJsonValue &value : credentials) {
+                items.append(value.toObject().toVariantMap());
+            }
             m_credentialListModel->setFromVariantList(items);
             emit listSucceeded();
-        } catch (const QException &e) {
-            emit listFailed(QString::fromUtf8(e.what()));
-        }
-    });
-    watcher->setFuture(future);
+        },
+        [this](const QString &message) { emit listFailed(message); });
 }
 
 void CredentialService::upsertCredential(const UpsertRequest &request)
 {
-    if (m_operation != CredentialOperation::Idle)
-        return;
-    if (!m_daemonApi) {
-        emit upsertFailed(QStringLiteral("daemon API 不可用"));
-        return;
-    }
-
     QJsonObject payload = instancePayload(request.instanceName);
     payload.insert(QStringLiteral("credential_id"), request.credentialId);
     payload.insert(QStringLiteral("credential_secret"), request.credentialSecret);
@@ -198,52 +180,25 @@ void CredentialService::upsertCredential(const UpsertRequest &request)
     payload.insert(QStringLiteral("expiry_unix"), request.expiryUnix);
     payload.insert(QStringLiteral("reusable"), request.reusable);
 
-    setOperation(CredentialOperation::Upsert);
-
-    QFuture<QJsonObject> future = m_daemonApi->upsertCredential(payload);
-
-    auto *watcher = new QFutureWatcher<QJsonObject>(this);
-    connect(watcher, &QFutureWatcher<QJsonObject>::finished, this, [this, watcher]() {
-        watcher->deleteLater();
-        setOperation(CredentialOperation::Idle);
-        try {
-            // 响应信封（Base64）已由 DaemonApi 解码为 protobuf JSON 对象
-            const QJsonObject obj = watcher->result();
-            emit upsertSucceeded(obj.value(QStringLiteral("changed")).toBool());
-        } catch (const QException &e) {
-            emit upsertFailed(QString::fromUtf8(e.what()));
-        }
-    });
-    watcher->setFuture(future);
+    dispatch(
+        CredentialOperation::Upsert, QStringLiteral("daemon API 不可用"),
+        [payload](DaemonApi *api) { return api->upsertCredential(payload); },
+        [this](const QJsonObject &object) {
+            emit upsertSucceeded(object.value(QStringLiteral("changed")).toBool());
+        },
+        [this](const QString &message) { emit upsertFailed(message); });
 }
 
 void CredentialService::revokeCredential(const QString &instanceName, const QString &credentialId)
 {
-    if (m_operation != CredentialOperation::Idle)
-        return;
-    if (!m_daemonApi) {
-        emit revokedFailed(QStringLiteral("daemon API 不可用"));
-        return;
-    }
-
     QJsonObject payload = instancePayload(instanceName);
     payload.insert(QStringLiteral("credential_id"), credentialId);
 
-    setOperation(CredentialOperation::Revoke);
-
-    QFuture<QJsonObject> future = m_daemonApi->revokeCredential(payload);
-
-    auto *watcher = new QFutureWatcher<QJsonObject>(this);
-    connect(watcher, &QFutureWatcher<QJsonObject>::finished, this, [this, watcher]() {
-        watcher->deleteLater();
-        setOperation(CredentialOperation::Idle);
-        try {
-            // 响应信封（Base64）已由 DaemonApi 解码为 protobuf JSON 对象
-            const QJsonObject obj = watcher->result();
-            emit revokedSucceeded(obj.value(QStringLiteral("success")).toBool());
-        } catch (const QException &e) {
-            emit revokedFailed(QString::fromUtf8(e.what()));
-        }
-    });
-    watcher->setFuture(future);
+    dispatch(
+        CredentialOperation::Revoke, QStringLiteral("daemon API 不可用"),
+        [payload](DaemonApi *api) { return api->revokeCredential(payload); },
+        [this](const QJsonObject &object) {
+            emit revokedSucceeded(object.value(QStringLiteral("success")).toBool());
+        },
+        [this](const QString &message) { emit revokedFailed(message); });
 }

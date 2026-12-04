@@ -1,14 +1,15 @@
 /**
  * @file FavoriteNodeImportExportService.h
- * @brief 收藏节点批量导入导出服务
+ * @brief 收藏节点的批量导入与导出。
  *
- * 负责收藏节点 JSON 文件导入导出、URL 导入、网络超时处理和批量落库。
- * ViewModel 只调用本服务并转发结果，不直接处理 IO 或网络细节。
+ * 三个入口：本地文件、HTTP(S) 链接、直接导出到文件。网络下载带超时，
+ * 超时的判定靠 reply 上的自定义属性而不是错误码 —— 被 abort 的请求
+ * 错误码与"服务器主动断开"完全相同，只能自己标记。
  */
 #pragma once
 
-#include "sqlite_repository/FavoriteNode.h"
 #include "FavoriteNodeJsonCodec.h"
+#include "sqlite_repository/FavoriteNode.h"
 
 #include <QList>
 #include <QObject>
@@ -18,36 +19,31 @@ class FavoriteNodeRepository;
 class QNetworkAccessManager;
 class QNetworkReply;
 
-/** @brief 收藏节点批量导入导出服务 */
 class FavoriteNodeImportExportService : public QObject {
     Q_OBJECT
 
 public:
-    explicit FavoriteNodeImportExportService(FavoriteNodeRepository *repository, QObject *parent = nullptr);
+    explicit FavoriteNodeImportExportService(FavoriteNodeRepository *repository,
+                                             QObject *parent = nullptr);
 
-    /** @brief 设置 URL 导入超时时间，主要用于测试和特殊运行环境调整 */
+    /** @brief 调整 URL 导入的超时时间；主要给测试用。 */
     void setImportUrlTimeoutMs(int timeoutMs);
 
-    /** @brief 从 JSON 文件批量导入收藏节点 */
     bool importFromFile(const QUrl &fileUrl);
-    /** @brief 从 http/https URL 批量导入收藏节点 */
     void importFromUrl(const QUrl &url);
-    /** @brief 将收藏节点批量导出为 JSON 文件 */
     bool exportToFile(const QUrl &fileUrl, const QList<FavoriteNode> &nodes);
 
 signals:
-    /** @brief 批量导入完成 */
     void importCompleted(int importedCount, int skippedCount);
-    /** @brief 批量导出完成 */
     void exportCompleted();
-    /** @brief 导入导出失败 */
     void operationFailed(const QString &message);
 
 private:
+    /** @brief 把解析结果落到仓库；同一批次内重复的地址只入一条。 */
     bool importParsedNodes(const FavoriteNodeJsonParseResult &parseResult);
     void handleImportUrlReply(QNetworkReply *reply);
 
-    FavoriteNodeRepository *m_repository = nullptr; ///< 收藏节点仓库，非所有权
-    QNetworkAccessManager *m_networkAccessManager = nullptr; ///< URL 导入网络访问管理器
-    int m_importUrlTimeoutMs = 15000; ///< URL 导入请求超时时间，单位毫秒
+    FavoriteNodeRepository *m_repository = nullptr;
+    QNetworkAccessManager *m_networkAccessManager = nullptr;
+    int m_importUrlTimeoutMs = 15000;
 };
