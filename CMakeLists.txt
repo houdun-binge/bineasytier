@@ -240,8 +240,10 @@ add_custom_target(update-translations
             "${CMAKE_SOURCE_DIR}/src/core/viewmodels/runtime/BackendStatusViewModel.cpp"
             "${CMAKE_SOURCE_DIR}/src/core/settings"
             "${CMAKE_SOURCE_DIR}/src/app"
+            "${CMAKE_SOURCE_DIR}/src/platform"
             "${CMAKE_SOURCE_DIR}/src/system_tray"
             ${BINET_LUPDATE_QML}
+            -no-obsolete
             -ts
             "${CMAKE_SOURCE_DIR}/translations/BinEasyTier_zh_TW.ts"
             "${CMAKE_SOURCE_DIR}/translations/BinEasyTier_en.ts"
