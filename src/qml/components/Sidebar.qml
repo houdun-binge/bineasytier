@@ -5,9 +5,9 @@ import QtQuick.Controls.impl
 import BinEasyTier
 import SwbControls
 
-// 侧边栏导航：品牌区 + "导航" 分组 + 图标文字项 + 底部语言/主题
+// 侧边栏导航：品牌区 + "导航" 分组 + 图标文字项 + 底部语言/主题区（SidebarFooter）
 // 通过 currentIndex 控制选中项，itemClicked 信号通知外部切换页面
-/* @brief 侧边栏根容器：品牌、导航项组、弹簧与语言/主题切换 */
+/* @brief 侧边栏根容器：品牌、导航项组、弹簧与底部区 */
 Rectangle {
     id: root
 
@@ -29,7 +29,7 @@ Rectangle {
     /*
       主题模式：auto=跟随系统（默认）/ light / dark。
       数据源为 SettingsViewModel.themeMode（持久化到 settings3.json，启动时自动恢复）；
-      切换按钮只写 ViewModel，经 NOTIFY 回推本属性后统一在 onThemeModeChanged 生效。
+      底部区只写 ViewModel，经 NOTIFY 回推本属性后统一在 onThemeModeChanged 生效。
       SwbTheme.darkMode 默认绑定 Application.styleHints.colorScheme，系统深浅色
       变化会实时生效；但手动赋值会打断该绑定，故仅显式选择时覆盖，
       切回 auto 时通过 applyThemeMode() 重建响应式绑定恢复跟随。
@@ -108,62 +108,12 @@ Rectangle {
             }
         }
 
-        // 弹簧占位，把语言/主题切换按钮推到底部
+        // 弹簧占位，把底部区推到最下
         Item { Layout.fillHeight: true }
 
-        // 语言切换：点击弹出菜单，四选一（跟随系统/简体/繁體/English），
-        // 当前语言以 "✓" 后缀标记；写入经 LanguageController→SettingsViewModel 持久化，
-        // 生效（换翻译器 + retranslate）由控制器监听设置变化统一完成。
-        SidebarRow {
-            iconSource: "qrc:/icons/language.svg"
-            label: qsTr("语言")
-            muted: true
-            rowHeight: 34
-            onClicked: languageMenu.popup()
-        }
-
-        // 明暗主题切换：auto → light → dark 循环；auto 跟随系统深浅色并实时变化。
-        // auto 模式以大写字母 A 作为图标（不使用 svg），light/dark 分别为太阳/月亮。
-        SidebarRow {
-            Layout.topMargin: 2
-            iconSource: root.themeMode === "auto" ? ""
-                      : SwbTheme.darkMode ? "qrc:/swb/theme/moon.svg"
-                      : "qrc:/swb/theme/sun.svg"
-            letterText: "A"
-            label: root.themeMode === "auto" ? qsTr("主题：自动")
-                 : root.themeMode === "light" ? qsTr("主题：亮色")
-                 : qsTr("主题：暗色")
-            muted: true
-            rowHeight: 34
-            onClicked: {
-                // 三态循环写入 ViewModel：持久化 + NOTIFY 回推 themeMode → applyThemeMode
-                SettingsViewModel.themeMode = root.themeMode === "auto" ? "light"
-                                           : root.themeMode === "light" ? "dark"
-                                           : "auto"
-            }
-        }
-    }
-
-    // 语言选择菜单：条目来自 LanguageController.availableLanguages（label 随翻译更新），
-    // 不用 MenuItem 的 checkable（交互会打断 checked 绑定），改以文本 ✓ 后缀标记当前项
-    SwbMenu {
-        id: languageMenu
-        width: 170
-
-        Repeater {
-            model: LanguageController.availableLanguages
-
-            delegate: SwbMenuItem {
-                id: langItem
-
-                required property var modelData
-
-                text: modelData.label + (LanguageController.language === modelData.value ? "  ✓" : "")
-                onTriggered: {
-                    LanguageController.setLanguage(modelData.value)
-                    languageMenu.close()
-                }
-            }
+        // 语言切换与明暗主题三态循环（auto → light → dark），见 SidebarFooter
+        SidebarFooter {
+            Layout.fillWidth: true
         }
     }
 

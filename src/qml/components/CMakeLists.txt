@@ -6,6 +6,7 @@
 
 set(_components_shared_qml
     components/Sidebar.qml
+    components/SidebarFooter.qml
     components/SidebarRow.qml
     components/Card.qml
     components/CredentialManageDialog.qml
