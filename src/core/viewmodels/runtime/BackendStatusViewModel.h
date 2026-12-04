@@ -2,8 +2,9 @@
  * @file BackendStatusViewModel.h
  * @brief 后端守护进程连接状态 ViewModel
  *
- * 监视 DaemonClient 的连接状态变化，暴露 connected / connecting / statusText
- * 三个 Q_PROPERTY 供 QML 绑定显示，实时反映后端守护进程的连接状况。
+ * 把 DaemonClient 的连接状态翻译成 QML 能直接绑定的三样东西：
+ * connected / connecting / statusText。三者都由同一个状态快照派生，
+ * 状态没变就不发信号，避免 QML 绑定被无意义地重算。
  */
 #pragma once
 
@@ -13,7 +14,7 @@
 class DaemonClient;
 
 /**
- * @brief 后端守护进程连接状态 ViewModel，将 DaemonClient 连接状态映射为 QML 可绑定的属性
+ * @brief 后端连接状态 ViewModel
  */
 class BackendStatusViewModel : public QObject
 {
@@ -33,25 +34,27 @@ public:
      */
     explicit BackendStatusViewModel(DaemonClient *client, QObject *parent = nullptr);
 
-    /// 查询当前是否已连接
     bool connected() const;
-    /// 查询当前是否正在连接中
     bool connecting() const;
-    /// 获取连接状态的本地化文本
+    /// 当前连接状态的本地化文本
     QString statusText() const;
-    /// 手动触发一次守护进程重连（供断连时状态栏"重新连接"按钮调用）
+
+    /// 手动触发一次重连（断连时状态栏"重新连接"按钮调用）
     Q_INVOKABLE void reconnect();
-    /// 语言切换后重发 statusTextChanged 让 QML 重读翻译后的状态文本
+
+    /// 语言切换后重发 statusTextChanged，让 QML 重读翻译后的文本
     void refreshTranslations();
 
 signals:
-    /// 连接状态变化时发射
     void connectedChanged();
-    /// 连接中状态变化时发射
     void connectingChanged();
-    /// 状态文本变化时发射
     void statusTextChanged();
 
 private:
+    /// 从客户端读取状态并只广播真正变化的派生属性
+    void syncFromClient();
+
     DaemonClient *m_client = nullptr; ///< 守护进程客户端（非所有权）
+    bool m_connected = false;         ///< 已连接快照
+    bool m_connecting = false;        ///< 连接中快照
 };

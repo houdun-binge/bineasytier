@@ -2,56 +2,81 @@
  * @file LogViewModel.cpp
  * @brief LogViewModel 实现
  *
- * 监听 LogRepository 的 logInserted / logsCleared 信号，
- * 自动刷新模型数据，保持 QML 视图与数据库同步。
+ * 监听 LogRepository 的 logInserted / logsCleared 信号整表重载，保持 QML 视图与
+ * 数据库同步。字段格式化（时间、级别、带上下文前缀的正文）是纯函数，集中在
+ * 文件头，方便逐条断言而不必构造模型。
  */
 #include "LogViewModel.h"
+
+#include "sqlite_repository/LogRepository.h"
+
 #include <QDateTime>
 
+namespace {
+
+/// 级别 → QML 侧使用的字符串。历史上一直只有这三个值，其它级别一律 unknown，
+/// 这样 QML 的颜色映射不必为新增级别准备默认分支。
+struct LevelLabel {
+    LogLevel level;
+    const char *text;
+};
+
+constexpr LevelLabel kLevelLabels[] = {
+    {LogLevel::Info, "info"},
+    {LogLevel::Warning, "warning"},
+    {LogLevel::Error, "error"},
+};
+
+QString levelText(LogLevel level)
+{
+    for (const LevelLabel &label : kLevelLabels) {
+        if (label.level == level)
+            return QString::fromLatin1(label.text);
+    }
+    return QStringLiteral("unknown");
+}
+
+QString timestampText(qint64 msecsSinceEpoch)
+{
+    return QDateTime::fromMSecsSinceEpoch(msecsSinceEpoch).toString(QStringLiteral("yyyy-MM-dd hh:mm:ss"));
+}
+
+/// 有上下文时以 "[Context] message" 展示，无上下文则只显示正文
+QString messageText(const LogEntry &entry)
+{
+    if (entry.context.isEmpty())
+        return entry.message;
+    return QStringLiteral("[%1] %2").arg(entry.context, entry.message);
+}
+
+}  // namespace
+
 LogViewModel::LogViewModel(LogRepository *repo, QObject *parent)
-    : QAbstractListModel(parent)
+    : ItemListModel<LogEntry>(parent)
     , m_repo(repo)
 {
-    // 监听仓库的新日志插入和清空事件，自动刷新视图
+    if (!m_repo)
+        return;
+
+    // 仓库是唯一写入方：插入与清空都只需重载一次可见窗口
     connect(m_repo, &LogRepository::logInserted, this, &LogViewModel::loadLogs);
     connect(m_repo, &LogRepository::logsCleared, this, &LogViewModel::loadLogs);
     loadLogs();
 }
 
-int LogViewModel::rowCount(const QModelIndex &parent) const
-{
-    // 标准扁平列表模型：顶层项数 = 列表大小
-    if (parent.isValid())
-        return 0;
-    return m_logs.size();
-}
-
 QVariant LogViewModel::data(const QModelIndex &index, int role) const
 {
-    // 越界检查
-    if (!index.isValid() || index.row() >= m_logs.size())
+    if (!index.isValid() || index.row() >= items().size())
         return {};
 
-    const LogEntry &entry = m_logs.at(index.row());
-
+    const LogEntry &entry = items().at(index.row());
     switch (role) {
     case TimestampRole:
-        // 将毫秒时间戳转换为可读的日期时间字符串
-        return QDateTime::fromMSecsSinceEpoch(entry.timestamp).toString("yyyy-MM-dd hh:mm:ss");
+        return timestampText(entry.timestamp);
     case LevelRole:
-        // 将枚举型日志级别映射为 QML 友好的字符串
-        if (entry.level == LogLevel::Info)
-            return QStringLiteral("info");
-        if (entry.level == LogLevel::Warning)
-            return QStringLiteral("warning");
-        if (entry.level == LogLevel::Error)
-            return QStringLiteral("error");
-        return QStringLiteral("unknown");
+        return levelText(entry.level);
     case MessageRole:
-        // 有上下文时以 "[Context] message" 格式展示
-        if (entry.context.isEmpty())
-            return entry.message;
-        return QStringLiteral("[%1] %2").arg(entry.context, entry.message);
+        return messageText(entry);
     case ContextRole:
         return entry.context;
     case Qt::DisplayRole:
@@ -63,22 +88,24 @@ QVariant LogViewModel::data(const QModelIndex &index, int role) const
 
 QHash<int, QByteArray> LogViewModel::roleNames() const
 {
-    // 将 C++ 角色枚举映射到 QML 属性名
     return {
-        { TimestampRole, "timestamp" },
-        { LevelRole, "level" },
-        { MessageRole, "message" },
-        { ContextRole, "context" }
+        {TimestampRole, "timestamp"},
+        {LevelRole, "level"},
+        {MessageRole, "message"},
+        {ContextRole, "context"},
     };
 }
 
 void LogViewModel::loadLogs()
 {
-    // 全量重置模型，从仓库加载最近 m_maxEntries 条日志
-    beginResetModel();
-    m_logs = m_repo->loadRecent(m_maxEntries);
-    endResetModel();
-    emit countChanged();
+    // 只取展示窗口内的条数：QML 列表本就不做分页，多读的行只占内存
+    replaceAll(m_repo ? m_repo->loadRecent(m_maxEntries) : QList<LogEntry>{});
+}
+
+void LogViewModel::itemsReplaced(int previousCount)
+{
+    if (previousCount != count())
+        emit countChanged();
 }
 
 void LogViewModel::setMaxEntries(int maxEntries)
@@ -88,7 +115,7 @@ void LogViewModel::setMaxEntries(int maxEntries)
         return;
 
     m_maxEntries = normalized;
-    // 上限变化后立即按新上限重新加载，释放多余的内存日志对象
+    // 上限变化后立即按新上限重载，把多余的内存日志对象释放掉
     loadLogs();
 }
 
@@ -99,11 +126,5 @@ int LogViewModel::maxEntries() const
 
 bool LogViewModel::clearLogs()
 {
-    // 代理到仓库层清空所有日志记录
-    return m_repo->clearAll();
-}
-
-int LogViewModel::count() const
-{
-    return m_logs.size();
+    return m_repo && m_repo->clearAll();
 }

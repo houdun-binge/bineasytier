@@ -27,4 +27,7 @@ struct LogEntry {
     LogLevel level = LogLevel::Info;
     QString context;            ///< 来源（历史字段名保持 context，便于复用旧数据）
     QString message;            ///< 正文
+
+    /// 逐字段相等：列表模型据此判断「重新加载出来的还是同一批数据」
+    bool operator==(const LogEntry &) const = default;
 };

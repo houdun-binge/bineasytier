@@ -2,12 +2,32 @@
  * @file BackendStatusViewModel.cpp
  * @brief BackendStatusViewModel 实现
  *
- * 连接 DaemonClient::connectionStateChanged 信号，
- * 当连接状态变化时一次性发射三个 Changed 信号通知 QML 刷新。
+ * 状态只有一个来源（DaemonClient::connectionState），三个属性都是它的纯派生：
+ * 因此不需要各自维护成员，只维护一份快照并在状态翻转时通知对应属性。
  */
 #include "BackendStatusViewModel.h"
 
 #include "daemon_service/DaemonClient.h"
+
+#include <QCoreApplication>
+
+namespace {
+
+/// 状态 → 界面文案。翻译上下文沿用 BackendStatusViewModel，既有 .ts 条目无需迁移。
+QString describeState(DaemonClient::ConnectionState state)
+{
+    switch (state) {
+    case DaemonClient::ConnectionState::Connected:
+        return QCoreApplication::translate("BackendStatusViewModel", "后端已连接");
+    case DaemonClient::ConnectionState::Connecting:
+        return QCoreApplication::translate("BackendStatusViewModel", "连接中...");
+    case DaemonClient::ConnectionState::Disconnected:
+        break;
+    }
+    return QCoreApplication::translate("BackendStatusViewModel", "后端未连接");
+}
+
+}  // namespace
 
 BackendStatusViewModel::BackendStatusViewModel(DaemonClient *client, QObject *parent)
     : QObject(parent)
@@ -16,41 +36,34 @@ BackendStatusViewModel::BackendStatusViewModel(DaemonClient *client, QObject *pa
     if (!m_client)
         return;
 
-    // 监听守护进程客户端连接状态变化
-    // 状态变化时一次性发射三个属性变更信号，让 QML 同步刷新
-    connect(m_client, &DaemonClient::connectionStateChanged, this, [this]() {
-        emit connectedChanged();
-        emit connectingChanged();
-        emit statusTextChanged();
-    });
+    // 初始快照：QML 首次绑定就能读到当前状态，不必等第一次状态变化
+    syncFromClient();
+    connect(m_client, &DaemonClient::connectionStateChanged, this, &BackendStatusViewModel::syncFromClient);
 }
 
 bool BackendStatusViewModel::connected() const
 {
-    // 检查连接状态是否为 Connected
-    return m_client && m_client->connectionState() == DaemonClient::ConnectionState::Connected;
+    return m_connected;
 }
 
 bool BackendStatusViewModel::connecting() const
 {
-    // 检查连接状态是否为 Connecting
-    return m_client && m_client->connectionState() == DaemonClient::ConnectionState::Connecting;
+    return m_connecting;
 }
 
 QString BackendStatusViewModel::statusText() const
 {
-    // 根据当前连接状态返回对应的状态文本（随界面语言翻译）
-    if (connected())
-        return tr("后端已连接");
-    if (connecting())
-        return tr("连接中...");
-    return tr("后端未连接");
+    if (m_connected)
+        return describeState(DaemonClient::ConnectionState::Connected);
+    if (m_connecting)
+        return describeState(DaemonClient::ConnectionState::Connecting);
+    return describeState(DaemonClient::ConnectionState::Disconnected);
 }
 
 void BackendStatusViewModel::reconnect()
 {
-    // 仅在断开状态下响应：已连接时无需重连，连接中时等待自动重连结果即可
-    if (!m_client || connected() || connecting())
+    // 已连接无需重连；连接中等待自动重连结果即可，重复发起只会打断握手
+    if (!m_client || m_connected || m_connecting)
         return;
 
     m_client->connectToDaemon();
@@ -59,4 +72,23 @@ void BackendStatusViewModel::reconnect()
 void BackendStatusViewModel::refreshTranslations()
 {
     emit statusTextChanged();
+}
+
+void BackendStatusViewModel::syncFromClient()
+{
+    const DaemonClient::ConnectionState state =
+        m_client ? m_client->connectionState() : DaemonClient::ConnectionState::Disconnected;
+
+    const bool wasConnected = m_connected;
+    const bool wasConnecting = m_connecting;
+    m_connected = state == DaemonClient::ConnectionState::Connected;
+    m_connecting = state == DaemonClient::ConnectionState::Connecting;
+
+    if (m_connected != wasConnected)
+        emit connectedChanged();
+    if (m_connecting != wasConnecting)
+        emit connectingChanged();
+    // 文案由这两个布尔派生，任一翻转都要刷新
+    if (m_connected != wasConnected || m_connecting != wasConnecting)
+        emit statusTextChanged();
 }
