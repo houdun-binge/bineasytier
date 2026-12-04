@@ -1,23 +1,23 @@
 {
-  "version": "1.0.0",
-  "title": "BinEasyTier 1.0.0",
-  "notes": "## BinEasyTier 1.0.0\n\n首个正式发布版本。\n\n- 界面全面改用 SWB-QML-UI 组件库，统一 4pt 间距节奏与卡片层级\n- 新增总览页：运行状态统计卡 + 配置卡片网格，支持右键快捷菜单\n- 配置列表改为紧凑行视图，单个配置的状态、虚拟 IP、节点数与延迟一目了然\n- 节点收藏页、运行状态页、日志页、设置页统一卡片化布局\n- 支持简体中文 / 繁体中文 / English 三语切换\n- 新增 Windows 安装包：安装向导、注册表写入、桌面快捷方式、后台服务注册\n\n### 安装说明\n\n- Windows 安装版：`bineasytier_v1.0.0_windows_amd64_setup.exe`（推荐，含安装向导）\n- Windows 便携版：`BinEasyTier-1.0.0.exe`（单文件，免安装）\n",
-  "page": "https://gitee.com/Ru_Liu/binet/releases/tag/v1.0.0",
-  "published_at": "2026-11-29",
+  "version": "1.0.1",
+  "title": "BinEasyTier 1.0.1",
+  "notes": "## BinEasyTier 1.0.1\n\n- 修复暗色主题下设置、日志、节点收藏等页面卡片出现纯白描边的问题（组件库缺失 shadow 颜色令牌所致）\n- 彻底移除上游 qteasytier 命名残留，安装包、AUR、desktop 文件、CI 与文档统一为 BinEasyTier / bineasytier\n- AUR 包更名为 bineasytier / bineasytier-bin 并修复失效路径引用\n\n### 安装说明\n\n- Windows 安装版：`bineasytier_v1.0.1_windows_amd64_setup.exe`（推荐，含安装向导）\n- Windows 便携版：`BinEasyTier-1.0.1.exe`（单文件，免安装）\n",
+  "page": "https://gitee.com/Ru_Liu/binet/releases/tag/v1.0.1",
+  "published_at": "2026-12-04",
   "downloads": [
     {
       "platform": "windows-x64",
       "kind": "setup",
-      "name": "bineasytier_v1.0.0_windows_amd64_setup.exe",
-      "url": "https://gitee.com/Ru_Liu/binet/releases/download/v1.0.0/bineasytier_v1.0.0_windows_amd64_setup.exe",
-      "size": 44981927
+      "name": "bineasytier_v1.0.1_windows_amd64_setup.exe",
+      "url": "https://gitee.com/Ru_Liu/binet/releases/download/v1.0.1/bineasytier_v1.0.1_windows_amd64_setup.exe",
+      "size": 45092319
     },
     {
       "platform": "windows-x64",
       "kind": "portable",
-      "name": "BinEasyTier-1.0.0.exe",
-      "url": "https://gitee.com/Ru_Liu/binet/releases/download/v1.0.0/BinEasyTier-1.0.0.exe",
-      "size": 41451441
+      "name": "BinEasyTier-1.0.1.exe",
+      "url": "https://gitee.com/Ru_Liu/binet/releases/download/v1.0.1/BinEasyTier-1.0.1.exe",
+      "size": 43298797
     }
   ]
 }

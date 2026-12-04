@@ -1,3 +1,15 @@
+## 版本发行说明 —— BinEasyTier 1.0.1
+
+1.0.1 为维护版本，包含以下变更：
+
+1. 修复暗色主题下设置、日志、节点收藏页卡片出现纯白描边的问题（SWB-QML-UI 组件库缺失 `shadow` 颜色令牌，`Qt.rgba(undefined.r, …)` 绑定失败回退默认白色）
+2. 移除测试中针对该绑定报错的噪声过滤，同类 QML 绑定错误今后直接判定测试失败
+3. 彻底移除上游 qteasytier 命名残留：同步工作流、发布镜像脚本、AUR 包名、desktop 文件、issue 模板、CI 版本正则与 update.json
+4. AUR 包更名为 `bineasytier` / `bineasytier-bin`，修复 PKGBUILD 三处失效路径引用
+5. 守护进程仓库地址提为可覆盖缓存变量 `BINET_DAEMON_REPO_URL`
+
+打包命令与 1.0.0 一致，版本号传入 1.0.1 即可。
+
 ## 版本发行说明 —— BinEasyTier 1.0.0
 
 BinEasyTier 是面向 EasyTier 的独立桌面客户端，1.0.0 为首个独立发行版本。
