@@ -7,8 +7,6 @@
 set(_components_shared_qml
     components/Sidebar.qml
     components/Card.qml
-    components/IconToolButton.qml
-    components/ErrorDialog.qml
     components/CredentialManageDialog.qml
 )
 list(APPEND BINET_QML_SHARED_FILES ${_components_shared_qml})

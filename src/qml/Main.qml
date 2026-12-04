@@ -192,7 +192,7 @@ Window {
     }
 
     // 全局错误弹窗：由 AppState 的 errorOccurred 信号驱动
-    ErrorDialog {
+    BinetMessageDialog {
         id: errorDialog
     }
 

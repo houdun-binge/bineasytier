@@ -79,15 +79,13 @@ ColumnLayout {
                     verticalAlignment: Text.AlignVCenter
                 }
 
-                IconToolButton {
-                    iconSource: "qrc:/icons/edit.svg"
-                    flat: true
+                BinetIconButton {
+                    source: "qrc:/icons/edit.svg"
                     onClicked: addDialog.openForEdit(serverRow.index)
                 }
 
-                IconToolButton {
-                    iconSource: "qrc:/icons/delete.svg"
-                    flat: true
+                BinetIconButton {
+                    source: "qrc:/icons/delete.svg"
                     onClicked: { listModel.remove(index); root.changed() }
                 }
             }

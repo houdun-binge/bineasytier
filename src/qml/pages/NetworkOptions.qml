@@ -5,7 +5,7 @@
  * 架构：数据与 UI 分离——
  * - 字段清单、显示名、控件类型、下拉选项、数值范围、分组结构全部由
  *   ConfigEditorViewModel.formSections（CONSTANT 元数据）提供；
- * - 本页面仅按 tab 过滤卡片分组，经 FormField 分发器渲染各字段；
+ * - 本页面仅按 tab 过滤卡片分组，经 BinetFormEntry 分发器渲染各字段；
  * - 字段值统一经 ConfigEditorViewModel[fieldKey] 读、setFieldValue(key, value) 写，
  *   继承 ViewModel 的防抖自动保存；
  * - 字段间联动禁用（dhcp→ipv4、白名单开关→输入框）属 UI 逻辑，在本壳实现；
@@ -168,11 +168,11 @@ ColumnLayout {
                         // 加粗标题由 Card 内置渲染（元数据未提供时不显示）
                         title: modelData.cardTitle
 
-                        // 字段渲染：FormField 按字段 type 分发到具体渲染器
+                        // 字段渲染：BinetFormEntry 按字段 type 分发到具体渲染器
                         Repeater {
                             model: formCard.modelData.fields
 
-                            delegate: FormField {
+                            delegate: BinetFormEntry {
                                 id: formField
                                 required property var modelData
 
@@ -239,7 +239,7 @@ ColumnLayout {
                         Repeater {
                             model: formCard.modelData.fields
 
-                            delegate: FormField {
+                            delegate: BinetFormEntry {
                                 id: formField
                                 required property var modelData
 

@@ -479,11 +479,11 @@ SwbDialog {
                         echoMode: root.secretVisible ? TextInput.Normal : TextInput.Password
                     }
 
-                    IconToolButton {
+                    BinetIconButton {
                         id: secretToggle
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        iconSource: root.secretVisible ? "qrc:/icons/eye-slash.svg" : "qrc:/icons/eye.svg"
+                        source: root.secretVisible ? "qrc:/icons/eye-slash.svg" : "qrc:/icons/eye.svg"
                         onClicked: root.secretVisible = !root.secretVisible
                     }
                 }

@@ -507,13 +507,12 @@ Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 6
 
-                            IconToolButton {
-                                iconSource: "qrc:/icons/edit.svg"
-                                iconTint: hoverEdit.hovered ? SwbTheme.primary
+                            BinetIconButton {
+                                source: "qrc:/icons/edit.svg"
+                                tint: hoverEdit.hovered ? SwbTheme.primary
                                                             : SwbTheme.mutedForeground
-                                iconSize: 13
-                                buttonSize: 22
-                                flat: true
+                                glyph: 13
+                                dimension: 22
                                 enabled: itemHover.hovered
                                 onClicked: root.requestRename(instanceName, labelText)
 
@@ -528,13 +527,12 @@ Rectangle {
                                 }
                             }
 
-                            IconToolButton {
-                                iconSource: "qrc:/icons/delete.svg"
-                                iconTint: hoverDelete.hovered ? SwbTheme.destructive
+                            BinetIconButton {
+                                source: "qrc:/icons/delete.svg"
+                                tint: hoverDelete.hovered ? SwbTheme.destructive
                                                               : SwbTheme.mutedForeground
-                                iconSize: 13
-                                buttonSize: 22
-                                flat: true
+                                glyph: 13
+                                dimension: 22
                                 enabled: itemHover.hovered
                                 onClicked: root.requestDelete(instanceName, labelText)
 

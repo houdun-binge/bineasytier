@@ -326,11 +326,10 @@ Rectangle {
                             }
 
                             // 行内操作：静息半透明、悬浮加深，避免常驻高对比图标抢视线
-                            IconToolButton {
-                                iconSource: "qrc:/icons/test.svg"
-                                iconTint: rowHover.hovered ? SwbTheme.foreground
+                            BinetIconButton {
+                                source: "qrc:/icons/test.svg"
+                                tint: rowHover.hovered ? SwbTheme.foreground
                                                            : SwbTheme.mutedForeground
-                                flat: true
                                 opacity: rowHover.hovered ? 1.0 : 0.6
                                 enabled: NodeLatencyTester.isTestable(nodeRow.nodeUri)
                                 onClicked: root.startTest(nodeRow.nodeUri)
@@ -345,11 +344,10 @@ Rectangle {
                                 }
                             }
 
-                            IconToolButton {
-                                iconSource: "qrc:/icons/edit.svg"
-                                iconTint: rowHover.hovered ? SwbTheme.primary
+                            BinetIconButton {
+                                source: "qrc:/icons/edit.svg"
+                                tint: rowHover.hovered ? SwbTheme.primary
                                                            : SwbTheme.mutedForeground
-                                flat: true
                                 opacity: rowHover.hovered ? 1.0 : 0.6
                                 onClicked: root.openEditDialog(nodeRow.nodeId,
                                                                nodeRow.nodeName,
@@ -366,11 +364,10 @@ Rectangle {
                                 }
                             }
 
-                            IconToolButton {
-                                iconSource: "qrc:/icons/delete.svg"
-                                iconTint: rowHover.hovered ? SwbTheme.destructive
+                            BinetIconButton {
+                                source: "qrc:/icons/delete.svg"
+                                tint: rowHover.hovered ? SwbTheme.destructive
                                                            : SwbTheme.mutedForeground
-                                flat: true
                                 opacity: rowHover.hovered ? 1.0 : 0.6
                                 onClicked: {
                                     deleteConfirmDialog.nodeName = nodeRow.nodeName

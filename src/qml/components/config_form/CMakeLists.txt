@@ -4,14 +4,6 @@
 # 列表元素为相对 src/qml/ 的路径,由根 CMake 统一设置 QT_RESOURCE_ALIAS。
 
 set(_config_form_qml
-    components/config_form/FormField.qml
-    components/config_form/FormSwitch.qml
-    components/config_form/FormTextField.qml
-    components/config_form/FormPassword.qml
-    components/config_form/FormComboBox.qml
-    components/config_form/FormSpinBox.qml
-    components/config_form/FormFilePath.qml
-    components/config_form/FormKeyActions.qml
     components/config_form/FormStringList.qml
     components/config_form/FormServerList.qml
     components/config_form/FormProxyNetworkList.qml

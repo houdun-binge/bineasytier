@@ -182,9 +182,13 @@ set(BINET_QML_FILES
 set(BINET_QML_FILES_ABS "")
 set(BINET_QML_SHARED_FILES "")
 set(BINET_QML_DDE_FILES "")
+set(BINET_QML_UI_FILES "")
 add_subdirectory(src/qml/components)
 add_subdirectory(src/qml/pages)
 add_subdirectory(src/qml/dde)
+# 自研 UI 层（Binet 前缀组件），与 src/qml/components、src/qml/pages 并行，逐块替换
+add_subdirectory(src/qml/ui)
+list(APPEND BINET_QML_SHARED_FILES ${BINET_QML_UI_FILES})
 
 if(BUILD_WITH_DDE)
     list(APPEND BINET_QML_FILES ${BINET_QML_DDE_FILES})

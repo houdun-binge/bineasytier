@@ -56,15 +56,13 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
         }
 
-        IconToolButton {
-            iconSource: "qrc:/icons/edit.svg"
-            flat: true
+        BinetIconButton {
+            source: "qrc:/icons/edit.svg"
             onClicked: root.editRequested(root.itemIndex)
         }
 
-        IconToolButton {
-            iconSource: "qrc:/icons/delete.svg"
-            flat: true
+        BinetIconButton {
+            source: "qrc:/icons/delete.svg"
             onClicked: root.removeRequested(root.itemIndex)
         }
     }

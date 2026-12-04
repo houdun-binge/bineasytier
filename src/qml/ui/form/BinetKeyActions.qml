@@ -1,22 +1,26 @@
-/* @brief 密钥操作动作行渲染器：随机生成私钥 / 实时显示公钥，公钥展示对话框（可复制）内嵌于此 */
+/*
+ * 密钥操作行
+ *
+ * 安全模式下的两个动作：随机生成私钥、由私钥推导并展示公钥。
+ * 公钥不落库，只在需要分享时临时算出来展示，因此对话框是这条动作行的内部细节。
+ */
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
 import SwbControls
 
-/* @brief 密钥操作渲染器根布局 */
 ColumnLayout {
     id: root
 
-    /* 字段元数据（keyActions 无数据绑定，仅为分发占位） */
     required property var field
 
     width: parent ? parent.width : 0
+    spacing: SwbTheme.spaceSm
+    Layout.topMargin: SwbTheme.spaceXs
 
     RowLayout {
         Layout.fillWidth: true
-        Layout.topMargin: 4
+        spacing: SwbTheme.spaceSm
 
         SwbButton {
             text: qsTr("随机生成")
@@ -29,31 +33,23 @@ ColumnLayout {
         SwbButton {
             variant: "outline"
             text: qsTr("显示公钥")
-            onClicked: {
-                var pub = ConfigEditorViewModel.derivePublicKey()
-                if (pub === "") {
-                    AppState.showError(qsTr("私钥为空或无效，请先输入或随机生成私钥"))
-                    return
-                }
-                publicKeyField.text = pub
-                publicKeyDialog.open()
-            }
+            onClicked: root.showPublicKey()
         }
     }
 
-    // 显示公钥对话框：由安全模式私钥实时计算（公钥不落库），支持一键复制
-    SwbDialog {
+    BinetDialog {
         id: publicKeyDialog
+
         title: qsTr("本地公钥")
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        width: Math.min(520, parent ? parent.width - 48 : 480)
+        preferredWidth: 520
 
         ColumnLayout {
             width: parent ? parent.width : 480
-            spacing: 8
+            spacing: SwbTheme.spaceSm
 
-            SwbLabel { text: qsTr("复制以下公钥即可分享给其他节点：") }
+            SwbLabel {
+                text: qsTr("复制以下公钥即可分享给其他节点：")
+            }
 
             SwbTextField {
                 id: publicKeyField
@@ -63,6 +59,7 @@ ColumnLayout {
 
             RowLayout {
                 Layout.fillWidth: true
+                spacing: SwbTheme.spaceSm
 
                 Item { Layout.fillWidth: true }
 
@@ -81,5 +78,16 @@ ColumnLayout {
                 }
             }
         }
+    }
+
+    /* 由当前私钥推导公钥，失败时提示而不是弹一个空对话框 */
+    function showPublicKey() {
+        const pub = ConfigEditorViewModel.derivePublicKey()
+        if (pub === "") {
+            AppState.showError(qsTr("私钥为空或无效，请先输入或随机生成私钥"))
+            return
+        }
+        publicKeyField.text = pub
+        publicKeyDialog.open()
     }
 }
