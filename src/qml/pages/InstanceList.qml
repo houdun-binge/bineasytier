@@ -56,13 +56,8 @@ Rectangle {
     /* 刚完成复制操作的实例名，用于卡片 IP 文本的短暂反馈 */
     property string copiedInstance: ""
 
-    /* 隐藏辅助输入框：实现跨平台剪贴板复制 */
-    TextInput {
-        id: clipboardHelper
-        visible: false
-        width: 0
-        height: 0
-    }
+    /* 隐藏的剪贴板写入器：卡片上的虚拟 IP 点击复制走它 */
+    BinetClipboard { id: clipboard }
 
     /* 复制反馈定时器：1.5s 后恢复 IP 文本显示 */
     Timer {
@@ -73,9 +68,7 @@ Rectangle {
 
     /* 复制实例虚拟 IP 到剪贴板并给出短暂反馈 */
     function copyInstanceIp(instanceName, ip) {
-        clipboardHelper.text = ip
-        clipboardHelper.selectAll()
-        clipboardHelper.copy()
+        clipboard.copy(ip)
         root.copiedInstance = instanceName
         copyFeedbackTimer.restart()
     }

@@ -179,14 +179,17 @@ ColumnLayout {
         Layout.rightMargin: SwbTheme.spaceLg
         variant: "line"
 
+        // 两个标签等分内容区宽度。绑定页面根宽而非 tabBar.width：
+        // 后者经 implicitWidth 依赖子项宽度，会形成绑定循环
+        readonly property int tabWidth: (root.width - SwbTheme.spaceLg * 2) / 2
+
         SwbTabButton {
             text: qsTr("运行状态")
-            // 绑定页面根宽而非 tabBar.width：后者经 implicitWidth 依赖子项宽度，会形成绑定循环
-            width: (root.width - SwbTheme.spaceLg * 2) / 2
+            width: tabBar.tabWidth
         }
         SwbTabButton {
             text: qsTr("运行日志")
-            width: (root.width - SwbTheme.spaceLg * 2) / 2
+            width: tabBar.tabWidth
         }
     }
 
@@ -536,13 +539,8 @@ ColumnLayout {
         }
     }
 
-    // 隐藏辅助输入框：实现跨平台剪贴板复制
-    TextInput {
-        id: clipboardHelper
-        visible: false
-        width: 0
-        height: 0
-    }
+    // 隐藏的剪贴板写入器：本机虚拟 IP 复制走它
+    BinetClipboard { id: clipboard }
 
     // 本机虚拟 IP（网络运行时非空）：依赖 count 属性变化，节点上线后自动刷新
     readonly property string localIp: VpnRuntimeService.nodeInfoModel.count > 0
@@ -551,9 +549,7 @@ ColumnLayout {
 
     // 复制文本到系统剪贴板
     function copyToClipboard(text) {
-        clipboardHelper.text = text
-        clipboardHelper.selectAll()
-        clipboardHelper.copy()
+        clipboard.copy(text)
     }
 
     // ==================== 底部工具栏 ====================
