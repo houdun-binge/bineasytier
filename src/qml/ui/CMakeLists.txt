@@ -12,6 +12,7 @@ set(_ui_qml_files
     ui/primitives/BinetEmptyState.qml
     ui/primitives/BinetDivider.qml
     ui/primitives/BinetClipboard.qml
+    ui/primitives/BinetStatusBar.qml
 
     ui/form/BinetFormRow.qml
     ui/form/BinetSectionTitle.qml

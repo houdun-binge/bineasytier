@@ -55,7 +55,11 @@ function(binet_add_qml_smoke_test name)
         return()
     endif()
 
-    add_core_test(${name} ${name}.cpp ${CMAKE_SOURCE_DIR}/assets/resources.qrc)
+    add_core_test(${name} ${name}.cpp
+        ${CMAKE_SOURCE_DIR}/assets/resources.qrc
+        # SwbTheme 的明暗切换图标（qrc:/swb/theme/*.svg）：主程序里由根 CMake 加入，
+        # 测试进程若不带，Sidebar 一渲染就报 "Cannot open"
+        ${CMAKE_SOURCE_DIR}/ThirdParty/SWB-QML-UI/assets/theme.qrc)
     # 静态集成：按上游 README 同时链接 SwbControlsplugin（QML 插件与类型注册）
     target_link_libraries(${name} PRIVATE binet_appsupport SwbControls SwbControlsplugin)
     target_compile_definitions(${name} PRIVATE
@@ -88,6 +92,9 @@ binet_add_qml_smoke_test(tst_page_container_smoke)
 
 # 实例列表：有配置时行 delegate 实例化，两个对话框可打开
 binet_add_qml_smoke_test(tst_instance_list_smoke)
+
+# 主窗口：三块骨架实例化 + 侧边栏点击同步页面索引
+binet_add_qml_smoke_test(tst_main_window_smoke)
 
 add_core_test(tst_favorite_node_repository tst_favorite_node_repository.cpp)
 target_link_libraries(tst_favorite_node_repository PRIVATE binet_sqlite_repository)
