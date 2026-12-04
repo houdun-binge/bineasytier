@@ -10,7 +10,7 @@ import SwbControls
  *
  * 四张卡片：行为设置、日志设置、版本信息、危险操作。
  * 卡片标题走 BinetSectionTitle，分组之间用 BinetDivider，
- * 四个开关行走 BinetToggleRow，三个确认框走 BinetDialog——
+ * 四个开关行走 BinetToggleRow，三个确认框走 BinetConfirmDialog——
  * 这些结构原本在本文件里各写了一遍（分隔线 5 次、开关行 4 次、对话框 3 次）。
  */
 Rectangle {
@@ -297,49 +297,25 @@ Rectangle {
 
     // ========== 危险操作确认对话框 ==========
     // 三者只差标题、正文与动作，共用一次确认框定义
-    BinetDialog {
+    BinetConfirmDialog {
         id: installDialog
         title: qsTr("安装后端")
-        preferredWidth: 360
-        standardButtons: Dialog.Yes | Dialog.No
-
-        SwbLabel {
-            text: qsTr("将把后端 binet-daemon 注册为系统服务并启动，需要管理员权限。\n\n是否继续？")
-            wrapMode: Text.WordWrap
-            width: parent ? parent.width : 320
-        }
-
-        onAccepted: DangerousOperationViewModel.performDaemonOperation()
+        question: qsTr("将把后端 binet-daemon 注册为系统服务并启动，需要管理员权限。\n\n是否继续？")
+        onConfirmed: DangerousOperationViewModel.performDaemonOperation()
     }
 
-    BinetDialog {
+    BinetConfirmDialog {
         id: uninstallDialog
         title: qsTr("卸载后端")
-        preferredWidth: 360
-        standardButtons: Dialog.Yes | Dialog.No
-
-        SwbLabel {
-            text: qsTr("将停止并卸载后端 binet-daemon 系统服务，需要管理员权限。\n卸载后将无法连接 EasyTier VPN。\n\n是否继续？")
-            wrapMode: Text.WordWrap
-            width: parent ? parent.width : 320
-        }
-
-        onAccepted: DangerousOperationViewModel.performDaemonOperation()
+        question: qsTr("将停止并卸载后端 binet-daemon 系统服务，需要管理员权限。\n卸载后将无法连接 EasyTier VPN。\n\n是否继续？")
+        onConfirmed: DangerousOperationViewModel.performDaemonOperation()
     }
 
-    BinetDialog {
+    BinetConfirmDialog {
         id: clearConfirmDialog
         title: qsTr("清空配置")
-        preferredWidth: 360
-        standardButtons: Dialog.Yes | Dialog.No
-
-        SwbLabel {
-            text: qsTr("卸载配置需要先停止所有运行中的网络配置，然后清空全部数据（网络配置、收藏节点、日志、全局设置）。\n此操作不可恢复，操作完成后需要重启本程序。\n\n是否继续？")
-            wrapMode: Text.WordWrap
-            width: parent ? parent.width : 320
-        }
-
-        onAccepted: DangerousOperationViewModel.clearAllData()
+        question: qsTr("卸载配置需要先停止所有运行中的网络配置，然后清空全部数据（网络配置、收藏节点、日志、全局设置）。\n此操作不可恢复，操作完成后需要重启本程序。\n\n是否继续？")
+        onConfirmed: DangerousOperationViewModel.clearAllData()
     }
 
     // 危险操作结果处理：仅失败时需要提示（成功时应用会自动退出）
