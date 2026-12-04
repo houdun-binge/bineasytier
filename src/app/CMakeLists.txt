@@ -7,6 +7,10 @@ add_binet_library(binet_appsupport
     ExitPromptPolicy.h
     LanguageController.cpp
     LanguageController.h
+    LanguageCatalog.cpp
+    LanguageCatalog.h
+    TranslatorInstaller.cpp
+    TranslatorInstaller.h
     QmlSingletonRegistrar.cpp
     QmlSingletonRegistrar.h
 )

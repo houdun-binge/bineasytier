@@ -20,8 +20,11 @@
 #include <QVariantList>
 
 class QQmlApplicationEngine;
-class QTranslator;
 class SettingsViewModel;
+
+namespace binet::lang {
+class TranslatorInstaller;
+}
 
 /** @brief 界面语言控制器，装配层组件（由 AppServices 持有并注册为 QML 单例） */
 class LanguageController : public QObject {
@@ -58,12 +61,11 @@ signals:
 private:
     /// 采用新的语言设置：解析 locale → 装卸翻译器 → 广播
     void adoptSetting(const QString &value);
-    /// 卸载现有翻译器；locale 需翻译时再安装对应翻译器（简体源语言不装）
-    void installFor(const QString &locale);
 
     QQmlApplicationEngine *m_engine = nullptr;
     SettingsViewModel *m_settingsViewModel = nullptr;
-    QTranslator *m_translator = nullptr;
+    /// 翻译器装卸独立成单元，控制器只决定何时应用哪个 locale
+    binet::lang::TranslatorInstaller *m_installer = nullptr;
     /// 当前生效的设置值（规范化后），用于识别设置未变时的空转
     QString m_setting;
     /// 当前实际生效的翻译 locale，用于避免重复装卸
