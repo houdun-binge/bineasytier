@@ -454,95 +454,48 @@ Item {
                 }
 
                 // 空态引导
-                ColumnLayout {
+                Item {
                     visible: ConfigListModel.count === 0
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    spacing: SwbTheme.spaceMd
 
-                    Item { Layout.fillHeight: true }
+                    BinetEmptyState {
+                        anchors.centerIn: parent
+                        icon: "qrc:/icons/net-page.svg"
+                        title: qsTr("还没有网络配置")
+                        hint: qsTr("新建配置或从文件 / URL 导入，即可开始组网")
 
-                    Rectangle {
-                        Layout.alignment: Qt.AlignHCenter
-                        width: 56
-                        height: 56
-                        radius: 18
-                        color: SwbTheme.withAlpha(SwbTheme.primary, 0.10)
-
-                        IconImage {
-                            anchors.centerIn: parent
-                            source: "qrc:/icons/net-page.svg"
-                            color: SwbTheme.primary
-                            sourceSize.width: 26
-                            sourceSize.height: 26
-                            width: 26
-                            height: 26
-                            fillMode: Image.PreserveAspectFit
-                            smooth: true
+                        extraContent: SwbButton {
+                            Layout.alignment: Qt.AlignHCenter
+                            Layout.topMargin: SwbTheme.spaceXs
+                            text: qsTr("新建配置")
+                            onClicked: root.createRequested()
                         }
                     }
-
-                    SwbLabel {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: qsTr("还没有网络配置")
-                        font.pixelSize: 15
-                        font.bold: true
-                        color: SwbTheme.foreground
-                    }
-
-                    SwbLabel {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: qsTr("新建配置或从文件 / URL 导入，即可开始组网")
-                        font.pixelSize: 12
-                        color: SwbTheme.mutedForeground
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-
-                    SwbButton {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: qsTr("新建配置")
-                        onClicked: root.createRequested()
-                    }
-
-                    Item { Layout.fillHeight: true }
                 }
 
                 // 筛选无匹配空态（与「还没有网络配置」区分开）
-                ColumnLayout {
+                Item {
                     visible: ConfigListModel.count > 0 && ConfigFilterProxyModel.count === 0
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    spacing: SwbTheme.spaceSm
 
-                    Item { Layout.fillHeight: true }
+                    BinetEmptyState {
+                        anchors.centerIn: parent
+                        title: qsTr("没有匹配的配置")
+                        hint: qsTr("换个关键字，或清除筛选条件")
 
-                    SwbLabel {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: qsTr("没有匹配的配置")
-                        font.pixelSize: 14
-                        font.bold: true
-                        color: SwbTheme.foreground
-                    }
-
-                    SwbLabel {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: qsTr("换个关键字，或清除筛选条件")
-                        font.pixelSize: 12
-                        color: SwbTheme.mutedForeground
-                    }
-
-                    SwbButton {
-                        Layout.alignment: Qt.AlignHCenter
-                        Layout.topMargin: SwbTheme.spaceXs
-                        variant: "outline"
-                        text: qsTr("清除筛选")
-                        onClicked: {
-                            searchField.clear()
-                            ConfigFilterProxyModel.clearFilters()
+                        extraContent: SwbButton {
+                            Layout.alignment: Qt.AlignHCenter
+                            Layout.topMargin: SwbTheme.spaceXs
+                            variant: "outline"
+                            text: qsTr("清除筛选")
+                            onClicked: {
+                                searchField.clear()
+                                ConfigFilterProxyModel.clearFilters()
+                            }
                         }
                     }
-
-                    Item { Layout.fillHeight: true }
                 }
 
                 // 配置卡片网格
