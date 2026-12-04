@@ -1,19 +1,18 @@
-/* @brief 网络配置编辑器薄壳：按 ConfigEditorViewModel.formSections 元数据动态渲染两标签页表单，页面自身只保留布局骨架与页面级动作 */
 /*
  * NetworkOptions.qml - 网络配置编辑器（数据驱动薄壳）
  *
- * 架构：数据与 UI 分离——
- * - 字段清单、显示名、控件类型、下拉选项、数值范围、分组结构全部由
- *   ConfigEditorViewModel.formSections（CONSTANT 元数据）提供；
- * - 本页面仅按 tab 过滤卡片分组，经 BinetFormEntry 分发器渲染各字段；
- * - 字段值统一经 ConfigEditorViewModel[fieldKey] 读、setFieldValue(key, value) 写，
- *   继承 ViewModel 的防抖自动保存；
- * - 字段间联动禁用（dhcp→ipv4、白名单开关→输入框）属 UI 逻辑，在本壳实现；
- * - 页面级动作（导出/清空、确认与展示对话框）保留在本壳。
+ * 分工：本页只保留页面骨架（页签、底部动作、各类对话框）与页面级流程，
+ * 页签内容由 ConfigFormTab 按 tabKey 渲染，字段控件由 BinetFormEntry 按 type 分发。
+ *
+ * 数据全部来自 ConfigEditorViewModel：
+ * - formSections（CONSTANT）给出字段清单 / 类型 / 选项 / 分组；
+ * - 字段值经 ConfigEditorViewModel[fieldKey] 读、setFieldValue(key, value) 写，
+ *   写入走防抖自动保存（300ms），页面不持有副本。
  *
  * 依赖的单例：
- * - ConfigEditorViewModel  表单元数据、字段读写、即时保存（防抖 300ms）
- * - ConfigListModel        导出配置
+ * - ConfigEditorViewModel  表单元数据、字段读写、即时保存
+ * - ConfigListModel        导出配置（文件 / URL）
+ * - NetworkPageViewModel   启停过渡态（用于整页禁用）
  * - AppState               错误提示、主目录路径
  * - FontHelper             小字体
  */
@@ -24,7 +23,7 @@ import QtQuick.Layouts
 import BinEasyTier
 import SwbControls
 
-/* @brief 配置编辑器根布局，包含 Tab 页签和底部操作栏 */
+/* @brief 配置编辑器根布局：页签 + 底部操作栏 + 导出/清空对话框 */
 ColumnLayout {
     id: root
 
@@ -37,54 +36,46 @@ ColumnLayout {
     opacity: enabled ? 1.0 : 0.6
     Behavior on opacity { NumberAnimation { duration: 150 } }
 
-    /* 按标签页 key（basic/advanced）过滤表单卡片分组 */
-    function sectionsFor(tabKey) {
-        var result = []
-        var sections = ConfigEditorViewModel.formSections
-        for (var i = 0; i < sections.length; i++) {
-            if (sections[i].tab === tabKey)
-                result.push(sections[i])
-        }
-        return result
-    }
+    /* 当前是否有可操作的配置实例 */
+    readonly property bool hasInstance: ConfigEditorViewModel.currentInstanceName !== ""
 
-    /*
-     * 字段间联动禁用（纯 UI 逻辑，按 key 特判）：
-     * - ipv4 仅在 DHCP 关闭时可编辑
-     * - 白名单输入框仅在白名单开关开启时可编辑
-     */
-    function fieldEnabledByKey(key) {
-        if (key === "ipv4")
-            return !ConfigEditorViewModel.dhcp
-        if (key === "foreignNetworkWhitelist")
-            return ConfigEditorViewModel.enableForeignNetworkWhitelist
-        return true
-    }
-
-    /* 高级设置页签是否已被激活：未激活前不实例化其表单，避免打开编辑器就构建两张表单 */
+    /* 高级页签是否已被激活过：激活后保持实例，避免来回切页签重建整张表单 */
     property bool advancedTabCreated: false
 
-    // 首次切到"高级设置"页签时才允许创建对应表单；创建后保持实例，
-    // 避免来回切页签反复重建整张表单（表单值仍由 ViewModel 持有，重建不丢数据）。
-    Connections {
-        target: tabBar
-        function onCurrentIndexChanged() {
-            if (tabBar.currentIndex === 1)
-                root.advancedTabCreated = true
-        }
+    /* ================= 页面级动作 ================= */
+
+    /* 导出为 URL：由 ConfigListModel 生成，成功后弹窗展示供复制 */
+    function exportToUrl() {
+        const url = ConfigListModel.exportConfigUrl(ConfigEditorViewModel.currentInstanceName)
+        if (url === "")
+            return
+        exportUrlField.text = url
+        exportUrlDialog.open()
     }
 
-    // ============================================
-    // Tab 页签容器
-    // ============================================
-    // 标签栏：直接使用 SwbControls 的 SwbTabBar（line 变体，按钮均分宽度）
+    /* 导出为文件：FileDialog 已保证路径，补全后缀后交给 ConfigListModel */
+    function exportToFile(fileUrl) {
+        let target = fileUrl
+        if (!target.endsWith(".toml"))
+            target += ".toml"
+        ConfigListModel.exportConfigFile(ConfigEditorViewModel.currentInstanceName, target)
+    }
+
+    /* ================= 页签 ================= */
+
     SwbTabBar {
         id: tabBar
+
         Layout.fillWidth: true
         Layout.topMargin: SwbTheme.spaceSm
         Layout.leftMargin: SwbTheme.spaceLg
         Layout.rightMargin: SwbTheme.spaceLg
         variant: "line"
+
+        onCurrentIndexChanged: {
+            if (currentIndex === 1)
+                root.advancedTabCreated = true
+        }
 
         SwbTabButton {
             text: qsTr("基础设置")
@@ -97,7 +88,6 @@ ColumnLayout {
         }
     }
 
-    // 标签栏底部分隔线
     Rectangle {
         Layout.fillWidth: true
         Layout.topMargin: SwbTheme.spaceSm
@@ -105,9 +95,10 @@ ColumnLayout {
         color: SwbTheme.border
     }
 
-    // 内容区：两个标签页按索引切换
-    // 两张表单合计上千个 QML 对象，打开编辑器就全部实例化会明显抬高内存占用，
-    // 因此页签内容放进 Loader 延迟创建：只有被激活过的页签才真正建出表单。
+    /*
+     * 内容区：两张表单合计上千个 QML 对象，打开编辑器就全部实例化会明显抬高内存占用，
+     * 因此都用 Loader 延迟创建——基础页常驻，高级页在首次激活时才建。
+     */
     StackLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
@@ -127,238 +118,129 @@ ColumnLayout {
         }
     }
 
-    /* 基础设置页签内容：页面打开即创建，之后常驻 */
     Component {
         id: basicTabComponent
 
-        // ============================================
-        // Tab 1: 基础设置
-        // ============================================
-        SwbScrollView {
-            id: basicScroll
-            contentWidth: availableWidth
-
-            ColumnLayout {
-                width: basicScroll.availableWidth
-                spacing: SwbTheme.spaceMd
-
-                // 区块标题
-                SwbLabel {
-                    text: qsTr("基础设置")
-                    font.pixelSize: 14
-                    font.bold: true
-                    color: SwbTheme.foreground
-                    Layout.topMargin: SwbTheme.spaceLg
-                    Layout.leftMargin: SwbTheme.spaceLg
-                    Layout.bottomMargin: SwbTheme.spaceMd
-                }
-
-                // 表单卡片分组（按元数据动态渲染）
-                Repeater {
-                    model: root.sectionsFor("basic")
-
-                    delegate: Card {
-                        id: formCard
-                        required property var modelData
-
-                        Layout.fillWidth: true
-                        Layout.leftMargin: SwbTheme.spaceMd
-                        Layout.rightMargin: SwbTheme.spaceMd
-                        contentSpacing: SwbTheme.spaceSm
-                        // 加粗标题由 Card 内置渲染（元数据未提供时不显示）
-                        title: modelData.cardTitle
-
-                        // 字段渲染：BinetFormEntry 按字段 type 分发到具体渲染器
-                        Repeater {
-                            model: formCard.modelData.fields
-
-                            delegate: BinetFormEntry {
-                                id: formField
-                                required property var modelData
-
-                                field: modelData
-                                fieldEnabled: root.fieldEnabledByKey(modelData.key)
-                            }
-                        }
-                    }
-                }
-
-                // 底部占位：保证内容不满时卡片不拉伸
-                Item { Layout.fillHeight: true }
-                // 当前配置实例名提示
-                SwbLabel {
-                    text: ConfigEditorViewModel.currentInstanceName
-                    font: FontHelper.smallFont
-                    color: SwbTheme.mutedForeground
-                    Layout.leftMargin: SwbTheme.spaceLg
-                }
-                Item { Layout.preferredHeight: 8 }
-            }
+        ConfigFormTab {
+            tabKey: "basic"
+            // 标题文案留在本文件：QML 翻译上下文是文件名，移走会让既有 .ts 条目失配
+            heading: qsTr("基础设置")
+            showInstanceName: true
         }
     }
 
-    /* 高级设置页签内容：首次切到该页签时创建，之后常驻 */
     Component {
         id: advancedTabComponent
 
-        // ============================================
-        // Tab 2: 高级设置
-        // ============================================
-        SwbScrollView {
-            id: advancedScroll
-            contentWidth: availableWidth
-
-            ColumnLayout {
-                width: advancedScroll.availableWidth
-                spacing: SwbTheme.spaceMd
-
-                SwbLabel {
-                    text: qsTr("高级设置")
-                    font.pixelSize: 14
-                    font.bold: true
-                    color: SwbTheme.foreground
-                    Layout.topMargin: SwbTheme.spaceLg
-                    Layout.leftMargin: SwbTheme.spaceLg
-                    Layout.bottomMargin: SwbTheme.spaceMd
-                }
-
-                Repeater {
-                    model: root.sectionsFor("advanced")
-
-                    delegate: Card {
-                        id: formCard
-                        required property var modelData
-
-                        Layout.fillWidth: true
-                        Layout.leftMargin: SwbTheme.spaceMd
-                        Layout.rightMargin: SwbTheme.spaceMd
-                        contentSpacing: SwbTheme.spaceSm
-                        // 加粗标题由 Card 内置渲染（元数据未提供时不显示）
-                        title: modelData.cardTitle
-
-                        Repeater {
-                            model: formCard.modelData.fields
-
-                            delegate: BinetFormEntry {
-                                id: formField
-                                required property var modelData
-
-                                field: modelData
-                                fieldEnabled: root.fieldEnabledByKey(modelData.key)
-                            }
-                        }
-                    }
-                }
-
-                // 底部留白，防止内容靠底
-                Item { Layout.fillHeight: true; Layout.preferredHeight: 16 }
-            }
+        ConfigFormTab {
+            tabKey: "advanced"
+            heading: qsTr("高级设置")
         }
     }
 
-    // ============================================
-    // 底部操作栏：导出配置 / 清空配置
-    // 配置采用即时保存（防抖自动落库），不再需要手动保存/取消按钮
-    // ============================================
+    /* ================= 底部操作栏 ================= */
+    /* 配置即时保存，因此没有保存/取消按钮，只留导出与清空 */
+
     RowLayout {
         Layout.fillWidth: true
         Layout.margins: SwbTheme.spaceMd
         spacing: SwbTheme.spaceSm
 
-        // 弹性空间，将导出/清空按钮统一推至右侧
         Item { Layout.fillWidth: true }
 
         SwbButton {
             text: qsTr("导出配置")
-            // 无当前配置时禁用
-            enabled: ConfigEditorViewModel.currentInstanceName !== ""
+            enabled: root.hasInstance
             onClicked: exportChoiceDialog.open()
         }
 
         SwbButton {
             variant: "outline"
             text: qsTr("清空配置")
-            // 无当前配置时禁用
-            enabled: ConfigEditorViewModel.currentInstanceName !== ""
+            enabled: root.hasInstance
             onClicked: resetConfirmDialog.open()
         }
     }
 
-    // 即时保存失败时弹出错误提示，让用户感知配置未能落库
+    /* 即时保存失败时提示用户：配置未能落库 */
     Connections {
         target: ConfigEditorViewModel
+
         function onErrorMessagesChanged() {
-            var msgs = ConfigEditorViewModel.errorMessages
-            if (msgs.length > 0)
-                AppState.showError(msgs[0])
+            const messages = ConfigEditorViewModel.errorMessages
+            if (messages.length > 0)
+                AppState.showError(messages[0])
         }
     }
 
-    // 页面销毁前刷写防抖窗口内尚未落库的修改，避免最后几秒的编辑丢失
+    /* 页面销毁前刷写防抖窗口内尚未落库的修改，避免最后几秒的编辑丢失 */
     Component.onDestruction: ConfigEditorViewModel.flushAutoSave()
 
-    // 清空配置确认：将当前实例的全部网络设置恢复为默认值（不可恢复）
-    SwbDialog {
+    /* ================= 对话框 ================= */
+
+    /* 清空配置：把当前实例的全部网络设置恢复为默认值（不可恢复） */
+    BinetDialog {
         id: resetConfirmDialog
+
         title: qsTr("清空配置")
+        preferredWidth: 360
         standardButtons: Dialog.Yes | Dialog.No
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        width: Math.min(360, parent ? parent.width - 48 : 320)
 
         SwbLabel {
+            width: parent ? parent.width : 320
             text: qsTr("将把当前实例「%1」的全部网络设置恢复为默认值。此操作不可恢复！\n\n是否继续？")
                 .arg(ConfigEditorViewModel.displayName)
             wrapMode: Text.WordWrap
-            width: parent ? parent.width : 320
         }
 
         onAccepted: ConfigEditorViewModel.resetToDefaults()
     }
 
-    // 导出方式选择对话框
-    SwbDialog {
+    /* 导出方式选择：文件 / URL 二选一 */
+    BinetDialog {
         id: exportChoiceDialog
+
         title: qsTr("导出配置")
-        parent: Overlay.overlay
-        anchors.centerIn: parent
+        preferredWidth: 420
+
         RowLayout {
-            spacing: 12
+            width: parent ? parent.width : 400
+            spacing: SwbTheme.spaceSm
+
             SwbButton {
-                text: qsTr("导出为文件")
                 Layout.fillWidth: true
+                text: qsTr("导出为文件")
                 onClicked: {
                     exportChoiceDialog.close()
                     exportFileDialog.open()
                 }
             }
+
             SwbButton {
+                Layout.fillWidth: true
                 variant: "outline"
                 text: qsTr("导出为 URL")
-                Layout.fillWidth: true
                 onClicked: {
                     exportChoiceDialog.close()
-                    var urlStr = ConfigListModel.exportConfigUrl(ConfigEditorViewModel.currentInstanceName)
-                    if (urlStr !== "") {
-                        exportUrlField.text = urlStr
-                        exportUrlDialog.open()
-                    }
+                    root.exportToUrl()
                 }
             }
         }
     }
 
-    // 导出 URL 展示对话框
-    SwbDialog {
+    /* 导出 URL 展示：只读文本域 + 复制 */
+    BinetDialog {
         id: exportUrlDialog
+
         title: qsTr("导出 URL")
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        width: Math.min(520, parent ? parent.width - 48 : 480)
+        preferredWidth: 520
+
         ColumnLayout {
             width: parent ? parent.width : 480
-            spacing: 8
+            spacing: SwbTheme.spaceSm
+
             SwbLabel { text: qsTr("复制以下 URL 即可分享配置：") }
+
             SwbScrollView {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 100
@@ -369,9 +251,13 @@ ColumnLayout {
                     wrapMode: TextEdit.WrapAnywhere
                 }
             }
+
             RowLayout {
                 Layout.fillWidth: true
+                spacing: SwbTheme.spaceSm
+
                 Item { Layout.fillWidth: true }
+
                 SwbButton {
                     text: qsTr("复制")
                     onClicked: {
@@ -379,6 +265,7 @@ ColumnLayout {
                         exportUrlField.copy()
                     }
                 }
+
                 SwbButton {
                     variant: "outline"
                     text: qsTr("确定")
@@ -388,19 +275,15 @@ ColumnLayout {
         }
     }
 
-    // 导出配置文件对话框
+    /* 导出为文件：默认落在用户主目录并以实例名命名 */
     FileDialog {
         id: exportFileDialog
+
         title: qsTr("导出配置")
         nameFilters: [qsTr("TOML 文件 (*.toml)"), qsTr("所有文件 (*)")]
         fileMode: FileDialog.SaveFile
         currentFile: AppState.homeDirectory + "/" + ConfigEditorViewModel.currentInstanceName + ".toml"
-        onAccepted: {
-            var url = selectedFile.toString()
-            // 自动补全 .toml 后缀
-            if (!url.endsWith(".toml"))
-                url += ".toml"
-            ConfigListModel.exportConfigFile(ConfigEditorViewModel.currentInstanceName, url)
-        }
+
+        onAccepted: root.exportToFile(selectedFile.toString())
     }
 }

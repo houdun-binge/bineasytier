@@ -7,6 +7,7 @@ set(BINET_QML_SHARED_FILES
     pages/NetworkOverview.qml
     pages/NetworkPage.qml
     pages/NetworkOptions.qml
+    pages/ConfigFormTab.qml
     pages/NetworkRuningStatus.qml
     pages/SettingsPage.qml
     pages/FavoriteNodesPage.qml
