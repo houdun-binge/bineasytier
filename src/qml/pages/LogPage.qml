@@ -14,27 +14,33 @@ Rectangle {
     /* 当前日志级别筛选条件：all/info/warning/error */
     property string levelFilter: "all"
 
-    /* 分隔线颜色 */
-    readonly property color dividerColor: SwbTheme.border
-    /* 未选中筛选按钮的柔和背景色 */
-    readonly property color mutedPanelColor: SwbTheme.secondary
+    /* 筛选条与条目配色共用这张表：级别 -> 显示名 + 主题色 */
+    readonly property var levelOptions: [
+        { level: "all", label: qsTr("全部"), color: SwbTheme.foreground },
+        { level: "info", label: qsTr("信息"), color: appTheme.statusGreen },
+        { level: "warning", label: qsTr("警告"), color: appTheme.statusOrange },
+        { level: "error", label: qsTr("错误"), color: appTheme.statusRed }
+    ]
+
+    /* 取级别对应的表项；未知级别返回 null */
+    function optionFor(level) {
+        for (let i = 0; i < root.levelOptions.length; ++i) {
+            if (root.levelOptions[i].level === level)
+                return root.levelOptions[i]
+        }
+        return null
+    }
 
     /* 根据日志级别字符串返回对应的主题颜色 */
     function levelColor(level) {
-        if (level === "error")
-            return appTheme.statusRed
-        if (level === "warning")
-            return appTheme.statusOrange
-        return appTheme.statusGreen
+        const option = root.optionFor(level)
+        return option ? option.color : SwbTheme.mutedForeground
     }
 
     /* 根据日志级别字符串返回对应的中文显示文本 */
     function levelText(level) {
-        if (level === "error")
-            return qsTr("错误")
-        if (level === "warning")
-            return qsTr("警告")
-        return qsTr("信息")
+        const option = root.optionFor(level)
+        return option ? option.label : level
     }
 
     Theme { id: appTheme }
@@ -91,12 +97,7 @@ Rectangle {
                 spacing: SwbTheme.spaceXs
 
                 Repeater {
-                    model: [
-                        { label: qsTr("全部"), level: "all", color: SwbTheme.foreground },
-                        { label: qsTr("信息"), level: "info", color: appTheme.statusGreen },
-                        { label: qsTr("警告"), level: "warning", color: appTheme.statusOrange },
-                        { label: qsTr("错误"), level: "error", color: appTheme.statusRed }
-                    ]
+                    model: root.levelOptions
 
                     delegate: Rectangle {
                         id: filterChip
@@ -163,50 +164,12 @@ Rectangle {
                 Layout.fillHeight: true
 
                 // 无日志时的空状态提示
-                ColumnLayout {
-                    visible: LogViewModel.count === 0
+                BinetEmptyState {
                     anchors.centerIn: parent
-                    width: Math.min(parent.width, 360)
-                    spacing: SwbTheme.spaceSm
-
-                    Rectangle {
-                        Layout.alignment: Qt.AlignHCenter
-                        width: 52
-                        height: 52
-                        radius: 16
-                        color: SwbTheme.withAlpha(SwbTheme.primary, 0.10)
-
-                        IconImage {
-                            anchors.centerIn: parent
-                            source: "qrc:/icons/log.svg"
-                            color: SwbTheme.primary
-                            sourceSize.width: 22
-                            sourceSize.height: 22
-                            width: 22
-                            height: 22
-                            fillMode: Image.PreserveAspectFit
-                        }
-                    }
-
-                    Item { Layout.preferredHeight: 2 }
-
-                    SwbLabel {
-                        Layout.fillWidth: true
-                        text: qsTr("没有可显示的日志")
-                        font.pixelSize: 14
-                        font.bold: true
-                        color: SwbTheme.foreground
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-
-                    SwbLabel {
-                        Layout.fillWidth: true
-                        text: qsTr("当应用产生达到当前输出等级的日志时，会自动出现在这里。")
-                        font.pixelSize: 12
-                        color: SwbTheme.mutedForeground
-                        horizontalAlignment: Text.AlignHCenter
-                        wrapMode: Text.WordWrap
-                    }
+                    visible: LogViewModel.count === 0
+                    icon: "qrc:/icons/log.svg"
+                    title: qsTr("没有可显示的日志")
+                    hint: qsTr("当应用产生达到当前输出等级的日志时，会自动出现在这里。")
                 }
 
                 // 日志列表视图
@@ -273,12 +236,9 @@ Rectangle {
                             wrapMode: Text.WrapAnywhere
                         }
 
-                        Rectangle {
-                            Layout.fillWidth: true
+                        BinetDivider {
                             Layout.topMargin: SwbTheme.spaceSm
                             Layout.bottomMargin: SwbTheme.spaceSm
-                            Layout.preferredHeight: 1
-                            color: SwbTheme.withAlpha(root.dividerColor, 0.7)
                         }
                     }
                 }

@@ -166,56 +166,18 @@ Rectangle {
                 Layout.fillHeight: true
 
                 /* 空状态：图标 + 说明 + 主操作 */
-                ColumnLayout {
+                BinetEmptyState {
                     anchors.centerIn: parent
-                    width: Math.min(parent.width, 360)
                     visible: FavoriteNodeViewModel.count === 0
-                    spacing: SwbTheme.spaceSm
+                    icon: "qrc:/icons/favorites.svg"
+                    title: qsTr("还没有收藏节点")
+                    hint: qsTr("收藏常用节点后，可以在创建网络时直接选用，也方便统一测速。")
 
-                    Rectangle {
-                        Layout.alignment: Qt.AlignHCenter
-                        width: 52
-                        height: 52
-                        radius: 16
-                        color: SwbTheme.withAlpha(SwbTheme.primary, 0.10)
-
-                        IconImage {
-                            anchors.centerIn: parent
-                            source: "qrc:/icons/favorites.svg"
-                            color: SwbTheme.primary
-                            sourceSize.width: 22
-                            sourceSize.height: 22
-                            width: 22
-                            height: 22
-                            fillMode: Image.PreserveAspectFit
-                        }
-                    }
-
-                    Item { Layout.preferredHeight: 2 }
-
-                    SwbLabel {
-                        Layout.fillWidth: true
-                        text: qsTr("还没有收藏节点")
-                        font.pixelSize: 14
-                        font.bold: true
-                        color: SwbTheme.foreground
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-
-                    SwbLabel {
-                        Layout.fillWidth: true
-                        text: qsTr("收藏常用节点后，可以在创建网络时直接选用，也方便统一测速。")
-                        font.pixelSize: 12
-                        color: SwbTheme.mutedForeground
-                        horizontalAlignment: Text.AlignHCenter
-                        wrapMode: Text.WordWrap
-                    }
-
-                    SwbButton {
+                    extraContent: SwbButton {
                         Layout.alignment: Qt.AlignHCenter
                         Layout.topMargin: SwbTheme.spaceSm
                         text: qsTr("添加第一个节点")
-                        onClicked: root.openNodeDialog(-1)
+                        onClicked: root.openNodeDialog(-1, "", "", "")
                     }
                 }
 

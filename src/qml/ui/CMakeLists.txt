@@ -9,8 +9,12 @@ set(_ui_qml_files
     ui/primitives/BinetRowAction.qml
     ui/primitives/BinetDialog.qml
     ui/primitives/BinetMessageDialog.qml
+    ui/primitives/BinetEmptyState.qml
+    ui/primitives/BinetDivider.qml
 
     ui/form/BinetFormRow.qml
+    ui/form/BinetSectionTitle.qml
+    ui/form/BinetToggleRow.qml
     ui/form/BinetFormEntry.qml
     ui/form/BinetTextEntry.qml
     ui/form/BinetSecretEntry.qml

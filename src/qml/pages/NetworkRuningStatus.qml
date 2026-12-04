@@ -212,50 +212,12 @@ ColumnLayout {
                 spacing: SwbTheme.spaceMd
 
                 // 空状态：图标 + 说明，替代单行灰字
-                ColumnLayout {
-                    visible: VpnRuntimeService.nodeInfoModel.count === 0
+                BinetEmptyState {
                     anchors.centerIn: parent
-                    width: Math.min(parent.width, 360)
-                    spacing: SwbTheme.spaceSm
-
-                    Rectangle {
-                        Layout.alignment: Qt.AlignHCenter
-                        width: 52
-                        height: 52
-                        radius: 16
-                        color: SwbTheme.withAlpha(SwbTheme.primary, 0.10)
-
-                        IconImage {
-                            anchors.centerIn: parent
-                            source: "qrc:/icons/network-running.svg"
-                            color: SwbTheme.primary
-                            sourceSize.width: 22
-                            sourceSize.height: 22
-                            width: 22
-                            height: 22
-                            fillMode: Image.PreserveAspectFit
-                        }
-                    }
-
-                    Item { Layout.preferredHeight: 2 }
-
-                    SwbLabel {
-                        Layout.fillWidth: true
-                        text: qsTr("暂无节点信息")
-                        font.pixelSize: 14
-                        font.bold: true
-                        color: SwbTheme.foreground
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-
-                    SwbLabel {
-                        Layout.fillWidth: true
-                        text: qsTr("网络启动并与其他节点建立连接后，这里会显示在线节点、延迟与实时流量。")
-                        font.pixelSize: 12
-                        color: SwbTheme.mutedForeground
-                        horizontalAlignment: Text.AlignHCenter
-                        wrapMode: Text.WordWrap
-                    }
+                    visible: VpnRuntimeService.nodeInfoModel.count === 0
+                    icon: "qrc:/icons/network-running.svg"
+                    title: qsTr("暂无节点信息")
+                    hint: qsTr("网络启动并与其他节点建立连接后，这里会显示在线节点、延迟与实时流量。")
                 }
 
                 // 实时流量面板：内嵌浅表面（详情页本身已是白色卡片，不再套第二层描边卡）
@@ -533,50 +495,12 @@ ColumnLayout {
                 spacing: SwbTheme.spaceMd
 
                 // 空状态：图标 + 说明
-                ColumnLayout {
-                    visible: VpnRuntimeService.daemonLogModel.count === 0
+                BinetEmptyState {
                     anchors.centerIn: parent
-                    width: Math.min(parent.width, 360)
-                    spacing: SwbTheme.spaceSm
-
-                    Rectangle {
-                        Layout.alignment: Qt.AlignHCenter
-                        width: 52
-                        height: 52
-                        radius: 16
-                        color: SwbTheme.withAlpha(SwbTheme.primary, 0.10)
-
-                        IconImage {
-                            anchors.centerIn: parent
-                            source: "qrc:/icons/log.svg"
-                            color: SwbTheme.primary
-                            sourceSize.width: 22
-                            sourceSize.height: 22
-                            width: 22
-                            height: 22
-                            fillMode: Image.PreserveAspectFit
-                        }
-                    }
-
-                    Item { Layout.preferredHeight: 2 }
-
-                    SwbLabel {
-                        Layout.fillWidth: true
-                        text: qsTr("暂无日志")
-                        font.pixelSize: 14
-                        font.bold: true
-                        color: SwbTheme.foreground
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-
-                    SwbLabel {
-                        Layout.fillWidth: true
-                        text: qsTr("网络运行后，daemon 输出的日志会实时滚动显示在这里。")
-                        font.pixelSize: 12
-                        color: SwbTheme.mutedForeground
-                        horizontalAlignment: Text.AlignHCenter
-                        wrapMode: Text.WordWrap
-                    }
+                    visible: VpnRuntimeService.daemonLogModel.count === 0
+                    icon: "qrc:/icons/log.svg"
+                    title: qsTr("暂无日志")
+                    hint: qsTr("网络运行后，daemon 输出的日志会实时滚动显示在这里。")
                 }
 
                 // 日志面板：与流量面板同款内嵌浅表面，文本避开滚动条边界
