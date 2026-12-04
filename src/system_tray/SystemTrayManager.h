@@ -65,7 +65,6 @@ public:
     QString networkCountMenuText() const;
     /** @brief 当前应使用的托盘图标资源路径 */
     QString currentIconPath() const;
-
     /** @brief 收到托盘通知，转换为系统通知气泡 */
     void onTrayMessage(const TrayMessage &message) override;
 
@@ -80,17 +79,17 @@ protected:
 private:
     /// 构造托盘图标与菜单；托盘不可用时只记日志，其余接口保持空操作
     void buildTray();
-    /// 按当前状态刷新全部菜单文案、图标与悬停提示
+    /// 重算状态快照，并按快照刷新菜单文案、图标与悬停提示
     void refreshTray();
     /// 只刷新窗口开关项的文案
     void updateWindowActionText();
+    /// 把菜单从托盘图标上摘下来：菜单由本类独占，图标只持有裸指针
+    void detachMenu();
     void showMainWindow();
     void hideMainWindow();
     void toggleMainWindow();
     void requestQuit();
 
-    /// 当前状态对应的展示数据
-    binet::tray::StatusDescriptor descriptor() const;
     /// 托盘消息级别到系统通知图标的映射
     static QSystemTrayIcon::MessageIcon toQtMessageIcon(TrayMessageLevel level);
 
@@ -104,6 +103,10 @@ private:
     QSet<QString> m_runningInstances;        ///< 处于 Running 的配置实例名
     DaemonClient::ConnectionState m_daemonState = DaemonClient::ConnectionState::Disconnected;
     bool m_quitRequested = false; ///< 是否由托盘菜单请求真正退出
+
+    /// 当前状态的展示数据快照：菜单文案与对外的四个 getter 读同一份，
+    /// 避免各自调用 describeStatus 得出不一致的文案
+    binet::tray::StatusDescriptor m_status;
 
     /// 订阅作用域：声明在最后，析构时最先执行，保证先退订再拆托盘对象
     binet::tray::Scope m_tapScope;

@@ -32,9 +32,7 @@ SystemTrayManager::~SystemTrayManager()
 {
     if (m_mainWindow)
         m_mainWindow->removeEventFilter(this);
-    // 菜单由本类独占，必须先与托盘图标解绑，避免图标持有悬空菜单指针
-    if (m_trayIcon)
-        m_trayIcon->setContextMenu(nullptr);
+    detachMenu();
 }
 
 void SystemTrayManager::setMainWindow(QWindow *window)
@@ -99,7 +97,13 @@ void SystemTrayManager::setConfigRunState(const QString &instanceName, ConfigRun
     if (instanceName.isEmpty())
         return;
 
-    if (state == ConfigRunState::Running)
+    // 只有「运行集合真的变了」才需要重刷菜单：轮询式调用会反复回报同一状态
+    const bool wasRunning = m_runningInstances.contains(instanceName);
+    const bool isRunning = state == ConfigRunState::Running;
+    if (wasRunning == isRunning)
+        return;
+
+    if (isRunning)
         m_runningInstances.insert(instanceName);
     else
         m_runningInstances.remove(instanceName);
@@ -114,27 +118,22 @@ int SystemTrayManager::runningConfigCount() const
 
 QString SystemTrayManager::daemonStatusText() const
 {
-    return descriptor().daemonText;
+    return m_status.daemonText;
 }
 
 QString SystemTrayManager::daemonStatusMenuText() const
 {
-    return descriptor().daemonMenuText;
+    return m_status.daemonMenuText;
 }
 
 QString SystemTrayManager::networkCountMenuText() const
 {
-    return descriptor().networkMenuText;
+    return m_status.networkMenuText;
 }
 
 QString SystemTrayManager::currentIconPath() const
 {
-    return descriptor().iconPath;
-}
-
-binet::tray::StatusDescriptor SystemTrayManager::descriptor() const
-{
-    return binet::tray::describeStatus(m_daemonState, runningConfigCount());
+    return m_status.iconPath;
 }
 
 void SystemTrayManager::onTrayMessage(const TrayMessage &message)
@@ -150,12 +149,11 @@ void SystemTrayManager::onTrayMessage(const TrayMessage &message)
 
 bool SystemTrayManager::eventFilter(QObject *watched, QEvent *event)
 {
-    // 只有「托盘可用且不是托盘菜单发起的退出」才把关闭降级为隐藏，
-    // 否则用户永远关不掉窗口。
-    const bool shouldHide = m_mainWindow && watched == m_mainWindow.data()
-                            && event->type() == QEvent::Close
-                            && isAvailable() && !m_quitRequested;
-    if (!shouldHide)
+    // 只有「托盘可用、关的是主窗口、且不是托盘发起的退出」才把关闭降级为隐藏，
+    // 否则用户永远关不掉窗口
+    const bool isMainWindowClose =
+        m_mainWindow && watched == m_mainWindow.data() && event->type() == QEvent::Close;
+    if (!isMainWindowClose || !isAvailable() || m_quitRequested)
         return QObject::eventFilter(watched, event);
 
     event->ignore();
@@ -171,6 +169,8 @@ void SystemTrayManager::buildTray()
         binet::log::warning(binet::log::Channel::Core,
                             QStringLiteral("当前系统托盘不可用，托盘功能将被禁用"),
                             kLogTag);
+        // 状态快照仍要填一次：daemonStatusText() 等对外接口与托盘可用性无关
+        refreshTray();
         return;
     }
 
@@ -191,7 +191,8 @@ void SystemTrayManager::buildTray()
     QObject::connect(m_trayIcon, &QSystemTrayIcon::activated,
                      this, [this](QSystemTrayIcon::ActivationReason reason) {
                          // 各桌面环境对单击的映射不一，Trigger 与 DoubleClick 都用来恢复窗口
-                         if (reason == QSystemTrayIcon::Trigger || reason == QSystemTrayIcon::DoubleClick)
+                         if (reason == QSystemTrayIcon::Trigger
+                             || reason == QSystemTrayIcon::DoubleClick)
                              showMainWindowFromTray();
                      });
 
@@ -201,22 +202,22 @@ void SystemTrayManager::buildTray()
 
 void SystemTrayManager::refreshTray()
 {
-    const auto status = descriptor();
+    // 快照先算：菜单文案与四个对外 getter 读同一份，语言切换时也只需重算一次
+    m_status = binet::tray::describeStatus(m_daemonState, runningConfigCount());
+
+    // 托盘不可用时菜单与四个 action 都不存在（buildTray 已提前返回），
+    // 快照仍要保留，故仅在应用阶段早退
+    if (!m_menu)
+        return;
 
     // 文本一律在刷新时重设，语言切换后无需区分「已创建 / 未创建」
-    if (m_quitAction)
-        m_quitAction->setText(tr("退出程序"));
+    m_quitAction->setText(tr("退出程序"));
     updateWindowActionText();
+    m_daemonStatusAction->setText(m_status.daemonMenuText);
+    m_networkCountAction->setText(m_status.networkMenuText);
 
-    if (m_daemonStatusAction)
-        m_daemonStatusAction->setText(status.daemonMenuText);
-    if (m_networkCountAction)
-        m_networkCountAction->setText(status.networkMenuText);
-
-    if (m_trayIcon) {
-        m_trayIcon->setIcon(QIcon(status.iconPath));
-        m_trayIcon->setToolTip(status.toolTip);
-    }
+    m_trayIcon->setIcon(QIcon(m_status.iconPath));
+    m_trayIcon->setToolTip(m_status.toolTip);
 }
 
 void SystemTrayManager::updateWindowActionText()
@@ -226,6 +227,12 @@ void SystemTrayManager::updateWindowActionText()
 
     const bool windowVisible = m_mainWindow && m_mainWindow->isVisible();
     m_toggleWindowAction->setText(windowVisible ? tr("关闭程序页面") : tr("开启程序页面"));
+}
+
+void SystemTrayManager::detachMenu()
+{
+    if (m_trayIcon)
+        m_trayIcon->setContextMenu(nullptr);
 }
 
 void SystemTrayManager::retranslateTray()
@@ -258,7 +265,7 @@ void SystemTrayManager::toggleMainWindow()
     if (m_mainWindow && m_mainWindow->isVisible())
         hideMainWindow();
     else
-        showMainWindowFromTray();
+        showMainWindow();
 }
 
 void SystemTrayManager::requestQuit()
@@ -277,10 +284,9 @@ void SystemTrayManager::quitApplication()
     }
 
     // 托盘菜单由原生平台事件触发，直接析构会崩；先解绑并隐藏，再延迟到事件返回后退出
-    if (m_trayIcon) {
-        m_trayIcon->setContextMenu(nullptr);
+    detachMenu();
+    if (m_trayIcon)
         m_trayIcon->hide();
-    }
 
     QTimer::singleShot(0, QCoreApplication::instance(), []() {
         QCoreApplication::quit();
