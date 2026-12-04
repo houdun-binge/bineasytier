@@ -30,6 +30,9 @@
 struct ServerPeer {
     QString uri;
     QString publicKey;
+
+    /// 逐字段相等：编辑器据此判断列表是否真的变了（不变则不标脏）
+    bool operator==(const ServerPeer &) const = default;
 };
 
 /**
@@ -42,6 +45,9 @@ struct ProxyNetwork {
     QString cidr;
     QString mappedCidr;
     QStringList allow;
+
+    /// 逐字段相等：编辑器据此判断列表是否真的变了（不变则不标脏）
+    bool operator==(const ProxyNetwork &) const = default;
 };
 
 /**

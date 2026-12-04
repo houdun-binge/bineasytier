@@ -4,24 +4,23 @@
  *
  * 本类是配置编辑器的核心 ViewModel，负责：
  * 1. 将 NetworkConf 的每个字段暴露为独立的 Q_PROPERTY，供 QML 双向绑定
- * 2. 通过 NetworkConfigRepository 实现配置的加载、保存、取消、清除
+ * 2. 通过 ConfigCommandService 实现配置的加载、保存、取消、清除
  *
  * 设计特点：
- * - 每个字段都有独立的 getter/setter/NOTIFY 信号，QML 可按需绑定单个字段
- * - setter 采用"值比较 → 赋值 → markDirty → emit"的统一防抖模式
- * - loadConfig/clear 之后通过 emitCurrentChanged() 一次性刷新所有字段绑定
- * - 不持有 repo 的所有权（由外部传入，生命周期由调用方管理）
- *
- * 字段分组对应 NetworkConf 的成员分组：
- *   元数据 → 基础设置 → 加密基础 → 传输协议 → P2P 连接 → 性能与系统 →
- *   网络服务与列表 → 安全模式
+ * - 每个字段仍有独立的 getter/setter/NOTIFY 信号（QML 按字段名绑定、反射读写都依赖它们），
+ *   但 setter 只剩一行转发：值比较 → 赋值 → 置脏 → 通知 的语义只在 writeField() 一处实现
+ * - 防抖自动保存交给 binet::config_edit::AutoSaveGate，脏标记与计时不再散落在本类
+ * - load/clear 之后由 emitCurrentChanged() 遍历自身属性表广播 NOTIFY，
+ *   新增字段无需再到某个 emit 清单里登记一笔
+ * - 不持有 commandService 的所有权（由外部传入，生命周期由调用方管理）
  */
 #pragma once
 #include <QObject>
 #include <QString>
 #include <QStringList>
-#include <QTimer>
 #include <QVariantList>
+
+#include "ConfigAutoSaveGate.h"
 #include "config/NetworkConf.h"
 
 class ConfigCommandService;
@@ -44,19 +43,10 @@ class ConfigEditorViewModel : public QObject {
     Q_PROPERTY(QStringList errorMessages READ errorMessages NOTIFY errorMessagesChanged FINAL)
 
     /**
-     * @brief 表单结构元数据（CONSTANT，构造时一次性构建）
+     * @brief 表单结构元数据（构造时一次性构建）
      *
-     * 供 QML 薄壳动态渲染配置编辑页，实现数据与 UI 分离：
-     * 每个元素为一张卡片分组，形如
-     *   { tab: "basic"|"advanced", cardKey, cardTitle, fields: [字段描述...] }
-     * 字段描述形如
-     *   { key, title, type, placeholder?, options?, from?, to?, addTitle?, addDefault?, dedupe? }
-     * - key 与本类具名 Q_PROPERTY 同名，值经 fieldValue/setFieldValue 反射读写
-     * - type 为渲染器类型字符串：switch / textField / password / comboBox / spinBox /
-     *   stringList / serverList / proxyNetworkList / filePath / keyActions
-     * - options 为 {text, value} 下拉选项表；from/to 为数值范围；addTitle/addDefault/dedupe
-     *   为字符串列表编辑器的添加对话框元数据
-     * 字段间的联动禁用（dhcp→ipv4、白名单开关→输入框）不属于数据元数据，由 QML 侧实现
+     * 供 QML 薄壳动态渲染配置编辑页，实现数据与 UI 分离。
+     * 结构与字段描述格式见 core/viewmodels/ConfigFormSchema.h。
      */
     Q_PROPERTY(QVariantList formSections READ formSections NOTIFY formSectionsChanged FINAL)
 
@@ -193,7 +183,7 @@ public:
     bool hasUnsavedChanges() const;
     QStringList errorMessages() const;
 
-    /// 表单结构元数据（见 Q_PROPERTY 注释；语言切换后经 refreshFormSections() 重建）
+    /// 表单结构元数据（见 ConfigFormSchema.h；语言切换后经 refreshFormSections() 重建）
     QVariantList formSections() const;
 
     /// 按当前翻译重建表单元数据缓存并通知 QML（由 LanguageController::retranslated 触发）
@@ -256,7 +246,7 @@ public:
     QString defaultProtocol() const;      void setDefaultProtocol(const QString &v);
     QStringList exitNodes() const;        void setExitNodes(const QStringList &v);
     bool enableForeignNetworkWhitelist() const; void setEnableForeignNetworkWhitelist(bool v);
-    QString foreignNetworkWhitelist() const; void setForeignNetworkWhitelist(const QString &v);
+    QString foreignNetworkWhitelist() const;    void setForeignNetworkWhitelist(const QString &v);
 
     // ==================== 安全模式 getters/setters ====================
     bool secureModeEnabled() const;        void setSecureModeEnabled(bool v);
@@ -296,12 +286,8 @@ public:
      * @brief 从仓库加载指定实例名称的配置到编辑器
      * @param instanceName 配置实例名（对应 network_configs 表主键）
      *
-     * 加载流程：
-     * 1. 通过 repo 查询实例
-     * 2. 不存在 → 重置为空配置 + 设置错误消息 + 全量刷新绑定
-     * 3. 存在 → 替换 m_conf + 清除错误 + 全量刷新绑定
-     *
-     * 此方法被 QML 直接调用（Q_INVOKABLE），也会被 cancel() 复用。
+     * 加载前先刷写待保存修改；随后用仓库数据（或默认空配置 + 错误消息）整体替换
+     * 内存草稿，并一次性广播全部字段与状态信号。此方法被 QML 直接调用，也被 cancel() 复用。
      */
     Q_INVOKABLE void loadConfig(const QString &instanceName);
 
@@ -309,9 +295,7 @@ public:
      * @brief 将当前编辑的配置保存到仓库
      * @return true 保存成功，false 保存失败（错误消息写入 errorMessages）
      *
-     * 保存成功后重置 hasUnsavedChanges 为 false。
-     * 如果 repo 返回 false（如 instanceName 为空），不会自动弹窗，
-     * 由 QML 侧监听 errorMessagesChanged 来展示错误。
+     * 保存失败时 hasUnsavedChanges 保持为 true——数据尚未持久化，用户仍可重试。
      */
     Q_INVOKABLE bool save();
 
@@ -319,14 +303,14 @@ public:
      * @brief 放弃所有未保存的修改，重新从仓库加载
      *
      * 实际上是 loadConfig(currentInstanceName()) 的语义糖。
-     * 当 currentInstanceName 为空（即新建配置尚未保存过）时，什么都不做。
+     * 当 currentInstanceName 为空（即新建配置尚未保存过）时退化为 clear()。
      */
     Q_INVOKABLE void cancel();
 
     /**
      * @brief 清空当前编辑器状态为默认值
      *
-     * 将 m_conf 重置为默认构造的 NetworkConf，状态全部复位。
+     * 清空前先刷写防抖窗口内的修改，避免尚未落库的编辑被丢弃。
      * 通常用于"新建配置"场景——先 clear() 再进入空白编辑界面。
      */
     Q_INVOKABLE void clear();
@@ -334,7 +318,6 @@ public:
     /**
      * @brief 立即刷写尚未触发的自动保存（防抖定时器未到期的修改）
      *
-     * 防抖自动保存模式下，最后一次修改可能仍在等待定时器触发。
      * 在切换配置 / 销毁编辑页面等"即将离开"场景前调用，确保不丢失修改。
      * 没有待保存修改时不做任何事。
      */
@@ -362,7 +345,7 @@ public:
     /**
      * @brief 按字段名写入新值（反射直达具名属性的 WRITE setter）
      *
-     * 自动继承具名 setter 的全部语义：值比较去重、markDirty、
+     * 自动继承具名 setter 的全部语义：值比较去重、置脏、
      * 300ms 防抖自动保存、NOTIFY 信号刷新 QML 绑定。
      *
      * @param key 字段名
@@ -386,8 +369,8 @@ public:
     /**
      * @brief 丢弃当前编辑快照并清空编辑器，不刷写待保存修改
      *
-     * 与 clear() 不同：clear() 会先 flushPendingSave() 把待保存修改写回仓库，
-     * 本方法直接丢弃。用于配置已被删除 / 外部对象失效等场景，
+     * 与 clear() 不同：clear() 会先刷写待保存修改，本方法直接丢弃。
+     * 用于配置已被删除 / 外部对象失效等场景，
      * 避免把已删除配置的编辑器快照重新保存回仓库（"复活"配置）。
      */
     void discardAndClear();
@@ -403,9 +386,9 @@ signals:
     /// 表单元数据重建（语言切换后 refreshFormSections() 触发）
     void formSectionsChanged();
 
-    // ==================== 字段变更信号（由 setter 或 emitCurrentChanged 触发）====================
+    // ==================== 字段变更信号 ====================
     // 每个 Q_PROPERTY 对应一个 NOTIFY 信号，QML 引擎依赖这些信号实现属性绑定更新
-    // 命名规则：{propertyName}Changed
+    // 命名规则：{propertyName}Changed；批量替换草稿后由 emitCurrentChanged() 统一广播
 
     void displayNameChanged();
     void hostnameChanged();
@@ -458,63 +441,45 @@ signals:
 
 private:
     /**
-     * @brief 标记当前编辑有未保存的修改
+     * @brief 写入一个字段：值相同则什么都不做，否则赋值 → 置脏 → 广播 NOTIFY
      *
-     * 采用防抖：只有从 false → true 时才发射信号，避免重复通知。
-     * 每个 setter 在值变更后都会调用此方法。
+     * 47 个具名 setter 都只是它的一行转发，因此"比较-赋值-置脏-通知"这套语义
+     * 只有一处实现。置脏顺带完成防抖自动保存的调度（见 AutoSaveGate::touch）。
+     *
+     * @param cell NetworkConf 的成员指针（字段本身即存储位置，编辑器不再另存一份）
+     * @param value 新值
+     * @param notify 该字段对应的 NOTIFY 信号
+     *
+     * 定义在 .cpp，只在本编译单元实例化——不需要（也不应）暴露给其他翻译单元。
      */
-    void markDirty();
+    template <typename Cell>
+    void writeField(Cell NetworkConf::*cell, const Cell &value,
+                    void (ConfigEditorViewModel::*notify)());
 
     /**
-     * @brief 调度一次防抖自动保存
+     * @brief 一次性广播所有字段的变更信号
      *
-     * markDirty 后调用：若防抖定时器尚未运行则启动（singleShot），
-     * 停止输入/操作约 kAutoSaveDelayMs 后触发 autoSaveTimeout() 统一落库。
-     */
-    void scheduleAutoSave();
-
-    /**
-     * @brief 防抖定时器超时槽，执行自动保存
+     * 用于整体替换草稿的场景（load / clear / reset）：遍历本类自己的属性表，
+     * 逐个触发其 NOTIFY 信号，让 QML 侧所有绑定重新求值。
+     * 状态类属性（实例名 / 脏标记 / 错误消息 / 表单元数据）各有显式信号驱动，
+     * 此处跳过，避免 load 时同一信号被发两次。
      *
-     * 仅当仍有未保存修改时保存，避免 load/clear 之后误保存新配置。
+     * 新增 NetworkConf 字段时无需在此登记——这是它与手写 emit 清单的关键差别。
      */
-    void autoSaveTimeout();
-
-    /**
-     * @brief 立即刷写待保存修改（loadConfig / clear / 外部退出前调用）
-     *
-     * 若防抖定时器仍在运行，停止它并立即保存当前 dirty 配置。
-     */
-    void flushPendingSave();
-
-    /**
-     * @brief 一次性发射所有字段变更信号
-     *
-     * 用于 load / clear 场景：底层 m_conf 批量替换后，
-     * 需要通知 QML 侧所有绑定的属性重新读取当前值。
-     * 不逐个比较新旧值——因为整个对象已替换，最优策略是全量发射。
-     */
-    /// 一次性发射所有字段变更信号
     void emitCurrentChanged();
-
-    /// 构建表单结构元数据（构造时调用一次，结果缓存到 m_formSections）
-    QVariantList buildFormSections() const;
 
     /// 配置命令服务（非本类所有，生命周期由外部管理）
     ConfigCommandService *m_commandService;
 
-    /// 当前在编辑器中暂存的网络配置副本
+    /// 当前在编辑器中暂存的网络配置副本（字段的唯一定义处）
     NetworkConf m_conf;
 
-    /// 未保存变更标记（true 表示 m_conf 与仓库中版本不同）
-    bool m_hasUnsavedChanges = false;
-
-    /// 自动保存防抖定时器（singleShot：停止编辑约 300ms 后落库）
-    QTimer m_autoSaveTimer;
+    /// 防抖自动保存闸门：脏标记 + 单次定时器 + 落库回调
+    binet::config_edit::AutoSaveGate m_autoSave;
 
     /// 操作结果错误消息列表（空列表表示无错误）
     QStringList m_errorMessages;
 
-    /// 表单结构元数据缓存（构造时由 buildFormSections 填充，之后不变）
+    /// 表单结构元数据缓存（构造时由 ConfigFormSchema 填充，语言切换后重建）
     QVariantList m_formSections;
 };

@@ -39,6 +39,9 @@ target_link_libraries(tst_config_list_model PRIVATE binet_appcore)
 add_core_test(tst_config_editor_viewmodel tst_config_editor_viewmodel.cpp)
 target_link_libraries(tst_config_editor_viewmodel PRIVATE binet_appcore)
 
+add_core_test(tst_config_auto_save_gate tst_config_auto_save_gate.cpp)
+target_link_libraries(tst_config_auto_save_gate PRIVATE binet_appcore)
+
 # 网络配置编辑器薄壳的 QML 冒烟测试：经构建树模块目录加载 pages/NetworkOptions.qml。
 # 模块 qmldir 带 prefer :/QtEasyTier/，优先从 qrc 解析类型，故把同一份 QML
 # （BINET_QML_FILES 元素为相对 src/qml 的路径，兼作 QT_RESOURCE_ALIAS）

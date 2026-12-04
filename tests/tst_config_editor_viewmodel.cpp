@@ -9,6 +9,8 @@
  * - clear 清空编辑器前刷写待保存修改
  * - flushAutoSave 手动立即刷写
  */
+#include <QHash>
+#include <QMetaProperty>
 #include <QSet>
 #include <QSignalSpy>
 #include <QTest>
@@ -413,6 +415,67 @@ private slots:
         QVERIFY(loaded.has_value());
         QCOMPARE(loaded->hostname, QStringLiteral("via-reflect"));
         QCOMPARE(loaded->mtu, 1200);
+    }
+
+    /// 目标：loadConfig 后每个字段的 NOTIFY 恰好广播一次，且状态类信号不被重复广播。
+    /// 字段清单直接取自 metaobject——广播由属性表驱动，新增字段无需再到 emit 清单登记，
+    /// 本测试即为该不变量的守卫。
+    void loadConfig_broadcastsEachFieldNotificationOnce() {
+        insertConfig(QStringLiteral("inst-broadcast"), QStringLiteral("广播测试"));
+
+        ConfigCommandService commandService(m_repo.get(), this);
+        ConfigEditorViewModel editor(&commandService, this);
+
+        const QSet<QString> stateProperties = {
+            QStringLiteral("currentInstanceName"), QStringLiteral("hasUnsavedChanges"),
+            QStringLiteral("errorMessages"), QStringLiteral("formSections"),
+        };
+
+        // 每个属性挂一个 spy：字段清单直接取自 metaobject，测试不维护第二份清单
+        QStringList propertyNames;
+        std::vector<std::unique_ptr<QSignalSpy>> spies;
+        const QMetaObject *meta = editor.metaObject();
+        for (int i = meta->propertyOffset(); i < meta->propertyCount(); ++i) {
+            const QMetaProperty property = meta->property(i);
+            if (!property.hasNotifySignal())
+                continue;
+            propertyNames.append(QString::fromLatin1(property.name()));
+            spies.push_back(std::make_unique<QSignalSpy>(&editor, property.notifySignal()));
+        }
+        QVERIFY(propertyNames.size() >= 48);
+        QCOMPARE(spies.size(), size_t(propertyNames.size()));
+
+        editor.loadConfig(QStringLiteral("inst-broadcast"));
+
+        QStringList missed;
+        QStringList duplicated;
+        QHash<QString, int> fired;
+        int fieldCount = 0;
+        for (int i = 0; i < propertyNames.size(); ++i) {
+            const QString &name = propertyNames.at(i);
+            const int count = spies.at(static_cast<size_t>(i))->count();
+            fired.insert(name, count);
+            if (stateProperties.contains(name)) {
+                if (count > 1)
+                    duplicated.append(name);
+                continue;
+            }
+            ++fieldCount;
+            if (count == 0)
+                missed.append(name);
+            else if (count > 1)
+                duplicated.append(name);
+        }
+
+        // 48 个字段属性：formSections 里的 47 个 + 不进表单的 displayName
+        QCOMPARE(fieldCount, 48);
+        QVERIFY2(missed.isEmpty(), qPrintable(missed.join(QStringLiteral(", "))));
+        QVERIFY2(duplicated.isEmpty(), qPrintable(duplicated.join(QStringLiteral(", "))));
+
+        // 表单元数据与脏标记不参与字段广播；实例名恰好广播一次
+        QCOMPARE(fired.value(QStringLiteral("formSections")), 0);
+        QCOMPARE(fired.value(QStringLiteral("hasUnsavedChanges")), 0);
+        QCOMPARE(fired.value(QStringLiteral("currentInstanceName")), 1);
     }
 };
 
