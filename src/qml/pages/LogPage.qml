@@ -143,63 +143,11 @@ Rectangle {
 
                     ScrollBar.vertical: SwbScrollBar {}
 
-                    // 单条日志：等级圆点 + 时间 + 内容，条目之间用极浅分隔线
-                    delegate: ColumnLayout {
-                        id: logEntry
-
-                        required property string timestamp
-                        required property string level
-                        required property string message
-
-                        readonly property bool matchesFilter: root.levelFilter === "all" || root.levelFilter === level
-
-                        width: logListView.width
-                        height: matchesFilter ? implicitHeight : 0
-                        visible: matchesFilter
-                        spacing: 3
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 6
-
-                            Rectangle {
-                                Layout.alignment: Qt.AlignVCenter
-                                width: 6
-                                height: 6
-                                radius: 3
-                                color: root.levelColor(level)
-                            }
-
-                            SwbLabel {
-                                text: root.levelText(level)
-                                font.pixelSize: 11
-                                font.weight: Font.DemiBold
-                                color: root.levelColor(level)
-                            }
-
-                            SwbLabel {
-                                Layout.fillWidth: true
-                                text: timestamp
-                                font.pixelSize: 11
-                                color: SwbTheme.mutedForeground
-                                elide: Text.ElideRight
-                            }
-                        }
-
-                        SwbLabel {
-                            Layout.fillWidth: true
-                            Layout.leftMargin: 12
-                            text: message
-                            font.pixelSize: 12
-                            color: SwbTheme.foreground
-                            horizontalAlignment: Text.AlignLeft
-                            wrapMode: Text.WrapAnywhere
-                        }
-
-                        BinetDivider {
-                            Layout.topMargin: SwbTheme.spaceSm
-                            Layout.bottomMargin: SwbTheme.spaceSm
-                        }
+                    // 单条日志行渲染在 LogEntryRow 里，这里注入筛选与等级配色
+                    delegate: LogEntryRow {
+                        levelFilter: root.levelFilter
+                        levelName: root.levelText(level)
+                        levelTone: root.levelColor(level)
                     }
                 }
             }

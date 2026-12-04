@@ -25,4 +25,7 @@ add_subdirectory(credential)
 # 收藏节点页的行组件
 add_subdirectory(favorite)
 
+# 日志页的行组件
+add_subdirectory(log)
+
 set(BINET_QML_SHARED_FILES ${BINET_QML_SHARED_FILES} PARENT_SCOPE)
