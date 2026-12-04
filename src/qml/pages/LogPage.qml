@@ -99,54 +99,14 @@ Rectangle {
                 Repeater {
                     model: root.levelOptions
 
-                    delegate: Rectangle {
-                        id: filterChip
+                    delegate: BinetFilterChip {
+                        required property var modelData
 
-                        property bool selected: root.levelFilter === modelData.level
-
-                        Layout.preferredWidth: chipText.implicitWidth + 22
-                        Layout.preferredHeight: 30
-                        radius: SwbTheme.radiusSm
-                        color: selected
-                               ? SwbTheme.withAlpha(SwbTheme.primary, 0.12)
-                               : (chipHover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.05)
-                                                    : "transparent")
-
-                        Behavior on color {
-                            ColorAnimation { duration: SwbTheme.animationDuration }
-                        }
-
-                        HoverHandler {
-                            id: chipHover
-                            cursorShape: Qt.PointingHandCursor
-                        }
-
-                        TapHandler {
-                            onTapped: root.levelFilter = modelData.level
-                        }
-
-                        Row {
-                            anchors.centerIn: parent
-                            spacing: 5
-
-                            Rectangle {
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 6
-                                height: 6
-                                radius: 3
-                                color: modelData.color
-                                opacity: filterChip.selected ? 1.0 : 0.45
-                            }
-
-                            SwbLabel {
-                                id: chipText
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: modelData.label
-                                font.pixelSize: 12
-                                font.weight: filterChip.selected ? Font.DemiBold : Font.Normal
-                                color: filterChip.selected ? modelData.color : SwbTheme.mutedForeground
-                            }
-                        }
+                        text: modelData.label
+                        dotColor: modelData.color
+                        accent: modelData.color
+                        selected: root.levelFilter === modelData.level
+                        onClicked: root.levelFilter = modelData.level
                     }
                 }
             }

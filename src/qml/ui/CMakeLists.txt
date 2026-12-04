@@ -9,6 +9,7 @@ set(_ui_qml_files
 
     ui/primitives/BinetIconButton.qml
     ui/primitives/BinetRowAction.qml
+    ui/primitives/BinetFilterChip.qml
     ui/primitives/BinetDialog.qml
     ui/primitives/BinetConfirmDialog.qml
     ui/primitives/BinetChoiceDialog.qml

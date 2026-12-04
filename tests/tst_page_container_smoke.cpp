@@ -17,6 +17,8 @@
 
 #include "app/AppServices.h"
 #include "app/QmlSingletonRegistrar.h"
+#include "core/viewmodels/ConfigFilterProxyModel.h"
+#include "core/viewmodels/ConfigListModel.h"
 #include "sqlite_repository/DatabaseConnection.h"
 
 #include "QmlSmokeSupport.h"
@@ -109,6 +111,55 @@ private slots:
         QTest::qWait(kSettleMs);
         QVERIFY(loader->property("item").value<QObject *>() != nullptr);
 
+        capture.stop();
+        QVERIFY2(capture.isEmpty(), qPrintable(capture.report()));
+    }
+
+    /**
+     * 目标：总览页在有配置时也能渲染——卡片 delegate 与标签芯片只在
+     * 模型非空时才实例化，空库下 visitAllPages 覆盖不到这两处。
+     */
+    void overviewRendersCardsAndTagChips()
+    {
+        const QString buildDir = QStringLiteral(BINET_TEST_QML_DIR);
+
+        QQmlApplicationEngine engine;
+        engine.addImportPath(buildDir);
+
+        AppServices services(m_db->database(), &engine, AppServices::SkipDaemonConnection);
+        registerQmlSingletons(engine, services);
+
+        // 先落一个配置：任何配置都至少带 private/public 标签，
+        // 因此这一步同时决定卡片网格与标签芯片行都会建出来
+        const QString instanceName = services.configListModel()->createNewConfig();
+        QVERIFY2(!instanceName.isEmpty(), "创建配置失败");
+        services.configListModel()->refresh();
+        QCOMPARE(services.configFilterProxyModel()->rowCount(), 1);
+
+        binet_test::MessageCapture capture;
+        engine.load(QUrl::fromLocalFile(harnessPath()));
+
+        if (engine.rootObjects().isEmpty()) {
+            capture.stop();
+            QFAIL(qPrintable(QStringLiteral("QML 加载失败:\n%1").arg(capture.report())));
+        }
+
+        QObject *window = engine.rootObjects().first();
+        QObject *container = window->findChild<QObject *>(QStringLiteral("pageContainer"));
+        QObject *loader = window->findChild<QObject *>(QStringLiteral("pageLoader"));
+        QVERIFY(container != nullptr);
+        QVERIFY(loader != nullptr);
+
+        // 第 0 页即总览页
+        QTest::qWait(kSettleMs);
+        QObject *pageItem = loader->property("item").value<QObject *>();
+        QVERIFY2(pageItem != nullptr, "总览页未加载");
+
+        // 标签数量来自代理模型的 facets：有配置就必须非空
+        QVERIFY2(services.configFilterProxyModel()->property("tagFacets").toList().size() > 0,
+                 "标签芯片数据为空");
+
+        QTest::qWait(100);
         capture.stop();
         QVERIFY2(capture.isEmpty(), qPrintable(capture.report()));
     }

@@ -386,41 +386,12 @@ Item {
                                 { label: qsTr("已停止"), value: "stopped" }
                             ]
 
-                            delegate: Rectangle {
-                                id: stateChip
-
+                            delegate: BinetFilterChip {
                                 required property var modelData
 
-                                readonly property bool selected: ConfigFilterProxyModel.stateFilter === modelData.value
-
-                                width: stateChipText.implicitWidth + 22
-                                height: 30
-                                radius: SwbTheme.radiusSm
-                                color: selected
-                                       ? SwbTheme.withAlpha(SwbTheme.primary, 0.12)
-                                       : (stateChipHover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.05)
-                                                                 : "transparent")
-
-                                Behavior on color {
-                                    ColorAnimation { duration: SwbTheme.animationDuration }
-                                }
-
-                                HoverHandler {
-                                    id: stateChipHover
-                                    cursorShape: Qt.PointingHandCursor
-                                }
-
-                                TapHandler {
-                                    onTapped: ConfigFilterProxyModel.stateFilter = stateChip.modelData.value
-                                }
-
-                                SwbLabel {
-                                    id: stateChipText
-                                    anchors.centerIn: parent
-                                    text: stateChip.modelData.label
-                                    font.pixelSize: 12
-                                    color: stateChip.selected ? SwbTheme.primary : SwbTheme.mutedForeground
-                                }
+                                text: modelData.label
+                                selected: ConfigFilterProxyModel.stateFilter === modelData.value
+                                onClicked: ConfigFilterProxyModel.stateFilter = modelData.value
                             }
                         }
                     }
@@ -457,82 +428,27 @@ Item {
                     visible: ConfigListModel.count > 0 && ConfigFilterProxyModel.tagFacets.length > 0
 
                     // 「全部标签」承接取消标签筛选的语义
-                    Rectangle {
+                    BinetFilterChip {
                         id: allTagChip
 
-                        readonly property bool selected: ConfigFilterProxyModel.tagFilter === ""
-
-                        width: allTagText.implicitWidth + 22
-                        height: 28
-                        radius: SwbTheme.radiusSm
-                        color: selected
-                               ? SwbTheme.withAlpha(SwbTheme.primary, 0.12)
-                               : (allTagHover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.05)
-                                                      : "transparent")
-
-                        Behavior on color {
-                            ColorAnimation { duration: SwbTheme.animationDuration }
-                        }
-
-                        HoverHandler {
-                            id: allTagHover
-                            cursorShape: Qt.PointingHandCursor
-                        }
-
-                        TapHandler {
-                            onTapped: ConfigFilterProxyModel.tagFilter = ""
-                        }
-
-                        SwbLabel {
-                            id: allTagText
-                            anchors.centerIn: parent
-                            text: qsTr("全部标签")
-                            font.pixelSize: 12
-                            color: allTagChip.selected ? SwbTheme.primary : SwbTheme.mutedForeground
-                        }
+                        chipHeight: 28
+                        text: qsTr("全部标签")
+                        selected: ConfigFilterProxyModel.tagFilter === ""
+                        onClicked: ConfigFilterProxyModel.tagFilter = ""
                     }
 
                     Repeater {
                         model: ConfigFilterProxyModel.tagFacets
 
-                        delegate: Rectangle {
-                            id: tagChip
-
+                        delegate: BinetFilterChip {
                             required property var modelData
 
-                            readonly property bool selected: ConfigFilterProxyModel.tagFilter === modelData.key
-
-                            width: tagChipText.implicitWidth + 22
-                            height: 28
-                            radius: SwbTheme.radiusSm
-                            color: selected
-                                   ? SwbTheme.withAlpha(SwbTheme.primary, 0.12)
-                                   : (tagChipHover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.05)
-                                                           : "transparent")
-
-                            Behavior on color {
-                                ColorAnimation { duration: SwbTheme.animationDuration }
-                            }
-
-                            HoverHandler {
-                                id: tagChipHover
-                                cursorShape: Qt.PointingHandCursor
-                            }
-
-                            TapHandler {
-                                onTapped: {
-                                    // 再次点击同一标签视为取消
-                                    ConfigFilterProxyModel.tagFilter = tagChip.selected ? "" : tagChip.modelData.key
-                                }
-                            }
-
-                            SwbLabel {
-                                id: tagChipText
-                                anchors.centerIn: parent
-                                text: root.tagLabel(tagChip.modelData.key) + " " + tagChip.modelData.count
-                                font.pixelSize: 12
-                                color: tagChip.selected ? SwbTheme.primary : SwbTheme.mutedForeground
-                            }
+                            chipHeight: 28
+                            text: root.tagLabel(modelData.key) + " " + modelData.count
+                            selected: ConfigFilterProxyModel.tagFilter === modelData.key
+                            // 再次点击同一标签视为取消
+                            onClicked: ConfigFilterProxyModel.tagFilter =
+                                       selected ? "" : modelData.key
                         }
                     }
                 }
