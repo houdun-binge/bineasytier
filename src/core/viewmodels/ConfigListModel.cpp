@@ -5,13 +5,50 @@
  * 与 VpnRuntimeService 平权解耦，通过信号/槽通信：
  * - deleteConfig → emit requestStopConfig → 外部决定是否停止
  * - deleteConfig → emit configDeleted → 外部清理资源
- * - 外部 → onRunningStateChanged → 更新 m_runningInstances 缓存
+ * - 外部 → onRunningStateChanged → 更新运行状态缓存
+ *
+ * 列表由两段拼成：本地配置在前，daemon 发现的外部实例在后。两段的字段来源不同，
+ * 但角色语义一致，因此先归一到 RowView，data() 只做一次角色分发。
  */
 #include "ConfigListModel.h"
+
 #include "core/config/ConfigCommandService.h"
 #include "core/config/ConfigImportExportService.h"
+
 #include <QFutureWatcher>
 #include <QUrl>
+
+#include <utility>
+
+namespace {
+
+/// 配置特征标签：返回稳定的键名，由 QML 侧做本地化文案映射
+QStringList tagsForConfig(const NetworkConf &config)
+{
+    QStringList tags;
+    tags << (config.privateMode ? QStringLiteral("private") : QStringLiteral("public"));
+    if (config.latencyFirst)
+        tags << QStringLiteral("latencyFirst");
+    if (!config.dhcp)
+        tags << QStringLiteral("staticIp");
+    if (config.enableKcpProxy)
+        tags << QStringLiteral("kcp");
+    if (config.enableQuicProxy)
+        tags << QStringLiteral("quic");
+    if (config.enableExitNode)
+        tags << QStringLiteral("exitNode");
+    if (config.noTun)
+        tags << QStringLiteral("noTun");
+    if (config.disableP2p)
+        tags << QStringLiteral("p2pOff");
+    else if (config.p2pOnly)
+        tags << QStringLiteral("p2pOnly");
+    if (!config.enableEncryption)
+        tags << QStringLiteral("unencrypted");
+    return tags;
+}
+
+}  // namespace
 
 ConfigListModel::ConfigListModel(ConfigCommandService *commandService,
                                  ConfigImportExportService *importExportService,
@@ -20,56 +57,60 @@ ConfigListModel::ConfigListModel(ConfigCommandService *commandService,
     , m_commandService(commandService)
     , m_importExportService(importExportService)
 {
-    // 首次加载全部配置数据
     refresh();
+}
+
+// ==================== 行视图 ====================
+
+ConfigListModel::RowView ConfigListModel::rowViewAt(int row) const
+{
+    RowView view;
+    if (row < 0 || row >= rowCount())
+        return view;
+
+    if (row < m_configs.size()) {
+        const NetworkConf &config = m_configs.at(row);
+        view.instanceName = config.instanceName();
+        view.displayName = config.displayName;
+        view.hostname = config.hostname;
+        view.state = m_instanceStates.value(view.instanceName, ConfigRunState::Stopped);
+        view.tags = tagsForConfig(config);
+    } else {
+        // 外部实例：daemon 里存在但本地没有配置，没有显示名与标签，且必然在运行
+        view.external = true;
+        view.instanceName = m_externalInstanceList.at(row - m_configs.size());
+        view.displayName = view.instanceName;
+        view.state = ConfigRunState::Running;
+    }
+
+    view.stats = m_instanceStats.value(view.instanceName);
+    return view;
+}
+
+int ConfigListModel::localRowOf(const QString &instanceName) const
+{
+    for (int row = 0; row < m_configs.size(); ++row) {
+        if (m_configs.at(row).instanceName() == instanceName)
+            return row;
+    }
+    return -1;
+}
+
+int ConfigListModel::rowOf(const QString &instanceName) const
+{
+    const int local = localRowOf(instanceName);
+    if (local >= 0)
+        return local;
+    const int external = m_externalInstanceList.indexOf(instanceName);
+    return external < 0 ? -1 : m_configs.size() + external;
 }
 
 int ConfigListModel::rowCount(const QModelIndex &parent) const
 {
-    if (parent.isValid()) return 0;
+    if (parent.isValid())
+        return 0;
     // 本地配置 + 外部实例条目
     return m_configs.size() + m_externalInstanceList.size();
-}
-
-namespace {
-
-/* 配置特征标签：返回稳定的键名，由 QML 侧做本地化文案映射 */
-QStringList tagsForConfig(const NetworkConf &cfg)
-{
-    QStringList tags;
-    tags << (cfg.privateMode ? QStringLiteral("private") : QStringLiteral("public"));
-    if (cfg.latencyFirst)
-        tags << QStringLiteral("latencyFirst");
-    if (!cfg.dhcp)
-        tags << QStringLiteral("staticIp");
-    if (cfg.enableKcpProxy)
-        tags << QStringLiteral("kcp");
-    if (cfg.enableQuicProxy)
-        tags << QStringLiteral("quic");
-    if (cfg.enableExitNode)
-        tags << QStringLiteral("exitNode");
-    if (cfg.noTun)
-        tags << QStringLiteral("noTun");
-    if (cfg.disableP2p)
-        tags << QStringLiteral("p2pOff");
-    else if (cfg.p2pOnly)
-        tags << QStringLiteral("p2pOnly");
-    if (!cfg.enableEncryption)
-        tags << QStringLiteral("unencrypted");
-    return tags;
-}
-
-} // namespace
-
-int ConfigListModel::runningCount() const
-{
-    int count = 0;
-    const int rows = rowCount();
-    for (int row = 0; row < rows; ++row) {
-        if (data(index(row), RunStateRole).toInt() == static_cast<int>(ConfigRunState::Running))
-            ++count;
-    }
-    return count;
 }
 
 int ConfigListModel::count() const
@@ -77,72 +118,69 @@ int ConfigListModel::count() const
     return rowCount();
 }
 
-QVariant ConfigListModel::data(const QModelIndex &index, int role) const
-{    if (!index.isValid())
-        return {};
-
-    // 本地配置条目
-    if (index.row() < m_configs.size()) {
-        const auto &cfg = m_configs.at(index.row());
-        switch (role) {
-        case InstanceNameRole: return cfg.instanceName();
-        case DisplayNameRole:  return cfg.displayName;
-        case HostnameRole:     return cfg.hostname;
-        // RunningRole: 从完整状态缓存中查询 Running
-        case RunningRole:
-            return configRunStateIsRunning(m_instanceStates.value(cfg.instanceName(), ConfigRunState::Stopped));
-        // RunStateRole: 暴露完整运行状态（0=Stopped,1=Starting,2=Running,3=Stopping,4=Error）
-        case RunStateRole:
-            return static_cast<int>(m_instanceStates.value(cfg.instanceName(), ConfigRunState::Stopped));
-        case UpdatedAtRole:    return QVariant{};
-        case IsExternalRole:   return false;
-        case VirtualIpRole:    return m_instanceStats.value(cfg.instanceName()).ip;
-        case NodeCountRole:    return m_instanceStats.value(cfg.instanceName()).nodeCount;
-        case LatencyMsRole:    return m_instanceStats.value(cfg.instanceName()).latencyMs;
-        case TagsRole:         return tagsForConfig(cfg);
-        case Qt::DisplayRole:  return cfg.displayName;
-        default: return {};
-        }
+int ConfigListModel::runningCount() const
+{
+    int running = 0;
+    for (int row = 0; row < rowCount(); ++row) {
+        if (configRunStateIsRunning(rowViewAt(row).state))
+            ++running;
     }
+    return running;
+}
 
-    // 外部实例条目（本地配置之后）：仅展示 instance_name，始终处于运行中
-    const int externalRow = index.row() - m_configs.size();
-    if (externalRow >= m_externalInstanceList.size())
+QVariant ConfigListModel::data(const QModelIndex &index, int role) const
+{
+    if (!index.isValid())
         return {};
-    const QString &name = m_externalInstanceList.at(externalRow);
+
+    const RowView view = rowViewAt(index.row());
     switch (role) {
-    case InstanceNameRole: return name;
-    case DisplayNameRole:  return name;
-    case HostnameRole:     return QVariant{};
-    case RunningRole:      return true;
-    case RunStateRole:     return static_cast<int>(ConfigRunState::Running);
-    case UpdatedAtRole:    return QVariant{};
-    case IsExternalRole:   return true;
-    case VirtualIpRole:    return m_instanceStats.value(name).ip;
-    case NodeCountRole:    return m_instanceStats.value(name).nodeCount;
-    case LatencyMsRole:    return m_instanceStats.value(name).latencyMs;
-    case TagsRole:         return QStringList{};
-    case Qt::DisplayRole:  return name;
-    default: return {};
+    case InstanceNameRole:
+        return view.instanceName;
+    case DisplayNameRole:
+    case Qt::DisplayRole:
+        return view.displayName;
+    case HostnameRole:
+        return view.hostname;
+    case RunningRole:
+        return configRunStateIsRunning(view.state);
+    case RunStateRole:
+        return static_cast<int>(view.state);
+    case UpdatedAtRole:
+        return {};  // 预留角色：当前界面不展示最后更新时间
+    case IsExternalRole:
+        return view.external;
+    case VirtualIpRole:
+        return view.stats.ip;
+    case NodeCountRole:
+        return view.stats.nodeCount;
+    case LatencyMsRole:
+        return view.stats.latencyMs;
+    case TagsRole:
+        return view.tags;
+    default:
+        return {};
     }
 }
 
 QHash<int, QByteArray> ConfigListModel::roleNames() const
 {
     return {
-        { InstanceNameRole, "instanceName" },
-        { DisplayNameRole,  "displayName" },
-        { HostnameRole,     "hostname" },
-        { RunningRole,      "running"  },
-        { RunStateRole,     "runState" },
-        { UpdatedAtRole,    "updatedAt" },
-        { IsExternalRole,   "isExternal" },
-        { VirtualIpRole,    "virtualIp" },
-        { NodeCountRole,    "nodeCount" },
-        { LatencyMsRole,    "latencyMs" },
-        { TagsRole,         "tags" }
+        {InstanceNameRole, "instanceName"},
+        {DisplayNameRole, "displayName"},
+        {HostnameRole, "hostname"},
+        {RunningRole, "running"},
+        {RunStateRole, "runState"},
+        {UpdatedAtRole, "updatedAt"},
+        {IsExternalRole, "isExternal"},
+        {VirtualIpRole, "virtualIp"},
+        {NodeCountRole, "nodeCount"},
+        {LatencyMsRole, "latencyMs"},
+        {TagsRole, "tags"},
     };
 }
+
+// ==================== 配置增删改 ====================
 
 void ConfigListModel::refresh()
 {
@@ -153,52 +191,164 @@ void ConfigListModel::refresh()
     emit runningCountChanged();
 }
 
+bool ConfigListModel::reportResult(const ConfigOperationResult &result)
+{
+    if (result.success)
+        return true;
+    emit errorOccurred(result.message);
+    return false;
+}
+
 QString ConfigListModel::createNewConfig()
 {
-    const auto result = m_commandService->createNewConfig();
-    if (!result.success) {
-        emit errorOccurred(result.message);
+    const ConfigOperationResult result = m_commandService->createNewConfig();
+    if (!reportResult(result))
         return {};
-    }
+
     refresh();
     // 通知外部同步本地 controller（新建配置后运行时即应存在对应状态机）
     emit configCreated(result.instanceName);
     return result.instanceName;
 }
 
+bool ConfigListModel::performDelete(const QString &instanceName)
+{
+    if (!reportResult(m_commandService->deleteConfig(instanceName)))
+        return false;
+
+    // 先通知外部清理相关资源（此时配置已不在仓库里），再刷新模型
+    emit configDeleted(instanceName);
+    refresh();
+    return true;
+}
+
+bool ConfigListModel::renameConfig(const QString &instanceName, const QString &newDisplayName)
+{
+    if (!reportResult(m_commandService->renameConfig(instanceName, newDisplayName)))
+        return false;
+
+    refresh();
+    // 通知协调方同步编辑器等共享快照的显示名称，避免后续完整保存覆盖重命名
+    emit configRenamed(instanceName, newDisplayName.trimmed());
+    return true;
+}
+
+bool ConfigListModel::deleteConfig(const QString &instanceName)
+{
+    // 只看本地状态缓存：外部实例不在本地配置里，删除请求（若有）最终会落到仓库边界上被拒
+    const ConfigRunState state = m_instanceStates.value(instanceName, ConfigRunState::Stopped);
+
+    // 正在运行：先请求停止，待状态变为 Stopped 后在 onRunningStateChanged 里完成删除
+    if (state == ConfigRunState::Running) {
+        m_pendingDeletion.insert(instanceName);
+        emit requestStopConfig(instanceName);
+        return true;
+    }
+
+    // 启动/停止过渡中禁止删除，避免 daemon 侧残留幽灵实例
+    if (!configRunStateCanDelete(state)) {
+        emit errorOccurred(QStringLiteral("配置正在启动或停止，请稍后再删除"));
+        return false;
+    }
+
+    return performDelete(instanceName);
+}
+
+// ==================== 导入导出 ====================
+
+void ConfigListModel::runImport(const QFuture<ConfigOperationResult> &future)
+{
+    emit importStarted();
+
+    auto *watcher = new QFutureWatcher<ConfigOperationResult>(this);
+    connect(watcher, &QFutureWatcher<ConfigOperationResult>::finished, this, [this, watcher]() {
+        const ConfigOperationResult result = watcher->result();
+        watcher->deleteLater();
+
+        if (!result.success) {
+            emit importFailed(result.message);
+            return;
+        }
+        refresh();
+        // 导入成功后运行时即应存在对应状态机，通知外部同步本地 controller
+        emit configCreated(result.instanceName);
+        emit importSucceeded();
+    });
+
+    watcher->setFuture(future);
+}
+
+void ConfigListModel::importConfigFile(const QString &filePath)
+{
+    if (!m_importExportService) {
+        emit importFailed(QStringLiteral("导入导出服务不可用"));
+        return;
+    }
+    runImport(m_importExportService->importFromFile(QUrl(filePath)));
+}
+
+void ConfigListModel::importConfigUrl(const QString &url)
+{
+    if (!m_importExportService) {
+        emit importFailed(QStringLiteral("导入导出服务不可用"));
+        return;
+    }
+    runImport(m_importExportService->importFromUrl(url));
+}
+
+bool ConfigListModel::exportConfigFile(const QString &instanceName, const QString &filePath)
+{
+    if (!m_importExportService) {
+        emit errorOccurred(QStringLiteral("导入导出服务不可用"));
+        return false;
+    }
+    const ConfigOperationResult result = m_importExportService->exportToFile(instanceName, QUrl(filePath));
+    return reportResult(result);
+}
+
+QString ConfigListModel::exportConfigUrl(const QString &instanceName)
+{
+    if (!m_importExportService) {
+        emit errorOccurred(QStringLiteral("导入导出服务不可用"));
+        return {};
+    }
+    const ConfigTextResult result = m_importExportService->exportToUrl(instanceName);
+    if (!result.success) {
+        emit errorOccurred(result.error);
+        return {};
+    }
+    return result.value;
+}
+
+// ==================== 运行状态与统计 ====================
+
 void ConfigListModel::onRunningStateChanged(const QString &instanceName, ConfigRunState state)
 {
-    // 更新完整状态缓存
     m_instanceStates[instanceName] = state;
 
-    // 实例停止（含删除等待流程）时同步清除运行统计缓存
+    // 实例停止时同步清掉运行统计，避免卡片残留上一轮的 IP 与节点数
     const bool hadStats = m_instanceStats.contains(instanceName);
     if (state == ConfigRunState::Stopped && hadStats)
         m_instanceStats.remove(instanceName);
 
-    // 如果该实例正在等待删除，且已停止（Unstarted），则执行删除
-    if (m_pendingDeletion.contains(instanceName) &&
-        state == ConfigRunState::Stopped) {
-        m_pendingDeletion.remove(instanceName);
+    // 等待删除的实例已停止：删除流程走到终点
+    if (state == ConfigRunState::Stopped && m_pendingDeletion.remove(instanceName) > 0) {
         m_instanceStates.remove(instanceName);
         performDelete(instanceName);
         emit runningCountChanged();
         return;
     }
 
-    // 通知 QML 刷新对应行的运行状态与统计角色
-    for (int i = 0; i < m_configs.size(); ++i) {
-        if (m_configs.at(i).instanceName() == instanceName) {
-            const QModelIndex idx = index(i);
-            emit dataChanged(idx, idx, hadStats
-                ? QList<int>{RunningRole, RunStateRole, VirtualIpRole, NodeCountRole, LatencyMsRole}
-                : QList<int>{RunningRole, RunStateRole});
-            emit runningCountChanged();
-            return;
-        }
+    // 只刷新对应行：本地配置与外部实例都要覆盖
+    const int row = rowOf(instanceName);
+    if (row >= 0) {
+        const QModelIndex changed = index(row);
+        emit dataChanged(changed, changed,
+                         hadStats ? QList<int>{RunningRole, RunStateRole, VirtualIpRole,
+                                               NodeCountRole, LatencyMsRole}
+                                  : QList<int>{RunningRole, RunStateRole});
     }
-
-    // 外部实例（不在本地配置列表中）状态变化：列表行不变，但统计数可能变化
+    // 统计数可能变化，无论能否定位到行都通知一次
     emit runningCountChanged();
 }
 
@@ -207,13 +357,12 @@ void ConfigListModel::onExternalInstancesChanged(const QStringList &instanceName
     if (m_externalInstanceList == instanceNames)
         return;
 
-    // 外部实例条目整体追加在本地配置之后，集合变化时整体重置模型
+    // 外部实例条目整体追加在本地配置之后，集合变化时整体重置最省事
     beginResetModel();
     m_externalInstanceList = instanceNames;
     // 清理已从 daemon 消失的实例的运行统计缓存
     for (auto it = m_instanceStats.begin(); it != m_instanceStats.end();) {
-        if (!m_externalInstanceList.contains(it.key())
-                && !isLocalInstance(it.key()))
+        if (!m_externalInstanceList.contains(it.key()) && !isLocalInstance(it.key()))
             it = m_instanceStats.erase(it);
         else
             ++it;
@@ -231,34 +380,24 @@ void ConfigListModel::onInstanceStatsChanged(const QString &instanceName, const 
     next.nodeCount = nodeCount;
     next.latencyMs = latencyMs;
 
-    const InstanceStats prev = m_instanceStats.value(instanceName);
-    if (prev == next)
+    if (m_instanceStats.value(instanceName) == next)
         return;
 
+    // ip 为空表示本轮心跳没取到（已停止）：清缓存而不是记一条空统计
     if (next.ip.isEmpty())
         m_instanceStats.remove(instanceName);
     else
-        m_instanceStats[instanceName] = next;
+        m_instanceStats.insert(instanceName, next);
 
-    // 定位对应行（本地配置或外部实例），仅刷新该行
-    int row = -1;
-    for (int i = 0; i < m_configs.size(); ++i) {
-        if (m_configs.at(i).instanceName() == instanceName) {
-            row = i;
-            break;
-        }
-    }
-    if (row < 0) {
-        const int externalRow = m_externalInstanceList.indexOf(instanceName);
-        if (externalRow >= 0)
-            row = m_configs.size() + externalRow;
-    }
+    const int row = rowOf(instanceName);
     if (row < 0)
         return;
 
-    const QModelIndex idx = index(row);
-    emit dataChanged(idx, idx, {VirtualIpRole, NodeCountRole, LatencyMsRole});
+    const QModelIndex changed = index(row);
+    emit dataChanged(changed, changed, {VirtualIpRole, NodeCountRole, LatencyMsRole});
 }
+
+// ==================== 查询 ====================
 
 bool ConfigListModel::isExternal(const QString &instanceName) const
 {
@@ -267,11 +406,7 @@ bool ConfigListModel::isExternal(const QString &instanceName) const
 
 bool ConfigListModel::isLocalInstance(const QString &instanceName) const
 {
-    for (const auto &cfg : std::as_const(m_configs)) {
-        if (cfg.instanceName() == instanceName)
-            return true;
-    }
-    return false;
+    return localRowOf(instanceName) >= 0;
 }
 
 ConfigRunState ConfigListModel::instanceState(const QString &instanceName) const
@@ -280,119 +415,4 @@ ConfigRunState ConfigListModel::instanceState(const QString &instanceName) const
     if (m_externalInstanceList.contains(instanceName))
         return ConfigRunState::Running;
     return m_instanceStates.value(instanceName, ConfigRunState::Stopped);
-}
-
-bool ConfigListModel::deleteConfig(const QString &instanceName)
-{
-    const ConfigRunState state = m_instanceStates.value(instanceName,
-        ConfigRunState::Stopped);
-
-    // 若正在运行，先请求停止，待状态变为 Unstarted 后再删除
-    if (state == ConfigRunState::Running) {
-        m_pendingDeletion.insert(instanceName);
-        emit requestStopConfig(instanceName);
-        return true;
-    }
-
-    // 正在启动或停止中，禁止删除，避免 daemon 侧残留幽灵实例
-    if (!configRunStateCanDelete(state)) {
-        emit errorOccurred(QStringLiteral("配置正在启动或停止，请稍后再删除"));
-        return false;
-    }
-
-    // 未运行则立即删除
-    return performDelete(instanceName);
-}
-
-bool ConfigListModel::performDelete(const QString &instanceName)
-{
-    // 从数据库删除
-    const auto result = m_commandService->deleteConfig(instanceName);
-    if (!result.success) {
-        emit errorOccurred(result.message);
-        return false;
-    }
-
-    // 通知外部清理相关资源
-    emit configDeleted(instanceName);
-
-    // 刷新模型以反映变更
-    refresh();
-    return true;
-}
-
-bool ConfigListModel::renameConfig(const QString &instanceName, const QString &newDisplayName)
-{
-    const auto result = m_commandService->renameConfig(instanceName, newDisplayName);
-    if (!result.success) {
-        emit errorOccurred(result.message);
-        return false;
-    }
-
-    refresh();
-    // 通知协调方同步编辑器等共享快照的显示名称，避免后续完整保存覆盖重命名
-    emit configRenamed(instanceName, newDisplayName.trimmed());
-    return true;
-}
-
-void ConfigListModel::importConfigFile(const QString &filePath)
-{
-    emit importStarted();
-    auto *watcher = new QFutureWatcher<ConfigOperationResult>(this);
-    connect(watcher, &QFutureWatcher<ConfigOperationResult>::finished, this,
-            [this, watcher]() {
-        watcher->deleteLater();
-        const auto result = watcher->result();
-        if (result.success) {
-            refresh();
-            // 通知外部同步本地 controller（导入成功后运行时即应存在对应状态机）
-            emit configCreated(result.instanceName);
-            emit importSucceeded();
-        } else {
-            emit importFailed(result.message);
-        }
-    });
-
-    watcher->setFuture(m_importExportService->importFromFile(QUrl(filePath)));
-}
-
-void ConfigListModel::importConfigUrl(const QString &url)
-{
-    emit importStarted();
-    auto *watcher = new QFutureWatcher<ConfigOperationResult>(this);
-    connect(watcher, &QFutureWatcher<ConfigOperationResult>::finished, this,
-            [this, watcher]() {
-        watcher->deleteLater();
-        const auto result = watcher->result();
-        if (result.success) {
-            refresh();
-            // 通知外部同步本地 controller（导入成功后运行时即应存在对应状态机）
-            emit configCreated(result.instanceName);
-            emit importSucceeded();
-        } else {
-            emit importFailed(result.message);
-        }
-    });
-
-    watcher->setFuture(m_importExportService->importFromUrl(url));
-}
-
-bool ConfigListModel::exportConfigFile(const QString &instanceName, const QString &filePath)
-{
-    const auto result = m_importExportService->exportToFile(instanceName, QUrl(filePath));
-    if (!result.success) {
-        emit errorOccurred(result.message);
-        return false;
-    }
-    return true;
-}
-
-QString ConfigListModel::exportConfigUrl(const QString &instanceName)
-{
-    ConfigTextResult result = m_importExportService->exportToUrl(instanceName);
-    if (!result.success) {
-        emit errorOccurred(result.error);
-        return {};
-    }
-    return result.value;
 }

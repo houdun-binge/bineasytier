@@ -15,8 +15,12 @@
 #include <QList>
 #include <QSet>
 #include <QStringList>
+
 #include "config/ConfigRunState.h"
 #include "config/NetworkConf.h"
+#include "core/config/ConfigOperationResult.h"
+
+#include <QFuture>
 
 class ConfigCommandService;
 class ConfigImportExportService;
@@ -157,11 +161,6 @@ private:
     /// 从数据库删除指定配置并通知外部
     bool performDelete(const QString &instanceName);
 
-    ConfigCommandService *m_commandService; ///< 配置命令服务（非所有权）
-    ConfigImportExportService *m_importExportService; ///< 配置导入导出服务（非所有权）
-    QList<NetworkConf> m_configs;                ///< 内存中的完整配置列表缓存
-    QHash<QString, ConfigRunState> m_instanceStates; ///< 实例名 → 运行状态缓存
-
     /// 运行实例的统计快照（心跳产出，供列表卡片展示）
     struct InstanceStats {
         QString ip;        ///< 本机虚拟 IP（空 = 未获取到）
@@ -169,6 +168,42 @@ private:
         int latencyMs = -1; ///< 最快节点延迟毫秒（-1 = 无有效数据）
         bool operator==(const InstanceStats &other) const = default;
     };
+
+    /**
+     * @brief 列表一行的统一视图
+     *
+     * 本地配置与外部实例在 data() 里原本各有一份 11 分支的 switch，
+     * 字段来源不同但角色语义相同。先归一到本结构，data() 只剩一次分发。
+     */
+    struct RowView {
+        QString instanceName;
+        QString displayName;
+        QString hostname;
+        bool external = false;                              ///< 是否外部实例（daemon 有、本地无）
+        ConfigRunState state = ConfigRunState::Stopped;     ///< 运行状态
+        QStringList tags;                                   ///< 特征标签（外部实例无）
+        InstanceStats stats;                                ///< 心跳统计（未运行则为默认值）
+    };
+
+    /// 取第 row 行的统一视图；越界返回默认值
+    RowView rowViewAt(int row) const;
+
+    /// 本地配置中该实例所在的行号；不存在返回 -1
+    int localRowOf(const QString &instanceName) const;
+
+    /// 任意行号：先找本地配置，再找外部实例；不存在返回 -1
+    int rowOf(const QString &instanceName) const;
+
+    /// 统一处理命令结果：失败时发出 errorOccurred 并返回 false
+    bool reportResult(const ConfigOperationResult &result);
+
+    /// 发起一次导入，并把成功/失败统一收敛为导入信号
+    void runImport(const QFuture<ConfigOperationResult> &future);
+
+    ConfigCommandService *m_commandService; ///< 配置命令服务（非所有权）
+    ConfigImportExportService *m_importExportService; ///< 配置导入导出服务（非所有权）
+    QList<NetworkConf> m_configs;                ///< 内存中的完整配置列表缓存
+    QHash<QString, ConfigRunState> m_instanceStates; ///< 实例名 → 运行状态缓存
     QHash<QString, InstanceStats> m_instanceStats;   ///< 实例名 → 运行统计缓存（仅运行中实例有值）
     QSet<QString> m_pendingDeletion;              ///< 已请求停止、等待删除的实例名集合
     QStringList m_externalInstanceList;           ///< 外部实例名列表（按 daemon 返回顺序，展示在本地条目之后）
