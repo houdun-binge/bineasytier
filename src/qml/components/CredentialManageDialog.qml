@@ -209,23 +209,13 @@ BinetDialog {
 
     /* ================= 撤销确认 ================= */
 
-    SwbDialog {
+    BinetConfirmDialog {
         id: revokeConfirmDialog
 
         title: qsTr("撤销凭证")
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        width: Math.min(420, root.width - 48)
-        standardButtons: Dialog.Yes | Dialog.No
+        question: qsTr("确定撤销凭证「%1」吗？撤销后使用该凭证的节点将无法加入网络。").arg(root.revokeId)
 
-        SwbLabel {
-            width: parent.width
-            wrapMode: Text.WordWrap
-            text: qsTr("确定撤销凭证「%1」吗？撤销后使用该凭证的节点将无法加入网络。").arg(root.revokeId)
-            color: SwbTheme.foreground
-        }
-
-        onAccepted: CredentialViewModel.revokeCredential(root.instanceName, root.revokeId)
+        onConfirmed: CredentialViewModel.revokeCredential(root.instanceName, root.revokeId)
     }
 
     /* ================= 视图 ================= */

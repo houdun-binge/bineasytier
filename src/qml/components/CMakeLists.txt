@@ -20,4 +20,7 @@ add_subdirectory(config_form)
 # 临时凭证对话框的分视图组件
 add_subdirectory(credential)
 
+# 收藏节点页的行组件
+add_subdirectory(favorite)
+
 set(BINET_QML_SHARED_FILES ${BINET_QML_SHARED_FILES} PARENT_SCOPE)

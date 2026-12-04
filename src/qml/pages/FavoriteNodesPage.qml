@@ -193,140 +193,17 @@ Rectangle {
 
                     ScrollBar.vertical: SwbScrollBar {}
 
-                    delegate: Rectangle {
-                        id: nodeRow
+                    delegate: FavoriteNodeRow {
+                        resultText: root.resultText(nodeUri)
+                        resultTone: root.resultColor(nodeUri)
+                        testable: NodeLatencyTester.isTestable(nodeUri)
 
-                        required property int nodeId
-                        required property string nodeName
-                        required property string nodeUri
-                        required property string nodePublicKey
-
-                        /* 是否已有测速结果（测试中 / 成功 / 失败都算） */
-                        readonly property bool hasResult: root.resultText(nodeUri) !== ""
-                        /* 结果语义色：成功按延迟分级，失败为红 */
-                        readonly property color resultTone: root.resultColor(nodeUri)
-
-                        width: nodeListView.width
-                        height: 58
-                        radius: SwbTheme.radiusSm
-                        color: rowHover.hovered
-                               ? SwbTheme.withAlpha(SwbTheme.foreground, 0.05)
-                               : SwbTheme.withAlpha(SwbTheme.foreground, 0.022)
-
-                        Behavior on color {
-                            ColorAnimation { duration: SwbTheme.animationDuration }
-                        }
-
-                        HoverHandler {
-                            id: rowHover
-                        }
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: SwbTheme.spaceMd
-                            anchors.rightMargin: SwbTheme.spaceSm
-                            anchors.topMargin: SwbTheme.spaceSm
-                            anchors.bottomMargin: SwbTheme.spaceSm
-                            spacing: SwbTheme.spaceSm
-
-                            /* 测速状态点：有结果为语义色，未测为弱前景色 */
-                            Rectangle {
-                                Layout.alignment: Qt.AlignVCenter
-                                width: 7
-                                height: 7
-                                radius: 4
-                                color: nodeRow.hasResult
-                                       ? nodeRow.resultTone
-                                       : SwbTheme.withAlpha(SwbTheme.foreground, 0.25)
-                            }
-
-                            /* 名称 + URI（带公钥的节点在副行加「安全」标记） */
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                Layout.alignment: Qt.AlignVCenter
-                                spacing: 1
-
-                                SwbLabel {
-                                    Layout.fillWidth: true
-                                    text: nodeRow.nodeName
-                                    font.pixelSize: 13
-                                    font.weight: nodeRow.nodePublicKey !== "" ? Font.DemiBold : Font.Normal
-                                    color: SwbTheme.foreground
-                                    elide: Text.ElideRight
-                                }
-
-                                RowLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 5
-
-                                    Rectangle {
-                                        width: secureText.implicitWidth + 12
-                                        height: 16
-                                        radius: 4
-                                        visible: nodeRow.nodePublicKey !== ""
-                                        color: SwbTheme.withAlpha(SwbTheme.primary, 0.12)
-
-                                        SwbLabel {
-                                            id: secureText
-                                            anchors.centerIn: parent
-                                            text: qsTr("安全")
-                                            font.pixelSize: 10
-                                            color: SwbTheme.primary
-                                        }
-                                    }
-
-                                    SwbLabel {
-                                        Layout.fillWidth: true
-                                        text: nodeRow.nodeUri
-                                        font.pixelSize: 11
-                                        color: SwbTheme.mutedForeground
-                                        font.family: "monospace"
-                                        elide: Text.ElideMiddle
-                                    }
-                                }
-                            }
-
-                            /* 测速结果：测试中 / 延迟 / 失败原因 */
-                            SwbLabel {
-                                Layout.alignment: Qt.AlignVCenter
-                                Layout.preferredWidth: 76
-                                visible: nodeRow.hasResult
-                                text: root.resultText(nodeRow.nodeUri)
-                                font.pixelSize: 11
-                                color: nodeRow.resultTone
-                                horizontalAlignment: Text.AlignRight
-                                elide: Text.ElideRight
-                            }
-
-                            BinetRowAction {
-                                source: "qrc:/icons/test.svg"
-                                tooltip: qsTr("测试连通性")
-                                rowHovered: rowHover.hovered
-                                activeTint: SwbTheme.foreground
-                                enabled: NodeLatencyTester.isTestable(nodeRow.nodeUri)
-                                onClicked: root.startTest(nodeRow.nodeUri)
-                            }
-
-                            BinetRowAction {
-                                source: "qrc:/icons/edit.svg"
-                                tooltip: qsTr("编辑节点")
-                                rowHovered: rowHover.hovered
-                                activeTint: SwbTheme.primary
-                                onClicked: root.openNodeDialog(nodeRow.nodeId, nodeRow.nodeName,
-                                                               nodeRow.nodeUri, nodeRow.nodePublicKey)
-                            }
-
-                            BinetRowAction {
-                                source: "qrc:/icons/delete.svg"
-                                tooltip: qsTr("删除节点")
-                                rowHovered: rowHover.hovered
-                                activeTint: SwbTheme.destructive
-                                onClicked: {
-                                    deleteConfirmDialog.nodeName = nodeRow.nodeName
-                                    deleteConfirmDialog.nodeId = nodeRow.nodeId
-                                    deleteConfirmDialog.open()
-                                }
-                            }
+                        onTestRequested: root.startTest(nodeUri)
+                        onEditRequested: root.openNodeDialog(nodeId, nodeName, nodeUri, nodePublicKey)
+                        onDeleteRequested: {
+                            deleteConfirmDialog.nodeName = nodeName
+                            deleteConfirmDialog.nodeId = nodeId
+                            deleteConfirmDialog.open()
                         }
                     }
                 }
@@ -517,42 +394,28 @@ Rectangle {
     }
 
     /* 删除单条确认 */
-    BinetDialog {
+    BinetConfirmDialog {
         id: deleteConfirmDialog
-
-        title: qsTr("确认删除")
-        preferredWidth: 320
-        standardButtons: Dialog.Yes | Dialog.No
 
         property string nodeName: ""
         property int nodeId: -1
 
-        SwbLabel {
-            width: parent ? parent.width : 280
-            text: qsTr("确定要删除节点 \"%1\" 吗？").arg(deleteConfirmDialog.nodeName)
-            wrapMode: Text.WordWrap
-        }
+        title: qsTr("确认删除")
+        question: qsTr("确定要删除节点 \"%1\" 吗？").arg(deleteConfirmDialog.nodeName)
 
-        onAccepted: {
+        onConfirmed: {
             if (deleteConfirmDialog.nodeId >= 0)
                 FavoriteNodeViewModel.removeNode(deleteConfirmDialog.nodeId)
         }
     }
 
     /* 清空全部确认 */
-    BinetDialog {
+    BinetConfirmDialog {
         id: clearConfirmDialog
 
         title: qsTr("确认清空")
-        preferredWidth: 320
-        standardButtons: Dialog.Yes | Dialog.No
+        question: qsTr("确定要清空所有节点吗？此操作不可恢复。")
 
-        SwbLabel {
-            width: parent ? parent.width : 280
-            text: qsTr("确定要清空所有节点吗？此操作不可恢复。")
-            wrapMode: Text.WordWrap
-        }
-
-        onAccepted: FavoriteNodeViewModel.clearAll()
+        onConfirmed: FavoriteNodeViewModel.clearAll()
     }
 }
