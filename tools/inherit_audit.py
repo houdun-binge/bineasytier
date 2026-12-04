@@ -17,7 +17,9 @@ import subprocess
 import sys
 from collections import defaultdict
 from difflib import SequenceMatcher
+from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent.parent
 BASE = "581e724"
 EXTS = (".cpp", ".h", ".hpp", ".qml", ".js")
 
@@ -39,12 +41,28 @@ def read_at(rev: str, path: str) -> str | None:
 
 
 def inherited_lines(base_text: str, cur_text: str) -> int:
-    a = base_text.splitlines()
-    b = cur_text.splitlines()
+    """统计"逻辑继承"的行数。
+
+    只认连续 >= 3 行、且不是纯括号/空行的匹配块。否则 `#include`、`}`、
+    `return {};` 这类到处都有的短行会被 difflib 判成匹配，把指标虚高。
+    去掉首尾空白后比较，避免"只是改了缩进"就当成重写。
+    """
+    a = [line.strip() for line in base_text.splitlines()]
+    b = [line.strip() for line in cur_text.splitlines()]
     if not a or not b:
         return 0
-    sm = SequenceMatcher(None, a, b, autojunk=False)
-    return sum(block.size for block in sm.get_matching_blocks())
+
+    filler = {"", "{", "}", "};", ")", "};", "else", "public:", "private:"}
+    total = 0
+    matcher = SequenceMatcher(None, a, b, autojunk=False)
+    for block in matcher.get_matching_blocks():
+        if block.size < 3:
+            continue
+        chunk = a[block.a : block.a + block.size]
+        if all(line in filler for line in chunk):
+            continue
+        total += block.size
+    return total
 
 
 def module_of(path: str) -> str:
@@ -64,12 +82,21 @@ def main() -> int:
     ap.add_argument("--top", type=int, default=0)
     args = ap.parse_args()
 
+    # 审计工作区而非常 HEAD：重写往往先落盘、后提交
     cur_files = list_files("HEAD")
+    cur_files += [
+        p.relative_to(ROOT).as_posix()
+        for ext in EXTS
+        for p in ROOT.glob(f"**/*{ext}")
+        if ".git" not in p.parts and "build" not in p.parts
+    ]
+    cur_files = sorted(set(cur_files))
     base_files = set(list_files(BASE))
 
     rows = []
     for path in cur_files:
-        cur = read_at("HEAD", path)
+        local = ROOT / path
+        cur = local.read_text(encoding="utf-8", errors="replace") if local.exists() else read_at("HEAD", path)
         if cur is None:
             continue
         total = len(cur.splitlines())

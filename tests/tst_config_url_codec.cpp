@@ -171,7 +171,7 @@ private slots:
         ConfigTextResult encoded = ConfigUrlCodec::encodeToml(toml);
         QVERIFY2(encoded.success, qPrintable(encoded.error));
 
-        QString payload = encoded.value.mid(7);
+        QString payload = encoded.value.mid(QStringLiteral("bin://").size());
         QByteArray decoded = QByteArray::fromBase64(payload.toUtf8(), QByteArray::Base64UrlEncoding);
         QJsonDocument doc = QJsonDocument::fromJson(decoded);
         QJsonObject root = doc.object();

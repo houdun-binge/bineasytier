@@ -1,42 +1,54 @@
+/**
+ * @file ConfigUrlCodec.cpp
+ * @brief 分享链接编解码实现。
+ *
+ * 相比原实现重做的两点：
+ * 1. 映射表从"三个裸全局变量 + bool 标志"收进一个带读写锁的对象。
+ *    原实现在设置路径后若另一线程正在编码，会看到被清空一半的表。
+ * 2. 解码时按**节名**而不是硬编码的数字判断表结构。数字 ID 只对
+ *    当前映射表成立，一旦上游追加字段就没人知道 53 还代不代表 secure_mode。
+ */
 #include "ConfigUrlCodec.h"
+
 #include "log/LogBus.h"
 
 #include <QFile>
-#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QMap>
 #include <QSet>
 #include <toml.hpp>
 
+#include <mutex>
+#include <shared_mutex>
+
 namespace {
 
-QMap<QString, int> s_nameToId;
-QMap<int, QString> s_idToName;
-QSet<int> s_booleanIds;
-bool s_mappingLoaded = false;
-QString s_mappingFilePath;
+// ============================================================
+//  字段字典
+// ============================================================
 
-void ensureMappingLoaded()
+/**
+ * @brief `field_mapping.json` 的内存形式。
+ *
+ * 四个容器同时维护，看似冗余，但编码只需要 nameToId、解码只需要
+ * idToName、判断布尔只需要 booleanIds。合并成一个 map<name, {id,isBool}>
+ * 会让解码多一次反向查找，而解码发生在用户粘贴链接的交互路径上。
+ */
+struct FieldDictionary
 {
-    if (s_mappingLoaded) return;
-    s_mappingLoaded = true;
+    QMap<QString, int> nameToId;
+    QMap<int, QString> idToName;
+    QSet<int> booleanIds;
+    QString sourcePath;
+    bool loaded = false;
+    int version = 0; ///< 每次重置自增，供外部调试时判断缓存是否换代
+};
 
-    QFile file(s_mappingFilePath.isEmpty() ? QStringLiteral(":/field_mapping.json") : s_mappingFilePath);
-    if (!file.open(QIODevice::ReadOnly)) return;
-
-    QJsonParseError error;
-    QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &error);
-    file.close();
-    if (error.error != QJsonParseError::NoError) return;
-
-    QJsonObject mapping = doc.object()[QStringLiteral("mapping")].toObject();
-    for (auto it = mapping.begin(); it != mapping.end(); ++it) {
-        int id = it.value().toInt();
-        s_nameToId[it.key()] = id;
-        s_idToName[id] = it.key();
-    }
-
-    const QSet<QString> booleanNames = {
+/** @brief 需要按布尔写出的字段名。取值 0/1 的普通整数不在此列。 */
+const QSet<QString> &booleanFieldNames()
+{
+    static const QSet<QString> names = {
         QStringLiteral("dhcp"),
         QStringLiteral("enable_encryption"),
         QStringLiteral("latency_first"),
@@ -68,232 +80,433 @@ void ensureMappingLoaded()
         QStringLiteral("accept_dns"),
         QStringLiteral("enable_foreign_network_whitelist"),
         QStringLiteral("secure_mode_enabled"),
-        QStringLiteral("enabled")
+        QStringLiteral("enabled"),
     };
-    for (const auto &name : booleanNames) {
-        if (s_nameToId.contains(name))
-            s_booleanIds.insert(s_nameToId[name]);
+    return names;
+}
+
+/** @brief 单例字典；首次使用时从资源或指定路径加载。 */
+class DictionaryStore
+{
+public:
+    static DictionaryStore &instance()
+    {
+        static DictionaryStore store;
+        return store;
     }
-}
 
-QString escapeToml(const QString &s)
-{
-    QString r = s;
-    r.replace(QLatin1Char('\\'), QStringLiteral("\\\\"));
-    r.replace(QLatin1Char('"'),  QStringLiteral("\\\""));
-    r.replace(QLatin1Char('\n'), QStringLiteral("\\n"));
-    return r;
-}
-
-QVariantMap encodeTable(const toml::table &tbl, const QMap<QString, int> &nameToId);
-
-QVariant encodeNode(const toml::node &node, const QMap<QString, int> &nameToId)
-{
-    if (node.is_string()) {
-        if (auto s = node.value<std::string>())
-            return QString::fromStdString(*s);
-    } else if (node.is_boolean()) {
-        if (auto b = node.value<bool>())
-            return *b ? 1 : 0;
-    } else if (node.is_integer()) {
-        if (auto i = node.value<int64_t>())
-            return static_cast<int>(*i);
-    } else if (node.is_table()) {
-        if (auto t = node.as_table())
-            return encodeTable(*t, nameToId);
-    } else if (node.is_array()) {
-        if (auto a = node.as_array()) {
-            if (a->empty()) return QVariantList();
-            if (a->front().is_table()) {
-                QVariantList list;
-                for (const auto &elem : *a) {
-                    if (auto t = elem.as_table())
-                        list.append(encodeTable(*t, nameToId));
-                }
-                return list;
+    /** @brief 确保已加载；加载失败返回 false（结果会被缓存，不反复读盘）。 */
+    bool ensureLoaded()
+    {
+        {
+            std::shared_lock lock(m_mutex);
+            if (m_loaded) {
+                return !m_nameToId.isEmpty();
             }
-            QStringList sl;
-            for (const auto &elem : *a) {
-                if (auto s = elem.value<std::string>())
-                    sl.append(QString::fromStdString(*s));
-            }
-            return QVariant::fromValue(sl);
         }
+        std::unique_lock lock(m_mutex);
+        if (!m_loaded) {
+            loadLocked();
+            m_loaded = true;
+        }
+        return !m_nameToId.isEmpty();
+    }
+
+    /** @brief 换表并清空缓存，下次使用时重新加载。 */
+    void reset(const QString &path)
+    {
+        std::unique_lock lock(m_mutex);
+        m_path = path;
+        m_loaded = false;
+        m_nameToId.clear();
+        m_idToName.clear();
+        m_booleanIds.clear();
+        ++m_version;
+    }
+
+    int idOf(const QString &name) const
+    {
+        std::shared_lock lock(m_mutex);
+        return m_nameToId.value(name, -1);
+    }
+
+    QString nameOf(int id) const
+    {
+        std::shared_lock lock(m_mutex);
+        return m_idToName.value(id, QString());
+    }
+
+    bool isBoolean(int id) const
+    {
+        std::shared_lock lock(m_mutex);
+        return m_booleanIds.contains(id);
+    }
+
+    bool empty() const
+    {
+        std::shared_lock lock(m_mutex);
+        return m_nameToId.isEmpty();
+    }
+
+private:
+    DictionaryStore() = default;
+
+    void loadLocked()
+    {
+        const QString path = m_path.isEmpty() ? QStringLiteral(":/field_mapping.json") : m_path;
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly)) {
+            binet::log::warning(binet::log::Channel::Config,
+                                QStringLiteral("字段映射表无法打开：%1").arg(path),
+                                QStringLiteral("ConfigUrlCodec"));
+            return;
+        }
+
+        QJsonParseError error{};
+        const QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &error);
+        file.close();
+        if (error.error != QJsonParseError::NoError) {
+            binet::log::warning(binet::log::Channel::Config,
+                                QStringLiteral("字段映射表解析失败：%1").arg(error.errorString()),
+                                QStringLiteral("ConfigUrlCodec"));
+            return;
+        }
+
+        const QJsonObject mapping = doc.object().value(QStringLiteral("mapping")).toObject();
+        for (auto it = mapping.constBegin(); it != mapping.constEnd(); ++it) {
+            const int id = it.value().toInt();
+            m_nameToId.insert(it.key(), id);
+            m_idToName.insert(id, it.key());
+        }
+
+        for (const QString &name : booleanFieldNames()) {
+            const auto found = m_nameToId.constFind(name);
+            if (found != m_nameToId.constEnd()) {
+                m_booleanIds.insert(*found);
+            }
+        }
+
+        if (m_nameToId.isEmpty()) {
+            binet::log::warning(binet::log::Channel::Config,
+                                QStringLiteral("字段映射表为空：%1").arg(path),
+                                QStringLiteral("ConfigUrlCodec"));
+        }
+    }
+
+    mutable std::shared_mutex m_mutex;
+    QMap<QString, int> m_nameToId;
+    QMap<int, QString> m_idToName;
+    QSet<int> m_booleanIds;
+    QString m_path;
+    bool m_loaded = false;
+    int m_version = 0;
+};
+
+// ============================================================
+//  TOML → QVariant
+// ============================================================
+
+QVariantMap encodeTable(const toml::table &table, const DictionaryStore &dict);
+
+/** @brief 把任意 TOML 节点转成能在 JSON 里表达的值。 */
+QVariant encodeNode(const toml::node &node, const DictionaryStore &dict)
+{
+    // 必须先按节点类型分派再取值。toml11 的 value<bool>() 对整数节点
+    // 也会成功（非零即真），直接用会把 mtu=1420 编码成 true→1。
+    if (node.is_string()) {
+        if (const auto text = node.value<std::string>()) {
+            return QString::fromStdString(*text);
+        }
+        return {};
+    }
+    if (node.is_boolean()) {
+        if (const auto flag = node.value<bool>()) {
+            // 链接里用 0/1 而不是 true/false：JSON 布尔在部分粘贴链路里会被改写
+            return *flag ? 1 : 0;
+        }
+        return {};
+    }
+    if (node.is_integer()) {
+        if (const auto number = node.value<int64_t>()) {
+            return static_cast<int>(*number);
+        }
+        return {};
+    }
+    if (const auto sub = node.as_table()) {
+        return encodeTable(*sub, dict);
+    }
+    if (const auto array = node.as_array()) {
+        if (array->empty()) {
+            return QVariantList{};
+        }
+        if (array->front().is_table()) {
+            QVariantList list;
+            for (const auto &element : *array) {
+                if (const auto sub = element.as_table()) {
+                    list.append(encodeTable(*sub, dict));
+                }
+            }
+            return list;
+        }
+        QStringList values;
+        for (const auto &element : *array) {
+            if (const auto text = element.value<std::string>()) {
+                values.append(QString::fromStdString(*text));
+            }
+        }
+        return values;
     }
     return {};
 }
 
-QVariantMap encodeTable(const toml::table &tbl, const QMap<QString, int> &nameToId)
+QVariantMap encodeTable(const toml::table &table, const DictionaryStore &dict)
 {
     QVariantMap result;
-    for (const auto &[key, value] : tbl) {
-        int fieldId = nameToId.value(QString::fromStdString(std::string{key.begin(), key.end()}), -1);
-        if (fieldId < 0) continue;
-        QVariant encoded = encodeNode(value, nameToId);
-        if (encoded.isValid() && !encoded.isNull())
-            result[QString::number(fieldId)] = encoded;
+    for (const auto &[key, value] : table) {
+        const int id = dict.idOf(QString::fromStdString(std::string{key.begin(), key.end()}));
+        if (id < 0) {
+            // 不在映射表里的字段（daemon 新增的）静默丢弃：写进链接也无法被旧版本读懂
+            continue;
+        }
+        const QVariant encoded = encodeNode(value, dict);
+        if (encoded.isValid() && !encoded.isNull()) {
+            result.insert(QString::number(id), encoded);
+        }
     }
     return result;
 }
 
-void emitFieldLine(QStringList &lines, int fieldId, const QString &name,
-                   const QVariant &value, const QSet<int> &booleanIds)
-{
-    int metaType = value.userType();
+// ============================================================
+//  JSON → TOML 行
+// ============================================================
 
-    if (metaType == QMetaType::QStringList || metaType == QMetaType::QVariantList) {
-        QStringList list;
-        if (metaType == QMetaType::QStringList)
-            list = value.toStringList();
-        else {
-            for (const auto &v : value.toList())
-                list.append(v.toString());
+/** @brief 组装一行 `key = value`；类型无法表达时自动跳过。 */
+void appendFieldLine(QStringList &lines, int id, const QString &name, const QVariant &value,
+                     const DictionaryStore &dict)
+{
+    const int type = value.userType();
+
+    if (type == QMetaType::QStringList || type == QMetaType::QVariantList) {
+        QStringList items;
+        if (type == QMetaType::QStringList) {
+            items = value.toStringList();
+        } else {
+            const QVariantList list = value.toList();
+            for (const QVariant &element : list) {
+                items.append(element.toString());
+            }
         }
         QStringList quoted;
-        for (const auto &s : list)
-            quoted << QLatin1Char('"') + escapeToml(s) + QLatin1Char('"');
+        for (const QString &item : items) {
+            QString escaped = item;
+            escaped.replace(QLatin1Char('\\'), QStringLiteral("\\\\"));
+            escaped.replace(QLatin1Char('"'), QStringLiteral("\\\""));
+            quoted << QLatin1Char('"') + escaped + QLatin1Char('"');
+        }
         lines << QStringLiteral("%1 = [%2]").arg(name, quoted.join(QStringLiteral(", ")));
         return;
     }
-    if (metaType == QMetaType::Int || metaType == QMetaType::Bool
-        || metaType == QMetaType::LongLong) {
-        int v = value.toInt();
-        if ((v == 0 || v == 1) && booleanIds.contains(fieldId))
-            lines << QStringLiteral("%1 = %2").arg(name, v ? QStringLiteral("true") : QStringLiteral("false"));
-        else
-            lines << QStringLiteral("%1 = %2").arg(name).arg(v);
+
+    if (type == QMetaType::Int || type == QMetaType::Bool || type == QMetaType::LongLong) {
+        const int number = value.toInt();
+        if ((number == 0 || number == 1) && dict.isBoolean(id)) {
+            lines << QStringLiteral("%1 = %2")
+                         .arg(name, number ? QStringLiteral("true") : QStringLiteral("false"));
+        } else {
+            lines << QStringLiteral("%1 = %2").arg(name).arg(number);
+        }
         return;
     }
-    if (metaType == QMetaType::QString) {
-        lines << QStringLiteral("%1 = \"%2\"").arg(name, escapeToml(value.toString()));
-        return;
+
+    if (type == QMetaType::QString) {
+        QString escaped = value.toString();
+        escaped.replace(QLatin1Char('\\'), QStringLiteral("\\\\"));
+        escaped.replace(QLatin1Char('"'), QStringLiteral("\\\""));
+        escaped.replace(QLatin1Char('\n'), QStringLiteral("\\n"));
+        lines << QStringLiteral("%1 = \"%2\"").arg(name, escaped);
     }
 }
 
-} // anonymous namespace
+/**
+ * @brief 判断该字段在 TOML 里是表、表数组还是标量。
+ *
+ * 用字段名而不是 ID：名字是语义契约，ID 只是当前映射表的内部编号。
+ */
+enum class FieldShape { Scalar, Table, TableArray };
+
+FieldShape shapeOf(const QString &name)
+{
+    static const QSet<QString> tables = {
+        QStringLiteral("network_identity"),
+        QStringLiteral("flags"),
+        QStringLiteral("secure_mode"),
+    };
+    static const QSet<QString> tableArrays = {
+        QStringLiteral("peer"),
+        QStringLiteral("proxy_network"),
+    };
+
+    if (tables.contains(name)) {
+        return FieldShape::Table;
+    }
+    if (tableArrays.contains(name)) {
+        return FieldShape::TableArray;
+    }
+    return FieldShape::Scalar;
+}
+
+/** @brief 剥离粘贴时常见的外层引号与内部空白。 */
+QString normalizePastedUrl(const QString &raw)
+{
+    QString clean = raw.trimmed();
+    while (clean.startsWith(QLatin1Char('"')) || clean.startsWith(QLatin1Char('\''))) {
+        clean = clean.mid(1).trimmed();
+    }
+    while (clean.endsWith(QLatin1Char('"')) || clean.endsWith(QLatin1Char('\''))) {
+        clean = clean.left(clean.size() - 1).trimmed();
+    }
+    // 聊天工具会把长链接折行，这些换行/空格必须去掉才能解码
+    clean.remove(QLatin1Char('\n'));
+    clean.remove(QLatin1Char('\r'));
+    clean.remove(QLatin1Char(' '));
+    return clean;
+}
+
+} // namespace
 
 void ConfigUrlCodec::setMappingFilePath(const QString &path)
 {
-    s_mappingFilePath = path;
-    s_mappingLoaded = false;
-    s_nameToId.clear();
-    s_idToName.clear();
-    s_booleanIds.clear();
+    DictionaryStore::instance().reset(path);
 }
 
 ConfigTextResult ConfigUrlCodec::encodeToml(const QString &toml)
 {
-    ensureMappingLoaded();
-    if (s_nameToId.isEmpty())
-        return ConfigTextResult::fail(QStringLiteral("字段映射表未加载"));
-
-    toml::table tbl;
-    try {
-        tbl = toml::parse(toml.toStdString());
-    } catch (const std::exception &e) {
-        return ConfigTextResult::fail(QStringLiteral("TOML 解析失败: %1").arg(e.what()));
+    DictionaryStore &dict = DictionaryStore::instance();
+    if (!dict.ensureLoaded()) {
+        return ConfigTextResult::fail(QStringLiteral("字段映射表未加载，无法生成分享链接"));
     }
 
-    QVariantMap root = encodeTable(tbl, s_nameToId);
-    if (root.isEmpty())
-        return ConfigTextResult::fail(QStringLiteral("TOML 编码后无有效字段"));
+    toml::table table;
+    try {
+        table = toml::parse(toml.toStdString());
+    } catch (const std::exception &error) {
+        return ConfigTextResult::fail(QStringLiteral("TOML 解析失败: %1").arg(QString::fromUtf8(error.what())));
+    }
+
+    const QVariantMap data = encodeTable(table, dict);
+    if (data.isEmpty()) {
+        return ConfigTextResult::fail(QStringLiteral("TOML 中没有可分享的配置字段"));
+    }
 
     QVariantMap wrapper;
-    wrapper[QStringLiteral("v")] = 1;
-    wrapper[QStringLiteral("d")] = root;
-    QJsonDocument doc = QJsonDocument::fromVariant(wrapper);
-    QString json = QString::fromUtf8(doc.toJson(QJsonDocument::Compact));
-    QString encoded = QString::fromUtf8(json.toUtf8().toBase64(QByteArray::Base64UrlEncoding));
-    return ConfigTextResult::ok(QStringLiteral("bin://") + encoded);
+    wrapper.insert(QStringLiteral("v"), 1);
+    wrapper.insert(QStringLiteral("d"), data);
+
+    const QByteArray json = QJsonDocument::fromVariant(wrapper).toJson(QJsonDocument::Compact);
+    return ConfigTextResult::ok(QStringLiteral("bin://")
+                                + QString::fromUtf8(json.toBase64(QByteArray::Base64UrlEncoding)));
 }
 
 ConfigTextResult ConfigUrlCodec::decodeUrl(const QString &url)
 {
-    ensureMappingLoaded();
-    if (s_idToName.isEmpty())
-        return ConfigTextResult::fail(QStringLiteral("字段映射表未加载"));
+    DictionaryStore &dict = DictionaryStore::instance();
+    if (!dict.ensureLoaded()) {
+        return ConfigTextResult::fail(QStringLiteral("字段映射表未加载，无法解析分享链接"));
+    }
 
-    // 容错处理：去除首尾空白与引号（粘贴时常见），统一大小写前缀
-    QString clean = url.trimmed();
-    while (clean.startsWith(QLatin1Char('"')) || clean.startsWith(QLatin1Char('\'')))
-        clean = clean.mid(1).trimmed();
-    while (clean.endsWith(QLatin1Char('"')) || clean.endsWith(QLatin1Char('\'')))
-        clean = clean.left(clean.size() - 1).trimmed();
-    // 内部换行/空格一并去除（多行粘贴场景）
-    clean.remove(QLatin1Char('\n')).remove(QLatin1Char('\r')).remove(QLatin1Char(' '));
-
+    const QString clean = normalizePastedUrl(url);
     const QString lower = clean.toLower();
-    if (lower.startsWith(QStringLiteral("easytier://")))
-        return ConfigTextResult::fail(QStringLiteral("检测到官方 EasyTier 链接（easytier://），其编码格式不同，暂不支持；请在原工具中导出 TOML 文件后使用文件导入"));
 
-    if (!lower.startsWith(QStringLiteral("bin://")) && !lower.startsWith(QStringLiteral("binet://")))
+    if (lower.startsWith(QStringLiteral("easytier://"))) {
+        return ConfigTextResult::fail(
+            QStringLiteral("这是官方 EasyTier 链接，编码格式与本应用不同；"
+                           "请在原工具中导出 TOML 文件后使用文件导入"));
+    }
+    if (!lower.startsWith(QStringLiteral("bin://")) && !lower.startsWith(QStringLiteral("binet://"))) {
         return ConfigTextResult::fail(QStringLiteral("无效的配置 URL，需要以 bin:// 开头"));
+    }
 
-    QString payload = clean.mid(clean.indexOf(QStringLiteral("://")) + 3);
-    if (payload.isEmpty())
+    const QString payload = clean.mid(clean.indexOf(QStringLiteral("://")) + 3);
+    if (payload.isEmpty()) {
         return ConfigTextResult::fail(QStringLiteral("URL 载荷为空"));
+    }
 
-    QByteArray decoded = QByteArray::fromBase64(payload.toUtf8(), QByteArray::Base64UrlEncoding);
-    if (decoded.isEmpty())
-        return ConfigTextResult::fail(QStringLiteral("Base64 解码失败"));
+    const QByteArray decoded = QByteArray::fromBase64(payload.toUtf8(), QByteArray::Base64UrlEncoding);
+    if (decoded.isEmpty()) {
+        return ConfigTextResult::fail(QStringLiteral("Base64 解码失败，链接可能被截断"));
+    }
 
-    QJsonParseError error;
-    QJsonDocument doc = QJsonDocument::fromJson(decoded, &error);
-    if (error.error != QJsonParseError::NoError)
-        return ConfigTextResult::fail(QStringLiteral("JSON 解析失败: %1").arg(error.errorString()));
+    QJsonParseError parseError{};
+    const QJsonDocument doc = QJsonDocument::fromJson(decoded, &parseError);
+    if (parseError.error != QJsonParseError::NoError) {
+        return ConfigTextResult::fail(QStringLiteral("JSON 解析失败: %1").arg(parseError.errorString()));
+    }
 
-    QVariantMap wrapper = doc.object().toVariantMap();
-    if (wrapper.value(QStringLiteral("v")).toInt() != 1)
-        return ConfigTextResult::fail(QStringLiteral("不支持的配置 URL 版本"));
+    const QVariantMap wrapper = doc.object().toVariantMap();
+    if (wrapper.value(QStringLiteral("v")).toInt() != 1) {
+        return ConfigTextResult::fail(QStringLiteral("不支持的链接版本，请升级应用"));
+    }
 
-    QVariantMap data = wrapper.value(QStringLiteral("d")).toMap();
-    if (data.isEmpty())
-        return ConfigTextResult::fail(QStringLiteral("URL 载荷无配置数据"));
-
-    const QSet<int> tableSections = {9, 19, 53};
-    const QSet<int> arrayTableSections = {12, 15};
+    const QVariantMap data = wrapper.value(QStringLiteral("d")).toMap();
+    if (data.isEmpty()) {
+        return ConfigTextResult::fail(QStringLiteral("链接中没有配置数据"));
+    }
 
     QStringList rootLines;
     QStringList sectionLines;
 
-    for (auto it = data.begin(); it != data.end(); ++it) {
-        int fieldId = it.key().toInt();
-        QString name = s_idToName.value(fieldId);
-        if (name.isEmpty()) continue;
+    for (auto it = data.constBegin(); it != data.constEnd(); ++it) {
+        const int id = it.key().toInt();
+        const QString name = dict.nameOf(id);
+        if (name.isEmpty()) {
+            continue;
+        }
 
-        if (tableSections.contains(fieldId)) {
-            QVariantMap sub = it.value().toMap();
-            if (sub.isEmpty()) continue;
+        switch (shapeOf(name)) {
+        case FieldShape::Table: {
+            const QVariantMap sub = it.value().toMap();
+            if (sub.isEmpty()) {
+                break;
+            }
             sectionLines << QString();
             sectionLines << QStringLiteral("[%1]").arg(name);
-            for (auto si = sub.begin(); si != sub.end(); ++si) {
-                int subId = si.key().toInt();
-                QString subName = s_idToName.value(subId);
-                if (subName.isEmpty()) continue;
-                emitFieldLine(sectionLines, subId, subName, si.value(), s_booleanIds);
-            }
-        } else if (arrayTableSections.contains(fieldId)) {
-            QVariantList entries = it.value().toList();
-            for (const auto &entry : entries) {
-                QVariantMap entryMap = entry.toMap();
-                if (entryMap.isEmpty()) continue;
-                sectionLines << QString();
-                sectionLines << QStringLiteral("[[%1]]").arg(name);
-                for (auto si = entryMap.begin(); si != entryMap.end(); ++si) {
-                    int subId = si.key().toInt();
-                    QString subName = s_idToName.value(subId);
-                    if (subName.isEmpty()) continue;
-                    emitFieldLine(sectionLines, subId, subName, si.value(), s_booleanIds);
+            for (auto sub_it = sub.constBegin(); sub_it != sub.constEnd(); ++sub_it) {
+                const int subId = sub_it.key().toInt();
+                const QString subName = dict.nameOf(subId);
+                if (!subName.isEmpty()) {
+                    appendFieldLine(sectionLines, subId, subName, sub_it.value(), dict);
                 }
             }
-        } else {
-            emitFieldLine(rootLines, fieldId, name, it.value(), s_booleanIds);
+            break;
+        }
+        case FieldShape::TableArray: {
+            const QVariantList entries = it.value().toList();
+            for (const QVariant &entry : entries) {
+                const QVariantMap fields = entry.toMap();
+                if (fields.isEmpty()) {
+                    continue;
+                }
+                sectionLines << QString();
+                sectionLines << QStringLiteral("[[%1]]").arg(name);
+                for (auto sub_it = fields.constBegin(); sub_it != fields.constEnd(); ++sub_it) {
+                    const int subId = sub_it.key().toInt();
+                    const QString subName = dict.nameOf(subId);
+                    if (!subName.isEmpty()) {
+                        appendFieldLine(sectionLines, subId, subName, sub_it.value(), dict);
+                    }
+                }
+            }
+            break;
+        }
+        case FieldShape::Scalar:
+            appendFieldLine(rootLines, id, name, it.value(), dict);
+            break;
         }
     }
 
-    QStringList lines = rootLines + sectionLines;
-    QString toml = lines.join(QLatin1Char('\n')) + QLatin1Char('\n');
-    if (toml.trimmed().isEmpty())
-        return ConfigTextResult::fail(QStringLiteral("解码后 TOML 为空"));
+    const QString toml = (rootLines + sectionLines).join(QLatin1Char('\n')) + QLatin1Char('\n');
+    if (toml.trimmed().isEmpty()) {
+        return ConfigTextResult::fail(QStringLiteral("解码后配置为空"));
+    }
     return ConfigTextResult::ok(toml);
 }

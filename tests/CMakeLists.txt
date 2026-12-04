@@ -56,7 +56,7 @@ if(NOT BUILD_WITH_DDE)
         set_source_files_properties("${CMAKE_SOURCE_DIR}/src/qml/${qml_rel}" PROPERTIES QT_RESOURCE_ALIAS "${qml_rel}")
     endforeach()
     qt_add_resources(tst_network_options_smoke "binet_qml_smoke"
-        PREFIX "/QtEasyTier"
+        PREFIX "/BinEasyTier"
         FILES ${BINET_SMOKE_QML_ABS}
     )
 endif()

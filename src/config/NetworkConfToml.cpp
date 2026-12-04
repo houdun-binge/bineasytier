@@ -1,218 +1,486 @@
 /**
  * @file NetworkConfToml.cpp
- * @brief TOML 序列化/反序列化实现
+ * @brief NetworkConf ↔ EasyTier TOML 的双向转换。
  *
- * 序列化策略：
- * - 按 TOML 节组织：根级字段 → [network_identity] → [[peer]] → [flags] → [secure_mode]
- * - 数组字段（listeners, exit_nodes, routes）使用内联数组语法
- * - 代理子网使用 [[proxy_network]] 表格数组
- * - 仅输出有值的字段，避免冗余
- *
- * 反序列化策略：
- * - 使用 toml.hpp 库解析，异常安全：parse 失败时静默返回含默认值的对象
- * - 按 TOML 节结构分层读取
+ * 结构决策：
+ * - `[flags]` 节有三十余个开关，且键名与成员名并非一一对应
+ *   （如 proxy_forward_by_system → systemForwarding）。这里用一张
+ *   有序的字段表同时驱动读写两侧，键名、成员指针、默认值都只声明一次。
+ * - 默认值不另写一份常量，直接取默认构造对象上的同名字段。
+ *   这样一旦有人改了 NetworkConf 的成员初始值，TOML 的"是否输出"判断
+ *   会自动跟着变，不会出现两处默认值打架。
+ * - 输出顺序按原样保留：TOML 的节顺序会影响人读与 diff，
+ *   字段表严格按既有顺序排列。
  */
 #include "NetworkConfToml.h"
+
 #include "config/X25519KeyHelper.h"
-#include <QVariantList>
-#include <QLatin1Char>
+#include "log/LogBus.h"
+
 #include <QSet>
 #include <toml.hpp>
-#include "log/LogBus.h"
 
 namespace {
 
-/**
- * @brief TOML 字符串转义
- *
- * 将字符串中的反斜杠、双引号和换行符进行转义，
- * 并用双引号包裹。用于手写 TOML 输出。
- * @param s 原始字符串
- * @return 转义并加引号后的 TOML 字符串值
- */
-QString esc(const QString &s)
+// ============================================================
+//  字符串与列表
+// ============================================================
+
+/** @brief 转义并加双引号，得到合法的 TOML 字符串字面量。 */
+QString quoted(const QString &value)
 {
-    QString r = s;
-    r.replace(QLatin1Char('\\'), QStringLiteral("\\\\"));
-    r.replace(QLatin1Char('"'),  QStringLiteral("\\\""));
-    r.replace(QLatin1Char('\n'), QStringLiteral("\\n"));
-    return QLatin1Char('"') + r + QLatin1Char('"');
+    QString escaped = value;
+    escaped.replace(QLatin1Char('\\'), QStringLiteral("\\\\"));
+    escaped.replace(QLatin1Char('"'), QStringLiteral("\\\""));
+    escaped.replace(QLatin1Char('\n'), QStringLiteral("\\n"));
+    return QLatin1Char('"') + escaped + QLatin1Char('"');
 }
 
-QStringList defaultProxyNetworkAllow()
+/** @brief 内联数组；全为空项时返回空串，调用方据此跳过该行。 */
+QString inlineArray(const QStringList &values)
+{
+    QStringList items;
+    for (const QString &value : values) {
+        const QString trimmed = value.trimmed();
+        if (!trimmed.isEmpty()) {
+            items << quoted(trimmed);
+        }
+    }
+    if (items.isEmpty()) {
+        return {};
+    }
+    return QStringLiteral("[%1]").arg(items.join(QStringLiteral(", ")));
+}
+
+QStringList defaultProxyAllow()
 {
     return {QStringLiteral("tcp"), QStringLiteral("udp"), QStringLiteral("icmp")};
 }
 
-bool isDefaultProxyNetworkAllow(const QStringList &allow)
+/** @brief 判断 allow 是否等于默认三协议（是则不必写进 TOML）。 */
+bool isDefaultProxyAllow(const QStringList &allow)
 {
     const QSet<QString> values(allow.cbegin(), allow.cend());
-    return values.size() == 3
-        && values.contains(QStringLiteral("tcp"))
-        && values.contains(QStringLiteral("udp"))
-        && values.contains(QStringLiteral("icmp"));
+    return values.size() == 3 && values.contains(QStringLiteral("tcp"))
+        && values.contains(QStringLiteral("udp")) && values.contains(QStringLiteral("icmp"));
 }
 
-} // anonymous namespace
+// ============================================================
+//  [flags] 字段表
+// ============================================================
+
+/**
+ * @brief 一个 flags 条目。
+ *
+ * 三种类型共用一个结构体，是为了让字段表保持文件中的原始顺序 ——
+ * 拆成 bool/text/int 三张表虽然类型更干净，但输出顺序会被打乱，
+ * 导出的 TOML 会和用户手上的旧文件对不上。
+ */
+struct FlagEntry {
+    enum class Kind { Bool, Text, Integer };
+
+    const char *key;
+    Kind kind;
+    bool NetworkConf::*boolField = nullptr;
+    QString NetworkConf::*textField = nullptr;
+    int NetworkConf::*intField = nullptr;
+    bool alwaysWrite = false; ///< true 表示即使等于默认值也输出
+};
+
+/** @brief 顺序即输出顺序，勿随意调整。 */
+const FlagEntry kFlagSection[] = {
+    {"enable_encryption", FlagEntry::Kind::Bool, &NetworkConf::enableEncryption},
+    {"encryption_algorithm", FlagEntry::Kind::Text, nullptr, &NetworkConf::encryptionAlgorithm},
+    {"latency_first", FlagEntry::Kind::Bool, &NetworkConf::latencyFirst},
+    {"private_mode", FlagEntry::Kind::Bool, &NetworkConf::privateMode},
+    {"no_tun", FlagEntry::Kind::Bool, &NetworkConf::noTun},
+    {"mtu", FlagEntry::Kind::Integer, nullptr, nullptr, &NetworkConf::mtu, true},
+    {"enable_kcp_proxy", FlagEntry::Kind::Bool, &NetworkConf::enableKcpProxy},
+    {"disable_kcp_input", FlagEntry::Kind::Bool, &NetworkConf::disableKcpInput},
+    {"enable_quic_proxy", FlagEntry::Kind::Bool, &NetworkConf::enableQuicProxy},
+    {"disable_quic_input", FlagEntry::Kind::Bool, &NetworkConf::disableQuicInput},
+    {"disable_relay_kcp", FlagEntry::Kind::Bool, &NetworkConf::disableRelayKcp},
+    {"disable_relay_quic", FlagEntry::Kind::Bool, &NetworkConf::disableRelayQuic},
+    {"enable_relay_foreign_network_kcp", FlagEntry::Kind::Bool,
+     &NetworkConf::enableRelayForeignNetworkKcp},
+    {"enable_relay_foreign_network_quic", FlagEntry::Kind::Bool,
+     &NetworkConf::enableRelayForeignNetworkQuic},
+    {"disable_udp_hole_punching", FlagEntry::Kind::Bool, &NetworkConf::disableUdpHolePunching},
+    {"disable_tcp_hole_punching", FlagEntry::Kind::Bool, &NetworkConf::disableTcpHolePunching},
+    {"disable_upnp", FlagEntry::Kind::Bool, &NetworkConf::disableUpnp},
+    {"need_p2p", FlagEntry::Kind::Bool, &NetworkConf::needP2p},
+    {"lazy_p2p", FlagEntry::Kind::Bool, &NetworkConf::lazyP2p},
+    {"p2p_only", FlagEntry::Kind::Bool, &NetworkConf::p2pOnly},
+    {"disable_p2p", FlagEntry::Kind::Bool, &NetworkConf::disableP2p},
+    {"disable_sym_hole_punching", FlagEntry::Kind::Bool, &NetworkConf::disableSymHolePunching},
+    {"relay_all_peer_rpc", FlagEntry::Kind::Bool, &NetworkConf::relayAllPeerRpc},
+    {"bind_device", FlagEntry::Kind::Bool, &NetworkConf::bindDevice},
+    {"multi_thread", FlagEntry::Kind::Bool, &NetworkConf::multiThread},
+    {"use_smoltcp", FlagEntry::Kind::Bool, &NetworkConf::useSmoltcp},
+    {"enable_ipv6", FlagEntry::Kind::Bool, &NetworkConf::enableIpv6},
+    {"dev_name", FlagEntry::Kind::Text, nullptr, &NetworkConf::devName},
+    {"enable_exit_node", FlagEntry::Kind::Bool, &NetworkConf::enableExitNode},
+    {"proxy_forward_by_system", FlagEntry::Kind::Bool, &NetworkConf::systemForwarding},
+    {"accept_dns", FlagEntry::Kind::Bool, &NetworkConf::acceptDns},
+    {"default_protocol", FlagEntry::Kind::Text, nullptr, &NetworkConf::defaultProtocol},
+};
+
+/** @brief 默认配置，所有"是否等于默认值"的比较都以它为准。 */
+const NetworkConf &defaults()
+{
+    static const NetworkConf instance;
+    return instance;
+}
+
+// ============================================================
+//  toml11 读取辅助
+// ============================================================
+
+QString readString(const toml::table &table, const char *key)
+{
+    if (const auto value = table[key].value<std::string>()) {
+        return QString::fromStdString(*value);
+    }
+    return {};
+}
+
+bool readBool(const toml::table &table, const char *key, bool fallback = false)
+{
+    if (const auto value = table[key].value<bool>()) {
+        return *value;
+    }
+    return fallback;
+}
+
+int readInt(const toml::table &table, const char *key, int fallback = 0)
+{
+    if (const auto value = table[key].value<int64_t>()) {
+        return static_cast<int>(*value);
+    }
+    return fallback;
+}
+
+/** @brief 读取字符串数组；非数组时返回空列表。 */
+QStringList readStringArray(const toml::table &table, const char *key)
+{
+    QStringList out;
+    if (const auto array = table[key].as_array()) {
+        for (const auto &element : *array) {
+            if (const auto text = element.value<std::string>()) {
+                out.append(QString::fromStdString(*text));
+            }
+        }
+    }
+    return out;
+}
+
+/** @brief 把解析异常收敛成日志，避免上层到处写 try/catch。 */
+bool parseToml(const QString &text, toml::table *out)
+{
+    try {
+        *out = toml::parse(text.toStdString());
+        return true;
+    } catch (const toml::parse_error &error) {
+        binet::log::warning(binet::log::Channel::Config,
+                            QStringLiteral("TOML 语法错误：%1").arg(QString::fromUtf8(error.what())),
+                            QStringLiteral("NetworkConfToml"));
+    } catch (const std::exception &error) {
+        binet::log::warning(binet::log::Channel::Config,
+                            QStringLiteral("TOML 解析异常：%1").arg(QString::fromUtf8(error.what())),
+                            QStringLiteral("NetworkConfToml"));
+    }
+    return false;
+}
+
+// ============================================================
+//  节
+// ============================================================
+
+void writeRoot(QStringList &lines, const NetworkConf &conf, bool includeInstanceName)
+{
+    if (includeInstanceName) {
+        lines << QStringLiteral("instance_name = %1").arg(quoted(conf.instanceName()));
+    }
+    if (!conf.hostname.isEmpty()) {
+        lines << QStringLiteral("hostname = %1").arg(quoted(conf.hostname));
+    }
+
+    // dhcp 必须显式写出：daemon 需要它来决定是否使用 ipv4
+    lines << QStringLiteral("dhcp = %1").arg(conf.dhcp ? QStringLiteral("true") : QStringLiteral("false"));
+    if (!conf.dhcp && !conf.ipv4.isEmpty()) {
+        lines << QStringLiteral("ipv4 = %1").arg(quoted(conf.ipv4));
+    }
+
+    // 数组字段必须位于任何 [table] / [[array]] 之前，否则会被归到上一个节里
+    const struct
+    {
+        const char *key;
+        const QStringList &values;
+    } arrays[] = {
+        {"listeners", conf.listenAddresses},
+        {"exit_nodes", conf.exitNodes},
+        {"routes", conf.customRoutes},
+    };
+    for (const auto &entry : arrays) {
+        const QString value = inlineArray(entry.values);
+        if (!value.isEmpty()) {
+            lines << QStringLiteral("%1 = %2").arg(QLatin1String(entry.key), value);
+        }
+    }
+
+    if (!conf.credentialFile.isEmpty()) {
+        lines << QStringLiteral("credential_file = %1").arg(quoted(conf.credentialFile));
+    }
+}
+
+void writeSecureMode(QStringList &lines, const NetworkConf &conf)
+{
+    if (!conf.secureModeEnabled) {
+        return;
+    }
+
+    lines << QString();
+    lines << QStringLiteral("[secure_mode]");
+    lines << QStringLiteral("enabled = true");
+
+    // 私钥缺失时临时生成一对：daemon 侧要求 secure_mode 必须带密钥。
+    // 生成的私钥只进本次输出，不回写配置对象，避免悄悄改掉用户的数据。
+    QString privateKey = conf.localPrivateKey;
+    if (privateKey.isEmpty()) {
+        privateKey = X25519KeyHelper::generatePrivateKeyBase64();
+    }
+    if (privateKey.isEmpty()) {
+        return;
+    }
+
+    lines << QStringLiteral("local_private_key = %1").arg(quoted(privateKey));
+    QString publicKey;
+    if (X25519KeyHelper::derivePublicKeyBase64(privateKey, &publicKey)) {
+        lines << QStringLiteral("local_public_key = %1").arg(quoted(publicKey));
+    } else {
+        binet::log::warning(binet::log::Channel::Config,
+                            QStringLiteral("安全模式私钥无效，已跳过 local_public_key"),
+                            QStringLiteral("NetworkConfToml"));
+    }
+}
+
+void writeNetworkIdentity(QStringList &lines, const NetworkConf &conf)
+{
+    lines << QString();
+    lines << QStringLiteral("[network_identity]");
+    // network_name 在 daemon 侧是必填项，缺省回落为 default
+    const QString name = conf.networkName.isEmpty() ? QStringLiteral("default") : conf.networkName;
+    lines << QStringLiteral("network_name = %1").arg(quoted(name));
+    if (!conf.networkSecret.isEmpty()) {
+        lines << QStringLiteral("network_secret = %1").arg(quoted(conf.networkSecret));
+    }
+}
+
+void writePeers(QStringList &lines, const NetworkConf &conf)
+{
+    for (const ServerPeer &peer : conf.servers) {
+        const QString uri = peer.uri.trimmed();
+        if (uri.isEmpty()) {
+            continue;
+        }
+        lines << QString();
+        lines << QStringLiteral("[[peer]]");
+        lines << QStringLiteral("uri = %1").arg(quoted(uri));
+        if (!peer.publicKey.isEmpty()) {
+            lines << QStringLiteral("peer_public_key = %1").arg(quoted(peer.publicKey));
+        }
+    }
+}
+
+void writeProxyNetworks(QStringList &lines, const NetworkConf &conf)
+{
+    for (const ProxyNetwork &network : conf.proxyNetworks) {
+        const QString cidr = network.cidr.trimmed();
+        if (cidr.isEmpty()) {
+            continue;
+        }
+        lines << QString();
+        lines << QStringLiteral("[[proxy_network]]");
+        lines << QStringLiteral("cidr = %1").arg(quoted(cidr));
+
+        const QString mapped = network.mappedCidr.trimmed();
+        if (!mapped.isEmpty()) {
+            lines << QStringLiteral("mapped_cidr = %1").arg(quoted(mapped));
+        }
+        // 默认三协议是 daemon 的隐含行为，写出来只是噪音
+        if (!isDefaultProxyAllow(network.allow)) {
+            const QString allow = inlineArray(network.allow);
+            if (!allow.isEmpty()) {
+                lines << QStringLiteral("allow = %1").arg(allow);
+            }
+        }
+    }
+}
+
+void writeFlags(QStringList &lines, const NetworkConf &conf)
+{
+    lines << QString();
+    lines << QStringLiteral("[flags]");
+
+    const NetworkConf &base = defaults();
+    for (const FlagEntry &entry : kFlagSection) {
+        switch (entry.kind) {
+        case FlagEntry::Kind::Bool: {
+            const bool value = conf.*(entry.boolField);
+            if (entry.alwaysWrite || value != base.*(entry.boolField)) {
+                lines << QStringLiteral("%1 = %2")
+                             .arg(QLatin1String(entry.key),
+                                  value ? QStringLiteral("true") : QStringLiteral("false"));
+            }
+            break;
+        }
+        case FlagEntry::Kind::Text: {
+            const QString value = conf.*(entry.textField);
+            if (!value.isEmpty()) {
+                lines << QStringLiteral("%1 = %2").arg(QLatin1String(entry.key), quoted(value));
+            }
+            break;
+        }
+        case FlagEntry::Kind::Integer:
+            lines << QStringLiteral("%1 = %2")
+                         .arg(QLatin1String(entry.key))
+                         .arg(conf.*(entry.intField));
+            break;
+        }
+    }
+
+    // 白名单是"开关 + 内容"两个字段，无法用单条表项表达，单独处理
+    if (conf.enableForeignNetworkWhitelist && !conf.foreignNetworkWhitelist.isEmpty()) {
+        lines << QStringLiteral("relay_network_whitelist = %1").arg(quoted(conf.foreignNetworkWhitelist));
+    }
+}
+
+void readRoot(const toml::table &table, NetworkConf &conf)
+{
+    // instance_name 刻意不从文件读：导入时由调用方分配，避免两处同名实例
+    conf.hostname = readString(table, "hostname");
+    conf.dhcp = readBool(table, "dhcp", true);
+    conf.ipv4 = readString(table, "ipv4");
+    conf.credentialFile = readString(table, "credential_file");
+
+    conf.listenAddresses = readStringArray(table, "listeners");
+    conf.exitNodes = readStringArray(table, "exit_nodes");
+    conf.customRoutes = readStringArray(table, "routes");
+}
+
+void readNetworkIdentity(const toml::table &table, NetworkConf &conf)
+{
+    const auto identity = table["network_identity"].as_table();
+    if (!identity) {
+        return;
+    }
+    conf.networkName = readString(*identity, "network_name");
+    conf.networkSecret = readString(*identity, "network_secret");
+}
+
+void readPeers(const toml::table &table, NetworkConf &conf)
+{
+    const auto peers = table["peer"].as_array();
+    if (!peers) {
+        return;
+    }
+    for (const auto &node : *peers) {
+        const auto peerTable = node.as_table();
+        if (!peerTable) {
+            continue;
+        }
+        // uri 是必填项：缺 uri 的块直接丢弃，避免产生连不上的空节点
+        const QString uri = readString(*peerTable, "uri");
+        if (uri.isEmpty()) {
+            continue;
+        }
+        ServerPeer peer;
+        peer.uri = uri;
+        peer.publicKey = readString(*peerTable, "peer_public_key");
+        conf.servers.append(peer);
+    }
+}
+
+void readProxyNetworks(const toml::table &table, NetworkConf &conf)
+{
+    const auto networks = table["proxy_network"].as_array();
+    if (!networks) {
+        return;
+    }
+    for (const auto &node : *networks) {
+        const auto networkTable = node.as_table();
+        if (!networkTable) {
+            continue;
+        }
+        const QString cidr = readString(*networkTable, "cidr");
+        if (cidr.isEmpty()) {
+            continue;
+        }
+        ProxyNetwork network;
+        network.cidr = cidr;
+        network.mappedCidr = readString(*networkTable, "mapped_cidr");
+        network.allow = readStringArray(*networkTable, "allow");
+        if (network.allow.isEmpty()) {
+            // 未写 allow 等价于放行全部三种协议
+            network.allow = defaultProxyAllow();
+        }
+        conf.proxyNetworks.append(network);
+    }
+}
+
+void readFlags(const toml::table &table, NetworkConf &conf)
+{
+    const auto flags = table["flags"].as_table();
+    if (!flags) {
+        return;
+    }
+
+    const NetworkConf &base = defaults();
+    for (const FlagEntry &entry : kFlagSection) {
+        switch (entry.kind) {
+        case FlagEntry::Kind::Bool:
+            conf.*(entry.boolField) = readBool(*flags, entry.key, base.*(entry.boolField));
+            break;
+        case FlagEntry::Kind::Text:
+            conf.*(entry.textField) = readString(*flags, entry.key);
+            break;
+        case FlagEntry::Kind::Integer:
+            conf.*(entry.intField) = readInt(*flags, entry.key, base.*(entry.intField));
+            break;
+        }
+    }
+
+    // 旧文件里只要有白名单内容就视为已启用
+    const QString whitelist = readString(*flags, "relay_network_whitelist");
+    if (!whitelist.isEmpty()) {
+        conf.enableForeignNetworkWhitelist = true;
+        conf.foreignNetworkWhitelist = whitelist;
+    }
+}
+
+void readSecureMode(const toml::table &table, NetworkConf &conf)
+{
+    const auto section = table["secure_mode"].as_table();
+    if (!section) {
+        return;
+    }
+    conf.secureModeEnabled = readBool(*section, "enabled");
+    conf.localPrivateKey = readString(*section, "local_private_key");
+}
+
+} // namespace
 
 namespace NetworkConfToml {
 
 QString toToml(const NetworkConf &conf, bool includeInstanceName)
 {
-    const NetworkConf defaults;
     QStringList lines;
-
-    // --- 根级字段 ---
-    if (includeInstanceName)
-        lines << QStringLiteral("instance_name = %1").arg(esc(conf.instanceName()));
-    if (!conf.hostname.isEmpty())
-        lines << QStringLiteral("hostname = %1").arg(esc(conf.hostname));
-
-    // DHCP 字段要始终输出
-    lines << QStringLiteral("dhcp = %1").arg(conf.dhcp ? QStringLiteral("true") : QStringLiteral("false"));
-
-    if (!conf.dhcp && !conf.ipv4.isEmpty())
-        lines << QStringLiteral("ipv4 = %1").arg(esc(conf.ipv4));
-
-    // --- 辅助输出 Lambda ---
-
-    /// @brief 输出布尔标志
-    auto flagBool = [&](const QString &key, bool v, bool def) {
-        if (v != def)
-            lines << QStringLiteral("%1 = %2").arg(key, v ? QStringLiteral("true") : QStringLiteral("false"));
-    };
-
-    /// @brief 输出字符串标志（仅非空时输出）
-    auto flagStr = [&](const QString &key, const QString &v) {
-        if (!v.isEmpty())
-            lines << QStringLiteral("%1 = %2").arg(key, esc(v));
-    };
-
-    /// @brief 输出整数标志
-    auto flagInt = [&](const QString &key, int v) {
-        lines << QStringLiteral("%1 = %2").arg(key).arg(v);
-    };
-
-    /// @brief 输出内联字符串数组 [\"a\", \"b\"]
-    auto makeArray = [&](const QString &key, const QStringList &values) {
-        QStringList quoted;
-        for (const auto &v : values) {
-            const QString t = v.trimmed();
-            if (!t.isEmpty())
-                quoted << esc(t);
-        }
-        if (!quoted.isEmpty())
-            lines << QStringLiteral("%1 = [%2]").arg(key, quoted.join(QStringLiteral(", ")));
-    };
-
-    // --- 根级数组字段（必须在所有 [table] / [[array_table]] 之前输出） ---
-    makeArray(QStringLiteral("listeners"), conf.listenAddresses);
-    makeArray(QStringLiteral("exit_nodes"), conf.exitNodes);
-    makeArray(QStringLiteral("routes"), conf.customRoutes);
-
-    // --- 根级 credential_file ---
-    if (!conf.credentialFile.isEmpty())
-        lines << QStringLiteral("credential_file = %1").arg(esc(conf.credentialFile));
-
-    // --- [secure_mode] 节 ---
-    if (conf.secureModeEnabled) {
-        lines << QString{};
-        lines << QStringLiteral("[secure_mode]");
-        lines << QStringLiteral("enabled = true");
-
-        // 私钥为空时随机生成一对密钥（仅作用于输出，不写回配置）
-        QString privateKey = conf.localPrivateKey;
-        if (privateKey.isEmpty())
-            privateKey = X25519KeyHelper::generatePrivateKeyBase64();
-
-        if (!privateKey.isEmpty()) {
-            lines << QStringLiteral("local_private_key = %1").arg(esc(privateKey));
-            // 公钥由私钥实时计算；生成的 TOML 必须包含 local_public_key
-            QString publicKey;
-            if (X25519KeyHelper::derivePublicKeyBase64(privateKey, &publicKey))
-                lines << QStringLiteral("local_public_key = %1").arg(esc(publicKey));
-            else
-                binet::log::warning(binet::log::Channel::Config, QStringLiteral("安全模式私钥无效，无法推导公钥，已跳过 local_public_key 字段"), "Config");
-        }
-    }
-
-    // --- [network_identity] 节 ---
-    // 网络名称在 TOML 侧必须设置：未显式设置时回退为 "default"（与 EasyTier 默认网络名一致）
-    lines << QString{};
-    lines << QStringLiteral("[network_identity]");
-    lines << QStringLiteral("network_name = %1")
-                 .arg(esc(conf.networkName.isEmpty() ? QStringLiteral("default") : conf.networkName));
-    if (!conf.networkSecret.isEmpty())
-        lines << QStringLiteral("network_secret = %1").arg(esc(conf.networkSecret));
-
-    // --- [[peer]] 表格数组节 ---
-    for (const auto &peer : conf.servers) {
-        if (!peer.uri.trimmed().isEmpty()) {
-            lines << QString{};
-            lines << QStringLiteral("[[peer]]");
-            lines << QStringLiteral("uri = %1").arg(esc(peer.uri.trimmed()));
-            if (!peer.publicKey.isEmpty())
-                lines << QStringLiteral("peer_public_key = %1").arg(esc(peer.publicKey));
-        }
-    }
-
-    // --- [[proxy_network]] 表格数组节 ---
-    for (const auto &network : conf.proxyNetworks) {
-        const QString cidr = network.cidr.trimmed();
-        if (cidr.isEmpty()) continue;
-
-        lines << QString{};
-        lines << QStringLiteral("[[proxy_network]]");
-        lines << QStringLiteral("cidr = %1").arg(esc(cidr));
-
-        const QString mappedCidr = network.mappedCidr.trimmed();
-        if (!mappedCidr.isEmpty())
-            lines << QStringLiteral("mapped_cidr = %1").arg(esc(mappedCidr));
-
-        if (!isDefaultProxyNetworkAllow(network.allow))
-            makeArray(QStringLiteral("allow"), network.allow);
-    }
-
-    // --- [flags] 节 ---
-    lines << QString{};
-    lines << QStringLiteral("[flags]");
-
-    flagBool("enable_encryption", conf.enableEncryption, defaults.enableEncryption);
-    flagStr("encryption_algorithm", conf.encryptionAlgorithm);
-    flagBool("latency_first", conf.latencyFirst, defaults.latencyFirst);
-    flagBool("private_mode", conf.privateMode, defaults.privateMode);
-    flagBool("no_tun", conf.noTun, defaults.noTun);
-    flagInt("mtu", conf.mtu);
-    flagBool("enable_kcp_proxy", conf.enableKcpProxy, defaults.enableKcpProxy);
-    flagBool("disable_kcp_input", conf.disableKcpInput, defaults.disableKcpInput);
-    flagBool("enable_quic_proxy", conf.enableQuicProxy, defaults.enableQuicProxy);
-    flagBool("disable_quic_input", conf.disableQuicInput, defaults.disableQuicInput);
-    flagBool("disable_relay_kcp", conf.disableRelayKcp, defaults.disableRelayKcp);
-    flagBool("disable_relay_quic", conf.disableRelayQuic, defaults.disableRelayQuic);
-    flagBool("enable_relay_foreign_network_kcp", conf.enableRelayForeignNetworkKcp, defaults.enableRelayForeignNetworkKcp);
-    flagBool("enable_relay_foreign_network_quic", conf.enableRelayForeignNetworkQuic, defaults.enableRelayForeignNetworkQuic);
-    flagBool("disable_udp_hole_punching", conf.disableUdpHolePunching, defaults.disableUdpHolePunching);
-    flagBool("disable_tcp_hole_punching", conf.disableTcpHolePunching, defaults.disableTcpHolePunching);
-    flagBool("disable_upnp", conf.disableUpnp, defaults.disableUpnp);
-    flagBool("need_p2p", conf.needP2p, defaults.needP2p);
-    flagBool("lazy_p2p", conf.lazyP2p, defaults.lazyP2p);
-    flagBool("p2p_only", conf.p2pOnly, defaults.p2pOnly);
-    flagBool("disable_p2p", conf.disableP2p, defaults.disableP2p);
-    flagBool("disable_sym_hole_punching", conf.disableSymHolePunching, defaults.disableSymHolePunching);
-    flagBool("relay_all_peer_rpc", conf.relayAllPeerRpc, defaults.relayAllPeerRpc);
-    flagBool("bind_device", conf.bindDevice, defaults.bindDevice);
-    flagBool("multi_thread", conf.multiThread, defaults.multiThread);
-    flagBool("use_smoltcp", conf.useSmoltcp, defaults.useSmoltcp);
-    flagBool("enable_ipv6", conf.enableIpv6, defaults.enableIpv6);
-    flagStr("dev_name", conf.devName);
-    flagBool("enable_exit_node", conf.enableExitNode, defaults.enableExitNode);
-    flagBool("proxy_forward_by_system", conf.systemForwarding, defaults.systemForwarding);
-    flagBool("accept_dns", conf.acceptDns, defaults.acceptDns);
-    flagStr("default_protocol", conf.defaultProtocol);
-
-    // 外部网络白名单：只有在启用且有值时输出
-    if (conf.enableForeignNetworkWhitelist && !conf.foreignNetworkWhitelist.isEmpty())
-        lines << QStringLiteral("relay_network_whitelist = %1").arg(esc(conf.foreignNetworkWhitelist));
+    writeRoot(lines, conf, includeInstanceName);
+    writeSecureMode(lines, conf);
+    writeNetworkIdentity(lines, conf);
+    writePeers(lines, conf);
+    writeProxyNetworks(lines, conf);
+    writeFlags(lines, conf);
 
     return lines.join(QLatin1Char('\n')) + QLatin1Char('\n');
 }
@@ -221,173 +489,39 @@ NetworkConf fromToml(const QString &toml, const QString &instanceName)
 {
     NetworkConf conf(instanceName);
 
-    // TOML 值读取辅助 Lambda（基于 toml11 库的 optional 返回值）
-
-    /// @brief 读取字符串值
-    auto readStr = [](const toml::table &t, const char *key) -> QString {
-        if (auto val = t[key].value<std::string>())
-            return QString::fromStdString(*val);
-        return {};
-    };
-
-    /// @brief 读取布尔值，key 不存在时返回默认值
-    auto readBool = [](const toml::table &t, const char *key, bool def = false) -> bool {
-        if (auto val = t[key].value<bool>())
-            return *val;
-        return def;
-    };
-
-    /// @brief 读取整数值（TOML 整数为 int64_t，显式转换为 int）
-    auto readInt = [](const toml::table &t, const char *key, int def = 0) -> int {
-        if (auto val = t[key].value<int64_t>())
-            return static_cast<int>(*val);
-        return def;
-    };
-
-    // 转为 std::string 供 toml11 解析
-    std::string stdToml = toml.toStdString();
-    toml::table tbl;
-
-    // 解析 TOML：异常安全，失败时静默返回含默认值的空配置
-    try {
-        tbl = toml::parse(stdToml);
-
-    // --- 根级字段 ---
-    // 注意：instance_name 不从文件读取，由调用方通过参数传入
-    conf.hostname     = readStr(tbl, "hostname");
-    conf.dhcp         = readBool(tbl, "dhcp", true);
-    conf.ipv4         = readStr(tbl, "ipv4");
-    conf.credentialFile = readStr(tbl, "credential_file");
-
-    // --- [network_identity] 节 ---
-    if (auto ident = tbl["network_identity"].as_table()) {
-        conf.networkName   = readStr(*ident, "network_name");
-        conf.networkSecret = readStr(*ident, "network_secret");
+    toml::table table;
+    if (!parseToml(toml, &table)) {
+        // 解析失败的返回值与"空文件"一致，由调用方通过校验器兜底提示
+        return conf;
     }
 
-    // --- [[peer]] 表格数组 ---
-    if (auto peers = tbl["peer"].as_array()) {
-        for (const auto &node : *peers) {
-            if (auto peerTbl = node.as_table()) {
-                // 仅当 uri 存在时才创建节点（uri 为必填字段）
-                if (auto uri = (*peerTbl)["uri"].value<std::string>()) {
-                    ServerPeer peer;
-                    peer.uri = QString::fromStdString(*uri);
-                    if (auto key = (*peerTbl)["peer_public_key"].value<std::string>())
-                        peer.publicKey = QString::fromStdString(*key);
-                    conf.servers.append(peer);
-                }
-            }
-        }
-    }
+    readRoot(table, conf);
+    readNetworkIdentity(table, conf);
+    readPeers(table, conf);
+    readProxyNetworks(table, conf);
+    readFlags(table, conf);
+    readSecureMode(table, conf);
 
-    // --- listeners（字符串数组）---
-    if (auto listeners = tbl["listeners"].as_array()) {
-        for (const auto &val : *listeners) {
-            if (auto s = val.value<std::string>())
-                conf.listenAddresses.append(QString::fromStdString(*s));
-        }
-    }
-
-    // --- [[proxy_network]] 表格数组 ---
-    if (auto pns = tbl["proxy_network"].as_array()) {
-        for (const auto &node : *pns) {
-            if (auto pn = node.as_table()) {
-                if (auto cidr = (*pn)["cidr"].value<std::string>()) {
-                    ProxyNetwork network;
-                    network.cidr = QString::fromStdString(*cidr);
-
-                    if (auto mappedCidr = (*pn)["mapped_cidr"].value<std::string>())
-                        network.mappedCidr = QString::fromStdString(*mappedCidr);
-
-                    if (auto allow = (*pn)["allow"].as_array()) {
-                        for (const auto &value : *allow) {
-                            if (auto protocol = value.value<std::string>())
-                                network.allow.append(QString::fromStdString(*protocol));
-                        }
-                    } else {
-                        network.allow = defaultProxyNetworkAllow();
-                    }
-
-                    conf.proxyNetworks.append(network);
-                }
-            }
-        }
-    }
-
-    // --- exit_nodes（字符串数组）---
-    if (auto ens = tbl["exit_nodes"].as_array()) {
-        for (const auto &val : *ens) {
-            if (auto s = val.value<std::string>())
-                conf.exitNodes.append(QString::fromStdString(*s));
-        }
-    }
-
-    // --- routes（字符串数组）---
-    if (auto routesArr = tbl["routes"].as_array()) {
-        for (const auto &val : *routesArr) {
-            if (auto r = val.value<std::string>())
-                conf.customRoutes.append(QString::fromStdString(*r));
-        }
-    }
-
-    // --- [flags] 节 ---
-    if (auto flags = tbl["flags"].as_table()) {
-        conf.enableEncryption = readBool(*flags, "enable_encryption", true);
-        conf.encryptionAlgorithm = readStr(*flags, "encryption_algorithm");
-        conf.latencyFirst = readBool(*flags, "latency_first");
-        conf.privateMode  = readBool(*flags, "private_mode", true);
-        conf.noTun         = readBool(*flags, "no_tun");
-        conf.mtu           = readInt(*flags, "mtu", 1380);
-        conf.enableKcpProxy  = readBool(*flags, "enable_kcp_proxy", false);
-        conf.disableKcpInput = readBool(*flags, "disable_kcp_input");
-        conf.enableQuicProxy = readBool(*flags, "enable_quic_proxy");
-        conf.disableQuicInput = readBool(*flags, "disable_quic_input");
-        conf.disableRelayKcp  = readBool(*flags, "disable_relay_kcp");
-        conf.disableRelayQuic = readBool(*flags, "disable_relay_quic");
-        conf.enableRelayForeignNetworkKcp  = readBool(*flags, "enable_relay_foreign_network_kcp");
-        conf.enableRelayForeignNetworkQuic = readBool(*flags, "enable_relay_foreign_network_quic");
-        conf.disableUdpHolePunching = readBool(*flags, "disable_udp_hole_punching");
-        conf.disableTcpHolePunching = readBool(*flags, "disable_tcp_hole_punching");
-        conf.disableUpnp     = readBool(*flags, "disable_upnp");
-        conf.needP2p         = readBool(*flags, "need_p2p");
-        conf.lazyP2p         = readBool(*flags, "lazy_p2p");
-        conf.p2pOnly         = readBool(*flags, "p2p_only");
-        conf.disableP2p      = readBool(*flags, "disable_p2p");
-        conf.disableSymHolePunching = readBool(*flags, "disable_sym_hole_punching");
-        conf.relayAllPeerRpc = readBool(*flags, "relay_all_peer_rpc");
-        conf.bindDevice      = readBool(*flags, "bind_device", true);
-        conf.multiThread     = readBool(*flags, "multi_thread", true);
-        conf.useSmoltcp      = readBool(*flags, "use_smoltcp");
-        conf.enableIpv6      = readBool(*flags, "enable_ipv6", true);
-        conf.devName         = readStr(*flags, "dev_name");
-        conf.enableExitNode  = readBool(*flags, "enable_exit_node");
-        conf.systemForwarding = readBool(*flags, "proxy_forward_by_system");
-        conf.acceptDns       = readBool(*flags, "accept_dns");
-        conf.defaultProtocol = readStr(*flags, "default_protocol");
-
-        // 外部网络白名单：有 relay_network_whitelist 字段则认为已启用
-        if (auto val = (*flags)["relay_network_whitelist"].value<std::string>()) {
-            conf.enableForeignNetworkWhitelist = true;
-            conf.foreignNetworkWhitelist = QString::fromStdString(*val);
-        }
-    }
-
-    // --- [secure_mode] 节 ---
-    if (auto sm = tbl["secure_mode"].as_table()) {
-        conf.secureModeEnabled = readBool(*sm, "enabled");
-        conf.localPrivateKey   = readStr(*sm, "local_private_key");
-    }
-
-    // 应用默认值补充缺失字段，并清除脏标记
     NetworkConf::applyDefaults(conf);
     conf.markClean();
-    } catch (const toml::parse_error &e) {
-        binet::log::warning(binet::log::Channel::Config, QStringLiteral("TOML 解析错误: %1").arg(e.what()), "Config");
-    } catch (const std::exception &e) {
-        binet::log::warning(binet::log::Channel::Config, QStringLiteral("TOML 处理错误: %1").arg(e.what()), "Config");
-    }
     return conf;
+}
+
+bool checkSyntax(const QString &toml, QString *error)
+{
+    if (error) {
+        error->clear();
+    }
+    try {
+        // 只解析不构造：这一步的产物会被丢弃，目的是把语法错误提前暴露
+        toml::parse(toml.toStdString());
+        return true;
+    } catch (const std::exception &exception) {
+        if (error) {
+            *error = QString::fromUtf8(exception.what());
+        }
+        return false;
+    }
 }
 
 } // namespace NetworkConfToml

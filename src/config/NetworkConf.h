@@ -1,33 +1,42 @@
 /**
  * @file NetworkConf.h
- * @brief 网络配置强类型数据模型
+ * @brief 单个网络实例的强类型配置模型。
  *
- * 所有字段均为显式成员变量，不再使用 QVariantMap / Schema 驱动。
- * 提供 toFieldMap()/fromFieldMap() 供 SQLite 字段级存取。
- * 内存管理：纯值类型，无 raw pointer，无所有权问题。
+ * 设计取舍：
+ * - 字段以公开成员暴露，供 ConfigEditorViewModel 与 QML 表单直接绑定。
+ *   曾考虑全部改成 getter/setter，但每次改字段都要动十几个调用点，
+ *   收益只在"自动标脏"这一点上，不值。
+ * - 标脏因此是手动的：直接改成员不会自动置脏，调用方在提交前调
+ *   markDirty()。setInstanceName() 是唯一自动置脏的入口，因为它是主键。
+ * - 与数据库的边界是 QVariantMap（toFieldMap / fromFieldMap）。字段名
+ *   使用 snake_case，与 EasyTier 的 TOML 键保持一致，转换时不必再维护
+ *   第二套命名。
+ * - servers / proxyNetworks 是嵌套结构，序列化规则单独处理（跳过空项），
+ *   因此不参与标量字段表。
  */
 #pragma once
+
 #include <QString>
 #include <QStringList>
 #include <QVariantMap>
 #include <QVector>
 
 /**
- * @brief 服务器节点信息
+ * @brief 一个服务器节点。
  *
- * 包含节点地址 URI 和可选的公钥。
- * 纯数据结构，无行为逻辑。
+ * uri 形如 `tcp://host:port`；publicKey 仅在使用非对称握手时需要，
+ * 为空表示不做公钥校验。
  */
 struct ServerPeer {
-    QString uri;        ///< 服务器地址，格式如 tcp://host:port
-    QString publicKey;  ///< 对等节点公钥（可选）
+    QString uri;
+    QString publicKey;
 };
 
 /**
- * @brief 代理子网信息
+ * @brief 一段代理子网。
  *
- * cidr 为必填代理网段；mappedCidr 为可选映射网段；
- * allow 表示允许代理的协议，支持 tcp/udp/icmp。
+ * cidr 必填；mappedCidr 用于把本端网段映射到对端不同网段；
+ * allow 限定放行的协议（tcp / udp / icmp），为空表示不限制。
  */
 struct ProxyNetwork {
     QString cidr;
@@ -36,138 +45,134 @@ struct ProxyNetwork {
 };
 
 /**
- * @brief 网络配置的数据模型类
+ * @brief 网络实例配置。
  *
- * 将所有 EasyTier 配置字段作为公开成员变量暴露，
- * 配合 QML/C++ 双向绑定使用。提供脏标记机制追踪变更，
- * 以及 QVariantMap 互转用于 SQLite 持久化。
- *
- * 注意：除 instanceName 外，其余字段均为公开成员直接读写，
- * 不会自动设置脏标记。外部代码需自行调用 markClean() 管理生命周期。
+ * 生命周期内的三种状态：
+ * 1. 新建 —— 构造函数套用默认值，dirty 为 true；
+ * 2. 从库加载 —— fromFieldMap 读取并 markClean；
+ * 3. 编辑中 —— 调用方改字段后自行 markDirty，保存成功后 markClean。
  */
 class NetworkConf {
 public:
-    /**
-     * @brief 构造网络配置对象，自动应用默认值
-     * @param instanceName 实例名，作为配置的主键标识
-     */
+    /** @brief 构造并套用默认值。@param instanceName 主键，可留空待创建时赋值 */
     explicit NetworkConf(const QString &instanceName = QString());
 
-    // ==================== 属性访问（instanceName 有 setter/getter，其余为公开成员）====================
-
-    /// @brief 获取配置实例名（主键标识）
+    /// @brief 实例名（主键）
     QString instanceName() const;
-    /// @brief 设置实例名，并标记为脏
+    /// @brief 改主键，自动置脏
     void setInstanceName(const QString &name);
-    /// @brief 查询脏标记（自上次 markClean 后是否有变更）
+
+    /// @brief 自上次 markClean 以来是否有改动
     bool dirty() const;
-    /// @brief 清除脏标记
+    /// @brief 清除脏标记（保存成功后调用）
     void markClean();
+    /// @brief 手动置脏（直接改公开成员后调用）
     void markDirty();
-    /// @brief 手动标记为脏（外部直接修改公开字段时使用）
 
     /**
-     * @brief 将配置序列化为 QVariantMap（用于 SQLite 字段级存储）
-     * @return 字段名 → 值的映射
+     * @brief 导出为字段映射，供仓储层逐列写入。
+     *
+     * 只包含配置字段，不含 displayName 与实例名 —— 前者是本地元数据，
+     * 后者是主键，由调用方单独传参。
      */
     QVariantMap toFieldMap() const;
 
     /**
-     * @brief 从 QVariantMap 反序列化配置对象
-     * @param map 字段名 → 值的映射
-     * @param instanceName 实例名
-     * @return 反序列化并应用默认值后的新配置对象（dirty = false）
+     * @brief 从字段映射还原配置。
+     *
+     * 缺失字段回落到默认值而不是零值（例如 mtu 缺失应为 1380 而非 0），
+     * 这样旧版本写入的记录升级后仍能正常工作。返回对象的 dirty 为 false。
      */
     static NetworkConf fromFieldMap(const QVariantMap &map, const QString &instanceName);
 
     /**
-     * @brief 为配置对象填充默认值（仅填充缺失字段，已设置的字段不受影响）
-     * @param conf 要填充默认值的配置对象引用
+     * @brief 补齐可推导的默认值。
+     *
+     * 只填空值，不覆盖已有配置：用户显式填过的协议不会被改回 tcp。
      */
     static void applyDefaults(NetworkConf &conf);
 
-    // ==================== 元数据（不入字段表、不入导入/导出 TOML）====================
+    // ---------------- 本地元数据（不入库的配置列、不进导出 TOML） ----------------
 
-    QString displayName;  ///< 用户可见的显示名称
+    QString displayName; ///< 列表与页面标题里展示的名字
 
-    // ==================== 基础设置 ====================
+    // ---------------- 组网基础 ----------------
 
-    QString hostname;           ///< 主机名
-    QString networkName;        ///< 网络名称
-    QString networkSecret;      ///< 网络密钥
-    bool    dhcp = true;        ///< 是否启用 DHCP
-    QString ipv4;               ///< 静态 IPv4 地址
-    bool    latencyFirst = false;  ///< 是否延迟优先
-    bool    privateMode = true;    ///< 是否为私有模式
-    QVector<ServerPeer> servers;   ///< 服务器节点列表
+    QString hostname;         ///< 本机加入网络后的主机名
+    QString networkName;      ///< 网络名，参与网络标识推导
+    QString networkSecret;    ///< 网络密钥，所有节点需一致
+    bool    dhcp = true;      ///< 由网络分配地址；关闭后使用 ipv4
+    QString ipv4;             ///< 静态地址，dhcp 为 false 时生效
+    bool    latencyFirst = false; ///< 选路时优先低延迟而非高带宽
+    bool    privateMode = true;   ///< 拒绝转发非本网络的流量
+    QVector<ServerPeer> servers;  ///< 初始连接的对端列表
 
-    // ==================== 加密基础 ====================
+    // ---------------- 加密与链路 ----------------
 
-    bool    enableEncryption = true;      ///< 是否启用加密
-    QString encryptionAlgorithm;          ///< 加密算法（默认 aes-gcm）
-    bool    noTun = false;                ///< 是否禁用 TUN 设备
-    int     mtu = 1380;                   ///< MTU 值
-    QStringList listenAddresses;          ///< 监听地址列表
-    QVector<ProxyNetwork> proxyNetworks;  ///< 代理子网列表
-    QStringList customRoutes;             ///< 自定义路由列表
+    bool    enableEncryption = true;
+    QString encryptionAlgorithm; ///< 空则由 applyDefaults 补 aes-gcm
+    bool    noTun = false;       ///< 不创建虚拟网卡，只做中转
+    int     mtu = 1380;
+    QStringList listenAddresses;          ///< 显式监听地址，空则由系统决定
+    QVector<ProxyNetwork> proxyNetworks;  ///< 对外代理的网段
+    QStringList customRoutes;             ///< 额外下发到系统路由表的网段
 
-    // ==================== 传输协议 ====================
+    // ---------------- 传输协议（KCP / QUIC） ----------------
 
-    bool enableKcpProxy = false;              ///< 是否启用 KCP 代理
-    bool disableKcpInput = false;            ///< 是否禁用 KCP 入站
-    bool enableQuicProxy = false;            ///< 是否启用 QUIC 代理
-    bool disableQuicInput = false;           ///< 是否禁用 QUIC 入站
-    bool disableRelayKcp = false;            ///< 是否禁用中继 KCP
-    bool disableRelayQuic = false;           ///< 是否禁用中继 QUIC
-    bool enableRelayForeignNetworkKcp = false;   ///< 是否启用外部网络中继 KCP
-    bool enableRelayForeignNetworkQuic = false;  ///< 是否启用外部网络中继 QUIC
+    bool enableKcpProxy = false;
+    bool disableKcpInput = false;
+    bool enableQuicProxy = false;
+    bool disableQuicInput = false;
+    bool disableRelayKcp = false;
+    bool disableRelayQuic = false;
+    bool enableRelayForeignNetworkKcp = false;
+    bool enableRelayForeignNetworkQuic = false;
 
-    // ==================== P2P 连接 ====================
+    // ---------------- P2P 与穿透 ----------------
 
-    bool disableUdpHolePunching = false;    ///< 是否禁用 UDP 打洞
-    bool disableTcpHolePunching = false;    ///< 是否禁用 TCP 打洞
-    bool disableUpnp = false;               ///< 是否禁用 UPnP
-    bool needP2p = false;                   ///< 是否需要 P2P
-    bool lazyP2p = false;                   ///< 是否启用懒 P2P
-    bool p2pOnly = false;                   ///< 是否仅 P2P
-    bool disableP2p = false;                ///< 是否禁用 P2P
-    bool disableSymHolePunching = false;    ///< 是否禁用对称 NAT 打洞
-    bool relayAllPeerRpc = false;           ///< 是否中继所有对等 RPC
-    bool bindDevice = true;                 ///< 是否绑定设备
+    bool disableUdpHolePunching = false;
+    bool disableTcpHolePunching = false;
+    bool disableUpnp = false;
+    bool needP2p = false;
+    bool lazyP2p = false;
+    bool p2pOnly = false;
+    bool disableP2p = false;
+    bool disableSymHolePunching = false;
+    bool relayAllPeerRpc = false;
+    bool bindDevice = true; ///< 绑定物理设备，避免流量走错网卡
 
-    // ==================== 性能与系统 ====================
+    // ---------------- 运行参数 ----------------
 
-    bool    multiThread = true;    ///< 是否启用多线程
-    bool    useSmoltcp = false;    ///< 是否使用 smoltcp 栈
-    bool    enableIpv6 = true;     ///< 是否启用 IPv6
-    QString devName;               ///< 设备名称
+    bool    multiThread = true;
+    bool    useSmoltcp = false;
+    bool    enableIpv6 = true;
+    QString devName; ///< 自定义网卡名，空则由系统生成
 
-    // ==================== 网络服务与列表 ====================
+    // ---------------- 出口节点与白名单 ----------------
 
-    bool    enableExitNode = false;                    ///< 是否启用出口节点
-    bool    systemForwarding = false;                  ///< 是否系统级转发
-    bool    acceptDns = false;                         ///< 是否接受 DNS 请求
-    QString defaultProtocol;                           ///< 默认协议（缺省 tcp，applyDefaults 兜底填充）
-    QStringList exitNodes;                             ///< 出口节点列表
-    bool    enableForeignNetworkWhitelist = false;     ///< 是否启用外部网络白名单
-    QString foreignNetworkWhitelist;                   ///< 外部网络白名单
+    bool    enableExitNode = false;
+    bool    systemForwarding = false;
+    bool    acceptDns = false;
+    QString defaultProtocol; ///< 空则由 applyDefaults 补 tcp
+    QStringList exitNodes;
+    bool    enableForeignNetworkWhitelist = false;
+    QString foreignNetworkWhitelist;
 
-    // ==================== 安全模式 ====================
+    // ---------------- 安全模式（临时密钥） ----------------
 
-    bool    secureModeEnabled = false;   ///< 是否启用安全模式
-    QString localPrivateKey;             ///< 本地私钥
-    QString credentialFile;              ///< 临时密钥对文件路径（.json，交给 daemon 的 credential_file）
+    bool    secureModeEnabled = false;
+    QString localPrivateKey;  ///< X25519 私钥（base64），用于推导公钥
+    QString credentialFile;   ///< 由 daemon 托管的临时凭证文件路径
 
 private:
-    QString m_instanceName;  ///< 实例名（私有，通过 setter/getter 访问）
-    bool m_dirty = false;    ///< 脏标记：自上次 markClean 后是否有字段变更
-
     /**
-     * @brief 将 QVariant 转换为 QStringList
+     * @brief 列表字段的宽松读取。
      *
-     * 兼容两种格式：QStringList 和 QVariantList。
-     * @param v 要转换的值
-     * @return 转换后的字符串列表
+     * 历史版本曾把 servers 存成纯字符串数组，现版本存对象数组；
+     * 两种格式都要能读出来，否则老用户的配置会变成空列表。
      */
     static QStringList toStringList(const QVariant &v);
+
+    QString m_instanceName;
+    bool m_dirty = false;
 };

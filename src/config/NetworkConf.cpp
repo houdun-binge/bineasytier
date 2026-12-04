@@ -1,316 +1,323 @@
 /**
  * @file NetworkConf.cpp
- * @brief NetworkConf 实现
+ * @brief NetworkConf 实现：字段表驱动的双向序列化。
  *
- * 核心职责：
- * 1. 构造时自动应用默认值（applyDefaults）
- * 2. QVariantMap 互转：toFieldMap() 序列化 / fromFieldMap() 反序列化
- * 3. toStringList()：类型兼容的类型转换辅助
- *
- * 安全性：无 raw pointer / 无动态分配 / 无异常抛出路径。
+ * 为什么用宏表：配置有 60 余个标量字段，原实现把同一份字段清单抄了两遍
+ * （toFieldMap 写一遍、fromFieldMap 再写一遍）。只要有人新增字段时漏掉
+ * 一边，就会出现"保存后丢失"的静默缺陷。现在字段只在一处声明，
+ * 读写两侧共用，类型与默认值也一并携带。
  */
 #include "NetworkConf.h"
-#include <QVariantList>
+
+namespace {
+
+/**
+ * @brief 文本字段：成员名、存储键、缺省值。
+ *
+ * 注意存储键是 snake_case，与导出的 TOML 键一致，
+ * 因此不需要维护"数据库列名 → TOML 键"的第二套映射。
+ */
+#define BINET_TEXT_FIELDS(X)                              \
+    X(hostname, "hostname", QString())                     \
+    X(networkName, "network_name", QString())              \
+    X(networkSecret, "network_secret", QString())          \
+    X(ipv4, "ipv4", QString())                             \
+    X(encryptionAlgorithm, "encryption_algorithm", QString()) \
+    X(defaultProtocol, "default_protocol", QString())      \
+    X(devName, "dev_name", QString())                      \
+    X(foreignNetworkWhitelist, "foreign_network_whitelist", QString()) \
+    X(localPrivateKey, "local_private_key", QString())     \
+    X(credentialFile, "credential_file", QString())
+
+/** @brief 开关字段：成员名、存储键、缺省值。 */
+#define BINET_FLAG_FIELDS(X)                                        \
+    X(dhcp, "dhcp", true)                                           \
+    X(latencyFirst, "latency_first", false)                         \
+    X(privateMode, "private_mode", true)                            \
+    X(enableEncryption, "enable_encryption", true)                  \
+    X(noTun, "no_tun", false)                                       \
+    X(enableKcpProxy, "enable_kcp_proxy", false)                    \
+    X(disableKcpInput, "disable_kcp_input", false)                  \
+    X(enableQuicProxy, "enable_quic_proxy", false)                  \
+    X(disableQuicInput, "disable_quic_input", false)                \
+    X(disableRelayKcp, "disable_relay_kcp", false)                  \
+    X(disableRelayQuic, "disable_relay_quic", false)                \
+    X(enableRelayForeignNetworkKcp, "enable_relay_foreign_network_kcp", false) \
+    X(enableRelayForeignNetworkQuic, "enable_relay_foreign_network_quic", false) \
+    X(disableUdpHolePunching, "disable_udp_hole_punching", false)   \
+    X(disableTcpHolePunching, "disable_tcp_hole_punching", false)   \
+    X(disableUpnp, "disable_upnp", false)                           \
+    X(needP2p, "need_p2p", false)                                   \
+    X(lazyP2p, "lazy_p2p", false)                                   \
+    X(p2pOnly, "p2p_only", false)                                   \
+    X(disableP2p, "disable_p2p", false)                             \
+    X(disableSymHolePunching, "disable_sym_hole_punching", false)   \
+    X(relayAllPeerRpc, "relay_all_peer_rpc", false)                 \
+    X(bindDevice, "bind_device", true)                              \
+    X(multiThread, "multi_thread", true)                            \
+    X(useSmoltcp, "use_smoltcp", false)                             \
+    X(enableIpv6, "enable_ipv6", true)                              \
+    X(enableExitNode, "enable_exit_node", false)                    \
+    X(systemForwarding, "system_forwarding", false)                 \
+    X(acceptDns, "accept_dns", false)                               \
+    X(enableForeignNetworkWhitelist, "enable_foreign_network_whitelist", false) \
+    X(secureModeEnabled, "secure_mode_enabled", false)
+
+/** @brief 字符串列表字段：成员名、存储键。 */
+#define BINET_LIST_FIELDS(X)                \
+    X(listenAddresses, "listen_addresses")  \
+    X(customRoutes, "custom_routes")        \
+    X(exitNodes, "exit_nodes")
+
+/** @brief 整型字段：成员名、存储键、缺省值。 */
+#define BINET_INT_FIELDS(X) X(mtu, "mtu", 1380)
+
+// ---- 服务器列表 -------------------------------------------------------
+
+QVariantList packServers(const QVector<ServerPeer> &servers)
+{
+    QVariantList out;
+    out.reserve(servers.size());
+    for (const ServerPeer &peer : servers) {
+        const QString uri = peer.uri.trimmed();
+        if (uri.isEmpty()) {
+            // 表单里允许留空行，落库前丢弃，避免出现 uri 为空的僵尸节点
+            continue;
+        }
+        QVariantMap item;
+        item[QStringLiteral("uri")] = uri;
+        if (!peer.publicKey.isEmpty()) {
+            item[QStringLiteral("public_key")] = peer.publicKey;
+        }
+        out.append(item);
+    }
+    return out;
+}
+
+QVector<ServerPeer> unpackServers(const QVariant &raw)
+{
+    QVector<ServerPeer> out;
+
+    // 旧格式：["tcp://a:11010", ...]，只有地址没有公钥
+    if (raw.metaType() == QMetaType(QMetaType::QStringList)) {
+        const QStringList uris = raw.toStringList();
+        for (const QString &uri : uris) {
+            const QString trimmed = uri.trimmed();
+            if (!trimmed.isEmpty()) {
+                out.append({trimmed, QString()});
+            }
+        }
+        return out;
+    }
+
+    const QVariantList items = raw.toList();
+    out.reserve(items.size());
+    for (const QVariant &item : items) {
+        const QVariantMap map = item.toMap();
+        ServerPeer peer;
+        peer.uri = map.value(QStringLiteral("uri")).toString().trimmed();
+        peer.publicKey = map.value(QStringLiteral("public_key")).toString().trimmed();
+        if (!peer.uri.isEmpty()) {
+            out.append(peer);
+        }
+    }
+    return out;
+}
+
+// ---- 代理子网 ---------------------------------------------------------
+
+QVariantList packProxyNetworks(const QVector<ProxyNetwork> &networks)
+{
+    QVariantList out;
+    out.reserve(networks.size());
+    for (const ProxyNetwork &network : networks) {
+        const QString cidr = network.cidr.trimmed();
+        if (cidr.isEmpty()) {
+            continue;
+        }
+        QVariantMap item;
+        item[QStringLiteral("cidr")] = cidr;
+        const QString mapped = network.mappedCidr.trimmed();
+        if (!mapped.isEmpty()) {
+            item[QStringLiteral("mapped_cidr")] = mapped;
+        }
+        item[QStringLiteral("allow")] = network.allow;
+        out.append(item);
+    }
+    return out;
+}
+
+QVector<ProxyNetwork> unpackProxyNetworks(const QVariant &raw)
+{
+    QVector<ProxyNetwork> out;
+    const QVariantList items = raw.toList();
+    out.reserve(items.size());
+    for (const QVariant &item : items) {
+        const QVariantMap map = item.toMap();
+        ProxyNetwork network;
+        network.cidr = map.value(QStringLiteral("cidr")).toString().trimmed();
+        network.mappedCidr = map.value(QStringLiteral("mapped_cidr")).toString().trimmed();
+        // allow 允许存成 QStringList 或 QVariantList，逐元素取样
+        const QVariant allow = map.value(QStringLiteral("allow"));
+        if (allow.metaType() == QMetaType(QMetaType::QStringList)) {
+            network.allow = allow.toStringList();
+        } else if (allow.metaType() == QMetaType(QMetaType::QVariantList)) {
+            QStringList list;
+            const QVariantList values = allow.toList();
+            for (const QVariant &value : values) {
+                list.append(value.toString());
+            }
+            network.allow = list;
+        }
+        if (!network.cidr.isEmpty()) {
+            out.append(network);
+        }
+    }
+    return out;
+}
+
+} // namespace
 
 // ============================================================
-//  构造 / 基本访问器
+//  构造与访问器
 // ============================================================
 
 NetworkConf::NetworkConf(const QString &instanceName)
     : m_instanceName(instanceName)
+    // 与既有约定保持一致：新对象不算脏，由调用方在真正改动后置脏。
+    // 这样 repository 的"仅在脏时写库"逻辑不必区分新建与加载。
+    , m_dirty(false)
 {
-    // 构造时自动应用默认值，确保所有可选字段都有合理的初始状态
     applyDefaults(*this);
 }
 
-QString NetworkConf::instanceName() const { return m_instanceName; }
+QString NetworkConf::instanceName() const
+{
+    return m_instanceName;
+}
 
 void NetworkConf::setInstanceName(const QString &name)
 {
+    if (m_instanceName == name) {
+        return;
+    }
     m_instanceName = name;
-    m_dirty = true;  // 实例名变更视为脏数据，需要持久化
+    m_dirty = true;
 }
 
-bool NetworkConf::dirty() const { return m_dirty; }
+bool NetworkConf::dirty() const
+{
+    return m_dirty;
+}
 
-void NetworkConf::markClean() { m_dirty = false; }
+void NetworkConf::markClean()
+{
+    m_dirty = false;
+}
 
-void NetworkConf::markDirty() { m_dirty = true; }
+void NetworkConf::markDirty()
+{
+    m_dirty = true;
+}
 
 // ============================================================
-//  默认值填充
+//  默认值
 // ============================================================
 
 void NetworkConf::applyDefaults(NetworkConf &conf)
 {
-    // 仅当加密算法为空时才设置默认值，避免覆盖用户已配置的值
-    if (conf.encryptionAlgorithm.isEmpty())
+    // 只补空值：用户显式选择的算法与协议必须保留
+    if (conf.encryptionAlgorithm.isEmpty()) {
         conf.encryptionAlgorithm = QStringLiteral("aes-gcm");
-    // 默认连接协议不再允许"未指定"：缺省归一为 tcp（与 EasyTier daemon 默认一致）
-    if (conf.defaultProtocol.isEmpty())
+    }
+    if (conf.defaultProtocol.isEmpty()) {
         conf.defaultProtocol = QStringLiteral("tcp");
+    }
 }
 
 // ============================================================
-//  QVariantMap 序列化（SQLite 字段级存储用）
+//  序列化
 // ============================================================
 
 QVariantMap NetworkConf::toFieldMap() const
 {
-    QVariantMap m;
+    QVariantMap map;
 
-    // --- 基础设置 ---
-    m["hostname"]      = hostname;
-    m["network_name"]  = networkName;
-    m["network_secret"] = networkSecret;
-    m["dhcp"]          = dhcp;
-    m["ipv4"]          = ipv4;
-    m["latency_first"] = latencyFirst;
-    m["private_mode"]  = privateMode;
+    // 标量：键与成员一一对应，写入侧不需要再做类型判断
+#define BINET_WRITE_TEXT(member, key, def) map[QStringLiteral(key)] = member;
+#define BINET_WRITE_FLAG(member, key, def) map[QStringLiteral(key)] = member;
+#define BINET_WRITE_INT(member, key, def) map[QStringLiteral(key)] = member;
+#define BINET_WRITE_LIST(member, key) map[QStringLiteral(key)] = QVariant::fromValue(member);
+    BINET_TEXT_FIELDS(BINET_WRITE_TEXT)
+    BINET_FLAG_FIELDS(BINET_WRITE_FLAG)
+    BINET_INT_FIELDS(BINET_WRITE_INT)
+    BINET_LIST_FIELDS(BINET_WRITE_LIST)
+#undef BINET_WRITE_TEXT
+#undef BINET_WRITE_FLAG
+#undef BINET_WRITE_INT
+#undef BINET_WRITE_LIST
 
-    // 服务器列表：序列化为 QVariantList<QVariantMap>，跳过空 URI
-    {
-        QVariantList list;
-        for (const auto &peer : servers) {
-            if (peer.uri.trimmed().isEmpty()) continue;
-            QVariantMap pm;
-            pm["uri"] = peer.uri.trimmed();
-            if (!peer.publicKey.isEmpty())
-                pm["public_key"] = peer.publicKey;
-            list.append(pm);
-        }
-        m["servers"] = list;
-    }
+    // 嵌套结构：规则集中在 pack 函数里
+    map[QStringLiteral("servers")] = packServers(servers);
+    map[QStringLiteral("proxy_networks")] = packProxyNetworks(proxyNetworks);
 
-    // --- 加密基础 ---
-    m["enable_encryption"] = enableEncryption;
-    m["encryption_algorithm"] = encryptionAlgorithm;
-    m["no_tun"]        = noTun;
-    m["mtu"]           = mtu;
-    m["listen_addresses"] = QVariant::fromValue(listenAddresses);
-    {
-        QVariantList list;
-        for (const auto &network : proxyNetworks) {
-            const QString cidr = network.cidr.trimmed();
-            if (cidr.isEmpty()) continue;
-
-            QVariantMap item;
-            item["cidr"] = cidr;
-            if (!network.mappedCidr.trimmed().isEmpty())
-                item["mapped_cidr"] = network.mappedCidr.trimmed();
-            item["allow"] = network.allow;
-            list.append(item);
-        }
-        m["proxy_networks"] = list;
-    }
-    m["custom_routes"]    = QVariant::fromValue(customRoutes);
-
-    // --- 传输协议 ---
-    m["enable_kcp_proxy"] = enableKcpProxy;
-    m["disable_kcp_input"] = disableKcpInput;
-    m["enable_quic_proxy"] = enableQuicProxy;
-    m["disable_quic_input"] = disableQuicInput;
-    m["disable_relay_kcp"]  = disableRelayKcp;
-    m["disable_relay_quic"] = disableRelayQuic;
-    m["enable_relay_foreign_network_kcp"]  = enableRelayForeignNetworkKcp;
-    m["enable_relay_foreign_network_quic"] = enableRelayForeignNetworkQuic;
-
-    // --- P2P 连接 ---
-    m["disable_udp_hole_punching"] = disableUdpHolePunching;
-    m["disable_tcp_hole_punching"] = disableTcpHolePunching;
-    m["disable_upnp"]     = disableUpnp;
-    m["need_p2p"]         = needP2p;
-    m["lazy_p2p"]         = lazyP2p;
-    m["p2p_only"]         = p2pOnly;
-    m["disable_p2p"]      = disableP2p;
-    m["disable_sym_hole_punching"] = disableSymHolePunching;
-    m["relay_all_peer_rpc"] = relayAllPeerRpc;
-    m["bind_device"]      = bindDevice;
-
-    // --- 性能与系统 ---
-    m["multi_thread"]     = multiThread;
-    m["use_smoltcp"]      = useSmoltcp;
-    m["enable_ipv6"]      = enableIpv6;
-    m["dev_name"]         = devName;
-
-    // --- 网络服务与列表 ---
-    m["enable_exit_node"] = enableExitNode;
-    m["system_forwarding"] = systemForwarding;
-    m["accept_dns"]       = acceptDns;
-    m["default_protocol"] = defaultProtocol;
-    m["exit_nodes"]       = QVariant::fromValue(exitNodes);
-    m["enable_foreign_network_whitelist"] = enableForeignNetworkWhitelist;
-    m["foreign_network_whitelist"] = foreignNetworkWhitelist;
-
-    // --- 安全模式 ---
-    m["secure_mode_enabled"] = secureModeEnabled;
-    m["local_private_key"] = localPrivateKey;
-    m["credential_file"] = credentialFile;
-
-    return m;
+    return map;
 }
-
-// ============================================================
-//  QVariantMap 反序列化
-// ============================================================
 
 NetworkConf NetworkConf::fromFieldMap(const QVariantMap &map, const QString &instanceName)
 {
     NetworkConf conf(instanceName);
 
-    // Lambda 辅助函数：类型安全地从 map 读取各类值
+    // 缺失键必须回落到默认值而不是零值：旧版本记录里没有 mtu 时，
+    // 按 0 处理会把链路直接打断。
+#define BINET_READ_TEXT(member, key, def) \
+    conf.member = map.contains(QStringLiteral(key)) ? map.value(QStringLiteral(key)).toString() : def;
+#define BINET_READ_FLAG(member, key, def) \
+    conf.member = map.contains(QStringLiteral(key)) ? map.value(QStringLiteral(key)).toBool() : def;
+#define BINET_READ_INT(member, key, def) \
+    conf.member = map.contains(QStringLiteral(key)) ? map.value(QStringLiteral(key)).toInt() : def;
+#define BINET_READ_LIST(member, key) conf.member = toStringList(map.value(QStringLiteral(key)));
+    BINET_TEXT_FIELDS(BINET_READ_TEXT)
+    BINET_FLAG_FIELDS(BINET_READ_FLAG)
+    BINET_INT_FIELDS(BINET_READ_INT)
+    BINET_LIST_FIELDS(BINET_READ_LIST)
+#undef BINET_READ_TEXT
+#undef BINET_READ_FLAG
+#undef BINET_READ_INT
+#undef BINET_READ_LIST
 
-    /// @brief 读取字符串值
-    auto s = [&](const QString &k) -> QString {
-        return map.value(k).toString();
-    };
+    conf.servers = unpackServers(map.value(QStringLiteral("servers")));
+    conf.proxyNetworks = unpackProxyNetworks(map.value(QStringLiteral("proxy_networks")));
 
-    /// @brief 读取布尔值，key 不存在时返回默认值 def
-    auto b = [&](const QString &k, bool def = false) -> bool {
-        if (!map.contains(k)) return def;
-        return map.value(k).toBool();
-    };
-
-    /// @brief 读取整数值，key 不存在时返回默认值 def
-    auto i = [&](const QString &k, int def = 0) -> int {
-        if (!map.contains(k)) return def;
-        return map.value(k).toInt();
-    };
-
-    /// @brief 读取字符串列表（兼容 QStringList 和 QVariantList 格式）
-    auto sl = [&](const QString &k) -> QStringList {
-        return toStringList(map.value(k));
-    };
-
-    // --- 基础设置 ---
-    conf.hostname      = s("hostname");
-    conf.networkName   = s("network_name");
-    conf.networkSecret = s("network_secret");
-    conf.dhcp          = b("dhcp", true);
-    conf.ipv4          = s("ipv4");
-    conf.latencyFirst  = b("latency_first");
-    conf.privateMode   = b("private_mode", true);
-
-    // 服务器列表反序列化：兼容 QStringList（仅 URI）和 QVariantList<QVariantMap> 两种格式
-    {
-        QVector<ServerPeer> list;
-        QVariant serversVar = map.value("servers");
-
-        // 格式 1：纯字符串数组 ["tcp://1.2.3.4:1000", ...]
-        if (serversVar.metaType() == QMetaType(QMetaType::QStringList)) {
-            for (const auto &uri : serversVar.toStringList()) {
-                if (!uri.trimmed().isEmpty())
-                    list.append({uri.trimmed(), {}});
-            }
-        }
-        // 格式 2：对象数组 [{"uri": "...", "public_key": "..."}, ...]
-        else {
-            QVariantList vl = serversVar.toList();
-            for (const auto &v : vl) {
-                QVariantMap pm = v.toMap();
-                ServerPeer peer;
-                peer.uri = pm.value("uri").toString().trimmed();
-                peer.publicKey = pm.value("public_key").toString().trimmed();
-                if (!peer.uri.isEmpty())
-                    list.append(peer);
-            }
-        }
-        conf.servers = list;
-    }
-
-    // --- 加密基础 ---
-    conf.enableEncryption = b("enable_encryption", true);
-    conf.encryptionAlgorithm = s("encryption_algorithm");
-    conf.noTun         = b("no_tun");
-    conf.mtu           = i("mtu", 1380);
-    conf.listenAddresses = sl("listen_addresses");
-    {
-        QVector<ProxyNetwork> list;
-        const QVariantList values = map.value("proxy_networks").toList();
-        for (const auto &value : values) {
-            const QVariantMap item = value.toMap();
-
-            ProxyNetwork network;
-            network.cidr = item.value("cidr").toString().trimmed();
-            network.mappedCidr = item.value("mapped_cidr").toString().trimmed();
-            network.allow = toStringList(item.value("allow"));
-
-            if (!network.cidr.isEmpty())
-                list.append(network);
-        }
-        conf.proxyNetworks = list;
-    }
-    conf.customRoutes    = sl("custom_routes");
-
-    // --- 传输协议 ---
-    conf.enableKcpProxy  = b("enable_kcp_proxy");
-    conf.disableKcpInput = b("disable_kcp_input");
-    conf.enableQuicProxy = b("enable_quic_proxy");
-    conf.disableQuicInput = b("disable_quic_input");
-    conf.disableRelayKcp  = b("disable_relay_kcp");
-    conf.disableRelayQuic = b("disable_relay_quic");
-    conf.enableRelayForeignNetworkKcp  = b("enable_relay_foreign_network_kcp");
-    conf.enableRelayForeignNetworkQuic = b("enable_relay_foreign_network_quic");
-
-    // --- P2P 连接 ---
-    conf.disableUdpHolePunching = b("disable_udp_hole_punching");
-    conf.disableTcpHolePunching = b("disable_tcp_hole_punching");
-    conf.disableUpnp     = b("disable_upnp");
-    conf.needP2p         = b("need_p2p");
-    conf.lazyP2p         = b("lazy_p2p");
-    conf.p2pOnly         = b("p2p_only");
-    conf.disableP2p      = b("disable_p2p");
-    conf.disableSymHolePunching = b("disable_sym_hole_punching");
-    conf.relayAllPeerRpc = b("relay_all_peer_rpc");
-    conf.bindDevice      = b("bind_device", true);
-
-    // --- 性能与系统 ---
-    conf.multiThread     = b("multi_thread", true);
-    conf.useSmoltcp      = b("use_smoltcp");
-    conf.enableIpv6      = b("enable_ipv6");
-    conf.devName         = s("dev_name");
-
-    // --- 网络服务与列表 ---
-    conf.enableExitNode  = b("enable_exit_node");
-    conf.systemForwarding = b("system_forwarding");
-    conf.acceptDns       = b("accept_dns");
-    conf.defaultProtocol = s("default_protocol");
-    conf.exitNodes       = sl("exit_nodes");
-    conf.enableForeignNetworkWhitelist = b("enable_foreign_network_whitelist");
-    conf.foreignNetworkWhitelist = s("foreign_network_whitelist");
-
-    // --- 安全模式 ---
-    conf.secureModeEnabled = b("secure_mode_enabled");
-    conf.localPrivateKey   = s("local_private_key");
-    conf.credentialFile    = s("credential_file");
-
-    // 反序列化后补充默认值并清除脏标记
     applyDefaults(conf);
     conf.markClean();
     return conf;
 }
 
 // ============================================================
-//  辅助函数：QVariant → QStringList 类型兼容转换
+//  工具
 // ============================================================
 
 QStringList NetworkConf::toStringList(const QVariant &v)
 {
-    // 空值或无效值 → 空列表
-    if (!v.isValid() || v.isNull()) return {};
-
-    // 已经是 QStringList → 直接返回
-    if (v.metaType() == QMetaType(QMetaType::QStringList))
-        return v.toStringList();
-
-    // QVariantList → 逐个元素转字符串
-    if (v.metaType() == QMetaType(QMetaType::QVariantList)) {
-        QStringList r;
-        for (const auto &e : v.toList())
-            r.append(e.toString());
-        return r;
+    if (!v.isValid() || v.isNull()) {
+        return {};
     }
 
-    // 无法识别的类型 → 返回空列表
+    if (v.metaType() == QMetaType(QMetaType::QStringList)) {
+        return v.toStringList();
+    }
+
+    if (v.metaType() == QMetaType(QMetaType::QVariantList)) {
+        QStringList out;
+        const QVariantList values = v.toList();
+        out.reserve(values.size());
+        for (const QVariant &value : values) {
+            out.append(value.toString());
+        }
+        return out;
+    }
+
+    // 其它类型不做隐式猜测：宁可丢字段也不要写进脏数据
     return {};
 }
