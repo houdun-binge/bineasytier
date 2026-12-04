@@ -1,17 +1,17 @@
 # BinEasyTier
 
-BinEasyTier 是一个基于 Qt 6 / C++ 的 EasyTier 桌面客户端，由 [QtEasyTier](https://gitee.com/qteasytier/qt-easy-tier) 二次开发而来的独立优化版本。它提供直观的图形界面，帮助用户轻松配置和管理虚拟网络，实现跨网络设备的安全通信。
+BinEasyTier 是一个基于 Qt 6 / C++ 的 [EasyTier](https://github.com/EasyTier/EasyTier) 桌面客户端，围绕 EasyTier 的去中心化组网能力提供图形化配置、运行监控与节点管理，帮助用户把跨网络设备的安全通信配置变成点几下鼠标的事。
 
 ![应用截图](/assets/docs/readme.png)
 
 ![配置详情页](/assets/docs/detail.png)
 
-## 与上游 QtEasyTier 的主要差异
+## 核心特性
 
-本版本为独立优化版本，主要改动：
+BinEasyTier 在 EasyTier 之上重新设计了整个客户端界面与交互，主要特性如下：
 
-- **无内置公共节点**：移除上游内置的公共节点数据源，节点完全由使用者自行管理，开箱即纯净
-- **配置分享链接 `bin://`**：配置导出/导入链接前缀调整为 `bin://`（同时兼容上游的 `qtet://` 链接），解码过程增加去空白、去引号等容错处理，复制粘贴更省心
+- **节点完全自管**：不自带任何公共节点数据源，节点全部由使用者自行维护，开箱即纯净
+- **配置分享链接 `bin://`**：配置导出/导入链接前缀为 `bin://`（同时兼容旧版 `qtet://` 链接），解码过程增加去空白、去引号等容错处理，复制粘贴更省心
 - **节点延迟测速**：收藏节点页支持一键 TCP 测速，并发测试全部节点并按延迟着色展示，选节点不再靠猜
 - **总览式首页**：侧边栏改为「图标 + 文字」导航，首页为统计卡（运行中/已停止/配置总数）+ 白色配置卡片网格；卡片带配置特征标签（私有/低延迟/KCP/静态 IP 等，最多 3 个，其余折成 +N），直接提供运行/停止/查看详情与右键菜单，点卡片进入详情
 - **配置筛选与搜索**：总览页支持按关键字（名称 / 虚拟 IP / 主机名）、运行状态和特征标签三类条件组合筛选，标签芯片带数量且只列出当前配置里实际出现的标签；筛选即时生效，顶部显示「筛出 N 个 / 共 M 个」并支持一键清除，配置多了也不用翻卡片找
@@ -23,9 +23,9 @@ BinEasyTier 是一个基于 Qt 6 / C++ 的 EasyTier 桌面客户端，由 [QtEas
 - **奶油暖调主题**：全套配色重制为奶油底 + 暖黑文字 + 低饱和青绿强调，卡片加柔和投影与 14px 圆角，明暗两套色板同步，长时间挂机不刺眼
 - **一键复制虚拟 IP**：运行状态页可直接复制本机虚拟 IP
 - **完整双语支持**：简体中文 / 繁體中文 / English 翻译全覆盖（447 条，零缺失）
-- **独立品牌标识**：全新应用图标与命名，全局组件（含后台 daemon 服务名 `binet-daemon.sock`）独立于上游，可与原版共存不冲突
+- **独立品牌标识**：全新应用图标与命名，全局组件（含后台 daemon 服务名 `binet-daemon.sock`）全部独立命名，可与其它 EasyTier 客户端共存不冲突
 
-## 功能特性
+## 功能一览
 
 - 网络实例配置管理：创建、重命名、删除、导入和导出配置
 - 一键启动/停止：从配置列表直接控制指定网络实例
@@ -161,16 +161,18 @@ bin://<base64url 编码的配置数据>
 ```
 
 - `bin://` 为本项目默认前缀
-- 解码兼容上游 `qtet://` 前缀
+- 解码兼容旧版 `qtet://` 前缀
 - 支持前后空白、包裹引号、链接内部空白等常见粘贴容错
 
 ## 开源许可
 
-本项目基于 [QtEasyTier](https://gitee.com/qteasytier/qt-easy-tier) 二次开发，依据 **GNU Lesser General Public License v3.0（LGPL-3.0）** 开源分发，详见 [LICENSE](LICENSE)。
+本项目依据 **GNU Lesser General Public License v3.0（LGPL-3.0）** 开源分发，详见 [LICENSE](LICENSE)。
 
-本项目依赖的核心组件：
+依赖与来源组件：
 
-- [EasyTier](https://github.com/EasyTier/EasyTier) — 简单、去中心化的异地组网方案（MIT）
+- [EasyTier](https://github.com/EasyTier/EasyTier) — 简单、去中心化的异地组网方案（MIT），本项目所对接的内核与服务端能力均由它提供
 - [Qt](https://www.qt.io/) — 跨平台应用框架（LGPL-3.0 / 商业双许可）
+- [SWB-QML-UI](ThirdParty/SWB-QML-UI) — 内置的 shadcn 风格 QML 组件库
+- [QtEasyTier](https://gitee.com/qteasytier/qt-easy-tier) — 本项目早期版本的代码基座（LGPL-3.0）。当前版本在其基础上做了大量重构与重写，界面、交互与功能均已独立演进，仍按 LGPL-3.0 保留其原始版权声明与许可条款
 
-感谢上游项目 QtEasyTier 与 EasyTier 的开源贡献，BinEasyTier 的存在离不开它们。
+感谢 EasyTier、Qt 与 QtEasyTier 的开源贡献。
