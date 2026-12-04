@@ -7,63 +7,66 @@
 #include <QTcpSocket>
 #include <QTimer>
 
-namespace {
-// TCP 类协议前缀：拨测时统一剥掉；udp/quic 为 UDP 类，无法 TCP 拨测
-constexpr const char *kTcpSchemes[] = { "tcp://", "wss://", "ws://", "wg://" };
-constexpr int kConnectTimeoutMs = 3000;   // 拨测超时
-constexpr quint16 kDefaultPort = 11010;   // EasyTier 默认端口（节点地址省略端口时使用）
+#include <utility>
 
-/* 剥掉 TCP 类协议前缀，返回剩余的 host[:port] 部分 */
-QString stripScheme(const QString &uri)
+namespace {
+
+/// EasyTier 默认端口：节点地址省略端口时使用
+constexpr quint16 kDefaultPort = 11010;
+
+/// 可 TCP 建连的协议前缀；ws/wss 握手阶段仍走 TCP，因此同样适用
+constexpr const char *kTcpSchemes[] = { "tcp://", "wss://", "ws://", "wg://" };
+
+/// UDP 类协议前缀：TCP 建连结果不能反映其连通性
+constexpr const char *kUdpSchemes[] = { "udp://", "quic://" };
+
+bool hasScheme(const QString &text, const char *scheme)
 {
-    QString trimmed = uri.trimmed();
-    for (const char *scheme : kTcpSchemes) {
-        if (trimmed.startsWith(QLatin1String(scheme), Qt::CaseInsensitive)) {
-            trimmed = trimmed.mid(static_cast<int>(qstrlen(scheme)));
-            break;
-        }
-    }
-    return trimmed;
+    return text.startsWith(QLatin1String(scheme), Qt::CaseInsensitive);
 }
 
-/* 从 host[:port] 中拆出主机与端口；省略端口时使用 EasyTier 默认端口。
- * 返回 false 仅当主机部分为空（无法拨测）。
- * 兼容 IPv6 字面量：[::1] 或 [::1]:11010，取 ] 之后的部分作端口。 */
-bool splitHostPort(const QString &address, QString *host, quint16 *port)
+/// 剥掉 TCP 类协议前缀；不在表内的前缀原样保留，由调用方判定
+QString stripTcpScheme(const QString &text)
 {
+    for (const char *scheme : kTcpSchemes) {
+        if (hasScheme(text, scheme))
+            return text.mid(static_cast<int>(qstrlen(scheme)));
+    }
+    return text;
+}
+
+/**
+ * @brief 从 host[:port] 中拆出主机；端口经 outPort 返回。
+ *
+ * 缺端口、端口段非法、纯 IPv6 字面量（[::1]）都退回默认端口 ——
+ * 拨测只需要一个可连的地址，格式细节不值得区分成多种错误。
+ * 主机部分为空时返回空串，调用方据此判为无效地址。
+ */
+QString hostOf(const QString &address, quint16 *outPort)
+{
+    *outPort = kDefaultPort;
+
     const QString trimmed = address.trimmed();
     if (trimmed.isEmpty())
-        return false;
+        return QString();
 
-    int colon = trimmed.lastIndexOf(QLatin1Char(':'));
+    const int colon = trimmed.lastIndexOf(QLatin1Char(':'));
     const int bracket = trimmed.lastIndexOf(QLatin1Char(']'));
-    if (bracket > 0 && colon < bracket) {
-        // 纯 IPv6 字面量（无端口），如 [::1]
-        *host = trimmed;
-        *port = kDefaultPort;
-        return true;
-    }
-    if (colon <= 0 || colon == trimmed.size() - 1) {
-        // 无端口段或以冒号结尾：整段视为主机，使用默认端口
-        *host = trimmed;
-        *port = kDefaultPort;
-        return true;
-    }
+    // 方括号之后才可能是端口分隔符：[::1] 不带端口，[::1]:11010 带
+    if (bracket > 0 && colon < bracket)
+        return trimmed;
 
     bool portOk = false;
-    const quint16 parsed = trimmed.mid(colon + 1).toUShort(&portOk);
-    if (!portOk) {
-        // 端口段非法：整段视为主机（如裸 IPv6 未加方括号的容错），仍走默认端口
-        *host = trimmed;
-        *port = kDefaultPort;
-        return true;
-    }
+    const quint16 parsed =
+        (colon > 0 && colon < trimmed.size() - 1) ? trimmed.mid(colon + 1).toUShort(&portOk) : 0;
+    if (!portOk)
+        return trimmed; // 无端口段或端口非法（含未加方括号的裸 IPv6）
 
-    *host = trimmed.left(colon);
-    *port = parsed;
-    return !host->isEmpty();
+    *outPort = parsed;
+    return trimmed.left(colon);
 }
-}
+
+} // namespace
 
 NodeLatencyTester::NodeLatencyTester(QObject *parent)
     : QObject(parent)
@@ -72,95 +75,124 @@ NodeLatencyTester::NodeLatencyTester(QObject *parent)
 
 NodeLatencyTester::~NodeLatencyTester()
 {
-    cancelAll();
+    // 析构期不发信号：这些 socket 由父子关系回收，只需把连接断掉
+    for (const Session &session : std::as_const(m_sessions))
+        session.socket->abort();
+    m_sessions.clear();
 }
 
 bool NodeLatencyTester::testing() const
 {
-    return !m_pending.isEmpty();
+    return !m_sessions.isEmpty();
+}
+
+void NodeLatencyTester::setConnectTimeoutMs(int timeoutMs)
+{
+    if (timeoutMs > 0)
+        m_connectTimeoutMs = timeoutMs;
+}
+
+NodeLatencyTester::Target NodeLatencyTester::parseTarget(const QString &uri)
+{
+    const QString text = uri.trimmed();
+
+    // UDP 类协议不剥前缀：其前缀本身就是要判定的信息
+    for (const char *scheme : kUdpSchemes) {
+        if (hasScheme(text, scheme))
+            return { Target::Status::UdpProtocol, QString(), 0 };
+    }
+
+    Target target;
+    target.host = hostOf(stripTcpScheme(text), &target.port);
+    target.status = target.host.isEmpty() ? Target::Status::Invalid : Target::Status::Testable;
+    return target;
 }
 
 bool NodeLatencyTester::isTestable(const QString &uri) const
 {
-    const QString address = stripScheme(uri);
-    if (address.startsWith(QStringLiteral("udp://"), Qt::CaseInsensitive)
-        || address.startsWith(QStringLiteral("quic://"), Qt::CaseInsensitive)) {
-        return false;
-    }
-    QString host;
-    quint16 port = 0;
-    return splitHostPort(address, &host, &port);
+    return parseTarget(uri).status == Target::Status::Testable;
 }
 
 void NodeLatencyTester::testNode(const QString &uri)
 {
-    const QString address = stripScheme(uri);
+    const Target target = parseTarget(uri);
 
-    // UDP 类协议不支持 TCP 拨测
-    if (address.startsWith(QStringLiteral("udp://"), Qt::CaseInsensitive)
-        || address.startsWith(QStringLiteral("quic://"), Qt::CaseInsensitive)) {
+    switch (target.status) {
+    case Target::Status::UdpProtocol:
         emit testFinished(uri, false, 0, tr("UDP/QUIC 协议不支持 TCP 连通性测试"));
         return;
-    }
-
-    // 解析 host:port（省略端口时使用 EasyTier 默认端口 11010）
-    QString host;
-    quint16 port = 0;
-    if (!splitHostPort(address, &host, &port)) {
+    case Target::Status::Invalid:
         emit testFinished(uri, false, 0, tr("地址格式无效，应为 host:port"));
         return;
+    case Target::Status::Testable:
+        break;
     }
 
-    // 同一 URI 已在测试中则忽略重复请求
-    for (const PendingTest &pending : m_pending) {
-        if (pending.uri == uri)
-            return;
-    }
+    if (m_sessions.contains(uri))
+        return; // 同一地址已在测试中，重复请求直接忽略
 
     auto *socket = new QTcpSocket(this);
-    PendingTest pending;
-    pending.uri = uri;
-    pending.host = host;
-    pending.port = port;
-    pending.timer.start();
-    m_pending.insert(socket, pending);
-    emit testStarted(uri);
-    emit testingChanged();
+    Session session;
+    session.socket = socket;
+    session.timer.start();
+    m_sessions.insert(uri, session);
 
-    // 事件驱动：connected / errorOccurred / 超时 三路收口到 finish()
-    connect(socket, &QTcpSocket::connected, this, [this, socket]() {
-        finish(socket, true, QString());
+    emit testStarted(uri);
+
+    // connected / errorOccurred / 超时三路都收口到 finish()；
+    // 以 uri 为键，finish 天然幂等，先到的那一路结算后其余两路自然失效
+    connect(socket, &QTcpSocket::connected, this, [this, uri]() { finish(uri, true, QString()); });
+    connect(socket, &QTcpSocket::errorOccurred, this, [this, uri, socket](QTcpSocket::SocketError) {
+        finish(uri, false, socket->errorString());
     });
-    connect(socket, &QTcpSocket::errorOccurred, this, [this, socket](QTcpSocket::SocketError) {
-        finish(socket, false, socket->errorString());
+    QTimer::singleShot(m_connectTimeoutMs, socket, [this, uri]() {
+        finish(uri, false, tr("连接超时（%1 ms）").arg(m_connectTimeoutMs));
     });
-    QTimer::singleShot(kConnectTimeoutMs, socket, [this, socket]() {
-        if (m_pending.contains(socket))
-            finish(socket, false, tr("连接超时（%1 ms）").arg(kConnectTimeoutMs));
-    });
-    socket->connectToHost(host, port);
+
+    socket->connectToHost(target.host, target.port);
+    syncTesting(false);
 }
 
 void NodeLatencyTester::cancelAll()
 {
-    const auto sockets = m_pending.keys();
-    for (QTcpSocket *socket : sockets) {
-        m_pending.remove(socket);
-        socket->abort();
-        socket->deleteLater();
+    if (m_sessions.isEmpty())
+        return;
+
+    const QList<Session> sessions = [this]() {
+        QList<Session> drained;
+        drained.reserve(m_sessions.size());
+        for (const Session &session : std::as_const(m_sessions))
+            drained.append(session);
+        m_sessions.clear();
+        return drained;
+    }();
+
+    for (const Session &session : sessions) {
+        session.socket->abort();
+        session.socket->deleteLater();
     }
-    if (!sockets.isEmpty())
-        emit testingChanged();
+    syncTesting(true);
 }
 
-void NodeLatencyTester::finish(QTcpSocket *socket, bool ok, const QString &message)
+void NodeLatencyTester::finish(const QString &uri, bool ok, const QString &message)
 {
-    if (!m_pending.contains(socket))
-        return;
-    const PendingTest pending = m_pending.take(socket);
+    const auto it = m_sessions.find(uri);
+    if (it == m_sessions.end())
+        return; // 已结算或被取消
+
+    const int latency = static_cast<int>(it->timer.elapsed());
+    QTcpSocket *socket = it->socket;
+    m_sessions.erase(it);
+
     socket->abort();
     socket->deleteLater();
-    const int latency = static_cast<int>(pending.timer.elapsed());
-    emit testFinished(pending.uri, ok, latency, ok ? tr("连通") : message);
-    emit testingChanged();
+
+    emit testFinished(uri, ok, latency, ok ? tr("连通") : message);
+    syncTesting(true);
+}
+
+void NodeLatencyTester::syncTesting(bool wasTesting)
+{
+    if (wasTesting != testing())
+        emit testingChanged();
 }

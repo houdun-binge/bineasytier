@@ -42,6 +42,10 @@ target_link_libraries(tst_config_editor_viewmodel PRIVATE binet_appcore)
 add_core_test(tst_config_auto_save_gate tst_config_auto_save_gate.cpp)
 target_link_libraries(tst_config_auto_save_gate PRIVATE binet_appcore)
 
+# 节点拨测：本机起监听端口，覆盖成功/拒绝/协议不支持/去重/取消五条路径
+add_core_test(tst_node_latency_tester tst_node_latency_tester.cpp)
+target_link_libraries(tst_node_latency_tester PRIVATE binet_appcore)
+
 # QML 冒烟测试的公共装配：经构建树模块目录加载真实 QML，并把同一份 QML 与图标
 # 资源嵌入测试进程（模块 qmldir 带 prefer :/BinEasyTier/，类型从 qrc 解析）。
 # 仅非 DDE 构建注册：DDE 构建无共享前端可加载（整树条件选择），

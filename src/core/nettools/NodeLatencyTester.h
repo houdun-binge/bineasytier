@@ -1,10 +1,10 @@
 /**
  * @file NodeLatencyTester.h
- * @brief 收藏节点 TCP 连通性测试服务（BinEasyTier 新增功能）
+ * @brief 收藏节点 TCP 连通性测试服务
  *
- * 对 tcp://host:port 形式的节点地址发起 TCP 连接拨测，测量建连耗时（延迟）。
- * udp/quic 等 UDP 类协议无法用 TCP 拨测，直接返回不支持提示。
- * 支持多个节点并发测试，结果经 testFinished 信号逐个通知 QML。
+ * 对 tcp://host:port 形式的节点地址发起 TCP 连接拨测，测量建连耗时。
+ * udp/quic 之类 UDP 协议无法用 TCP 建连反映连通性，直接返回不支持。
+ * 多个节点可并发测试，结果经 testFinished 逐个通知 QML。
  */
 #pragma once
 
@@ -27,14 +27,17 @@ public:
     explicit NodeLatencyTester(QObject *parent = nullptr);
     ~NodeLatencyTester() override;
 
-    /// 解析 URI 是否可测（TCP 类协议且有端口）
+    /// 该地址能否拨测（TCP 类协议且主机非空）
     Q_INVOKABLE bool isTestable(const QString &uri) const;
     /// 发起单个节点连通性测试（异步，结果经 testFinished 通知）
     Q_INVOKABLE void testNode(const QString &uri);
-    /// 取消所有进行中的测试
+    /// 取消所有进行中的测试（不逐个发 testFinished）
     Q_INVOKABLE void cancelAll();
 
     bool testing() const;
+
+    /// 调整建连超时；主要给测试用，避免为了验超时等三秒
+    void setConnectTimeoutMs(int timeoutMs);
 
 signals:
     /// 单个测试开始
@@ -45,15 +48,31 @@ signals:
     void testingChanged();
 
 private:
-    /// 一次进行中的拨测上下文
-    struct PendingTest {
-        QString uri;          ///< 原始 URI（信号回传用）
-        QString host;         ///< 解析出的主机
-        quint16 port = 0;     ///< 解析出的端口
-        QElapsedTimer timer;  ///< 计时器
+    /// 地址解析结果：可拨测、协议不支持、地址无效
+    struct Target {
+        enum class Status { Testable, UdpProtocol, Invalid };
+
+        Status status = Status::Invalid;
+        QString host;
+        quint16 port = 0;
     };
 
-    void finish(QTcpSocket *socket, bool ok, const QString &message);
+    /// 一次进行中的拨测
+    struct Session {
+        QTcpSocket *socket = nullptr;
+        QElapsedTimer timer;
+    };
 
-    QHash<QTcpSocket *, PendingTest> m_pending; ///< socket → 测试上下文
+    /// 剥协议前缀并拆 host:port；协议族判定也在这里做，调用方不再各写一遍
+    static Target parseTarget(const QString &uri);
+
+    /// 结算一次拨测：ok 时 message 被替换为「连通」
+    void finish(const QString &uri, bool ok, const QString &message);
+
+    /// 仅在 testing() 相对 wasTesting 翻转时发信号
+    void syncTesting(bool wasTesting);
+
+    /// uri → 会话。以 URI 为键，重复请求与结算都是一次查找
+    QHash<QString, Session> m_sessions;
+    int m_connectTimeoutMs = 3000;
 };
