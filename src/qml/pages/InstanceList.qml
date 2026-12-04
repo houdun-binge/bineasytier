@@ -64,7 +64,7 @@ Rectangle {
     /* 弹出删除确认对话框，绑定待删除实例名 */
     function requestDelete(instanceName, labelText) {
         root.pendingDeleteInstance = instanceName
-        deleteDialog.messageText = qsTr("确定要删除配置「%1」吗？此操作不可撤销。").arg(labelText)
+        deleteDialog.labelText = labelText
         deleteDialog.open()
     }
 
@@ -78,22 +78,15 @@ Rectangle {
     // ============================================
     // 删除确认对话框
     // ============================================
-    BinetDialog {
+    BinetConfirmDialog {
         id: deleteDialog
 
         title: qsTr("删除配置")
-        preferredWidth: 360
-        standardButtons: Dialog.Yes | Dialog.No
+        property string labelText: ""
 
-        property string messageText: ""
+        question: qsTr("确定要删除配置「%1」吗？此操作不可撤销。").arg(deleteDialog.labelText)
 
-        SwbLabel {
-            text: deleteDialog.messageText
-            wrapMode: Text.WordWrap
-            width: parent ? parent.width : 320
-        }
-
-        onAccepted: {
+        onConfirmed: {
             if (root.pendingDeleteInstance !== "") {
                 root.deleteRequested(root.pendingDeleteInstance)
                 root.pendingDeleteInstance = ""
@@ -206,69 +199,24 @@ Rectangle {
             color: SwbTheme.foreground
         }
 
-        // 空态引导：浅灰底 + 虚线边框 + 说明 + 新建主操作
-        Rectangle {
-            visible: configListView.count === 0
+        // 空态引导：与其他页同一套占位语言，主操作直接附在说明下方。
+        // 放在定高容器内居中，避免把带 width 绑定的组件直接交给布局管理。
+        Item {
             Layout.fillWidth: true
-            height: emptyGuideColumn.implicitHeight + 40
-            radius: SwbTheme.radiusSm
-            color: SwbTheme.withAlpha(SwbTheme.mutedForeground, 0.05)
+            Layout.preferredHeight: 220
+            visible: configListView.count === 0
 
-            Canvas {
-                id: emptyGuideBorder
+            BinetEmptyState {
+                anchors.centerIn: parent
+                icon: "qrc:/icons/network.svg"
+                title: qsTr("还没有网络配置")
+                hint: qsTr("新建配置或从文件 / URL 导入，\n即可开始组网")
+                maxWidth: 320
 
-                anchors.fill: parent
-
-                onPaint: {
-                    const ctx = getContext("2d")
-                    ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = SwbTheme.border
-                    ctx.lineWidth = 1
-                    ctx.setLineDash([4, 3])
-
-                    const r = SwbTheme.radiusSm
-                    const w = width - 1
-                    const h = height - 1
-                    ctx.beginPath()
-                    ctx.moveTo(r, 0.5)
-                    ctx.lineTo(w - r, 0.5)
-                    ctx.quadraticCurveTo(w, 0.5, w, r + 0.5)
-                    ctx.lineTo(w, h - r)
-                    ctx.quadraticCurveTo(w, h, w - r, h)
-                    ctx.lineTo(r, h)
-                    ctx.quadraticCurveTo(0.5, h, 0.5, h - r)
-                    ctx.lineTo(0.5, r + 0.5)
-                    ctx.quadraticCurveTo(0.5, 0.5, r, 0.5)
-                    ctx.stroke()
-                }
-            }
-
-            ColumnLayout {
-                id: emptyGuideColumn
-
-                anchors.fill: parent
-                anchors.margins: SwbTheme.spaceLg
-                spacing: SwbTheme.spaceMd
-
-                SwbLabel {
-                    text: qsTr("还没有网络配置")
-                    font.bold: true
-                    color: SwbTheme.foreground
+                extraContent: SwbButton {
                     Layout.alignment: Qt.AlignHCenter
-                }
-
-                SwbLabel {
-                    text: qsTr("新建配置或从文件 / URL 导入，\n即可开始组网")
-                    font: FontHelper.smallFont
-                    color: SwbTheme.mutedForeground
-                    horizontalAlignment: Text.AlignHCenter
-                    Layout.alignment: Qt.AlignHCenter
-                }
-
-                SwbButton {
+                    Layout.topMargin: SwbTheme.spaceXs
                     text: qsTr("新建配置")
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.topMargin: 4
                     onClicked: root.createRequested()
                 }
             }
