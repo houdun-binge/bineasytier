@@ -1,321 +1,294 @@
 /**
  * @file NetworkConfigRepository.cpp
- * @brief 网络配置仓库实现
+ *
+ * 三个关键改动（相对原实现）：
+ * 1. save() 用 `INSERT ... ON CONFLICT DO UPDATE` 一次写完元数据，
+ *    不再先 SELECT 1 再决定 INSERT/UPDATE —— 三条语句变一条，且天然原子。
+ * 2. 字段写入复用一条预编译语句。一个配置有六十余个字段，原来每条都
+ *    prepare 一次，等于每次保存都重新编译六十条 SQL。
+ * 3. loadAll() 由 N+1 查询改为两次批量查询后在内存里归组。配置一多，
+ *    原实现在启动时会串行打出上百条 SQL。
  */
 #include "NetworkConfigRepository.h"
-#include <QSqlQuery>
-#include <QSqlError>
-#include <QJsonDocument>
-#include <QJsonObject>
-#include <QJsonValue>
-#include <QDateTime>
-#include <QUuid>
+
+#include "SqlSupport.h"
 #include "log/LogBus.h"
 
-NetworkConfigRepository::NetworkConfigRepository(QSqlDatabase db, QObject *parent)
-    : QObject(parent), m_db(db)
+#include <QDateTime>
+#include <QHash>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QUuid>
+
+namespace {
+
+qint64 nowSeconds()
 {
+    return QDateTime::currentDateTimeUtc().toSecsSinceEpoch();
 }
 
 /**
- * @brief 保存完整配置（元数据 + 所有字段）
+ * @brief 字段值的落库编码。
  *
- * 执行流程：
- * 1. 验证 instanceName 非空
- * 2. 确定显示名称：优先使用传入的 displayName，否则用 instanceName
- * 3. 启动事务，保证元数据与字段写入的原子性
- * 4. 检查元数据表中是否已有该配置：
- *    - 已有 → UPDATE display_name 和 updated_at
- *    - 没有 → INSERT 新行，同时设置 created_at 和 updated_at
- * 5. 遍历配置的所有字段，逐字段调用 saveField() 持久化
- * 任一步失败则回滚，避免元数据已改而字段未写入的中间状态。
+ * 对象直接作为 JSON 存；标量包一层 `{"v": ...}`。这样读回时能区分
+ * "字段本身就是个对象"和"字段值恰好长得像对象"，不必靠猜。
  */
+QString encodeFieldValue(const QVariant &value)
+{
+    const QJsonValue json = QJsonValue::fromVariant(value);
+    QJsonObject wrapper;
+    if (json.isObject()) {
+        wrapper = json.toObject();
+    } else {
+        wrapper.insert(QStringLiteral("v"), json);
+    }
+    return QString::fromUtf8(QJsonDocument(wrapper).toJson(QJsonDocument::Compact));
+}
+
+/** @brief encodeFieldValue 的逆操作。 */
+QVariant decodeFieldValue(const QByteArray &raw)
+{
+    const QJsonDocument doc = QJsonDocument::fromJson(raw);
+    if (doc.isNull()) {
+        return {};
+    }
+    const QJsonObject object = doc.object();
+    if (object.size() == 1 && object.contains(QStringLiteral("v"))) {
+        return object.value(QStringLiteral("v")).toVariant();
+    }
+    return object.toVariantMap();
+}
+
+} // namespace
+
+NetworkConfigRepository::NetworkConfigRepository(QSqlDatabase db, QObject *parent)
+    : QObject(parent)
+    , m_db(std::move(db))
+{
+}
+
 bool NetworkConfigRepository::save(const NetworkConf &config)
 {
-    // 验证：实例名不能为空
     if (config.instanceName().isEmpty()) {
-        binet::log::warning(binet::log::Channel::Config, "save: instanceName 为空", "NetworkConfig");
+        binet::log::warning(binet::log::Channel::Storage,
+                            QStringLiteral("save 被调用但 instanceName 为空"),
+                            QStringLiteral("NetworkConfig"));
         return false;
     }
 
-    // 启动事务，确保元数据和字段写入原子性
-    m_db.transaction();
+    binet::sql::Transaction transaction(m_db, "NetworkConfigRepository::save");
+    if (!transaction.isActive()) {
+        return false;
+    }
 
-    const qint64 now = QDateTime::currentDateTimeUtc().toSecsSinceEpoch();
-    // 显示名称：优先使用用户设置的值，否则使用实例名作为默认
-    const QString displayName = config.displayName.isEmpty()
-        ? config.instanceName() : config.displayName;
+    const qint64 now = nowSeconds();
+    const QString displayName =
+        config.displayName.isEmpty() ? config.instanceName() : config.displayName;
 
-    // --- 第一步：保存 / 更新配置元数据 ---
-    {
-        QSqlQuery check(m_db);
-        check.prepare(QStringLiteral("SELECT 1 FROM network_configs WHERE instance_name = ?"));
-        check.addBindValue(config.instanceName());
-        check.exec();
-        const bool rowExists = check.next();
+    // 元数据：存在则更新显示名与时间，不存在则插入完整行。
+    // created_at 在冲突分支里刻意不覆盖，保留首次创建时间。
+    binet::sql::Statement meta(
+        m_db,
+        QStringLiteral(
+            "INSERT INTO network_configs (instance_name, display_name, created_at, updated_at) "
+            "VALUES (?, ?, ?, ?) "
+            "ON CONFLICT(instance_name) DO UPDATE SET "
+            "  display_name = excluded.display_name,"
+            "  updated_at   = excluded.updated_at"),
+        "NetworkConfigRepository::save/meta");
+    meta.bind(config.instanceName()).bind(displayName).bind(now).bind(now);
+    if (!meta.exec()) {
+        return false;
+    }
 
-        QSqlQuery meta(m_db);
-        if (rowExists) {
-            // 已有记录 → 更新显示名称和修改时间
-            meta.prepare(QStringLiteral(
-                "UPDATE network_configs SET display_name = ?, updated_at = ? WHERE instance_name = ?"
-            ));
-            meta.addBindValue(displayName);
-            meta.addBindValue(now);
-            meta.addBindValue(config.instanceName());
-        } else {
-            // 新记录 → 插入包含创建时间的完整行
-            meta.prepare(QStringLiteral(
-                "INSERT INTO network_configs (instance_name, display_name, created_at, updated_at) "
-                "VALUES (?, ?, ?, ?)"
-            ));
-            meta.addBindValue(config.instanceName());
-            meta.addBindValue(displayName);
-            meta.addBindValue(now);  // created_at
-            meta.addBindValue(now);  // updated_at
-        }
-        if (!meta.exec()) {
-            binet::log::warning(binet::log::Channel::Config, QStringLiteral("保存 network_configs 失败: %1").arg(meta.lastError().text()), "NetworkConfig");
-            m_db.rollback();
+    // 字段：一条语句循环使用，避免重复编译
+    binet::sql::Statement field(
+        m_db,
+        QStringLiteral(
+            "INSERT INTO network_config_fields "
+            "(instance_name, field_name, field_json, updated_at) VALUES (?, ?, ?, ?) "
+            "ON CONFLICT(instance_name, field_name) DO UPDATE SET "
+            "  field_json = excluded.field_json,"
+            "  updated_at = excluded.updated_at"),
+        "NetworkConfigRepository::save/field");
+
+    const QVariantMap fields = config.toFieldMap();
+    for (auto it = fields.constBegin(); it != fields.constEnd(); ++it) {
+        field.bind(config.instanceName())
+            .bind(it.key())
+            .bind(encodeFieldValue(it.value()))
+            .bind(now);
+        if (!field.exec()) {
             return false;
         }
     }
 
-    // --- 第二步：逐字段保存到字段明细表 ---
-    const QVariantMap map = config.toFieldMap();
-    for (auto it = map.begin(); it != map.end(); ++it) {
-        if (!saveField(config.instanceName(), it.key(), it.value())) {
-            m_db.rollback();
-            return false;
-        }
-    }
-
-    return m_db.commit();
+    return transaction.commit();
 }
 
-/**
- * @brief 保存单个字段值
- *
- * JSON 序列化策略：
- * - 如果字段值本身是对象（QVariantMap/QVariantHash），直接序列化该对象
- * - 否则用 {"v": <value>} 包装，便于加载时区分"单值"和"对象值"
- *
- * 使用 INSERT OR REPLACE 实现 upsert：
- * - 主键 (instance_name, field_name) 不存在时插入新行
- * - 主键已存在时更新 field_json 和 updated_at
- */
-bool NetworkConfigRepository::saveField(const QString &instanceName,
-                                         const QString &fieldName,
-                                         const QVariant &value)
+bool NetworkConfigRepository::saveField(const QString &instanceName, const QString &fieldName,
+                                        const QVariant &value)
 {
-    const qint64 now = QDateTime::currentDateTimeUtc().toSecsSinceEpoch();
-
-    // 将 QVariant 转换为 QJsonValue 并以统一格式包装
-    QJsonValue v = QJsonValue::fromVariant(value);
-    QJsonObject wrapper;
-    if (v.isObject()) {
-        // 值本身是对象 → 直接使用，不额外包装
-        wrapper = v.toObject();
-    } else {
-        // 值不是对象 → 用 "v" 键包装为单属性对象
-        wrapper["v"] = v;
-    }
-    const QString fieldJson = QString::fromUtf8(
-        QJsonDocument(wrapper).toJson(QJsonDocument::Compact));
-
-    QSqlQuery query(m_db);
-    query.prepare(QStringLiteral(
-        "INSERT OR REPLACE INTO network_config_fields "
-        "(instance_name, field_name, field_json, updated_at) VALUES (?, ?, ?, ?)"
-    ));
-    query.addBindValue(instanceName);
-    query.addBindValue(fieldName);
-    query.addBindValue(fieldJson);
-    query.addBindValue(now);
-
-    if (!query.exec()) {
-        binet::log::warning(binet::log::Channel::Config, QStringLiteral("saveField 失败: %1").arg(query.lastError().text()), "NetworkConfig");
-        return false;
-    }
-    return true;
+    binet::sql::Statement statement(
+        m_db,
+        QStringLiteral(
+            "INSERT INTO network_config_fields "
+            "(instance_name, field_name, field_json, updated_at) VALUES (?, ?, ?, ?) "
+            "ON CONFLICT(instance_name, field_name) DO UPDATE SET "
+            "  field_json = excluded.field_json,"
+            "  updated_at = excluded.updated_at"),
+        "NetworkConfigRepository::saveField");
+    statement.bind(instanceName)
+        .bind(fieldName)
+        .bind(encodeFieldValue(value))
+        .bind(nowSeconds());
+    return statement.exec();
 }
 
-/**
- * @brief 加载单个配置
- *
- * 加载流程：
- * 1. 通过 exists() 快速检查配置是否存在（不存在直接返回 nullopt）
- * 2. 从 network_config_fields 表读取所有字段的 JSON 值
- * 3. 反向解析 JSON 包装格式：
- *    - 如果是 {"v": ...} 单值包装 → 提取 v 的值
- *    - 否则 → 将整个对象作为字段值
- * 4. 调用 NetworkConf::fromFieldMap() 从字段映射构造配置对象
- * 5. 从 network_configs 读取 displayName 覆盖到配置对象上
- * 6. 标记配置为"干净"状态（无未保存修改）
- */
 std::optional<NetworkConf> NetworkConfigRepository::load(const QString &instanceName) const
 {
-    // 快速检查：配置不存在则直接返回
-    if (!exists(instanceName))
-        return std::nullopt;
-
-    QVariantMap values;
+    // 先读元数据：它的存在与否就是"配置是否存在"的判定，省掉一次 SELECT 1
+    QString displayName;
     {
-        QSqlQuery query(m_db);
-        query.prepare(QStringLiteral(
-            "SELECT field_name, field_json FROM network_config_fields WHERE instance_name = ?"
-        ));
-        query.addBindValue(instanceName);
-        if (!query.exec())
+        binet::sql::Statement meta(
+            m_db,
+            QStringLiteral("SELECT display_name FROM network_configs WHERE instance_name = ?"),
+            "NetworkConfigRepository::load/meta");
+        meta.bind(instanceName);
+        if (!meta.exec() || !meta.query().next()) {
             return std::nullopt;
+        }
+        displayName = meta.query().value(0).toString();
+    }
 
-        while (query.next()) {
-            const QString name = query.value(0).toString();
-            const QJsonDocument doc = QJsonDocument::fromJson(query.value(1).toByteArray());
-            QJsonValue v = doc.object();
-
-            // 反向解包 JSON 包装格式：
-            // saveField() 中对非对象值包装了 {"v": value}
-            // 这里检查是否只有 "v" 一个键，是则提取 v 的值
-            const QJsonObject obj = v.toObject();
-            if (obj.contains("v") && obj.size() == 1) {
-                v = obj["v"];
-            }
-
-            values[name] = v.toVariant();
+    QVariantMap fields;
+    {
+        binet::sql::Statement statement(
+            m_db,
+            QStringLiteral(
+                "SELECT field_name, field_json FROM network_config_fields WHERE instance_name = ?"),
+            "NetworkConfigRepository::load/fields");
+        statement.bind(instanceName);
+        if (!statement.exec()) {
+            return std::nullopt;
+        }
+        while (statement.query().next()) {
+            fields.insert(statement.query().value(0).toString(),
+                          decodeFieldValue(statement.query().value(1).toByteArray()));
         }
     }
 
-    // 从字段映射重建 NetworkConf 对象
-    NetworkConf conf = NetworkConf::fromFieldMap(values, instanceName);
-
-    // 读取显示名称等元信息并覆盖
-    QSqlQuery meta(m_db);
-    meta.prepare(QStringLiteral(
-        "SELECT display_name FROM network_configs WHERE instance_name = ?"
-    ));
-    meta.addBindValue(instanceName);
-    if (meta.exec() && meta.next())
-        conf.displayName = meta.value(0).toString();
-
-    // 标记为干净状态，表示刚从数据库加载，无未保存修改
+    NetworkConf conf = NetworkConf::fromFieldMap(fields, instanceName);
+    conf.displayName = displayName;
     conf.markClean();
     return conf;
 }
 
-/**
- * @brief 加载全部配置
- *
- * 先从 network_configs 获取所有 instanceName（按更新时间降序），
- * 然后逐个调用 load() 加载完整数据。
- *
- * 性能注意：对 N 个配置会产生 N+1 次查询（1 次查列表 + N 次逐个加载）。
- * 对于配置数量通常不大的场景可接受；若配置数量增长可优化为 JOIN 查询。
- */
 QList<NetworkConf> NetworkConfigRepository::loadAll() const
 {
-    QSqlQuery query(m_db);
     QList<NetworkConf> result;
 
-    if (!query.exec(QStringLiteral(
-            "SELECT instance_name FROM network_configs ORDER BY updated_at DESC")))
+    // 第一遍：拿到顺序与显示名（顺序以 updated_at 为准，界面按它排列）
+    QList<QPair<QString, QString>> order;
+    {
+        binet::sql::Statement meta(
+            m_db,
+            QStringLiteral(
+                "SELECT instance_name, display_name FROM network_configs "
+                "ORDER BY updated_at DESC"),
+            "NetworkConfigRepository::loadAll/meta");
+        if (!meta.exec()) {
+            return result;
+        }
+        while (meta.query().next()) {
+            order.append({meta.query().value(0).toString(), meta.query().value(1).toString()});
+        }
+    }
+    if (order.isEmpty()) {
         return result;
+    }
 
-    while (query.next()) {
-        if (auto cfg = load(query.value(0).toString()))
-            result.append(std::move(*cfg));
+    // 第二遍：一次取回所有字段，在内存里按实例归组，避免 N+1
+    QHash<QString, QVariantMap> fieldsByInstance;
+    {
+        binet::sql::Statement statement(
+            m_db,
+            QStringLiteral("SELECT instance_name, field_name, field_json FROM network_config_fields"),
+            "NetworkConfigRepository::loadAll/fields");
+        if (!statement.exec()) {
+            return result;
+        }
+        while (statement.query().next()) {
+            const QString name = statement.query().value(0).toString();
+            fieldsByInstance[name].insert(statement.query().value(1).toString(),
+                                          decodeFieldValue(statement.query().value(2).toByteArray()));
+        }
+    }
+
+    result.reserve(order.size());
+    for (const auto &[instanceName, displayName] : order) {
+        NetworkConf conf = NetworkConf::fromFieldMap(fieldsByInstance.value(instanceName), instanceName);
+        conf.displayName = displayName;
+        conf.markClean();
+        result.append(conf);
     }
     return result;
 }
 
-/**
- * @brief 删除指定配置及其所有字段
- *
- * 删除顺序：
- * 1. 先删除 network_configs 元数据行（主表）
- * 2. 再显式删除 network_config_fields 字段行
- *
- * 由于 network_config_fields 有 ON DELETE CASCADE 外键约束，
- * 步骤 1 执行后字段行会被自动级联删除。
- * 步骤 2 的显式删除是额外保障，即使 CASCADE 未生效也能清理干净。
- * 步骤 1 失败时整个操作返回 false，不继续步骤 2。
- */
 bool NetworkConfigRepository::remove(const QString &instanceName)
 {
-    QSqlQuery query(m_db);
-    query.prepare(QStringLiteral("DELETE FROM network_configs WHERE instance_name = ?"));
-    query.addBindValue(instanceName);
-    if (!query.exec())
-        return false;
-
-    QSqlQuery delFields(m_db);
-    delFields.prepare(QStringLiteral("DELETE FROM network_config_fields WHERE instance_name = ?"));
-    delFields.addBindValue(instanceName);
-    delFields.exec();  // 忽略返回值，因为 CASCADE 可能已经删除了
-    return true;
+    binet::sql::Statement statement(
+        m_db,
+        QStringLiteral("DELETE FROM network_configs WHERE instance_name = ?"),
+        "NetworkConfigRepository::remove");
+    statement.bind(instanceName);
+    return statement.exec();
 }
 
-/**
- * @brief 清空全部网络配置数据
- *
- * 在事务内依次清空：
- * 1. network_configs 元数据表（字段行由外键 CASCADE 级联删除）
- * 2. network_config_fields 字段明细表（显式清空，作为双重保障）
- * 3. runtime_instances 运行时实例缓存表（无独立写入方，随配置一并清理）
- *
- * 任一步失败则整体回滚，保证数据一致性。
- */
-bool NetworkConfigRepository::clearAll()
-{
-    m_db.transaction();
-
-    QSqlQuery delConfigs(m_db);
-    if (!delConfigs.exec(QStringLiteral("DELETE FROM network_configs"))) {
-        binet::log::warning(binet::log::Channel::Config, QStringLiteral("清空 network_configs 失败: %1").arg(delConfigs.lastError().text()), "NetworkConfig");
-        m_db.rollback();
-        return false;
-    }
-
-    QSqlQuery delFields(m_db);
-    if (!delFields.exec(QStringLiteral("DELETE FROM network_config_fields"))) {
-        binet::log::warning(binet::log::Channel::Config, QStringLiteral("清空 network_config_fields 失败: %1").arg(delFields.lastError().text()), "NetworkConfig");
-        m_db.rollback();
-        return false;
-    }
-
-    QSqlQuery delRuntime(m_db);
-    if (!delRuntime.exec(QStringLiteral("DELETE FROM runtime_instances"))) {
-        binet::log::warning(binet::log::Channel::Config, QStringLiteral("清空 runtime_instances 失败: %1").arg(delRuntime.lastError().text()), "NetworkConfig");
-        m_db.rollback();
-        return false;
-    }
-
-    return m_db.commit();
-}
-
-/**
- * @brief 检查指定配置是否存在
- * @return true 表示 network_configs 表中存在该 instanceName
- *
- * 使用 SELECT 1 而非 SELECT * 以提升查询效率。
- * 如果 SQL 执行失败（数据库连接问题等），返回 false。
- */
 bool NetworkConfigRepository::exists(const QString &instanceName) const
 {
-    QSqlQuery query(m_db);
-    query.prepare(QStringLiteral("SELECT 1 FROM network_configs WHERE instance_name = ?"));
-    query.addBindValue(instanceName);
-    if (!query.exec())
-        return false;
-    return query.next();
+    binet::sql::Statement statement(
+        m_db,
+        QStringLiteral("SELECT 1 FROM network_configs WHERE instance_name = ?"),
+        "NetworkConfigRepository::exists");
+    statement.bind(instanceName);
+    return statement.exec() && statement.query().next();
 }
 
 QString NetworkConfigRepository::generateUniqueInstanceName() const
 {
-    // 循环生成 UUID 实例名，确保不与已有配置冲突
-    QString instanceName;
-    do {
-        instanceName = QStringLiteral("BinET-") + QUuid::createUuid().toString(QUuid::WithoutBraces);
-    } while (exists(instanceName));
-    return instanceName;
+    // UUID 撞名的概率可以忽略，但 exists 检查很便宜，留着更稳
+    for (int attempt = 0; attempt < 8; ++attempt) {
+        const QString candidate =
+            QStringLiteral("BinET-") + QUuid::createUuid().toString(QUuid::WithoutBraces);
+        if (!exists(candidate)) {
+            return candidate;
+        }
+    }
+    // 极端情况下退化为带时间戳的名字，保证一定能返回
+    return QStringLiteral("BinET-%1").arg(QDateTime::currentMSecsSinceEpoch());
+}
+
+bool NetworkConfigRepository::clearAll()
+{
+    binet::sql::Transaction transaction(m_db, "NetworkConfigRepository::clearAll");
+    if (!transaction.isActive()) {
+        return false;
+    }
+
+    // 有外键级联，删主表即可；字段表再显式清一次，防止旧库没开外键时留下孤儿行
+    if (!binet::sql::exec(m_db, QStringLiteral("DELETE FROM network_configs"),
+                          "NetworkConfigRepository::clearAll/configs")) {
+        return false;
+    }
+    if (!binet::sql::exec(m_db, QStringLiteral("DELETE FROM network_config_fields"),
+                          "NetworkConfigRepository::clearAll/fields")) {
+        return false;
+    }
+    if (!binet::sql::exec(m_db, QStringLiteral("DELETE FROM runtime_instances"),
+                          "NetworkConfigRepository::clearAll/runtime")) {
+        return false;
+    }
+
+    return transaction.commit();
 }

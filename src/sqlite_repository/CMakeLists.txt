@@ -1,4 +1,6 @@
 add_binet_library(binet_sqlite_repository
+    SqlSupport.cpp
+    SqlSupport.h
     DatabaseConnection.cpp
     NetworkConfigRepository.cpp
     FavoriteNodeRepository.cpp
