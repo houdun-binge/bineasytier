@@ -1,38 +1,37 @@
 /** @file UpdateCheckService.cpp @brief Gitee 版本更新检查与安装包下载实现 */
 #include "UpdateCheckService.h"
 
+#include "core/settings/SemanticVersion.h"
+#include "core/settings/UpdatePromptDialog.h"
 #include "log/LogBus.h"
 
 #include <QDateTime>
 #include <QDesktopServices>
-#include <QDialog>
-#include <QDialogButtonBox>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
-#include <QFont>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonParseError>
-#include <QLabel>
 #include <QMessageBox>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QProcess>
 #include <QProgressDialog>
-#include <QPushButton>
 #include <QStandardPaths>
-#include <QTextBrowser>
 #include <QTimer>
 #include <QUrl>
 #include <QUrlQuery>
-#include <QVBoxLayout>
 
 #include <utility>
 
 namespace {
+
+using binet::update::compareVersions;
+using binet::update::UpdateAsset;
+using binet::update::UpdateInfo;
 
 // Gitee 仓库作为唯一的更新数据源。清单文件放在仓库根目录，
 // 通过 raw 地址读取，便于发版时与代码一起维护。
@@ -40,43 +39,6 @@ constexpr char kRepoUrl[] = "https://gitee.com/Ru_Liu/binet";
 constexpr char kManifestUrl[] = "https://gitee.com/Ru_Liu/binet/raw/master/update.json";
 constexpr char kReleasesApiUrl[] = "https://gitee.com/api/v5/repos/Ru_Liu/binet/releases?per_page=30";
 constexpr char kUserAgent[] = "BinEasyTier-Updater";
-
-// 将版本号拆分为数字段列表，便于逐段比较；忽略前缀字母与预发布后缀。
-QList<int> versionParts(const QString &raw)
-{
-    QString version = raw.trimmed();
-    int i = 0;
-    while (i < version.size() && !version.at(i).isDigit())
-        ++i;
-    version = version.mid(i);
-    const int dash = version.indexOf(QLatin1Char('-'));
-    if (dash >= 0)
-        version = version.left(dash);
-
-    QList<int> parts;
-    const QStringList segments = version.split(QLatin1Char('.'));
-    for (const QString &segment : segments) {
-        bool ok = false;
-        const int number = segment.toInt(&ok);
-        parts.append(ok ? number : 0);
-    }
-    return parts;
-}
-
-// 语义化版本比较：返回 1 表示 a > b，-1 表示 a < b，0 表示相等。
-int compareVersions(const QString &a, const QString &b)
-{
-    const QList<int> partsA = versionParts(a);
-    const QList<int> partsB = versionParts(b);
-    const int count = qMax(partsA.size(), partsB.size());
-    for (int i = 0; i < count; ++i) {
-        const int x = i < partsA.size() ? partsA.at(i) : 0;
-        const int y = i < partsB.size() ? partsB.at(i) : 0;
-        if (x != y)
-            return x < y ? -1 : 1;
-    }
-    return 0;
-}
 
 // 统一构造请求：带 UA、禁用缓存、允许安全重定向（Gitee 下载会跳转到 CDN）
 QNetworkRequest makeRequest(const QUrl &url)
@@ -88,6 +50,7 @@ QNetworkRequest makeRequest(const QUrl &url)
     return request;
 }
 
+/// 字节数的人类可读表示（MB 保留一位小数），下载进度标签使用
 QString humanSize(qint64 bytes)
 {
     if (bytes <= 0)
@@ -342,7 +305,17 @@ void UpdateCheckService::finishCheck(const UpdateInfo &info, const QString &curr
     if (result.available) {
         binet::log::info(binet::log::Channel::Update, QStringLiteral("发现新版本：%1 -> %2").arg(currentVersion, result.latestVersion), "UpdateCheck");
         emit updateAvailable(result);
-        showUpdateDialog(result);
+
+        // 提示弹窗只负责问一次，下载与跳页的后果由本服务承担
+        using Choice = binet::update::UpdatePromptDialog::Choice;
+        const Choice choice = binet::update::UpdatePromptDialog::prompt(nullptr, result);
+        // 对话框关闭后再启动下载，避免嵌套模态；result 需先拷贝
+        const UpdateInfo captured = result;
+        if (choice == Choice::Download) {
+            QTimer::singleShot(0, this, [this, captured] { downloadUpdate(captured, nullptr); });
+        } else if (choice == Choice::OpenPage) {
+            QDesktopServices::openUrl(QUrl(captured.releaseUrl));
+        }
     } else if (notifyWhenUpToDate) {
         const QString message = tr("当前已是最新版本：%1").arg(currentVersion);
         emit noUpdateAvailable(message);
@@ -359,87 +332,6 @@ void UpdateCheckService::failCheck(const QString &message, bool notifyWhenUpToDa
     if (notifyWhenUpToDate)
         QMessageBox::warning(nullptr, tr("检查更新"), message);
     emit checkFinished();
-}
-
-void UpdateCheckService::showUpdateDialog(const UpdateInfo &info)
-{
-    QDialog dialog;
-    dialog.setWindowTitle(tr("发现新版本"));
-    // 高度需容纳标题 + 来源行 + 发布名 + 日志区 + 按钮行，过矮会把按钮挤出可视区域
-    dialog.resize(600, 580);
-
-    auto *layout = new QVBoxLayout(&dialog);
-
-    auto *titleLabel = new QLabel(tr("发现 BinEasyTier 新版本：%1").arg(info.latestVersion), &dialog);
-    QFont titleFont = titleLabel->font();
-    titleFont.setBold(true);
-    titleFont.setPointSize(titleFont.pointSize() + 2);
-    titleLabel->setFont(titleFont);
-    layout->addWidget(titleLabel);
-
-    // 展示产物体积，便于用户判断下载量
-    QString sizeHint;
-    for (const UpdateAsset &asset : info.assets) {
-        if (asset.url == info.downloadUrl && asset.size > 0) {
-            sizeHint = humanSize(asset.size);
-            break;
-        }
-    }
-    auto *metaLabel = new QLabel(sizeHint.isEmpty() ? tr("更新来源：Gitee 仓库")
-                                                    : tr("更新来源：Gitee 仓库 · 安装包约 %1").arg(sizeHint),
-                                 &dialog);
-    metaLabel->setEnabled(false);
-    layout->addWidget(metaLabel);
-
-    if (!info.title.isEmpty()) {
-        auto *releaseNameLabel = new QLabel(info.title, &dialog);
-        releaseNameLabel->setWordWrap(true);
-        layout->addWidget(releaseNameLabel);
-    }
-
-    auto *bodyBrowser = new QTextBrowser(&dialog);
-    bodyBrowser->setOpenExternalLinks(true);
-    bodyBrowser->setMinimumHeight(160);
-    bodyBrowser->setMaximumHeight(380);
-    bodyBrowser->setMarkdown(info.body.isEmpty() ? tr("暂无更新日志。") : info.body);
-    layout->addWidget(bodyBrowser, 1);
-
-    auto *buttonBox = new QDialogButtonBox(&dialog);
-    const bool canDownload = !info.downloadUrl.isEmpty() && info.downloadUrl != info.releaseUrl;
-    QPushButton *downloadButton =
-        buttonBox->addButton(canDownload ? tr("下载并安装") : tr("前往下载"),
-                             QDialogButtonBox::AcceptRole);
-    QPushButton *pageButton = nullptr;
-    if (canDownload)
-        pageButton = buttonBox->addButton(tr("发布页"), QDialogButtonBox::ActionRole);
-    buttonBox->addButton(tr("稍后"), QDialogButtonBox::RejectRole);
-    layout->addWidget(buttonBox);
-
-    int choice = 0; // 0=稍后 1=下载 2=发布页
-    connect(downloadButton, &QPushButton::clicked, &dialog, [&dialog, &choice] {
-        choice = 1;
-        dialog.accept();
-    });
-    if (pageButton) {
-        connect(pageButton, &QPushButton::clicked, &dialog, [&dialog, &choice] {
-            choice = 2;
-            dialog.accept();
-        });
-    }
-    connect(buttonBox, &QDialogButtonBox::rejected, &dialog, [&dialog, &choice] {
-        choice = 0;
-        dialog.reject();
-    });
-
-    dialog.exec();
-
-    // 对话框关闭后再启动下载，避免嵌套模态；info 为引用，需先拷贝
-    const UpdateInfo captured = info;
-    if (choice == 1) {
-        QTimer::singleShot(0, this, [this, captured] { downloadUpdate(captured, nullptr); });
-    } else if (choice == 2) {
-        QDesktopServices::openUrl(QUrl(info.releaseUrl));
-    }
 }
 
 void UpdateCheckService::downloadUpdate(const UpdateInfo &info, QWidget *parent)

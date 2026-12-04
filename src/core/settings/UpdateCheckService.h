@@ -1,7 +1,8 @@
 /** @file UpdateCheckService.h @brief 通过 Gitee 仓库清单检查 BinEasyTier 新版本并下载更新 */
 #pragma once
 
-#include <QList>
+#include "core/settings/UpdateTypes.h"
+
 #include <QObject>
 #include <QString>
 
@@ -13,36 +14,22 @@ class QWidget;
  * @class UpdateCheckService
  * @brief 版本更新检查与安装包下载
  *
- * 数据来源（按优先级）：
- *   1. 仓库内更新清单 update.json（Gitee raw 地址），可控且不受其他发布干扰；
- *   2. 回退：Gitee releases API，只接受 tag 以数字/v 开头的应用发版，
- *      避免把仓库里 server-bin-* 之类的资源发布误判为新版本。
+ * 职责只保留网络编排：
+ * - 数据来源（按优先级）：仓库内更新清单 update.json（Gitee raw 地址），失败时
+ *   回退 Gitee releases API——只接受 tag 以数字/v 开头的应用发版，
+ *   避免把仓库里 server-bin-* 之类的资源发布误判为新版本；
+ * - 下载：把当前平台的安装包下载到临时目录，完成后可立即运行。
  *
- * 下载：直接把当前平台的安装包下载到临时目录，完成后可立即运行。
+ * 版本比较在 SemanticVersion，数据类型在 UpdateTypes，新版本提示弹窗在
+ * UpdatePromptDialog，均不在本类。
  */
 class UpdateCheckService : public QObject {
     Q_OBJECT
 
 public:
-    /// 清单中的单个下载产物
-    struct UpdateAsset {
-        QString platform;    ///< 平台标识，例如 windows-x64
-        QString kind;        ///< 产物类型，例如 setup / portable
-        QString name;        ///< 文件名
-        QString url;         ///< 下载地址
-        qint64 size = 0;     ///< 字节数，0 表示未知
-    };
-
-    struct UpdateInfo {
-        bool available = false;
-        QString latestVersion;
-        QString title;
-        QString body;
-        QString downloadUrl; ///< 当前平台首选直接下载地址，可能为空
-        QString releaseUrl;  ///< 发布页地址
-        QList<UpdateAsset> assets;
-        QString errorMessage;
-    };
+    /// 数据类型从公共头重导出，保持既有调用方书写方式不变
+    using UpdateAsset = binet::update::UpdateAsset;
+    using UpdateInfo = binet::update::UpdateInfo;
 
     explicit UpdateCheckService(QObject *parent = nullptr);
 
@@ -76,7 +63,6 @@ private:
     void handleReleasesReply(QNetworkReply *reply, const QString &currentVersion, bool notifyWhenUpToDate);
     void finishCheck(const UpdateInfo &info, const QString &currentVersion, bool notifyWhenUpToDate);
     void failCheck(const QString &message, bool notifyWhenUpToDate);
-    void showUpdateDialog(const UpdateInfo &info);
 
     static QString platformKey();
     static bool isAppReleaseTag(const QString &tag);
