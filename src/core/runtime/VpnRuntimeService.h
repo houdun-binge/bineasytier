@@ -3,10 +3,10 @@
  * @brief VPN 运行协调器
  *
  * 职责边界（单实例状态机在 VpnController，载荷解码在 StatusMonitor，
- * 心跳对账在 DaemonInstanceReconciler，统计聚合在 InstanceStatsAggregator）：
+ * 心跳对账在 DaemonInstanceReconciler，心跳轮询在 HeartbeatPoller，
+ * stopAll 收敛在 StopAllCoordinator，统计聚合在 InstanceStatsAggregator）：
  * - 配置启停入口与 controller 生命周期（本地表 / 外部临时表）
- * - 心跳轮询 daemon 并把结果交给对账器纠偏
- * - stopAll 的收敛等待与安全超时
+ * - 把心跳轮询结果接给对账器纠偏、把网络详情交给 StatusMonitor
  * - 当前查看实例的展示模型填充与统计/流量信号发布
  */
 #pragma once
@@ -14,23 +14,19 @@
 #include "config/ConfigRunState.h"
 #include "core/runtime/DaemonInstanceReconciler.h"
 #include "core/runtime/DaemonLogModel.h"
+#include "core/runtime/HeartbeatPoller.h"
 #include "core/runtime/NodeInfoModel.h"
-#include "core/runtime/StopAllSession.h"
+#include "core/runtime/StopAllCoordinator.h"
 #include "core/runtime/TrafficRateTracker.h"
 #include "daemon_service/DaemonClient.h"
 #include "core/runtime/VpnController.h"
 
 #include <QHash>
 #include <QObject>
-#include <QSet>
-#include <QStringList>
-#include <QTimer>
 #include <QVariantList>
 
-class DaemonApi;
 class NetworkConfigRepository;
 class StatusMonitor;
-class QJsonArray;
 
 /** @brief VPN 运行协调器 */
 class VpnRuntimeService : public QObject {
@@ -97,17 +93,7 @@ signals:
                                 qint64 rxTotal, qint64 txTotal);
 
 private slots:
-    void onHeartbeat();
     void onDaemonConnectionChanged(DaemonClient::ConnectionState state);
-    void onGotInstList(const QJsonObject &result);
-    void onGotNetworkInfos(const QJsonObject &result);
-
-    /// stopAll 追踪：某实例状态变化
-    void onStopAllStateChanged(const QString &instanceName, VpnController::State state);
-    /// stopAll 追踪：某实例停止失败
-    void onStopAllStopFailed(const QString &instanceName);
-    /// stopAll 安全超时
-    void onStopAllTimeout();
 
 private:
     /// 用当前查看实例的缓存刷新两个展示模型
@@ -126,18 +112,13 @@ private:
     /// 连接 controller 的状态与失败信号到本服务
     void wireController(VpnController *ctrl);
 
-    /// 检查 stopAll 是否收敛，是则停表并发 allStopped
-    void tryFinishStopAll();
-
-    /// 心跳响应中的实例名集合
-    static QSet<QString> instanceNamesOf(const QJsonArray &instances);
     /// 把实例清单交给对账器，完成本地纠偏与外部表增删
     void syncStatesFromDaemon(const QJsonArray &instances);
     /// 统计与流量信号发布
     void publishInstanceStats(const QString &instanceName, const QVariantList &nodeInfos);
     void publishInstanceTraffic(const QString &instanceName, const QVariantList &nodeInfos);
 
-    /// 表声明在前，对账器持其引用，必须后初始化
+    /// 表声明在前，对账器/停止协调器持其引用，必须后初始化
     binet::runtime::ControllerTable m_localControllers;
     binet::runtime::ControllerTable m_externalControllers;
 
@@ -146,24 +127,18 @@ private:
     NetworkConfigRepository *m_repo;
     StatusMonitor *m_statusMonitor;
 
-    QTimer *m_heartbeatTimer;
-    QTimer *m_stopAllTimer;
-
     NodeInfoModel *m_nodeInfoModel = nullptr;
     DaemonLogModel *m_daemonLogModel = nullptr;
 
     QString m_activeInstanceName;
 
-    /// 上一轮心跳未结束时跳过本轮，避免请求堆积
-    bool m_heartbeatInFlight = false;
-
-    binet::runtime::StopAllSession m_stopAll;
-
     binet::runtime::TrafficRateTracker m_traffic;
+
+    /// 心跳轮询（定时器 + 两段异步链）
+    binet::runtime::HeartbeatPoller *m_heartbeatPoller = nullptr;
+    /// stopAll 收敛编排（含安全超时定时器）
+    binet::runtime::StopAllCoordinator *m_stopAllCoordinator = nullptr;
 
     /// 心跳纠偏：两张表的引用在此声明位置之后绑定
     binet::runtime::DaemonInstanceReconciler m_reconciler;
-
-    static constexpr int kHeartbeatIntervalMs = 3000;
-    static constexpr int kStopAllTimeoutMs = 30000;
 };

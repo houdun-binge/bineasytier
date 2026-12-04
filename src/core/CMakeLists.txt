@@ -30,6 +30,10 @@ add_binet_library(binet_appcore
     runtime/TrafficRateTracker.h
     runtime/DaemonInstanceReconciler.cpp
     runtime/DaemonInstanceReconciler.h
+    runtime/HeartbeatPoller.cpp
+    runtime/HeartbeatPoller.h
+    runtime/StopAllCoordinator.cpp
+    runtime/StopAllCoordinator.h
     runtime/NodeInfoModel.cpp
     runtime/NodeInfoModel.h
     runtime/DaemonLogModel.cpp

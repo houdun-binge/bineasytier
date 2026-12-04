@@ -6,6 +6,8 @@
 
 #include "log/LogBus.h"
 
+#include <QJsonValue>
+
 namespace {
 
 constexpr char kLogTag[] = "InstanceReconciler";
@@ -23,6 +25,24 @@ void logWarning(const QString &message)
 } // namespace
 
 namespace binet::runtime {
+
+namespace {
+
+constexpr char kFieldKey[] = "key";
+
+} // namespace
+
+QSet<QString> DaemonInstanceReconciler::instanceNamesOf(const QJsonArray &instances)
+{
+    QSet<QString> names;
+    names.reserve(instances.size());
+    for (const QJsonValue &value : instances) {
+        const QString key = value.toObject().value(QLatin1String(kFieldKey)).toString();
+        if (!key.isEmpty())
+            names.insert(key);
+    }
+    return names;
+}
 
 DaemonInstanceReconciler::DaemonInstanceReconciler(const ControllerTable &localControllers,
                                                    const ControllerTable &externalControllers,

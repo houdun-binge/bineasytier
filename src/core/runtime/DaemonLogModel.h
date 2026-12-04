@@ -41,6 +41,9 @@ public:
 
     explicit DaemonLogModel(QObject *parent = nullptr);
 
+    /// 条目列表（timestamp/message 键值对）转导出文本，每行「[时间戳] 正文」
+    static QString formatEntries(const QVariantList &entries);
+
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
     QHash<int, QByteArray> roleNames() const override;
 

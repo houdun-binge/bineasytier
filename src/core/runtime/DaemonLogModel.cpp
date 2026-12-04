@@ -26,6 +26,19 @@ DaemonLogModel::DaemonLogModel(QObject *parent)
 {
 }
 
+QString DaemonLogModel::formatEntries(const QVariantList &entries)
+{
+    // 复用列表行的展示格式，导出文本与界面所见一致
+    QString text;
+    for (const QVariant &entry : entries) {
+        const QVariantMap map = entry.toMap();
+        text += QStringLiteral("[%1] %2\n")
+                    .arg(map.value(QLatin1String(kFieldTimestamp)).toString(),
+                         map.value(QLatin1String(kFieldMessage)).toString());
+    }
+    return text;
+}
+
 QVariant DaemonLogModel::data(const QModelIndex &index, int role) const
 {
     if (!index.isValid() || index.row() < 0 || index.row() >= items().size())

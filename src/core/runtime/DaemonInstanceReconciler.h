@@ -15,6 +15,7 @@
 #include "core/runtime/VpnController.h"
 
 #include <QHash>
+#include <QJsonArray>
 #include <QSet>
 #include <QString>
 #include <QStringList>
@@ -42,6 +43,9 @@ struct ReconcileHooks {
 /** @brief daemon 实例清单对账器（无状态，可重复调用） */
 class DaemonInstanceReconciler {
 public:
+    /// 心跳响应 instances 数组中的实例名集合（空 key 跳过）
+    static QSet<QString> instanceNamesOf(const QJsonArray &instances);
+
     DaemonInstanceReconciler(const ControllerTable &localControllers,
                              const ControllerTable &externalControllers,
                              ReconcileHooks hooks);

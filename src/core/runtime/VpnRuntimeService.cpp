@@ -12,21 +12,13 @@
 
 #include <QDateTime>
 #include <QFile>
-#include <QFutureWatcher>
-#include <QJsonArray>
 #include <QJsonObject>
+#include <QTimer>
 #include <QUrl>
-
-#include <utility>
 
 namespace {
 
 constexpr char kLogTag[] = "VpnRuntimeService";
-constexpr char kFieldInstances[] = "instances";
-constexpr char kFieldKey[] = "key";
-
-constexpr char kFieldTimestamp[] = "timestamp";
-constexpr char kFieldMessage[] = "message";
 
 /// 本类的日志通道与标签固定，调用点只关心消息本身
 void logInfo(const QString &message)
@@ -51,8 +43,10 @@ VpnRuntimeService::VpnRuntimeService(DaemonClient *client,
     , m_daemonApi(daemonApi)
     , m_repo(repo)
     , m_statusMonitor(statusMonitor)
-    , m_heartbeatTimer(new QTimer(this))
-    , m_stopAllTimer(new QTimer(this))
+    , m_heartbeatPoller(new binet::runtime::HeartbeatPoller(daemonApi, this))
+    , m_stopAllCoordinator(new binet::runtime::StopAllCoordinator(m_localControllers,
+                                                                  m_externalControllers,
+                                                                  this))
     , m_reconciler(m_localControllers,
                    m_externalControllers,
                    binet::runtime::ReconcileHooks{
@@ -70,12 +64,19 @@ VpnRuntimeService::VpnRuntimeService(DaemonClient *client,
     m_nodeInfoModel = new NodeInfoModel(this);
     m_daemonLogModel = new DaemonLogModel(this);
 
-    m_heartbeatTimer->setInterval(kHeartbeatIntervalMs);
-    connect(m_heartbeatTimer, &QTimer::timeout, this, &VpnRuntimeService::onHeartbeat);
-
-    m_stopAllTimer->setSingleShot(true);
-    m_stopAllTimer->setInterval(kStopAllTimeoutMs);
-    connect(m_stopAllTimer, &QTimer::timeout, this, &VpnRuntimeService::onStopAllTimeout);
+    connect(m_heartbeatPoller, &binet::runtime::HeartbeatPoller::instancesArrived,
+            this, &VpnRuntimeService::syncStatesFromDaemon);
+    connect(m_heartbeatPoller, &binet::runtime::HeartbeatPoller::networkInfosArrived, this,
+            [this](const QJsonObject &result) {
+                // 解码与结构化交给 StatusMonitor，本类只等 instanceInfoParsed 回来
+                m_statusMonitor->processNetworkInfos(result);
+            });
+    connect(m_heartbeatPoller, &binet::runtime::HeartbeatPoller::pollFailed, this,
+            [](const QString &stage) {
+                logWarning(QStringLiteral("心跳轮询 %1 阶段失败").arg(stage));
+            });
+    connect(m_stopAllCoordinator, &binet::runtime::StopAllCoordinator::finished,
+            this, &VpnRuntimeService::allStopped);
 
     connect(m_client, &DaemonClient::connectionStateChanged,
             this, &VpnRuntimeService::onDaemonConnectionChanged);
@@ -89,10 +90,9 @@ VpnRuntimeService::VpnRuntimeService(DaemonClient *client,
 
     const bool connected = m_client->connectionState() == DaemonClient::ConnectionState::Connected;
     if (connected)
-        m_heartbeatTimer->start();
+        m_heartbeatPoller->start();
 
-    logInfo(QStringLiteral("VpnRuntimeService 初始化完成：心跳间隔=%1ms，预创建 controller=%2，daemon=%3")
-                .arg(kHeartbeatIntervalMs)
+    logInfo(QStringLiteral("VpnRuntimeService 初始化完成：预创建 controller=%1，daemon=%2")
                 .arg(savedConfigs.size())
                 .arg(connected ? QStringLiteral("已连接") : QStringLiteral("未连接")));
 
@@ -136,85 +136,7 @@ void VpnRuntimeService::stopConfig(const QString &instanceName)
 
 void VpnRuntimeService::stopAll()
 {
-    logInfo(QStringLiteral("收到停止所有实例请求"));
-
-    // 收集所有非 Unstarted 的实例：Starting 也要等，否则会漏停
-    QStringList pending;
-    const auto collect = [&pending](const binet::runtime::ControllerTable &controllers) {
-        for (auto it = controllers.cbegin(); it != controllers.cend(); ++it) {
-            if (it.value()->state() != VpnController::State::Unstarted)
-                pending.append(it.key());
-        }
-    };
-    collect(m_localControllers);
-    collect(m_externalControllers);
-
-    m_stopAll.begin(pending);
-
-    if (m_stopAll.isEmpty()) {
-        logInfo(QStringLiteral("停止所有实例：无运行中的实例"));
-        emit allStopped(true);
-        return;
-    }
-
-    // 安全超时：daemon 无响应时不能让流程一直挂着
-    m_stopAllTimer->start();
-
-    // Running 的立即发停止；Starting 的等它收敛到 Running 后再补发
-    for (const QString &name : std::as_const(pending)) {
-        auto *ctrl = findController(name);
-        if (ctrl && ctrl->state() == VpnController::State::Running) {
-            m_stopAll.markStopIssued(name);
-            ctrl->stop();
-        }
-    }
-}
-
-void VpnRuntimeService::onStopAllStateChanged(const QString &instanceName, VpnController::State state)
-{
-    if (!m_stopAll.contains(instanceName))
-        return;
-
-    if (state == VpnController::State::Unstarted) {
-        m_stopAll.markSettled(instanceName);
-        tryFinishStopAll();
-        return;
-    }
-
-    // Starting 收敛到 Running：现在才轮到发停止请求
-    if (state == VpnController::State::Running && !m_stopAll.stopIssued(instanceName)) {
-        m_stopAll.markStopIssued(instanceName);
-        if (auto *ctrl = findController(instanceName))
-            ctrl->stop();
-    }
-}
-
-void VpnRuntimeService::onStopAllStopFailed(const QString &instanceName)
-{
-    if (!m_stopAll.contains(instanceName))
-        return;
-
-    logWarning(QStringLiteral("停止所有实例：%1 停止失败").arg(instanceName));
-    m_stopAll.markFailed(instanceName);
-    tryFinishStopAll();
-}
-
-void VpnRuntimeService::onStopAllTimeout()
-{
-    logWarning(QStringLiteral("停止所有实例超时，按失败结束"));
-    m_stopAll.abort();
-    tryFinishStopAll();
-}
-
-void VpnRuntimeService::tryFinishStopAll()
-{
-    if (!m_stopAll.isEmpty())
-        return;
-
-    m_stopAllTimer->stop();
-    const bool success = m_stopAll.finish();
-    logInfo(QStringLiteral("停止所有实例完成：success=%1").arg(success));
-    emit allStopped(success);
+    m_stopAllCoordinator->begin();
 }
 
 // ==================== 状态查询 ====================
@@ -241,19 +163,12 @@ bool VpnRuntimeService::exportLog(const QString &filePath)
     if (!ctrl || !ctrl->hasRunningStatus())
         return false;
 
-    QString text;
-    for (const QVariant &entry : ctrl->logEntries()) {
-        const QVariantMap map = entry.toMap();
-        text += QStringLiteral("[%1] %2\n")
-                    .arg(map.value(QLatin1String(kFieldTimestamp)).toString(),
-                         map.value(QLatin1String(kFieldMessage)).toString());
-    }
-
     // QML 传进来的是 file:// URL，需要先转成本地路径
     QFile file(QUrl(filePath).toLocalFile());
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
         return false;
 
+    const QString text = DaemonLogModel::formatEntries(ctrl->logEntries());
     file.write(text.toUtf8());
     return true;
 }
@@ -362,67 +277,13 @@ void VpnRuntimeService::publishInstanceTraffic(const QString &instanceName,
                                 reading.rxTotal, reading.txTotal);
 }
 
-// ==================== 心跳 ====================
-
-void VpnRuntimeService::onHeartbeat()
-{
-    if (m_heartbeatInFlight)
-        return;
-    m_heartbeatInFlight = true;
-
-    auto *watcher = new QFutureWatcher<QJsonObject>(this);
-    connect(watcher, &QFutureWatcher<QJsonObject>::finished, this, [this, watcher]() {
-        watcher->deleteLater();
-        try {
-            onGotInstList(watcher->result());
-        } catch (...) {
-            // 失败多半是 daemon 刚断开，下一轮心跳会自然重试
-            m_heartbeatInFlight = false;
-            logInfo(QStringLiteral("心跳请求失败（daemon 可能未连接）"));
-        }
-    });
-
-    watcher->setFuture(m_daemonApi->listInstances());
-}
-
-void VpnRuntimeService::onGotInstList(const QJsonObject &result)
-{
-    const QJsonArray instances = result.value(QLatin1String(kFieldInstances)).toArray();
-    syncStatesFromDaemon(instances);
-
-    if (instances.isEmpty()) {
-        // 没有运行中的实例，不必再拉网络详情
-        m_heartbeatInFlight = false;
-        return;
-    }
-
-    auto *watcher = new QFutureWatcher<QJsonObject>(this);
-    connect(watcher, &QFutureWatcher<QJsonObject>::finished, this, [this, watcher]() {
-        watcher->deleteLater();
-        try {
-            onGotNetworkInfos(watcher->result());
-        } catch (...) {
-            logInfo(QStringLiteral("collect_network_infos 请求失败"));
-        }
-        m_heartbeatInFlight = false;
-    });
-
-    watcher->setFuture(m_daemonApi->collectNetworkInfos(instances.size()));
-}
-
-void VpnRuntimeService::onGotNetworkInfos(const QJsonObject &result)
-{
-    // 解码与结构化交给 StatusMonitor，本类只等 instanceInfoParsed 回来
-    m_statusMonitor->processNetworkInfos(result);
-}
-
 // ==================== daemon 连接管理 ====================
 
 void VpnRuntimeService::onDaemonConnectionChanged(DaemonClient::ConnectionState state)
 {
     if (state == DaemonClient::ConnectionState::Connected) {
         logInfo(QStringLiteral("daemon 已连接，启动心跳"));
-        m_heartbeatTimer->start();
+        m_heartbeatPoller->start();
         return;
     }
 
@@ -432,8 +293,7 @@ void VpnRuntimeService::onDaemonConnectionChanged(DaemonClient::ConnectionState 
 
     logWarning(QStringLiteral("daemon 已断开，即将尝试重连"));
 
-    m_heartbeatTimer->stop();
-    m_heartbeatInFlight = false;
+    m_heartbeatPoller->stop();
 
     // 延后一轮再判定：daemon 可能在同一个事件循环内重连，那样就不必重置状态
     QTimer::singleShot(0, this, [this]() {
@@ -518,31 +378,19 @@ void VpnRuntimeService::wireController(VpnController *ctrl)
             [this](const QString &name, VpnController::State state) {
                 if (auto *controller = findController(name))
                     emit configStateChanged(name, controller->runState());
-                onStopAllStateChanged(name, state);
+                m_stopAllCoordinator->onStateChanged(name, state);
             });
 
     connect(ctrl, &VpnController::stopFailed, this,
             [this](const QString &name, const QString &error) {
                 emit stopFailed(name, error);
-                onStopAllStopFailed(name);
+                m_stopAllCoordinator->onStopFailed(name);
             });
 }
 
 // ==================== 心跳纠偏 ====================
 
-QSet<QString> VpnRuntimeService::instanceNamesOf(const QJsonArray &instances)
-{
-    QSet<QString> names;
-    names.reserve(instances.size());
-    for (const QJsonValue &value : instances) {
-        const QString key = value.toObject().value(QLatin1String(kFieldKey)).toString();
-        if (!key.isEmpty())
-            names.insert(key);
-    }
-    return names;
-}
-
 void VpnRuntimeService::syncStatesFromDaemon(const QJsonArray &instances)
 {
-    m_reconciler.reconcile(instanceNamesOf(instances));
+    m_reconciler.reconcile(binet::runtime::DaemonInstanceReconciler::instanceNamesOf(instances));
 }
