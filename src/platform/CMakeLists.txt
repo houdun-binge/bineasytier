@@ -7,6 +7,8 @@ set(BINET_PLATFORM_SOURCES
     DaemonBackend.h
     DaemonRegisterHelper.cpp
     DaemonRegisterHelper.h
+    DaemonServicePrompt.cpp
+    DaemonServicePrompt.h
     FontHelper.cpp
     FontHelper.h
     ProcessRunner.cpp

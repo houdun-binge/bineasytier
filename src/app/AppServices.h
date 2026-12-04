@@ -139,6 +139,16 @@ public:
 private:
     /// 返回服务对象的父级（优先使用 QML 引擎，确保生命周期由引擎管理）
     QObject *serviceParent() const;
+
+    /// 阶段一：daemon IPC 客户端与 API、后端连接状态
+    void buildDaemonLayer(DaemonConnectionMode daemonConnectionMode);
+    /// 阶段二：应用基础服务（状态 / 设置 / 语言 / 字体 / 托盘）与全局通知连线
+    void buildBaseServices();
+    /// 阶段三：数据相关服务与 ViewModel（要求数据库连接有效）
+    void buildDataLayer(const QSqlDatabase &database);
+    /// 语言切换后需要重建文案的界面部件
+    void wireTranslationRefresh();
+
     /// 装配日志：设置阈值、挂接 SQLite 消费端、把设置变更同步到总线
     void wireLogging();
     /// 连线全局通知相关信号与槽（AppState ↔ 系统托盘消息分发器）

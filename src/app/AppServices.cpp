@@ -2,10 +2,11 @@
  * @file AppServices.cpp
  * @brief AppServices 实现
  *
- * 实现应用启动时的服务对象装配：
- * - 创建并持有基础模块、应用核心服务、ViewModel 与平台/托盘协作者
- * - wireLogging() 连线日志分发器、存储槽和设置 ViewModel
- * - wireRuntime() 连线 VPN 运行服务、应用状态和配置列表之间的信号
+ * 装配分三步，顺序即依赖顺序：
+ *   1. buildDaemonLayer  —— daemon IPC，后面所有服务都靠它
+ *   2. buildBaseServices —— 状态 / 设置 / 语言 / 字体 / 托盘，以及全局通知连线
+ *   3. buildDataLayer    —— 仓储、核心服务、ViewModel，要求数据库连接有效
+ * 最后按语言切换补齐需要重翻译的界面部件。
  */
 #include "AppServices.h"
 
@@ -27,8 +28,8 @@
 #include "system_tray/SystemTrayManager.h"
 #include "system_tray/TrayMessageBus.h"
 #include "platform/DaemonRegisterHelper.h"
+#include "platform/DaemonServicePrompt.h"
 #include "platform/FontHelper.h"
-#include "core/settings/UpdateCheckService.h"
 #include "core/viewmodels/AppState.h"
 #include "core/viewmodels/ConfigEditorViewModel.h"
 #include "LanguageController.h"
@@ -56,16 +57,31 @@ AppServices::AppServices(const QSqlDatabase &database,
     : QObject(parent)
     , m_engine(engine)
 {
+    buildDaemonLayer(daemonConnectionMode);
+    buildBaseServices();
+    if (database.isValid())
+        buildDataLayer(database);
+    wireTranslationRefresh();
+
+    if (daemonConnectionMode == ConnectToDaemon)
+        m_settingsViewModel->checkForUpdatesOnStartup();
+}
+
+void AppServices::buildDaemonLayer(DaemonConnectionMode daemonConnectionMode)
+{
     QObject *parentObject = serviceParent();
 
-    // ===== daemon IPC 客户端与 API =====
     m_daemonClient = new DaemonClient(parentObject);
     if (daemonConnectionMode == ConnectToDaemon)
         m_daemonClient->connectToDaemon(QStringLiteral("binet-daemon.sock"));
     m_daemonApi = new DaemonApi(m_daemonClient, parentObject);
     m_backendStatusViewModel = new BackendStatusViewModel(m_daemonClient, parentObject);
+}
 
-    // ===== 应用基础服务：状态、设置、字体 =====
+void AppServices::buildBaseServices()
+{
+    QObject *parentObject = serviceParent();
+
     m_appState = new AppState(parentObject);
     m_updateCheckService = new UpdateCheckService(parentObject);
     // 设置 ViewModel：直接协调本地设置、daemon 自动回连与版本更新检查
@@ -74,11 +90,12 @@ AppServices::AppServices(const QSqlDatabase &database,
     m_languageController = new LanguageController(m_engine, m_settingsViewModel, parentObject);
     m_fontHelper = new FontHelper(parentObject);
     m_systemTrayManager = new SystemTrayManager(parentObject);
-    // 托盘需要立即显示 daemon 初始状态，后续变化在 wireRuntime() 中持续同步。
+    // 托盘需要立即显示 daemon 初始状态，后续变化在 wireRuntime() 中持续同步
     m_systemTrayManager->setDaemonConnectionState(m_daemonClient->connectionState());
+
     wireNotifications();
 
-    // daemon 连接建立后查询自动回连后端状态
+    // daemon 连上后查一次自动回连的后端状态
     QObject::connect(m_daemonClient, &DaemonClient::connectionStateChanged,
                      m_settingsViewModel, [this](DaemonClient::ConnectionState state) {
                          if (state == DaemonClient::ConnectionState::Connected)
@@ -88,74 +105,80 @@ AppServices::AppServices(const QSqlDatabase &database,
     // 托盘退出请求 → 由 AppServices 编排退出提示策略
     QObject::connect(m_systemTrayManager, &SystemTrayManager::quitRequestedByUser,
                      this, &AppServices::handleUserQuitRequest);
+}
 
-    // ===== 应用核心服务与 ViewModel（依赖有效数据库连接） =====
-    if (database.isValid()) {
-        m_configRepository = new NetworkConfigRepository(database, parentObject);
-        m_favoriteNodeRepository = new FavoriteNodeRepository(database, parentObject);
-        m_logRepository = new LogRepository(database, parentObject);
-        m_favoriteNodeImportExportService = new FavoriteNodeImportExportService(m_favoriteNodeRepository, parentObject);
-        m_favoriteNodeViewModel = new FavoriteNodeViewModel(m_favoriteNodeRepository,
-                                                            m_favoriteNodeImportExportService,
-                                                            parentObject);
-        m_importNodesViewModel = new ImportNodesViewModel(m_favoriteNodeViewModel, parentObject);
-        // 节点连通性测试服务（TCP 拨测收藏节点）
-        m_nodeLatencyTester = new NodeLatencyTester(parentObject);
-        wireFavoriteNodeNotifications();
-        m_logViewModel = new LogViewModel(m_logRepository, parentObject);
-        // 日志消费端不挂在对象树上：它的生命周期由 AppServices 独占，
-        // 挂在 parent 下反而会与总线挂接状态产生竞态。
-        m_logTap = new binet::log::SqliteLogTap(m_logRepository);
-        m_statusMonitor = new StatusMonitor(parentObject);
-        // VPN 运行服务：应用级 runtime 协调器，暴露运行状态展示模型并管理实例生命周期
-        m_vpnRuntimeService = new VpnRuntimeService(m_daemonClient, m_daemonApi,
-                                                    m_configRepository, m_statusMonitor,
-                                                    parentObject);
-        // 临时凭证服务：签发安全模式临时节点密钥（经 DaemonApi 的凭证接口调 daemon）
-        m_credentialService = new CredentialService(m_daemonApi, parentObject);
-        m_credentialViewModel = new CredentialViewModel(m_credentialService, parentObject);
-        // 危险操作服务：编排后端安装/卸载与全量数据清空的跨基础服务流程
-        m_dangerousOperationService = new DangerousOperationService(m_vpnRuntimeService,
-                                                                    m_configRepository,
-                                                                    m_favoriteNodeRepository,
-                                                                    m_logRepository,
-                                                                     QString(),
-                                                                     parentObject);
-        // 清空全部数据成功后退出应用（信号方式便于测试）
-        QObject::connect(m_dangerousOperationService, &DangerousOperationService::quitRequested,
-                         this, []() {
-                             QCoreApplication::quit();
-                         });
-        m_configCommandService = new ConfigCommandService(m_configRepository, parentObject);
-        m_configImportExportService = new ConfigImportExportService(m_configRepository, m_daemonApi, parentObject);
-        m_configListModel = new ConfigListModel(m_configCommandService, m_configImportExportService, parentObject);
-        // 总览页筛选代理：包装配置列表，提供关键字/状态/标签过滤
-        m_configFilterProxyModel = new ConfigFilterProxyModel(parentObject);
-        m_configFilterProxyModel->setSourceModel(m_configListModel);
-        m_configEditorViewModel = new ConfigEditorViewModel(m_configCommandService, parentObject);
-        m_networkPageViewModel = new NetworkPageViewModel(m_configListModel, m_configEditorViewModel,
-                                                          m_vpnRuntimeService, m_backendStatusViewModel,
-                                                          parentObject);
+void AppServices::buildDataLayer(const QSqlDatabase &database)
+{
+    QObject *parentObject = serviceParent();
 
-        // 连线日志和运行时信号
-        wireLogging();
-        wireRuntime();
-        wireConfigCoordination();
-    }
+    m_configRepository = new NetworkConfigRepository(database, parentObject);
+    m_favoriteNodeRepository = new FavoriteNodeRepository(database, parentObject);
+    m_logRepository = new LogRepository(database, parentObject);
 
+    // ---- 收藏节点与节点拨测 ----
+    m_favoriteNodeImportExportService = new FavoriteNodeImportExportService(m_favoriteNodeRepository, parentObject);
+    m_favoriteNodeViewModel = new FavoriteNodeViewModel(m_favoriteNodeRepository,
+                                                        m_favoriteNodeImportExportService,
+                                                        parentObject);
+    m_importNodesViewModel = new ImportNodesViewModel(m_favoriteNodeViewModel, parentObject);
+    m_nodeLatencyTester = new NodeLatencyTester(parentObject);
+    wireFavoriteNodeNotifications();
+
+    // ---- 日志：模型 + 落库消费端 ----
+    m_logViewModel = new LogViewModel(m_logRepository, parentObject);
+    // 日志消费端不挂在对象树上：生命周期由 AppServices 独占，
+    // 挂在 parent 下反而会与总线挂接状态产生竞态。
+    m_logTap = new binet::log::SqliteLogTap(m_logRepository);
+
+    // ---- 运行时：状态监视与 VPN 运行服务 ----
+    m_statusMonitor = new StatusMonitor(parentObject);
+    m_vpnRuntimeService = new VpnRuntimeService(m_daemonClient, m_daemonApi,
+                                                m_configRepository, m_statusMonitor,
+                                                parentObject);
+
+    // ---- 临时凭证：签发安全模式临时节点密钥 ----
+    m_credentialService = new CredentialService(m_daemonApi, parentObject);
+    m_credentialViewModel = new CredentialViewModel(m_credentialService, parentObject);
+
+    // ---- 危险操作：后端安装/卸载与全量数据清空 ----
+    m_dangerousOperationService = new DangerousOperationService(m_vpnRuntimeService,
+                                                                m_configRepository,
+                                                                m_favoriteNodeRepository,
+                                                                m_logRepository,
+                                                                QString(),
+                                                                parentObject);
+    // 清空全部数据成功后退出应用（信号方式便于测试）
+    QObject::connect(m_dangerousOperationService, &DangerousOperationService::quitRequested,
+                     this, []() { QCoreApplication::quit(); });
+
+    // ---- 配置：命令/导入导出、列表、筛选、编辑器、页面协调 ----
+    m_configCommandService = new ConfigCommandService(m_configRepository, parentObject);
+    m_configImportExportService = new ConfigImportExportService(m_configRepository, m_daemonApi, parentObject);
+    m_configListModel = new ConfigListModel(m_configCommandService, m_configImportExportService, parentObject);
+    m_configFilterProxyModel = new ConfigFilterProxyModel(parentObject);
+    m_configFilterProxyModel->setSourceModel(m_configListModel);
+    m_configEditorViewModel = new ConfigEditorViewModel(m_configCommandService, parentObject);
+    m_networkPageViewModel = new NetworkPageViewModel(m_configListModel, m_configEditorViewModel,
+                                                      m_vpnRuntimeService, m_backendStatusViewModel,
+                                                      parentObject);
+
+    wireLogging();
+    wireRuntime();
+    wireConfigCoordination();
+}
+
+void AppServices::wireTranslationRefresh()
+{
     // 语言切换后重建配置编辑器的表单元数据缓存（编辑器未创建时跳过）
     if (m_configEditorViewModel) {
-        connect(m_languageController, &LanguageController::retranslated,
-                m_configEditorViewModel, &ConfigEditorViewModel::refreshFormSections);
+        QObject::connect(m_languageController, &LanguageController::retranslated,
+                         m_configEditorViewModel, &ConfigEditorViewModel::refreshFormSections);
     }
     // 托盘菜单/提示与底部状态栏文案随语言即时刷新
-    connect(m_languageController, &LanguageController::retranslated,
-            m_systemTrayManager, &SystemTrayManager::retranslateTray);
-    connect(m_languageController, &LanguageController::retranslated,
-            m_backendStatusViewModel, &BackendStatusViewModel::refreshTranslations);
-
-    if (daemonConnectionMode == ConnectToDaemon)
-        m_settingsViewModel->checkForUpdatesOnStartup();
+    QObject::connect(m_languageController, &LanguageController::retranslated,
+                     m_systemTrayManager, &SystemTrayManager::retranslateTray);
+    QObject::connect(m_languageController, &LanguageController::retranslated,
+                     m_backendStatusViewModel, &BackendStatusViewModel::refreshTranslations);
 }
 
 AppState *AppServices::appState() const { return m_appState; }
@@ -344,36 +367,17 @@ void AppServices::ensureDaemonServiceOnce()
         return;
     }
 
+    // 提示文案按平台区分（Windows 服务 / systemd unit），由平台层提供
     if (action == DaemonRegisterHelper::RequiredAction::DaemonBinaryMissing) {
-        const QString missingText = QStringLiteral("未找到可执行的后端程序 binet-daemon：\n%1\n\n应用无法连接后端，即将退出。")
-                                        .arg(DaemonRegisterHelper::daemonBinaryPath());
-        QMessageBox::critical(nullptr,
-                              QStringLiteral("后端程序缺失"),
-                              missingText);
+        QMessageBox::critical(nullptr, QStringLiteral("后端程序缺失"),
+                              binet::platform::describeMissingDaemonBinary(DaemonRegisterHelper::daemonBinaryPath()));
         QCoreApplication::quit();
         return;
     }
 
-    QString text;
-    if (action == DaemonRegisterHelper::RequiredAction::RegisterService) {
-#if defined(Q_OS_WIN)
-        text = QStringLiteral("后端服务尚未注册。\n\nBinEasyTier 需要将当前程序目录下的 binet-daemon.exe 注册为 Windows 服务：\n%1\n\n点击“是”后将通过 UAC 请求管理员权限，依次执行 binet-daemon.exe --install 和 binet-daemon.exe --start。\n点击“否”将退出程序。")
-                   .arg(DaemonRegisterHelper::daemonBinaryPath());
-#else
-        text = QStringLiteral("后端服务尚未注册。\n\nBinEasyTier 需要将当前程序目录下的 binet-daemon 注册为系统服务：\n%1\n\n点击“是”后将通过 pkexec 请求管理员权限并注册、启动 binet-daemon.service。\n点击“否”将退出程序。")
-                   .arg(DaemonRegisterHelper::daemonBinaryPath());
-#endif
-    } else {
-#if defined(Q_OS_WIN)
-        text = QStringLiteral("后端服务尚未运行。\n\n检测到 binet-daemon Windows 服务已注册，但 binet-daemon 进程未运行。\n\n点击“是”后将通过 UAC 请求管理员权限并执行 binet-daemon.exe --start。\n点击“否”将退出程序。");
-#else
-        text = QStringLiteral("后端服务尚未运行。\n\n检测到 binet-daemon.service 已注册，但 binet-daemon 进程未运行。\n\n点击“是”后将通过 pkexec 请求管理员权限并启动 binet-daemon.service。\n点击“否”将退出程序。");
-#endif
-    }
-
     const auto answer = QMessageBox::question(nullptr,
                                               QStringLiteral("需要后端服务"),
-                                              text,
+                                              binet::platform::describeServiceRequirement(action),
                                               QMessageBox::Yes | QMessageBox::No,
                                               QMessageBox::Yes);
     if (answer != QMessageBox::Yes) {
@@ -384,14 +388,8 @@ void AppServices::ensureDaemonServiceOnce()
     const auto result = DaemonRegisterHelper::ensureDaemonService();
     if (result == DaemonRegisterHelper::EnsureResult::RegisterFailed ||
         result == DaemonRegisterHelper::EnsureResult::StartFailed) {
-#if defined(Q_OS_WIN)
-        const QString failureText = QStringLiteral("无法注册或启动 binet-daemon Windows 服务，应用即将退出。");
-#else
-        const QString failureText = QStringLiteral("无法注册或启动 binet-daemon.service，应用即将退出。");
-#endif
-        QMessageBox::critical(nullptr,
-                              QStringLiteral("后端服务启动失败"),
-                              failureText);
+        QMessageBox::critical(nullptr, QStringLiteral("后端服务启动失败"),
+                              binet::platform::describeServiceEnsureFailure());
         QCoreApplication::quit();
     }
 }
