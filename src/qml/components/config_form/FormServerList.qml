@@ -1,15 +1,16 @@
-/* @brief 服务器列表字段渲染器：包装 ServerListItem，附"从收藏导入"入口（含去重）与导入对话框 */
+/* @brief 服务器列表字段渲染器：把 servers 字段接到 ServerListItem，并附带「从收藏导入」入口 */
 import QtQuick
 import QtQuick.Layouts
 import BinEasyTier
 import SwbControls
 
 /*
- * 服务器列表渲染器（数据驱动改造）
- * 按 key 泛化原页面的 servers 加载/写回逻辑；"从收藏导入"按钮与
- * ImportNodesDialog（含 uri 去重追加）一并内聚于此。
+ * 服务器列表渲染器
+ *
+ * 只做三件事：把 ViewModel 的 servers 交给编辑器、把编辑器的变更写回、挂导入入口。
+ * 行结构与去重都归 ServerListItem 管（loadRows / appendRows / collectRows），
+ * 渲染器不再直接摸 ListModel，行格式改一处即可。
  */
-/* @brief 服务器列表渲染器根布局 */
 ColumnLayout {
     id: root
 
@@ -18,31 +19,15 @@ ColumnLayout {
 
     width: parent ? parent.width : 0
 
-    /* ViewModel 侧当前值（NOTIFY 驱动；数组引用比较必然不等，赋值即触发重载） */
+    /* ViewModel 侧当前值（NOTIFY 驱动：内容真变了才回调，写回相同内容不会自激） */
     property var values: ConfigEditorViewModel[root.field.key]
-    onValuesChanged: reload()
-
-    /* 从 ViewModel 拉取服务器列表到本地 ListModel */
-    function reload() {
-        serverList.model.clear()
-        for (var i = 0; i < root.values.length; i++)
-            serverList.model.append({ uri: root.values[i].uri, publicKey: root.values[i].publicKey })
-    }
-
-    /* 将本地 ListModel 整体写回 ViewModel */
-    function commit() {
-        var servers = []
-        for (var i = 0; i < serverList.model.count; i++) {
-            var item = serverList.model.get(i)
-            servers.push({ uri: item.uri, publicKey: item.publicKey })
-        }
-        ConfigEditorViewModel.setFieldValue(root.field.key, servers)
-    }
+    onValuesChanged: serverList.loadRows(root.values || [])
 
     ServerListItem {
         id: serverList
+
         Layout.fillWidth: true
-        onChanged: root.commit()
+        onChanged: ConfigEditorViewModel.setFieldValue(root.field.key, serverList.collectRows())
         onDuplicateDetected: function(msg) { AppState.showError(msg) }
     }
 
@@ -61,23 +46,7 @@ ColumnLayout {
 
     ImportNodesDialog {
         id: importNodesDialog
-        onNodesSelected: function(nodes) {
-            // 导入时去重：检查 uri 是否已存在
-            for (var i = 0; i < nodes.length; i++) {
-                var dup = false
-                for (var j = 0; j < serverList.model.count; j++) {
-                    if (serverList.model.get(j).uri === nodes[i].uri) {
-                        dup = true
-                        break
-                    }
-                }
-                if (!dup)
-                    serverList.model.append({
-                        uri: nodes[i].uri,
-                        publicKey: nodes[i].publicKey || ""
-                    })
-            }
-            root.commit()
-        }
+        // 已存在的 uri 由编辑器自行跳过，导入后经 changed() 统一写回
+        onNodesSelected: function(nodes) { serverList.appendRows(nodes) }
     }
 }

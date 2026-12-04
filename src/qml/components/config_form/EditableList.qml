@@ -56,6 +56,24 @@ ColumnLayout {
 
     ListModel { id: listModel }
 
+    /* 整体载入：清空后按 values 重建（字符串数组）。不发 changed() */
+    function loadRows(values) {
+        listModel.clear()
+        for (let i = 0; i < values.length; ++i) {
+            const item = {}
+            item[root.itemKey] = values[i]
+            listModel.append(item)
+        }
+    }
+
+    /* 取出全部值，供外层写回 ViewModel */
+    function collectRows() {
+        const values = []
+        for (let i = 0; i < listModel.count; ++i)
+            values.push(listModel.get(i)[root.itemKey])
+        return values
+    }
+
     ListView {
         id: listView
 

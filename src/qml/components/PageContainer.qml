@@ -2,29 +2,34 @@
 import QtQuick
 import BinEasyTier
 
-// 页面容器：通过单个 Loader 控制当前页的创建与销毁
-// 切换到别的页时立即释放旧页实例，当前页进入时保留轻量的位移与缩放动画
+/*
+ * 页面容器
+ *
+ * 只有一个 Loader，切页时旧页立即销毁、新页进场带轻微位移与缩放。
+ * 页面清单放在 pageComponent() 里按需读取：数组在调用时才构造，
+ * 因此不会在 Component 尚未创建时求值。
+ */
 Item {
     id: root
 
     /* 当前页面索引：0=网络 1=节点收藏 2=日志 3=设置 */
     property int currentIndex: 0
+
     readonly property int slideOffset: 36
     readonly property real inactiveScale: 0.985
 
+    /* 索引 -> 页面 Component，越界返回 null（Loader 随即清空） */
     function pageComponent(pageIndex) {
-        switch (pageIndex) {
-        case 0:
-            return networkPageComponent
-        case 1:
-            return favoriteNodesPageComponent
-        case 2:
-            return logPageComponent
-        case 3:
-            return settingsPageComponent
-        default:
-            return null
-        }
+        const pages = [networkPageComponent, favoriteNodesPageComponent,
+                       logPageComponent, settingsPageComponent]
+        return pages[pageIndex] ?? null
+    }
+
+    /* 进场初始姿态：透明、略小、下沉；切页与动画重启共用 */
+    function resetPose() {
+        pageLoader.opacity = 0
+        pageLoader.scale = root.inactiveScale
+        pageOffset.y = root.slideOffset
     }
 
     Component {
@@ -57,35 +62,26 @@ Item {
 
     Loader {
         id: pageLoader
+        objectName: "pageLoader"
         anchors.fill: parent
         sourceComponent: root.pageComponent(root.currentIndex)
-        opacity: 0
-        scale: root.inactiveScale
         transformOrigin: Item.Center
         transform: Translate {
             id: pageOffset
-            y: root.slideOffset
         }
 
-        onSourceComponentChanged: {
-            opacity = 0
-            scale = root.inactiveScale
-            pageOffset.y = root.slideOffset
-        }
-
+        // 换页时先把姿态重置掉，避免新页在「已就位」状态闪一帧
+        onSourceComponentChanged: root.resetPose()
         onLoaded: enterAnimation.restart()
+
+        // 首帧姿态在这里落定，不依赖 sourceComponent 初始赋值是否发变更信号
+        Component.onCompleted: root.resetPose()
     }
 
     SequentialAnimation {
         id: enterAnimation
 
-        ScriptAction {
-            script: {
-                pageLoader.opacity = 0
-                pageLoader.scale = root.inactiveScale
-                pageOffset.y = root.slideOffset
-            }
-        }
+        ScriptAction { script: root.resetPose() }
 
         ParallelAnimation {
             NumberAnimation {

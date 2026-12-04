@@ -53,6 +53,33 @@ ColumnLayout {
 
     ListModel { id: listModel }
 
+    /* 整体载入：清空后按 rows 重建（allow 可为数组或逗号字符串）。不发 changed() */
+    function loadRows(rows) {
+        listModel.clear()
+        for (let i = 0; i < rows.length; ++i) {
+            const row = rows[i]
+            listModel.append({
+                cidr: row.cidr,
+                mappedCidr: row.mappedCidr || "",
+                allow: root.normalizedAllow(row.allow).join(",")
+            })
+        }
+    }
+
+    /* 取出全部行：allow 还原成数组，与 ViewModel 侧表示一致 */
+    function collectRows() {
+        const rows = []
+        for (let i = 0; i < listModel.count; ++i) {
+            const item = listModel.get(i)
+            rows.push({
+                cidr: item.cidr,
+                mappedCidr: item.mappedCidr || "",
+                allow: root.normalizedAllow(item.allow)
+            })
+        }
+        return rows
+    }
+
     ListView {
         id: listView
 

@@ -34,6 +34,49 @@ ColumnLayout {
 
     ListModel { id: listModel }
 
+    /* 整体载入：清空后按 rows 重建（元素需含 uri，publicKey 可省）。不发 changed() */
+    function loadRows(rows) {
+        listModel.clear()
+        for (let i = 0; i < rows.length; ++i) {
+            const row = rows[i]
+            listModel.append({ uri: row.uri, publicKey: row.publicKey || "" })
+        }
+    }
+
+    /* 批量追加：跳过 uri 已存在的项，有实际新增时发一次 changed()，返回新增条数 */
+    function appendRows(rows) {
+        let added = 0
+        for (let i = 0; i < rows.length; ++i) {
+            const uri = rows[i] ? rows[i].uri : ""
+            if (!uri || indexOfUri(uri) >= 0)
+                continue
+            listModel.append({ uri: uri, publicKey: rows[i].publicKey || "" })
+            ++added
+        }
+        if (added > 0)
+            root.changed()
+        return added
+    }
+
+    /* 取出全部行（普通对象副本），供外层写回 ViewModel */
+    function collectRows() {
+        const rows = []
+        for (let i = 0; i < listModel.count; ++i) {
+            const item = listModel.get(i)
+            rows.push({ uri: item.uri, publicKey: item.publicKey })
+        }
+        return rows
+    }
+
+    /* 指定 uri 的行号，不存在返回 -1 */
+    function indexOfUri(uri) {
+        for (let i = 0; i < listModel.count; ++i) {
+            if (listModel.get(i).uri === uri)
+                return i
+        }
+        return -1
+    }
+
     ListView {
         id: listView
 
@@ -99,11 +142,10 @@ ColumnLayout {
             if (!uri)
                 return
 
-            for (let i = 0; i < listModel.count; ++i) {
-                if (i !== editingIndex && listModel.get(i).uri === uri) {
-                    root.duplicateDetected(qsTr("服务器地址已存在"))
-                    return
-                }
+            const duplicate = root.indexOfUri(uri)
+            if (duplicate >= 0 && duplicate !== editingIndex) {
+                root.duplicateDetected(qsTr("服务器地址已存在"))
+                return
             }
 
             const entry = { uri: uri, publicKey: publicKeyField.text.trim() }
