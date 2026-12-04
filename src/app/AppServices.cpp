@@ -27,10 +27,7 @@
 #include "daemon_service/DaemonClient.h"
 #include "system_tray/SystemTrayManager.h"
 #include "system_tray/TrayMessageBus.h"
-#include "platform/DaemonRegisterHelper.h"
-#include "platform/DaemonServicePrompt.h"
 #include "platform/FontHelper.h"
-#include "platform/MessagePrompt.h"
 #include "core/viewmodels/AppState.h"
 #include "core/viewmodels/ConfigEditorViewModel.h"
 #include "LanguageController.h"
@@ -390,45 +387,14 @@ void AppServices::wireConfigCoordination()
 
 void AppServices::ensureDaemonServiceOnce()
 {
-    if (m_daemonServiceEnsureAttempted)
-        return;
-    m_daemonServiceEnsureAttempted = true;
-
-    const auto action = DaemonRegisterHelper::requiredAction();
-    if (action == DaemonRegisterHelper::RequiredAction::None ||
-        action == DaemonRegisterHelper::RequiredAction::UnsupportedPlatform) {
-        return;
-    }
-
-    // 后端程序不在位：说什么都无法继续，直接提示后退出
-    if (action == DaemonRegisterHelper::RequiredAction::DaemonBinaryMissing) {
-        binet::platform::showCritical(
-            QStringLiteral("后端程序缺失"),
-            binet::platform::describeMissingDaemonBinary(DaemonRegisterHelper::daemonBinaryPath()));
+    if (m_serviceBootstrapper.ensureOnce(m_daemonServiceEnsureAttempted)
+        == binet::platform::BootstrapOutcome::QuitRequired)
         QCoreApplication::quit();
-        return;
-    }
-
-    // 提示文案按平台区分（Windows 服务 / systemd unit），由平台层提供
-    if (!binet::platform::askConfirm(QStringLiteral("需要后端服务"),
-                                     binet::platform::describeServiceRequirement(action), true)) {
-        QCoreApplication::quit();
-        return;
-    }
-
-    const auto result = DaemonRegisterHelper::ensureDaemonService();
-    const bool failed = result == DaemonRegisterHelper::EnsureResult::RegisterFailed ||
-                        result == DaemonRegisterHelper::EnsureResult::StartFailed;
-    if (failed) {
-        binet::platform::showCritical(QStringLiteral("后端服务启动失败"),
-                                      binet::platform::describeServiceEnsureFailure());
-        QCoreApplication::quit();
-    }
 }
 
-void AppServices::setExitPromptHandler(ExitPromptHandler handler)
+void AppServices::setExitPromptHandler(binet::app::ExitPromptHandler handler)
 {
-    m_exitPromptHandler = std::move(handler);
+    m_exitPromptPolicy.setHandler(std::move(handler));
 }
 
 void AppServices::handleUserQuitRequest()
@@ -436,26 +402,7 @@ void AppServices::handleUserQuitRequest()
     if (!m_systemTrayManager)
         return;
 
-    if (!m_settingsViewModel || !m_settingsViewModel->showExitPrompt()) {
+    // 提示策略与「不再显示」回写都在 ExitPromptPolicy 内完成
+    if (m_exitPromptPolicy.confirmQuit(m_settingsViewModel))
         m_systemTrayManager->quitApplication();
-        return;
-    }
-
-    const ExitPromptResult result = m_exitPromptHandler
-        ? m_exitPromptHandler()
-        : showExitPromptDialog();
-
-    if (!result.confirmed)
-        return;
-
-    if (result.dontShowAgain)
-        m_settingsViewModel->setShowExitPrompt(false);
-
-    m_systemTrayManager->quitApplication();
-}
-
-AppServices::ExitPromptResult AppServices::showExitPromptDialog()
-{
-    const auto choice = binet::platform::askExitConfirmation();
-    return ExitPromptResult{choice.confirmed, choice.dontShowAgain};
 }

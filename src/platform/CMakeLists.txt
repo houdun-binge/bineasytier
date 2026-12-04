@@ -9,6 +9,8 @@ set(BINET_PLATFORM_SOURCES
     DaemonRegisterHelper.h
     DaemonServicePrompt.cpp
     DaemonServicePrompt.h
+    DaemonServiceBootstrapper.cpp
+    DaemonServiceBootstrapper.h
     FontHelper.cpp
     FontHelper.h
     MessagePrompt.cpp

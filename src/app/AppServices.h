@@ -18,10 +18,11 @@
  */
 #pragma once
 
+#include "ExitPromptPolicy.h"
+#include "platform/DaemonServiceBootstrapper.h"
+
 #include <QObject>
 #include <QSqlDatabase>
-
-#include <functional>
 
 class AppState;
 class BackendStatusViewModel;
@@ -60,16 +61,6 @@ class VpnRuntimeService;
 /** @brief 应用服务装配容器，负责所有核心服务对象的创建、连线与生命周期管理 */
 class AppServices : public QObject {
     Q_OBJECT
-
-public:
-    /** @brief 退出提示弹窗返回结果 */
-    struct ExitPromptResult {
-        bool confirmed = false;     ///< 用户是否点击了退出
-        bool dontShowAgain = false; ///< 是否勾选了"不再显示此提示"
-    };
-
-    /** @brief 退出提示处理函数类型，可替换用于测试 */
-    using ExitPromptHandler = std::function<ExitPromptResult()>;
 
 public:
     /** @brief daemon 连接模式枚举 */
@@ -133,8 +124,8 @@ public:
     /// 获取语言控制器（界面语言装卸翻译器与即时重翻译）
     LanguageController *languageController() const;
 
-    /** @brief 设置退出提示处理函数（仅用于测试） */
-    void setExitPromptHandler(ExitPromptHandler handler);
+    /** @brief 注入退出提示函数（替换平台弹窗，测试用）；见 binet::app::ExitPromptPolicy */
+    void setExitPromptHandler(binet::app::ExitPromptHandler handler);
 
 private:
     /// 返回服务对象的父级（优先使用 QML 引擎，确保生命周期由引擎管理）
@@ -170,11 +161,8 @@ private:
     /// daemon 断开时尝试确保系统服务已注册并启动（每次应用生命周期最多一次）
     void ensureDaemonServiceOnce();
 
-    /// 处理托盘菜单用户退出请求：按设置决定是否显示退出提示。
+    /// 处理托盘菜单用户退出请求：策略判定后执行退出。
     void handleUserQuitRequest();
-
-    /// 显示退出提示弹窗，返回用户选择结果。
-    ExitPromptResult showExitPromptDialog();
 
     QQmlApplicationEngine *m_engine = nullptr;
     NetworkConfigRepository *m_configRepository = nullptr;
@@ -208,5 +196,7 @@ private:
     LanguageController *m_languageController = nullptr;
     SystemTrayManager *m_systemTrayManager = nullptr;
     bool m_daemonServiceEnsureAttempted = false;
-    ExitPromptHandler m_exitPromptHandler;
+    /// 退出提示与后端服务引导下沉后的策略对象
+    binet::app::ExitPromptPolicy m_exitPromptPolicy;
+    binet::platform::DaemonServiceBootstrapper m_serviceBootstrapper;
 };
