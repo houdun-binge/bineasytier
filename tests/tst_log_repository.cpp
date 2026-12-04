@@ -7,7 +7,7 @@
 #include <QTemporaryDir>
 #include <memory>
 #include "sqlite_repository/DatabaseConnection.h"
-#include "log/LogTypes.h"
+#include "sqlite_repository/LogEntry.h"
 #include "sqlite_repository/LogRepository.h"
 
 static_assert(static_cast<int>(LogLevel::Info) == 0);

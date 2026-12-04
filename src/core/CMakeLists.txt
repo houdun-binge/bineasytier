@@ -15,8 +15,8 @@ add_binet_library(binet_appcore
     favorite/FavoriteNodeJsonCodec.h
     nettools/NodeLatencyTester.cpp
     nettools/NodeLatencyTester.h
-    logging/RepositoryLogSink.cpp
-    logging/RepositoryLogSink.h
+    logging/SqliteLogTap.cpp
+    logging/SqliteLogTap.h
     runtime/NodeInfoModel.cpp
     runtime/NodeInfoModel.h
     runtime/DaemonLogModel.cpp

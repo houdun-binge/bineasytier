@@ -10,7 +10,7 @@
 #include <QJsonValue>
 #include <QDateTime>
 #include <QUuid>
-#include "log/LogHelper.h"
+#include "log/LogBus.h"
 
 NetworkConfigRepository::NetworkConfigRepository(QSqlDatabase db, QObject *parent)
     : QObject(parent), m_db(db)
@@ -34,7 +34,7 @@ bool NetworkConfigRepository::save(const NetworkConf &config)
 {
     // 验证：实例名不能为空
     if (config.instanceName().isEmpty()) {
-        LogHelper::logWarning("save: instanceName 为空", "NetworkConfig");
+        binet::log::warning(binet::log::Channel::Config, "save: instanceName 为空", "NetworkConfig");
         return false;
     }
 
@@ -75,7 +75,7 @@ bool NetworkConfigRepository::save(const NetworkConf &config)
             meta.addBindValue(now);  // updated_at
         }
         if (!meta.exec()) {
-            LogHelper::logWarning(QStringLiteral("保存 network_configs 失败: %1").arg(meta.lastError().text()), "NetworkConfig");
+            binet::log::warning(binet::log::Channel::Config, QStringLiteral("保存 network_configs 失败: %1").arg(meta.lastError().text()), "NetworkConfig");
             m_db.rollback();
             return false;
         }
@@ -134,7 +134,7 @@ bool NetworkConfigRepository::saveField(const QString &instanceName,
     query.addBindValue(now);
 
     if (!query.exec()) {
-        LogHelper::logWarning(QStringLiteral("saveField 失败: %1").arg(query.lastError().text()), "NetworkConfig");
+        binet::log::warning(binet::log::Channel::Config, QStringLiteral("saveField 失败: %1").arg(query.lastError().text()), "NetworkConfig");
         return false;
     }
     return true;
@@ -271,21 +271,21 @@ bool NetworkConfigRepository::clearAll()
 
     QSqlQuery delConfigs(m_db);
     if (!delConfigs.exec(QStringLiteral("DELETE FROM network_configs"))) {
-        LogHelper::logWarning(QStringLiteral("清空 network_configs 失败: %1").arg(delConfigs.lastError().text()), "NetworkConfig");
+        binet::log::warning(binet::log::Channel::Config, QStringLiteral("清空 network_configs 失败: %1").arg(delConfigs.lastError().text()), "NetworkConfig");
         m_db.rollback();
         return false;
     }
 
     QSqlQuery delFields(m_db);
     if (!delFields.exec(QStringLiteral("DELETE FROM network_config_fields"))) {
-        LogHelper::logWarning(QStringLiteral("清空 network_config_fields 失败: %1").arg(delFields.lastError().text()), "NetworkConfig");
+        binet::log::warning(binet::log::Channel::Config, QStringLiteral("清空 network_config_fields 失败: %1").arg(delFields.lastError().text()), "NetworkConfig");
         m_db.rollback();
         return false;
     }
 
     QSqlQuery delRuntime(m_db);
     if (!delRuntime.exec(QStringLiteral("DELETE FROM runtime_instances"))) {
-        LogHelper::logWarning(QStringLiteral("清空 runtime_instances 失败: %1").arg(delRuntime.lastError().text()), "NetworkConfig");
+        binet::log::warning(binet::log::Channel::Config, QStringLiteral("清空 runtime_instances 失败: %1").arg(delRuntime.lastError().text()), "NetworkConfig");
         m_db.rollback();
         return false;
     }

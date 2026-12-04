@@ -12,7 +12,7 @@
 #include "config/NetworkConfToml.h"
 #include "sqlite_repository/NetworkConfigRepository.h"
 #include "daemon_service/DaemonApi.h"
-#include "log/LogHelper.h"
+#include "log/LogBus.h"
 #include <QFutureWatcher>
 #include <QJsonObject>
 #include <QJsonArray>
@@ -59,11 +59,11 @@ void VpnController::start()
 {
     // 仅 Unstarted 状态允许启动，防止重复启动或在不合适的状态操作
     if (m_state != State::Unstarted) {
-        LogHelper::logInfo(QStringLiteral("[%1] start 忽略: 当前状态=%2").arg(m_instanceName).arg(stateName(m_state)), "VpnController");
+        binet::log::info(binet::log::Channel::Runtime, QStringLiteral("[%1] start 忽略: 当前状态=%2").arg(m_instanceName).arg(stateName(m_state)), "VpnController");
         return;
     }
 
-    LogHelper::logInfo(QStringLiteral("[%1] 发起启动请求 ...").arg(m_instanceName), "VpnController");
+    binet::log::info(binet::log::Channel::Runtime, QStringLiteral("[%1] 发起启动请求 ...").arg(m_instanceName), "VpnController");
 
     // 步骤 1：进入 Starting 状态，UI 显示"启动中"
     setState(State::Starting);
@@ -71,7 +71,7 @@ void VpnController::start()
     // 步骤 2：从仓库加载配置
     const auto loaded = m_repo->load(m_instanceName);
     if (!loaded.has_value()) {
-        LogHelper::logWarning(QStringLiteral("[%1] 启动失败: 仓库中找不到该配置").arg(m_instanceName), "VpnController");
+        binet::log::warning(binet::log::Channel::Runtime, QStringLiteral("[%1] 启动失败: 仓库中找不到该配置").arg(m_instanceName), "VpnController");
         setState(State::Unstarted);
         return;
     }
@@ -111,10 +111,10 @@ void VpnController::start()
         try {
             // 检查 Future 是否成功完成（异常则进入 catch）
             watcher->result();
-            LogHelper::logInfo(QStringLiteral("[%1] daemon 启动成功 → Running").arg(m_instanceName), "VpnController");
+            binet::log::info(binet::log::Channel::Runtime, QStringLiteral("[%1] daemon 启动成功 → Running").arg(m_instanceName), "VpnController");
             setState(State::Running);
         } catch (...) {
-            LogHelper::logWarning(QStringLiteral("[%1] daemon 启动失败 → Unstarted").arg(m_instanceName), "VpnController");
+            binet::log::warning(binet::log::Channel::Runtime, QStringLiteral("[%1] daemon 启动失败 → Unstarted").arg(m_instanceName), "VpnController");
             setState(State::Unstarted);
         }
     });
@@ -128,11 +128,11 @@ void VpnController::stop()
 {
     // 仅 Running 状态允许停止
     if (m_state != State::Running) {
-        LogHelper::logInfo(QStringLiteral("[%1] stop 忽略: 当前状态=%2").arg(m_instanceName).arg(stateName(m_state)), "VpnController");
+        binet::log::info(binet::log::Channel::Runtime, QStringLiteral("[%1] stop 忽略: 当前状态=%2").arg(m_instanceName).arg(stateName(m_state)), "VpnController");
         return;
     }
 
-    LogHelper::logInfo(QStringLiteral("[%1] 发起停止请求 ...").arg(m_instanceName), "VpnController");
+    binet::log::info(binet::log::Channel::Runtime, QStringLiteral("[%1] 发起停止请求 ...").arg(m_instanceName), "VpnController");
 
     // 步骤 1：进入 Stopping 状态，UI 显示"停止中"
     setState(State::Stopping);
@@ -148,11 +148,11 @@ void VpnController::stop()
 
         try {
             watcher->result();
-            LogHelper::logInfo(QStringLiteral("[%1] daemon 停止完成 → Unstarted").arg(m_instanceName), "VpnController");
+            binet::log::info(binet::log::Channel::Runtime, QStringLiteral("[%1] daemon 停止完成 → Unstarted").arg(m_instanceName), "VpnController");
             setState(State::Unstarted);
         } catch (...) {
             // 停止失败时回退到 Running 状态，通知 UI 显示错误
-            LogHelper::logWarning(QStringLiteral("[%1] daemon 停止失败，回退 → Running").arg(m_instanceName), "VpnController");
+            binet::log::warning(binet::log::Channel::Runtime, QStringLiteral("[%1] daemon 停止失败，回退 → Running").arg(m_instanceName), "VpnController");
             setState(State::Running);
             emit stopFailed(m_instanceName, QStringLiteral("停止失败，daemon 返回错误"));
         }
@@ -168,7 +168,7 @@ void VpnController::reset()
     // 已经是 Unstarted 则无需操作
     if (m_state == State::Unstarted)
         return;
-    LogHelper::logInfo(QStringLiteral("[%1] 强制 reset: %2 → Unstarted").arg(m_instanceName).arg(stateName(m_state)), "VpnController");
+    binet::log::info(binet::log::Channel::Runtime, QStringLiteral("[%1] 强制 reset: %2 → Unstarted").arg(m_instanceName).arg(stateName(m_state)), "VpnController");
     clearRunningStatus();
     setState(State::Unstarted);
 }
@@ -179,7 +179,7 @@ void VpnController::setState(State state)
 {
     if (m_state == state)
         return;
-    LogHelper::logInfo(QStringLiteral("[%1] 状态切换: %2 → %3").arg(m_instanceName).arg(stateName(m_state)).arg(stateName(state)), "VpnController");
+    binet::log::info(binet::log::Channel::Runtime, QStringLiteral("[%1] 状态切换: %2 → %3").arg(m_instanceName).arg(stateName(m_state)).arg(stateName(state)), "VpnController");
     m_state = state;
 
     // 进入 Unstarted 状态时清空运行缓存，确保 UI 不显示过期数据

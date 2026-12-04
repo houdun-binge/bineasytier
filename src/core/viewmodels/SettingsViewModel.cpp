@@ -11,7 +11,7 @@
 #include "AppVersion.h"
 #include "platform/AutoStartHelper.h"
 #include "core/settings/UpdateCheckService.h"
-#include "log/LogHelper.h"
+#include "log/LogBus.h"
 #include "daemon_service/DaemonApi.h"
 
 #include <QFutureWatcher>
@@ -33,12 +33,12 @@ SettingsViewModel::SettingsViewModel(DaemonApi *daemonApi,
         connect(m_updateCheckService, &UpdateCheckService::updateCheckFailed,
                 this, [this](const QString &message) {
                     setUpdateCheckBusy(false);
-                    LogHelper::logWarning(message, "Settings");
+                    binet::log::warning(binet::log::Channel::Settings, message, "Settings");
                 });
         connect(m_updateCheckService, &UpdateCheckService::noUpdateAvailable,
                 this, [this](const QString &message) {
                     setUpdateCheckBusy(false);
-                    LogHelper::logInfo(message, "Settings");
+                    binet::log::info(binet::log::Channel::Settings, message, "Settings");
                 });
         connect(m_updateCheckService, &UpdateCheckService::updateAvailable,
                 this, [this](const UpdateCheckService::UpdateInfo &) {
@@ -137,7 +137,7 @@ void SettingsViewModel::save()
 void SettingsViewModel::refreshAutoReconnect()
 {
     if (!m_daemonApi) {
-        LogHelper::logWarning(QStringLiteral("DaemonApi 不可用，无法查询自动回连状态"), "Settings");
+        binet::log::warning(binet::log::Channel::Settings, QStringLiteral("DaemonApi 不可用，无法查询自动回连状态"), "Settings");
         return;
     }
 
@@ -154,7 +154,7 @@ void SettingsViewModel::refreshAutoReconnect()
                 emit autoReconnectChanged();
             }
         } catch (const QException &e) {
-            LogHelper::logWarning(QStringLiteral("查询自动回连状态失败: %1").arg(e.what()), "Settings");
+            binet::log::warning(binet::log::Channel::Settings, QStringLiteral("查询自动回连状态失败: %1").arg(e.what()), "Settings");
         }
         watcher->deleteLater();
     });
@@ -165,7 +165,7 @@ void SettingsViewModel::refreshAutoReconnect()
 void SettingsViewModel::setAutoReconnectEnabled(bool enabled)
 {
     if (!m_daemonApi) {
-        LogHelper::logWarning(QStringLiteral("DaemonApi 不可用，无法设置自动回连"), "Settings");
+        binet::log::warning(binet::log::Channel::Settings, QStringLiteral("DaemonApi 不可用，无法设置自动回连"), "Settings");
         emit autoReconnectOperationFailed(QStringLiteral("后端未连接，无法设置自动回连"));
         return;
     }
@@ -186,7 +186,7 @@ void SettingsViewModel::setAutoReconnectEnabled(bool enabled)
                 emit autoReconnectChanged();
             }
         } catch (const QException &e) {
-            LogHelper::logWarning(QStringLiteral("设置自动回连失败: %1").arg(e.what()), "Settings");
+            binet::log::warning(binet::log::Channel::Settings, QStringLiteral("设置自动回连失败: %1").arg(e.what()), "Settings");
             if (m_autoReconnect != previous) {
                 m_autoReconnect = previous;
                 emit autoReconnectChanged();
@@ -215,13 +215,12 @@ bool SettingsViewModel::setAutoStart(bool enabled)
 
     // 操作失败或系统最终未达到目标状态，保持警告并返回失败
     if (!operationOk || after != enabled) {
-        LogHelper::logWarning(QStringLiteral("开机自启动状态%1失败，保持原状态")
-                                  .arg(enabled ? QStringLiteral("开启") : QStringLiteral("关闭")),
-                              "Settings");
+        binet::log::warning(binet::log::Channel::Settings, QStringLiteral("开机自启动状态%1失败，保持原状态")
+                                  .arg(enabled ? QStringLiteral("开启") : QStringLiteral("关闭")), "Settings");
         return false;
     }
 
-    LogHelper::logInfo(QStringLiteral("开机自启动已%1")
+    binet::log::info(binet::log::Channel::Settings, QStringLiteral("开机自启动已%1")
         .arg(enabled ? QStringLiteral("开启") : QStringLiteral("关闭")), "Settings");
     return true;
 }
@@ -247,7 +246,7 @@ void SettingsViewModel::checkForUpdatesOnStartup()
 void SettingsViewModel::checkForUpdatesInternal(bool manual)
 {
     if (!m_updateCheckService) {
-        LogHelper::logWarning(QStringLiteral("UpdateCheckService 不可用，无法检查更新"), "Settings");
+        binet::log::warning(binet::log::Channel::Settings, QStringLiteral("UpdateCheckService 不可用，无法检查更新"), "Settings");
         return;
     }
 

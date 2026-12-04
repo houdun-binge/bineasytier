@@ -1,7 +1,7 @@
 /** @file UpdateCheckService.cpp @brief Gitee 版本更新检查与安装包下载实现 */
 #include "UpdateCheckService.h"
 
-#include "log/LogHelper.h"
+#include "log/LogBus.h"
 
 #include <QDateTime>
 #include <QDesktopServices>
@@ -163,12 +163,11 @@ void UpdateCheckService::handleManifestReply(QNetworkReply *reply, const QString
             finishCheck(info, currentVersion, notifyWhenUpToDate);
             return;
         }
-        LogHelper::logWarning(QStringLiteral("更新清单解析失败，回退到 Gitee releases"), "UpdateCheck");
+        binet::log::warning(binet::log::Channel::Update, QStringLiteral("更新清单解析失败，回退到 Gitee releases"), "UpdateCheck");
     } else {
-        LogHelper::logWarning(QStringLiteral("更新清单读取失败（%1），回退到 Gitee releases")
+        binet::log::warning(binet::log::Channel::Update, QStringLiteral("更新清单读取失败（%1），回退到 Gitee releases")
                                   .arg(error == QNetworkReply::NoError ? QStringLiteral("空内容")
-                                                                       : reply->errorString()),
-                              "UpdateCheck");
+                                                                       : reply->errorString()), "UpdateCheck");
     }
 
     // 清单缺失或格式不符时回退到 releases API，避免单点失效导致完全无法检查更新
@@ -341,9 +340,7 @@ void UpdateCheckService::finishCheck(const UpdateInfo &info, const QString &curr
     result.available = compareVersions(result.latestVersion, currentVersion) > 0;
 
     if (result.available) {
-        LogHelper::logInfo(
-            QStringLiteral("发现新版本：%1 -> %2").arg(currentVersion, result.latestVersion),
-            "UpdateCheck");
+        binet::log::info(binet::log::Channel::Update, QStringLiteral("发现新版本：%1 -> %2").arg(currentVersion, result.latestVersion), "UpdateCheck");
         emit updateAvailable(result);
         showUpdateDialog(result);
     } else if (notifyWhenUpToDate) {
@@ -357,7 +354,7 @@ void UpdateCheckService::finishCheck(const UpdateInfo &info, const QString &curr
 
 void UpdateCheckService::failCheck(const QString &message, bool notifyWhenUpToDate)
 {
-    LogHelper::logWarning(message, "UpdateCheck");
+    binet::log::warning(binet::log::Channel::Update, message, "UpdateCheck");
     emit updateCheckFailed(message);
     if (notifyWhenUpToDate)
         QMessageBox::warning(nullptr, tr("检查更新"), message);
@@ -518,14 +515,14 @@ void UpdateCheckService::downloadUpdate(const UpdateInfo &info, QWidget *parent)
                     const QString message = (error == QNetworkReply::OperationCanceledError)
                                                 ? tr("已取消下载")
                                                 : tr("下载失败：%1").arg(errorString);
-                    LogHelper::logWarning(message, "UpdateCheck");
+                    binet::log::warning(binet::log::Channel::Update, message, "UpdateCheck");
                     emit downloadFailed(message);
                     if (error != QNetworkReply::OperationCanceledError)
                         QMessageBox::warning(parent, tr("下载更新"), message);
                     return;
                 }
 
-                LogHelper::logInfo(QStringLiteral("更新安装包已下载：%1").arg(targetPath), "UpdateCheck");
+                binet::log::info(binet::log::Channel::Update, QStringLiteral("更新安装包已下载：%1").arg(targetPath), "UpdateCheck");
                 emit downloadFinished(targetPath);
 
                 const auto answer =

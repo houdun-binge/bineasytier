@@ -41,13 +41,16 @@ class FavoriteNodeViewModel;
 class FontHelper;
 class ImportNodesViewModel;
 class LanguageController;
+namespace binet::log {
+class SqliteLogTap;
+}
+
 class LogRepository;
 class LogViewModel;
 class NetworkConfigRepository;
 class NetworkPageViewModel;
 class NodeLatencyTester;
 class QQmlApplicationEngine;
-class RepositoryLogSink;
 class SettingsViewModel;
 class StatusMonitor;
 class SystemTrayManager;
@@ -136,7 +139,7 @@ public:
 private:
     /// 返回服务对象的父级（优先使用 QML 引擎，确保生命周期由引擎管理）
     QObject *serviceParent() const;
-    /// 连线日志相关信号与槽（LogDispatcher ↔ RepositoryLogSink ↔ SettingsViewModel）
+    /// 装配日志：设置阈值、挂接 SQLite 消费端、把设置变更同步到总线
     void wireLogging();
     /// 连线全局通知相关信号与槽（AppState ↔ 系统托盘消息分发器）
     void wireNotifications();
@@ -169,7 +172,8 @@ private:
     ImportNodesViewModel *m_importNodesViewModel = nullptr;
     NodeLatencyTester *m_nodeLatencyTester = nullptr;
     LogViewModel *m_logViewModel = nullptr;
-    RepositoryLogSink *m_repositoryLogSink = nullptr;
+    binet::log::SqliteLogTap *m_logTap = nullptr;
+    bool m_logWired = false;
     StatusMonitor *m_statusMonitor = nullptr;
     VpnRuntimeService *m_vpnRuntimeService = nullptr;
     CredentialService *m_credentialService = nullptr;

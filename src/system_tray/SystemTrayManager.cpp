@@ -6,7 +6,7 @@
 
 #include "system_tray/TrayMessageDispatcher.h"
 #include "system_tray/TrayMessageHelper.h"
-#include "log/LogHelper.h"
+#include "log/LogBus.h"
 
 #include <QAction>
 #include <QCoreApplication>
@@ -178,8 +178,7 @@ bool SystemTrayManager::eventFilter(QObject *watched, QEvent *event)
 void SystemTrayManager::createTrayIcon()
 {
     if (!QSystemTrayIcon::isSystemTrayAvailable()) {
-        LogHelper::logWarning(QStringLiteral("当前系统托盘不可用，托盘功能将被禁用。"),
-                              QStringLiteral("SystemTray"));
+        binet::log::warning(binet::log::Channel::Core, QStringLiteral("当前系统托盘不可用，托盘功能将被禁用。"), QStringLiteral("SystemTray"));
         return;
     }
 

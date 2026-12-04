@@ -14,7 +14,7 @@
  */
 
 #include "FrameProtocol.h"
-#include "log/LogHelper.h"
+#include "log/LogBus.h"
 
 // 帧 payload 最大长度限制，防止恶意帧造成 OOM
 static constexpr quint32 kMaxFrameSize = 16 * 1024 * 1024;  // 16 MiB
@@ -88,7 +88,7 @@ QList<QByteArray> FrameProtocol::decode(QByteArray &buffer)
 
         // 帧长上限校验：超长帧为垃圾数据，清空缓冲区避免无限循环
         if (len > kMaxFrameSize) {
-            LogHelper::logWarning(QStringLiteral("frame too large %1 bytes, discarding buffer").arg(len), "FrameProtocol");
+            binet::log::warning(binet::log::Channel::Daemon, QStringLiteral("frame too large %1 bytes, discarding buffer").arg(len), "FrameProtocol");
             buffer.clear();
             return result;
         }

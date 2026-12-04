@@ -6,7 +6,7 @@
  * - 保存单条配置并重新加载，验证字段完整性
  * - 保存多条配置后 loadAll() 数量正确
  * - 删除配置时字段级联删除
- * - 默认数据库路径非空且文件名为 qteasytier.db
+ * - 默认数据库路径非空且文件名为 bineasytier.db
  *
  * 每个测试使用独立随机命名临时数据库，确保测试完全隔离。
  */
@@ -120,14 +120,14 @@ void TestSqliteRepository::configFieldsCascadeDelete()
 }
 
 /// 验证 DatabaseConnection::defaultDatabasePath() 返回非空路径
-/// 且默认数据库文件名固定为 qteasytier.db
+/// 且默认数据库文件名固定为 bineasytier.db
 void TestSqliteRepository::defaultDatabasePathIsNotEmpty()
 {
     const QString path = DatabaseConnection::defaultDatabasePath();
     // 检查路径非空
     QVERIFY(!path.isEmpty());
     // 检查默认数据库文件名
-    QCOMPARE(QFileInfo(path).fileName(), QStringLiteral("qteasytier.db"));
+    QCOMPARE(QFileInfo(path).fileName(), QStringLiteral("bineasytier.db"));
 }
 
 /// 保存多条配置后调用 clearAll()，断言 loadAll() 为空且字段行被级联清理

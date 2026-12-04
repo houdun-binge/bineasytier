@@ -15,7 +15,7 @@
 #include "StatusMonitor.h"
 #include "sqlite_repository/NetworkConfigRepository.h"
 #include "daemon_service/DaemonApi.h"
-#include "log/LogHelper.h"
+#include "log/LogBus.h"
 #include <QFutureWatcher>
 #include <QJsonObject>
 #include <QJsonArray>
@@ -63,15 +63,15 @@ VpnRuntimeService::VpnRuntimeService(DaemonClient *client, DaemonApi *daemonApi,
         getOrCreateLocal(cfg.instanceName());
     }
 
-    LogHelper::logInfo(QStringLiteral("VpnRuntimeService 初始化完成，心跳间隔=%1ms，预创建 controller=%2个")
+    binet::log::info(binet::log::Channel::Runtime, QStringLiteral("VpnRuntimeService 初始化完成，心跳间隔=%1ms，预创建 controller=%2个")
             .arg(kHeartbeatIntervalMs).arg(allConfigs.size()), "VpnRuntimeService");
 
     // 如果 daemon 已连接，立即启动心跳；否则等待连接信号触发
     if (m_client->connectionState() == DaemonClient::ConnectionState::Connected) {
         m_heartbeatTimer->start();
-        LogHelper::logInfo("daemon 已连接，心跳已启动", "VpnRuntimeService");
+        binet::log::info(binet::log::Channel::Runtime, "daemon 已连接，心跳已启动", "VpnRuntimeService");
     } else {
-        LogHelper::logInfo("daemon 未连接，等待连接后启动心跳", "VpnRuntimeService");
+        binet::log::info(binet::log::Channel::Runtime, "daemon 未连接，等待连接后启动心跳", "VpnRuntimeService");
     }
 
     // 初始填充：若装配时已有查看实例（通常为空），同步一次展示数据
@@ -82,18 +82,18 @@ VpnRuntimeService::VpnRuntimeService(DaemonClient *client, DaemonApi *daemonApi,
 
 void VpnRuntimeService::startConfig(const QString &instanceName)
 {
-    LogHelper::logInfo(QStringLiteral("收到启动请求: %1").arg(instanceName), "VpnRuntimeService");
+    binet::log::info(binet::log::Channel::Runtime, QStringLiteral("收到启动请求: %1").arg(instanceName), "VpnRuntimeService");
 
     // 懒创建本地 controller
     auto *ctrl = getOrCreateLocal(instanceName);
 
     // 只允许从未启动状态启动
     if (ctrl->state() == VpnController::State::Running) {
-        LogHelper::logWarning(QStringLiteral("启动忽略: %1 已在运行中").arg(instanceName), "VpnRuntimeService");
+        binet::log::warning(binet::log::Channel::Runtime, QStringLiteral("启动忽略: %1 已在运行中").arg(instanceName), "VpnRuntimeService");
         return;
     }
     if (ctrl->state() == VpnController::State::Starting) {
-        LogHelper::logWarning(QStringLiteral("启动忽略: %1 已在启动中").arg(instanceName), "VpnRuntimeService");
+        binet::log::warning(binet::log::Channel::Runtime, QStringLiteral("启动忽略: %1 已在启动中").arg(instanceName), "VpnRuntimeService");
         return;
     }
 
@@ -103,16 +103,16 @@ void VpnRuntimeService::startConfig(const QString &instanceName)
 
 void VpnRuntimeService::stopConfig(const QString &instanceName)
 {
-    LogHelper::logInfo(QStringLiteral("收到停止请求: %1").arg(instanceName), "VpnRuntimeService");
+    binet::log::info(binet::log::Channel::Runtime, QStringLiteral("收到停止请求: %1").arg(instanceName), "VpnRuntimeService");
 
     auto *ctrl = findController(instanceName);
     if (!ctrl) {
-        LogHelper::logInfo(QStringLiteral("停止忽略: %1 无对应的 controller").arg(instanceName), "VpnRuntimeService");
+        binet::log::info(binet::log::Channel::Runtime, QStringLiteral("停止忽略: %1 无对应的 controller").arg(instanceName), "VpnRuntimeService");
         return;
     }
 
     if (ctrl->state() != VpnController::State::Running) {
-        LogHelper::logWarning(QStringLiteral("停止忽略: %1 当前未在运行中").arg(instanceName), "VpnRuntimeService");
+        binet::log::warning(binet::log::Channel::Runtime, QStringLiteral("停止忽略: %1 当前未在运行中").arg(instanceName), "VpnRuntimeService");
         return;
     }
     ctrl->stop();
@@ -120,7 +120,7 @@ void VpnRuntimeService::stopConfig(const QString &instanceName)
 
 void VpnRuntimeService::stopAll()
 {
-    LogHelper::logInfo("收到停止所有实例请求", "VpnRuntimeService");
+    binet::log::info(binet::log::Channel::Runtime, "收到停止所有实例请求", "VpnRuntimeService");
 
     // 重置收敛追踪状态
     m_stopAllPending.clear();
@@ -140,7 +140,7 @@ void VpnRuntimeService::stopAll()
 
     // 没有需要停止的实例，直接按成功收敛
     if (m_stopAllPending.isEmpty()) {
-        LogHelper::logInfo("停止所有实例: 无运行中的实例", "VpnRuntimeService");
+        binet::log::info(binet::log::Channel::Runtime, "停止所有实例: 无运行中的实例", "VpnRuntimeService");
         emit allStopped(true);
         return;
     }
@@ -186,7 +186,7 @@ void VpnRuntimeService::onStopAllStopFailed(const QString &instanceName)
         return;
 
     // 停止失败：实例回到 Running 状态，无法继续等待，标记整体失败后收敛
-    LogHelper::logWarning(QStringLiteral("停止所有实例: %1 停止失败").arg(instanceName), "VpnRuntimeService");
+    binet::log::warning(binet::log::Channel::Runtime, QStringLiteral("停止所有实例: %1 停止失败").arg(instanceName), "VpnRuntimeService");
     m_stopAllFailed = true;
     m_stopAllPending.remove(instanceName);
     m_stopAllStopIssued.remove(instanceName);
@@ -195,7 +195,7 @@ void VpnRuntimeService::onStopAllStopFailed(const QString &instanceName)
 
 void VpnRuntimeService::onStopAllTimeout()
 {
-    LogHelper::logWarning("停止所有实例超时，按失败结束", "VpnRuntimeService");
+    binet::log::warning(binet::log::Channel::Runtime, "停止所有实例超时，按失败结束", "VpnRuntimeService");
     m_stopAllPending.clear();
     m_stopAllStopIssued.clear();
     m_stopAllFailed = true;
@@ -210,7 +210,7 @@ void VpnRuntimeService::tryFinishStopAll()
     m_stopAllTimer->stop();
     const bool success = !m_stopAllFailed;
     m_stopAllFailed = false;
-    LogHelper::logInfo(QStringLiteral("停止所有实例完成: success=%1").arg(success), "VpnRuntimeService");
+    binet::log::info(binet::log::Channel::Runtime, QStringLiteral("停止所有实例完成: success=%1").arg(success), "VpnRuntimeService");
     emit allStopped(success);
 }
 
@@ -429,7 +429,7 @@ void VpnRuntimeService::onHeartbeat()
         } catch (...) {
             // 心跳请求失败的原因通常是 daemon 未连接或临时不可用
             m_heartbeatInFlight = false;
-            LogHelper::logInfo("心跳请求失败 (daemon 可能未连接)", "VpnRuntimeService");
+            binet::log::info(binet::log::Channel::Runtime, "心跳请求失败 (daemon 可能未连接)", "VpnRuntimeService");
         }
     });
 
@@ -457,7 +457,7 @@ void VpnRuntimeService::onGotInstList(const QJsonObject &result)
         try {
             onGotNetworkInfos(watcher->result());
         } catch (...) {
-            LogHelper::logInfo("collect_network_infos 请求失败", "VpnRuntimeService");
+            binet::log::info(binet::log::Channel::Runtime, "collect_network_infos 请求失败", "VpnRuntimeService");
         }
         m_heartbeatInFlight = false;
     });
@@ -476,7 +476,7 @@ void VpnRuntimeService::onGotNetworkInfos(const QJsonObject &result)
 void VpnRuntimeService::onDaemonConnectionChanged(DaemonClient::ConnectionState state)
 {
     if (state == DaemonClient::ConnectionState::Connected) {
-        LogHelper::logInfo("daemon 已连接，启动心跳", "VpnRuntimeService");
+        binet::log::info(binet::log::Channel::Runtime, "daemon 已连接，启动心跳", "VpnRuntimeService");
         m_heartbeatTimer->start();
         return;
     }
@@ -485,7 +485,7 @@ void VpnRuntimeService::onDaemonConnectionChanged(DaemonClient::ConnectionState 
     if (state == DaemonClient::ConnectionState::Connecting)
         return;
 
-    LogHelper::logWarning("daemon 已断开，即将尝试重连", "VpnRuntimeService");
+    binet::log::warning(binet::log::Channel::Runtime, "daemon 已断开，即将尝试重连", "VpnRuntimeService");
 
     // 停止心跳，避免在 daemon 不可用时继续发起无效请求
     m_heartbeatTimer->stop();
@@ -536,7 +536,7 @@ VpnController *VpnRuntimeService::getOrCreateLocal(const QString &instanceName)
     if (it != m_localControllers.end())
         return it.value();
 
-    LogHelper::logInfo(QStringLiteral("新建本地 VpnController: %1").arg(instanceName), "VpnRuntimeService");
+    binet::log::info(binet::log::Channel::Runtime, QStringLiteral("新建本地 VpnController: %1").arg(instanceName), "VpnRuntimeService");
 
     // 创建新的 controller 并连接信号到本服务，转发给上层
     auto *ctrl = new VpnController(instanceName, m_daemonApi, m_repo, this);
@@ -551,7 +551,7 @@ VpnController *VpnRuntimeService::createExternal(const QString &instanceName)
     if (it != m_externalControllers.end())
         return it.value();
 
-    LogHelper::logInfo(QStringLiteral("新建外部临时 VpnController: %1").arg(instanceName), "VpnRuntimeService");
+    binet::log::info(binet::log::Channel::Runtime, QStringLiteral("新建外部临时 VpnController: %1").arg(instanceName), "VpnRuntimeService");
 
     auto *ctrl = new VpnController(instanceName, m_daemonApi, m_repo, this);
     wireController(ctrl);
@@ -625,11 +625,11 @@ void VpnRuntimeService::syncStatesFromDaemon(const QJsonArray &instances)
             // 跳过正在停止中的 controller，避免覆盖 stop 操作的回调
             if (ctrl->state() == VpnController::State::Stopping)
                 continue;
-            LogHelper::logInfo(QStringLiteral("心跳发现 daemon 中存在 %1，纠正为 Running").arg(name), "VpnRuntimeService");
+            binet::log::info(binet::log::Channel::Runtime, QStringLiteral("心跳发现 daemon 中存在 %1，纠正为 Running").arg(name), "VpnRuntimeService");
             ctrl->setState(VpnController::State::Running);
         } else if (!inDaemon && ctrl->state() != VpnController::State::Unstarted) {
             // daemon 中没有但状态不是 Unstarted → 该实例可能在 daemon 侧已崩溃或被其他途径停止
-            LogHelper::logWarning(QStringLiteral("心跳发现 %1 在 daemon 中已消失，重置为 Unstarted").arg(name), "VpnRuntimeService");
+            binet::log::warning(binet::log::Channel::Runtime, QStringLiteral("心跳发现 %1 在 daemon 中已消失，重置为 Unstarted").arg(name), "VpnRuntimeService");
             ctrl->reset();
         }
     }
@@ -644,9 +644,9 @@ void VpnRuntimeService::syncStatesFromDaemon(const QJsonArray &instances)
     }
     for (const QString &name : std::as_const(vanishedExternal)) {
         if (m_localControllers.contains(name)) {
-            LogHelper::logInfo(QStringLiteral("心跳发现外部实例 %1 已成为本地配置，移除外部临时 controller").arg(name), "VpnRuntimeService");
+            binet::log::info(binet::log::Channel::Runtime, QStringLiteral("心跳发现外部实例 %1 已成为本地配置，移除外部临时 controller").arg(name), "VpnRuntimeService");
         } else {
-            LogHelper::logInfo(QStringLiteral("心跳发现外部实例 %1 已从 daemon 消失，移除 controller").arg(name), "VpnRuntimeService");
+            binet::log::info(binet::log::Channel::Runtime, QStringLiteral("心跳发现外部实例 %1 已从 daemon 消失，移除 controller").arg(name), "VpnRuntimeService");
         }
         removeExternal(name);
     }
@@ -663,7 +663,7 @@ void VpnRuntimeService::syncStatesFromDaemon(const QJsonArray &instances)
     for (const QString &name : std::as_const(daemonInstances)) {
         if (m_localControllers.contains(name) || m_externalControllers.contains(name))
             continue;
-        LogHelper::logInfo(QStringLiteral("心跳发现外部实例 %1，创建外部临时 controller").arg(name), "VpnRuntimeService");
+        binet::log::info(binet::log::Channel::Runtime, QStringLiteral("心跳发现外部实例 %1，创建外部临时 controller").arg(name), "VpnRuntimeService");
         auto *ctrl = createExternal(name);
         ctrl->setState(VpnController::State::Running);
         newExternalFound = true;

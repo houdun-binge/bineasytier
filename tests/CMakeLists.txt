@@ -110,8 +110,8 @@ target_link_libraries(tst_dangerous_operation_service PRIVATE binet_appcore)
 add_core_test(tst_log_repository tst_log_repository.cpp)
 target_link_libraries(tst_log_repository PRIVATE binet_sqlite_repository)
 
-add_core_test(tst_log_helper tst_log_helper.cpp)
-target_link_libraries(tst_log_helper PRIVATE binet_appcore binet_sqlite_repository binet_log)
+add_core_test(tst_log_bus tst_log_bus.cpp)
+target_link_libraries(tst_log_bus PRIVATE binet_appcore binet_sqlite_repository binet_log)
 
 add_core_test(tst_tray_message_dispatcher tst_tray_message_dispatcher.cpp)
 target_link_libraries(tst_tray_message_dispatcher PRIVATE binet_system_tray)

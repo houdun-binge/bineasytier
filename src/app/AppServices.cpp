@@ -14,11 +14,11 @@
 #include "core/credential/CredentialService.h"
 #include "core/settings/DangerousOperationService.h"
 #include "core/favorite/FavoriteNodeImportExportService.h"
-#include "core/logging/RepositoryLogSink.h"
+#include "core/logging/SqliteLogTap.h"
 #include "core/nettools/NodeLatencyTester.h"
 #include "core/runtime/VpnRuntimeService.h"
 #include "core/settings/UpdateCheckService.h"
-#include "log/LogDispatcher.h"
+#include "log/LogBus.h"
 #include "sqlite_repository/FavoriteNodeRepository.h"
 #include "sqlite_repository/LogRepository.h"
 #include "sqlite_repository/NetworkConfigRepository.h"
@@ -103,7 +103,9 @@ AppServices::AppServices(const QSqlDatabase &database,
         m_nodeLatencyTester = new NodeLatencyTester(parentObject);
         wireFavoriteNodeNotifications();
         m_logViewModel = new LogViewModel(m_logRepository, parentObject);
-        m_repositoryLogSink = new RepositoryLogSink(m_logRepository, parentObject);
+        // 日志消费端不挂在对象树上：它的生命周期由 AppServices 独占，
+        // 挂在 parent 下反而会与总线挂接状态产生竞态。
+        m_logTap = new binet::log::SqliteLogTap(m_logRepository);
         m_statusMonitor = new StatusMonitor(parentObject);
         // VPN 运行服务：应用级 runtime 协调器，暴露运行状态展示模型并管理实例生命周期
         m_vpnRuntimeService = new VpnRuntimeService(m_daemonClient, m_daemonApi,
@@ -186,29 +188,37 @@ QObject *AppServices::serviceParent() const
 
 void AppServices::wireLogging()
 {
-    if (!m_repositoryLogSink || !m_settingsViewModel)
+    if (!m_logTap || !m_settingsViewModel || m_logWired)
         return;
+    m_logWired = true;
 
-    // 从设置中读取初始值，配置日志槽
-    m_repositoryLogSink->setMaxEntries(m_settingsViewModel->maxLogEntries());
-    // 日志列表只保留展示所需的条数，避免内存中长期驻留远超上限的日志对象
+    const int limit = m_settingsViewModel->maxLogEntries();
+    m_logTap->setMaxEntries(limit);
     if (m_logViewModel)
-        m_logViewModel->setMaxEntries(m_settingsViewModel->maxLogEntries());
-    auto *logDispatcher = LogDispatcher::instance();
-    logDispatcher->clearSinks();
-    logDispatcher->setMinimumLevel(static_cast<LogLevel>(m_settingsViewModel->logLevel()));
-    logDispatcher->addSink(m_repositoryLogSink);
+        m_logViewModel->setMaxEntries(limit);
 
-    // 设置变更时动态调整日志级别和最大条目数
+    binet::log::bus::setThreshold(binet::log::severityFromLegacy(m_settingsViewModel->logLevel()));
+
+    // 挂接之前总线已接收过启动阶段（main 与装配期）的记录，这些还没落库。
+    // 先取快照、再挂接、最后补写，既不会漏也不会与后续实时写入重复。
+    const QVector<binet::log::Record> early = binet::log::bus::recent(64);
+    binet::log::bus::detach(m_logTap);
+    binet::log::bus::attach(m_logTap);
+    for (const binet::log::Record &record : early)
+        m_logTap->onRecord(record);
+
+    // 设置变更时同步到总线与消费端
     QObject::connect(m_settingsViewModel, &SettingsViewModel::logLevelChanged,
-                     logDispatcher, [logDispatcher, this]() {
-                         logDispatcher->setMinimumLevel(static_cast<LogLevel>(m_settingsViewModel->logLevel()));
+                     this, [this]() {
+                         binet::log::bus::setThreshold(
+                             binet::log::severityFromLegacy(m_settingsViewModel->logLevel()));
                      });
     QObject::connect(m_settingsViewModel, &SettingsViewModel::maxLogEntriesChanged,
-                     m_repositoryLogSink, [this]() {
-                         m_repositoryLogSink->setMaxEntries(m_settingsViewModel->maxLogEntries());
+                     this, [this]() {
+                         const int next = m_settingsViewModel->maxLogEntries();
+                         m_logTap->setMaxEntries(next);
                          if (m_logViewModel)
-                             m_logViewModel->setMaxEntries(m_settingsViewModel->maxLogEntries());
+                             m_logViewModel->setMaxEntries(next);
                      });
 }
 

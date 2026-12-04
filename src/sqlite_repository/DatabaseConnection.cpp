@@ -8,7 +8,7 @@
 #include <QStandardPaths>
 #include <QDir>
 #include <QUuid>
-#include "log/LogHelper.h"
+#include "log/LogBus.h"
 
 /**
  * @brief 构造函数：记录数据库路径并生成唯一连接名
@@ -78,7 +78,7 @@ bool DatabaseConnection::open()
     db.setDatabaseName(m_dbPath);
 
     if (!db.open()) {
-        LogHelper::logError(QStringLiteral("数据库打开失败: %1").arg(db.lastError().text()), "Database");
+        binet::log::error(binet::log::Channel::Storage, QStringLiteral("数据库打开失败: %1").arg(db.lastError().text()), "Database");
         return false;
     }
 
@@ -216,7 +216,7 @@ bool DatabaseConnection::runMigrations()
 
     for (const auto &sql : migrations) {
         if (!query.exec(sql)) {
-            LogHelper::logError(QStringLiteral("迁移失败: %1，SQL: %2").arg(query.lastError().text()).arg(sql), "Database");
+            binet::log::error(binet::log::Channel::Storage, QStringLiteral("迁移失败: %1，SQL: %2").arg(query.lastError().text()).arg(sql), "Database");
             return false;
         }
     }

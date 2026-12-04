@@ -6,7 +6,7 @@
 #include <QSqlQuery>
 #include <QSqlError>
 #include <QDateTime>
-#include "log/LogHelper.h"
+#include "log/LogBus.h"
 
 FavoriteNodeRepository::FavoriteNodeRepository(QSqlDatabase db, QObject *parent)
     : QObject(parent), m_db(db)
@@ -29,7 +29,7 @@ QList<FavoriteNode> FavoriteNodeRepository::loadAll() const
         "SELECT id, name, uri, public_key, created_at FROM favorite_nodes ORDER BY created_at DESC"
     ));
     if (!query.exec()) {
-        LogHelper::logWarning(QStringLiteral("loadAll 失败: %1").arg(query.lastError().text()), "FavoriteNode");
+        binet::log::warning(binet::log::Channel::Storage, QStringLiteral("loadAll 失败: %1").arg(query.lastError().text()), "FavoriteNode");
         return result;
     }
     while (query.next()) {
@@ -64,13 +64,13 @@ std::optional<FavoriteNode> FavoriteNodeRepository::add(const QString &name, con
 {
     // 参数验证：name 和 uri 不能为空或纯空白
     if (name.trimmed().isEmpty() || uri.trimmed().isEmpty()) {
-        LogHelper::logWarning("add: name 或 uri 为空", "FavoriteNode");
+        binet::log::warning(binet::log::Channel::Storage, "add: name 或 uri 为空", "FavoriteNode");
         return std::nullopt;
     }
 
     // URI 唯一性预检查（非原子，但有 UNIQUE 约束兜底）
     if (existsByUri(uri.trimmed())) {
-        LogHelper::logWarning(QStringLiteral("add: uri 已存在: %1").arg(uri), "FavoriteNode");
+        binet::log::warning(binet::log::Channel::Storage, QStringLiteral("add: uri 已存在: %1").arg(uri), "FavoriteNode");
         return std::nullopt;
     }
 
@@ -86,7 +86,7 @@ std::optional<FavoriteNode> FavoriteNodeRepository::add(const QString &name, con
     query.addBindValue(now);
 
     if (!query.exec()) {
-        LogHelper::logWarning(QStringLiteral("add 失败: %1").arg(query.lastError().text()), "FavoriteNode");
+        binet::log::warning(binet::log::Channel::Storage, QStringLiteral("add 失败: %1").arg(query.lastError().text()), "FavoriteNode");
         return std::nullopt;
     }
 
@@ -115,13 +115,13 @@ bool FavoriteNodeRepository::update(qint64 id, const QString &name, const QStrin
 {
     // 参数验证
     if (name.trimmed().isEmpty() || uri.trimmed().isEmpty() || id < 0) {
-        LogHelper::logWarning("update: 参数无效", "FavoriteNode");
+        binet::log::warning(binet::log::Channel::Storage, "update: 参数无效", "FavoriteNode");
         return false;
     }
 
     // URI 唯一性检查（排除自身 id，允许将 URI 改为相同值）
     if (existsByUri(uri.trimmed(), id)) {
-        LogHelper::logWarning(QStringLiteral("update: uri 已存在: %1").arg(uri), "FavoriteNode");
+        binet::log::warning(binet::log::Channel::Storage, QStringLiteral("update: uri 已存在: %1").arg(uri), "FavoriteNode");
         return false;
     }
 
@@ -135,7 +135,7 @@ bool FavoriteNodeRepository::update(qint64 id, const QString &name, const QStrin
     query.addBindValue(id);
 
     if (!query.exec()) {
-        LogHelper::logWarning(QStringLiteral("update 失败: %1").arg(query.lastError().text()), "FavoriteNode");
+        binet::log::warning(binet::log::Channel::Storage, QStringLiteral("update 失败: %1").arg(query.lastError().text()), "FavoriteNode");
         return false;
     }
     // 确保确实有行被更新（id 不存在时 numRowsAffected() 为 0）
@@ -155,7 +155,7 @@ bool FavoriteNodeRepository::remove(qint64 id)
     query.prepare(QStringLiteral("DELETE FROM favorite_nodes WHERE id = ?"));
     query.addBindValue(id);
     if (!query.exec()) {
-        LogHelper::logWarning(QStringLiteral("remove 失败: %1").arg(query.lastError().text()), "FavoriteNode");
+        binet::log::warning(binet::log::Channel::Storage, QStringLiteral("remove 失败: %1").arg(query.lastError().text()), "FavoriteNode");
         return false;
     }
     return true;
@@ -172,7 +172,7 @@ bool FavoriteNodeRepository::clear()
 {
     QSqlQuery query(m_db);
     if (!query.exec(QStringLiteral("DELETE FROM favorite_nodes"))) {
-        LogHelper::logWarning(QStringLiteral("clear 失败: %1").arg(query.lastError().text()), "FavoriteNode");
+        binet::log::warning(binet::log::Channel::Storage, QStringLiteral("clear 失败: %1").arg(query.lastError().text()), "FavoriteNode");
         return false;
     }
     return true;

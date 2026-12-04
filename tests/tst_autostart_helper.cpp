@@ -23,7 +23,7 @@ private slots:
     {
 #if defined(Q_OS_LINUX)
         QVERIFY(m_tempDir.isValid());
-        m_desktopPath = QDir(m_tempDir.path()).filePath(QStringLiteral("autostart/QtEasyTier.desktop"));
+        m_desktopPath = QDir(m_tempDir.path()).filePath(QStringLiteral("autostart/BinEasyTier.desktop"));
         AutoStartHelper::setDesktopFilePathOverrideForTesting(m_desktopPath);
         AutoStartHelper::setAutoStart(false);
 #else
@@ -41,7 +41,7 @@ private slots:
     }
 
     /// 测试目标: 验证 setAutoStart(true) 正确创建自启动条目
-    /// - Linux: 检查临时 autostart/QtEasyTier.desktop 文件存在且内容正确
+    /// - Linux: 检查临时 autostart/BinEasyTier.desktop 文件存在且内容正确
     void setAutoStart_createsEntry()
     {
         QVERIFY(AutoStartHelper::setAutoStart(true));

@@ -17,7 +17,7 @@
 #include "sqlite_repository/NetworkConfigRepository.h"
 #include "platform/AutoStartHelper.h"
 #include "platform/DaemonRegisterHelper.h"
-#include "log/LogHelper.h"
+#include "log/LogBus.h"
 #include "core/runtime/VpnRuntimeService.h"
 
 DangerousOperationService::DangerousOperationService(VpnRuntimeService *vpnRuntimeService,
@@ -95,7 +95,7 @@ void DangerousOperationService::clearAllData()
     if (m_busy)
         return;
 
-    LogHelper::logInfo("危险操作: 请求清空全部数据", "DangerousOperation");
+    binet::log::info(binet::log::Channel::Settings, "危险操作: 请求清空全部数据", "DangerousOperation");
     setBusy(true);
 
     // 先停止所有正在运行的网络服务，全部成功收敛后才允许清空
@@ -107,7 +107,7 @@ void DangerousOperationService::clearAllData()
 void DangerousOperationService::onAllStopped(bool success)
 {
     if (!success) {
-        LogHelper::logWarning("危险操作: 停止网络服务失败，已取消清空", "DangerousOperation");
+        binet::log::warning(binet::log::Channel::Settings, "危险操作: 停止网络服务失败，已取消清空", "DangerousOperation");
         setBusy(false);
         emit operationFinished(false, QStringLiteral("停止网络服务失败，已取消清空，请稍后重试"));
         return;
@@ -127,13 +127,13 @@ void DangerousOperationService::performClear()
     const bool autoStartOk = AutoStartHelper::setAutoStart(false);
 
     if (!configsOk || !favoritesOk || !logsOk || !settingsOk || !autoStartOk) {
-        LogHelper::logError("危险操作: 清空数据失败", "DangerousOperation");
+        binet::log::error(binet::log::Channel::Settings, "危险操作: 清空数据失败", "DangerousOperation");
         setBusy(false);
         emit operationFinished(false, QStringLiteral("清空数据失败，请检查存储权限后重试"));
         return;
     }
 
-    LogHelper::logInfo("危险操作: 全部数据已清空，请求退出应用", "DangerousOperation");
+    binet::log::info(binet::log::Channel::Settings, "危险操作: 全部数据已清空，请求退出应用", "DangerousOperation");
     setBusy(false);
     emit operationFinished(true, QString());
     emit quitRequested();

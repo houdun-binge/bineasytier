@@ -22,7 +22,7 @@
 #include "app/QmlSingletonRegistrar.h"
 #include "sqlite_repository/DatabaseConnection.h"
 #include "system_tray/SystemTrayManager.h"
-#include "log/LogHelper.h"
+#include "log/LogBus.h"
 
 int main(int argc, char *argv[])
 {
@@ -39,7 +39,7 @@ int main(int argc, char *argv[])
         return 0;
 
     if (!launchManager.listenForSingleInstance()) {
-        LogHelper::logError(QStringLiteral("单实例监听启动失败"));
+        binet::log::error(binet::log::Channel::Core, QStringLiteral("单实例监听启动失败"));
         return 1;
     }
 
@@ -48,7 +48,7 @@ int main(int argc, char *argv[])
     // 打开默认路径的 SQLite 数据库（自动建表/迁移）
     DatabaseConnection db(DatabaseConnection::defaultDatabasePath());
     if (!db.open()) {
-        LogHelper::logError(QStringLiteral("数据库打开失败"));
+        binet::log::error(binet::log::Channel::Core, QStringLiteral("数据库打开失败"));
         return 1;
     }
 
@@ -66,13 +66,13 @@ int main(int argc, char *argv[])
 #endif
 
     if (engine.rootObjects().isEmpty()) {
-        LogHelper::logError(QStringLiteral("QML 主界面加载失败"));
+        binet::log::error(binet::log::Channel::Core, QStringLiteral("QML 主界面加载失败"));
         return 1;
     }
 
     auto *mainWindow = qobject_cast<QWindow *>(engine.rootObjects().first());
     if (!mainWindow) {
-        LogHelper::logError(QStringLiteral("QML 根对象不是窗口，无法绑定系统托盘"));
+        binet::log::error(binet::log::Channel::Core, QStringLiteral("QML 根对象不是窗口，无法绑定系统托盘"));
         return 1;
     }
 

@@ -18,7 +18,7 @@
 #include <QLatin1Char>
 #include <QSet>
 #include <toml.hpp>
-#include "log/LogHelper.h"
+#include "log/LogBus.h"
 
 namespace {
 
@@ -132,7 +132,7 @@ QString toToml(const NetworkConf &conf, bool includeInstanceName)
             if (X25519KeyHelper::derivePublicKeyBase64(privateKey, &publicKey))
                 lines << QStringLiteral("local_public_key = %1").arg(esc(publicKey));
             else
-                LogHelper::logWarning(QStringLiteral("安全模式私钥无效，无法推导公钥，已跳过 local_public_key 字段"), "Config");
+                binet::log::warning(binet::log::Channel::Config, QStringLiteral("安全模式私钥无效，无法推导公钥，已跳过 local_public_key 字段"), "Config");
         }
     }
 
@@ -383,9 +383,9 @@ NetworkConf fromToml(const QString &toml, const QString &instanceName)
     NetworkConf::applyDefaults(conf);
     conf.markClean();
     } catch (const toml::parse_error &e) {
-        LogHelper::logWarning(QStringLiteral("TOML 解析错误: %1").arg(e.what()), "Config");
+        binet::log::warning(binet::log::Channel::Config, QStringLiteral("TOML 解析错误: %1").arg(e.what()), "Config");
     } catch (const std::exception &e) {
-        LogHelper::logWarning(QStringLiteral("TOML 处理错误: %1").arg(e.what()), "Config");
+        binet::log::warning(binet::log::Channel::Config, QStringLiteral("TOML 处理错误: %1").arg(e.what()), "Config");
     }
     return conf;
 }

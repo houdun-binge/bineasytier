@@ -76,9 +76,9 @@ void TrayStatusServiceTest::resolvesDatabasePathMatchingMainApp()
 
     // 空路径时补齐应用标识，指向与主应用一致的默认数据库
     const QString path = TrayStatusService::resolveDatabasePath(QString());
-    QVERIFY(path.endsWith(QStringLiteral("/qteasytier/QtEasyTier/qteasytier.db")));
-    QCOMPARE(QCoreApplication::organizationName(), QStringLiteral("qteasytier"));
-    QCOMPARE(QCoreApplication::applicationName(), QStringLiteral("QtEasyTier"));
+    QVERIFY(path.endsWith(QStringLiteral("/bineasytier/BinEasyTier/bineasytier.db")));
+    QCOMPARE(QCoreApplication::organizationName(), QStringLiteral("bineasytier"));
+    QCOMPARE(QCoreApplication::applicationName(), QStringLiteral("BinEasyTier"));
 }
 
 void TrayStatusServiceTest::showsNoInstancesWhenDaemonNotConnected()
@@ -87,7 +87,7 @@ void TrayStatusServiceTest::showsNoInstancesWhenDaemonNotConnected()
     // 避免用户误点击
     QTemporaryDir tempDir;
     QVERIFY(tempDir.isValid());
-    const QString dbPath = tempDir.filePath(QStringLiteral("qteasytier.db"));
+    const QString dbPath = tempDir.filePath(QStringLiteral("bineasytier.db"));
     DatabaseConnection db(dbPath);
     QVERIFY(db.open());
     NetworkConfigRepository repo(db.database());

@@ -6,7 +6,7 @@
  * 使用匿名命名空间存放常量，避免全局符号污染。
  */
 #include "AutoStartHelper.h"
-#include "log/LogHelper.h"
+#include "log/LogBus.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -55,9 +55,9 @@ bool AutoStartHelper::setAutoStart(bool enabled)
     // 检查 QSettings 状态判断操作是否成功
     const bool ok = settings.status() == QSettings::NoError;
     if (ok) {
-        LogHelper::logInfo(QStringLiteral("开机自启动%1").arg(enabled ? QStringLiteral("设置成功") : QStringLiteral("取消成功")), "AutoStart");
+        binet::log::info(binet::log::Channel::Platform, QStringLiteral("开机自启动%1").arg(enabled ? QStringLiteral("设置成功") : QStringLiteral("取消成功")), "AutoStart");
     } else {
-        LogHelper::logWarning(QStringLiteral("开机自启动%1失败").arg(enabled ? QStringLiteral("设置") : QStringLiteral("取消")), "AutoStart");
+        binet::log::warning(binet::log::Channel::Platform, QStringLiteral("开机自启动%1失败").arg(enabled ? QStringLiteral("设置") : QStringLiteral("取消")), "AutoStart");
     }
     return ok;
 
@@ -69,7 +69,7 @@ bool AutoStartHelper::setAutoStart(bool enabled)
         // 确保 autostart 目录存在（通常 ~/.config/autostart/）
         QDir dir(QFileInfo(desktopPath).path());
         if (!dir.exists() && !dir.mkpath(".")) {
-            LogHelper::logWarning("创建 Linux 自启动目录失败", "AutoStart");
+            binet::log::warning(binet::log::Channel::Platform, "创建 Linux 自启动目录失败", "AutoStart");
             return false;
         }
 
@@ -77,7 +77,7 @@ bool AutoStartHelper::setAutoStart(bool enabled)
         // 注意：Overwrite 模式会完全替换原有内容，不会残留
         QFile file(desktopPath);
         if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-            LogHelper::logWarning("打开 Linux 自启动 desktop 文件失败", "AutoStart");
+            binet::log::warning(binet::log::Channel::Platform, "打开 Linux 自启动 desktop 文件失败", "AutoStart");
             return false;
         }
 
@@ -97,9 +97,9 @@ bool AutoStartHelper::setAutoStart(bool enabled)
         // close() 后会刷新 QFile::error()，检查写入过程是否有错误
         const bool ok = file.error() == QFile::NoError;
         if (ok) {
-            LogHelper::logInfo(QStringLiteral("Linux 开机自启动设置成功：%1").arg(desktopPath), "AutoStart");
+            binet::log::info(binet::log::Channel::Platform, QStringLiteral("Linux 开机自启动设置成功：%1").arg(desktopPath), "AutoStart");
         } else {
-            LogHelper::logWarning("Linux 开机自启动设置失败", "AutoStart");
+            binet::log::warning(binet::log::Channel::Platform, "Linux 开机自启动设置失败", "AutoStart");
         }
         return ok;
     } else {
@@ -108,17 +108,17 @@ bool AutoStartHelper::setAutoStart(bool enabled)
         if (!file.exists())
             return true; // 文件本就不存在，视为取消成功（幂等操作）
         if (!file.remove()) {
-            LogHelper::logWarning("删除 Linux 自启动 desktop 文件失败", "AutoStart");
+            binet::log::warning(binet::log::Channel::Platform, "删除 Linux 自启动 desktop 文件失败", "AutoStart");
             return false;
         }
-        LogHelper::logInfo(QStringLiteral("Linux 开机自启动取消成功：%1").arg(desktopPath), "AutoStart");
+        binet::log::info(binet::log::Channel::Platform, QStringLiteral("Linux 开机自启动取消成功：%1").arg(desktopPath), "AutoStart");
         return true;
     }
 
     // ========== 其他平台（macOS 等）：暂不支持 ==========
 #else
     Q_UNUSED(enabled)
-    LogHelper::logWarning("当前平台不支持开机自启动设置", "AutoStart");
+    binet::log::warning(binet::log::Channel::Platform, "当前平台不支持开机自启动设置", "AutoStart");
     return false;
 #endif
 }

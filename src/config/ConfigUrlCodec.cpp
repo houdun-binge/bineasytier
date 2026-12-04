@@ -1,5 +1,5 @@
 #include "ConfigUrlCodec.h"
-#include "log/LogHelper.h"
+#include "log/LogBus.h"
 
 #include <QFile>
 #include <QJsonArray>

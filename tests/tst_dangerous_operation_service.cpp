@@ -121,7 +121,7 @@ private slots:
 #if defined(Q_OS_LINUX)
         QTemporaryDir autostartDir;
         QVERIFY(autostartDir.isValid());
-        const QString desktopPath = QDir(autostartDir.path()).filePath(QStringLiteral("QtEasyTier.desktop"));
+        const QString desktopPath = QDir(autostartDir.path()).filePath(QStringLiteral("BinEasyTier.desktop"));
         AutoStartHelper::setDesktopFilePathOverrideForTesting(desktopPath);
         QVERIFY(AutoStartHelper::setAutoStart(true));
 #endif

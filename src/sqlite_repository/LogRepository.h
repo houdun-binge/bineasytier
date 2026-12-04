@@ -5,7 +5,7 @@
  * 封装 app_logs 表的 CRUD 操作，支持日志插入、查询、清理和数量裁剪。
  */
 #pragma once
-#include "log/LogTypes.h"
+#include "sqlite_repository/LogEntry.h"
 
 #include <QObject>
 #include <QList>

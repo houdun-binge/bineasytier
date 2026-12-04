@@ -56,7 +56,7 @@ private slots:
         const QString buildDir = QStringLiteral(BINET_TEST_QML_DIR);
 
         QQmlApplicationEngine engine;
-        // 构建树根下有 QtEasyTier/ 与 SwbControls/ 两个模块目录（由 copy_qml 目标生成）
+        // 构建树根下有 BinEasyTier/ 与 SwbControls/ 两个模块目录（由 copy_qml 目标生成）
         engine.addImportPath(buildDir);
 
         // 真实临时数据库：AppServices 对配置相关 ViewModel 采用条件创建，空库时为 null
@@ -72,7 +72,7 @@ private slots:
 
         g_qmlMessages.clear();
         const QtMessageHandler oldHandler = qInstallMessageHandler(qmlMessageCollector);
-        engine.load(QUrl::fromLocalFile(buildDir + QStringLiteral("/QtEasyTier/pages/NetworkOptions.qml")));
+        engine.load(QUrl::fromLocalFile(buildDir + QStringLiteral("/BinEasyTier/pages/NetworkOptions.qml")));
         qInstallMessageHandler(oldHandler);
 
         if (engine.rootObjects().isEmpty()) {

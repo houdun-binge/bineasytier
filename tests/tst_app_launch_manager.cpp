@@ -13,23 +13,23 @@ class TestAppLaunchManager : public QObject {
 private slots:
     void detectsAutoStartArgument()
     {
-        QVERIFY(AppLaunchManager::isAutoStartLaunch({QStringLiteral("QtEasyTier"), QStringLiteral("--autostart")}));
+        QVERIFY(AppLaunchManager::isAutoStartLaunch({QStringLiteral("BinEasyTier"), QStringLiteral("--autostart")}));
     }
 
     void returnsFalseWhenAutoStartArgumentIsMissing()
     {
-        QVERIFY(!AppLaunchManager::isAutoStartLaunch({QStringLiteral("QtEasyTier")}));
+        QVERIFY(!AppLaunchManager::isAutoStartLaunch({QStringLiteral("BinEasyTier")}));
     }
 
     void doesNotMatchSimilarArguments()
     {
-        QVERIFY(!AppLaunchManager::isAutoStartLaunch({QStringLiteral("QtEasyTier"), QStringLiteral("--autostarted")}));
-        QVERIFY(!AppLaunchManager::isAutoStartLaunch({QStringLiteral("QtEasyTier"), QStringLiteral("autostart")}));
+        QVERIFY(!AppLaunchManager::isAutoStartLaunch({QStringLiteral("BinEasyTier"), QStringLiteral("--autostarted")}));
+        QVERIFY(!AppLaunchManager::isAutoStartLaunch({QStringLiteral("BinEasyTier"), QStringLiteral("autostart")}));
     }
 
     void singleInstanceServerNameIsStable()
     {
-        QCOMPARE(AppLaunchManager::singleInstanceServerName(), QStringLiteral("cn.binet.qteasytier.sock"));
+        QCOMPARE(AppLaunchManager::singleInstanceServerName(), QStringLiteral("cn.binet.bineasytier.sock"));
     }
 
     void returnsFalseWhenNoExistingInstanceIsListening()
@@ -71,7 +71,7 @@ private slots:
 private:
     static QString uniqueServerName()
     {
-        return QStringLiteral("cn.binet.qteasytier-test-%1.sock")
+        return QStringLiteral("cn.binet.bineasytier-test-%1.sock")
             .arg(QUuid::createUuid().toString(QUuid::WithoutBraces));
     }
 };
