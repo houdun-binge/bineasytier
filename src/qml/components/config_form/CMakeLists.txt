@@ -11,6 +11,7 @@ set(_config_form_qml
     components/config_form/EditableListItem.qml
     components/config_form/ServerListItem.qml
     components/config_form/ProxyNetworkListItem.qml
+    components/config_form/ProxyNetworkEditDialog.qml
     components/config_form/ImportNodesDialog.qml
     components/config_form/ImportNodeRow.qml
 )

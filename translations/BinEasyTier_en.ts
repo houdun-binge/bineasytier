@@ -2022,70 +2022,113 @@ This cannot be undone. Continue?</translation>
     </message>
 </context>
 <context>
+    <name>ProxyNetworkEditDialog</name>
+    <message>
+        <location filename="../src/qml/components/config_form/ProxyNetworkEditDialog.qml" line="19"/>
+        <source>编辑代理子网</source>
+        <translation>Edit Proxy Subnet</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/config_form/ProxyNetworkEditDialog.qml" line="19"/>
+        <source>添加代理子网</source>
+        <translation>Add Proxy Subnet</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/config_form/ProxyNetworkEditDialog.qml" line="95"/>
+        <source>代理协议至少选择一项</source>
+        <translation>Select at least one proxy protocol</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/config_form/ProxyNetworkEditDialog.qml" line="102"/>
+        <source>子网代理 CIDR 已存在</source>
+        <translation>Proxy subnet CIDR already exists</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/config_form/ProxyNetworkEditDialog.qml" line="126"/>
+        <source>CIDR（必填）</source>
+        <translation>CIDR (required)</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/config_form/ProxyNetworkEditDialog.qml" line="136"/>
+        <source>映射网段（选填）</source>
+        <translation>Mapped Subnet (optional)</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/config_form/ProxyNetworkEditDialog.qml" line="146"/>
+        <source>允许协议</source>
+        <translation>Allowed Protocols</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/config_form/ProxyNetworkEditDialog.qml" line="167"/>
+        <source>取消</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/config_form/ProxyNetworkEditDialog.qml" line="172"/>
+        <source>保存</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/config_form/ProxyNetworkEditDialog.qml" line="172"/>
+        <source>添加</source>
+        <translation>Add</translation>
+    </message>
+</context>
+<context>
     <name>ProxyNetworkListItem</name>
     <message>
-        <location filename="../src/qml/components/config_form/ProxyNetworkListItem.qml" line="99"/>
+        <location filename="../src/qml/components/config_form/ProxyNetworkListItem.qml" line="90"/>
         <source>协议: </source>
         <translation>Protocols: </translation>
     </message>
     <message>
-        <location filename="../src/qml/components/config_form/ProxyNetworkListItem.qml" line="113"/>
-        <location filename="../src/qml/components/config_form/ProxyNetworkListItem.qml" line="122"/>
+        <location filename="../src/qml/components/config_form/ProxyNetworkListItem.qml" line="104"/>
         <location filename="../src/qml/dde/config_form/ProxyNetworkListItem.qml" line="134"/>
         <location filename="../src/qml/dde/config_form/ProxyNetworkListItem.qml" line="234"/>
         <source>添加代理子网</source>
         <translation>Add Proxy Subnet</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/config_form/ProxyNetworkListItem.qml" line="122"/>
         <location filename="../src/qml/dde/config_form/ProxyNetworkListItem.qml" line="234"/>
         <source>编辑代理子网</source>
         <translation>Edit Proxy Subnet</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/config_form/ProxyNetworkListItem.qml" line="171"/>
         <location filename="../src/qml/dde/config_form/ProxyNetworkListItem.qml" line="204"/>
         <source>代理协议至少选择一项</source>
         <translation>Select at least one proxy protocol</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/config_form/ProxyNetworkListItem.qml" line="177"/>
         <location filename="../src/qml/dde/config_form/ProxyNetworkListItem.qml" line="210"/>
         <source>子网代理 CIDR 已存在</source>
         <translation>Proxy subnet CIDR already exists</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/config_form/ProxyNetworkListItem.qml" line="201"/>
         <location filename="../src/qml/dde/config_form/ProxyNetworkListItem.qml" line="246"/>
         <source>CIDR（必填）</source>
         <translation>CIDR (required)</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/config_form/ProxyNetworkListItem.qml" line="211"/>
         <location filename="../src/qml/dde/config_form/ProxyNetworkListItem.qml" line="256"/>
         <source>映射网段（选填）</source>
         <translation>Mapped Subnet (optional)</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/config_form/ProxyNetworkListItem.qml" line="221"/>
         <location filename="../src/qml/dde/config_form/ProxyNetworkListItem.qml" line="265"/>
         <source>允许协议</source>
         <translation>Allowed Protocols</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/config_form/ProxyNetworkListItem.qml" line="242"/>
         <location filename="../src/qml/dde/config_form/ProxyNetworkListItem.qml" line="299"/>
         <source>取消</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/config_form/ProxyNetworkListItem.qml" line="247"/>
         <location filename="../src/qml/dde/config_form/ProxyNetworkListItem.qml" line="304"/>
         <source>保存</source>
         <translation>Save</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/config_form/ProxyNetworkListItem.qml" line="247"/>
         <location filename="../src/qml/dde/config_form/ProxyNetworkListItem.qml" line="304"/>
         <source>添加</source>
         <translation>Add</translation>
@@ -2346,7 +2389,7 @@ This cannot be undone. Continue?</translation>
         <location filename="../src/qml/dde/pages/SettingsPage.qml" line="317"/>
         <location filename="../src/qml/dde/pages/SettingsPage.qml" line="374"/>
         <location filename="../src/qml/pages/SettingsPage.qml" line="257"/>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="317"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="309"/>
         <source>卸载后端</source>
         <translation>Uninstall Daemon</translation>
     </message>
@@ -2362,7 +2405,7 @@ This cannot be undone. Continue?</translation>
         <location filename="../src/qml/dde/pages/SettingsPage.qml" line="330"/>
         <location filename="../src/qml/dde/pages/SettingsPage.qml" line="386"/>
         <location filename="../src/qml/pages/SettingsPage.qml" line="270"/>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="332"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="316"/>
         <source>清空配置</source>
         <translation>Reset All Config</translation>
     </message>
@@ -2378,7 +2421,7 @@ This cannot be undone. Continue?</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/SettingsPage.qml" line="365"/>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="307"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="303"/>
         <source>将把后端 binet-daemon 注册为系统服务并启动，需要管理员权限。
 
 是否继续？</source>
@@ -2393,7 +2436,7 @@ Continue?</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/SettingsPage.qml" line="377"/>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="322"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="310"/>
         <source>将停止并卸载后端 binet-daemon 系统服务，需要管理员权限。
 卸载后将无法连接 EasyTier VPN。
 
@@ -2410,7 +2453,7 @@ Continue?</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/SettingsPage.qml" line="389"/>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="337"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="317"/>
         <source>卸载配置需要先停止所有运行中的网络配置，然后清空全部数据（网络配置、收藏节点、日志、全局设置）。
 此操作不可恢复，操作完成后需要重启本程序。
 
