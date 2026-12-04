@@ -4,6 +4,9 @@
  *
  * 为运行状态页"添加临时节点密钥 / 管理临时节点密钥"功能提供 QML 入口，
  * 全部业务逻辑委托应用核心层 CredentialService 执行，本类只做转发。
+ *
+ * 唯一带状态的部分是「编辑取钥会话」：编辑凭证时先复用 generate_credential
+ * 取回原密钥并暂存（不展示给用户），提交时若密钥留空则自动回填。
  */
 #pragma once
 
@@ -42,19 +45,13 @@ public:
      */
     explicit CredentialViewModel(CredentialService *service, QObject *parent = nullptr);
 
-    /// 查询是否有任一操作进行中
     bool busy() const;
-    /// 查询签发操作是否进行中
     bool generating() const;
-    /// 查询列表查询是否进行中
     bool listing() const;
-    /// 查询变更操作是否进行中
     bool mutating() const;
-    /// 查询编辑取钥是否进行中
+    /// 派生：签发操作进行中且存在未结算的编辑取钥会话
     bool fetchingSecret() const;
-    /// 查询编辑取钥是否已成功
     bool editSecretReady() const;
-    /// 获取凭证列表模型（当前实例已签发凭证）
     CredentialListModel *credentialListModel() const;
 
     /**
@@ -79,8 +76,8 @@ public:
      * @brief 编辑凭证前自动获取原密钥（QML 友好入口）
      *
      * 复用 generate_credential（ttl=1、携带原 credential_id）：当凭证已存在且
-     * 未过期时，服务端直接返回原密钥而不改变凭证内容。取到的密钥仅暂存于本
-     * 类（不展示给用户），成功后置 editSecretReady 供提交时留空自动回填。
+     * 未过期时，服务端直接返回原密钥而不改变凭证内容。取到的密钥仅暂存于本类
+     * （不展示给用户），成功后置 editSecretReady 供提交时留空自动回填。
      * 仅 admin 节点（持有 network_secret）可执行。
      *
      * @param instanceName 目标实例名（实例选择器）
@@ -151,15 +148,36 @@ signals:
     void revokedFailed(const QString &message);
 
 private:
+    /**
+     * @brief 编辑取钥会话：「发起 → 结算」成对出现的三个字段
+     *
+     * 原先三个成员（pendingEditId / editSecret / editSecretForId）散落在
+     * ViewModel 里，靠注释说明它们只能一起动；收进结构体后，发起、成功、
+     * 放弃、回填四个动作都有明确入口。
+     */
+    struct EditSecretSession {
+        QString pendingId;   ///< 本次会话的凭证 ID；空表示无会话
+        QString secret;      ///< 取回的原密钥（不对外暴露）
+        QString secretForId; ///< 密钥归属的凭证 ID
+        bool ready = false;  ///< 是否已成功取回
+
+        bool pending() const { return !pendingId.isEmpty(); }
+        /// 发起新会话：旧密钥立即失效
+        void begin(const QString &credentialId);
+        /// 结算：取回密钥
+        void complete(const QString &credentialId, const QString &value);
+        /// 结算：失败或取消
+        void abandon();
+        /// 提交时决定用哪个密钥：手填优先，留空则回填同一凭证的原密钥
+        QString resolve(const QString &credentialId, const QString &typed) const;
+    };
+
+    /// 设置编辑取钥成功状态（变化时才发信号）
+    void setEditSecretReady(bool v);
+
     /// 将逗号分隔字符串拆分为去空白的字符串列表
     static QStringList splitCsv(const QString &csv);
 
-    /// 设置编辑取钥成功状态并发射信号
-    void setEditSecretReady(bool v);
-
     CredentialService *m_service = nullptr; ///< 临时凭证服务（非所有权）
-    bool m_editSecretReady = false;         ///< 编辑取钥成功标志
-    QString m_pendingEditId;                ///< 正在取钥的凭证 ID（空表示无编辑取钥会话）
-    QString m_editSecret;                   ///< 暂存的原密钥（不对外暴露）
-    QString m_editSecretForId;              ///< 暂存密钥对应的凭证 ID
+    EditSecretSession m_editSession;        ///< 编辑取钥会话
 };
