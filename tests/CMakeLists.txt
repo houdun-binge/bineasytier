@@ -42,27 +42,34 @@ target_link_libraries(tst_config_editor_viewmodel PRIVATE binet_appcore)
 add_core_test(tst_config_auto_save_gate tst_config_auto_save_gate.cpp)
 target_link_libraries(tst_config_auto_save_gate PRIVATE binet_appcore)
 
-# 网络配置编辑器薄壳的 QML 冒烟测试：经构建树模块目录加载 pages/NetworkOptions.qml。
-# 模块 qmldir 带 prefer :/QtEasyTier/，优先从 qrc 解析类型，故把同一份 QML
-# （BINET_QML_FILES 元素为相对 src/qml 的路径，兼作 QT_RESOURCE_ALIAS）
-# 与图标资源一并嵌入测试进程。
-# 仅非 DDE 构建注册：DDE 构建无共享版 NetworkOptions 可加载（整树条件选择），
+# QML 冒烟测试的公共装配：经构建树模块目录加载真实 QML，并把同一份 QML 与图标
+# 资源嵌入测试进程（模块 qmldir 带 prefer :/BinEasyTier/，类型从 qrc 解析）。
+# 仅非 DDE 构建注册：DDE 构建无共享前端可加载（整树条件选择），
 # 且 DTK 渲染器不宜在无 DTK 环境实例化。
-if(NOT BUILD_WITH_DDE)
-    add_core_test(tst_network_options_smoke tst_network_options_smoke.cpp ${CMAKE_SOURCE_DIR}/assets/resources.qrc)
+function(binet_add_qml_smoke_test name)
+    if(BUILD_WITH_DDE)
+        return()
+    endif()
+
+    add_core_test(${name} ${name}.cpp ${CMAKE_SOURCE_DIR}/assets/resources.qrc)
     # 静态集成：按上游 README 同时链接 SwbControlsplugin（QML 插件与类型注册）
-    target_link_libraries(tst_network_options_smoke PRIVATE binet_appsupport SwbControls SwbControlsplugin)
-    target_compile_definitions(tst_network_options_smoke PRIVATE BINET_TEST_QML_DIR="${CMAKE_BINARY_DIR}")
-    set(BINET_SMOKE_QML_ABS "")
+    target_link_libraries(${name} PRIVATE binet_appsupport SwbControls SwbControlsplugin)
+    target_compile_definitions(${name} PRIVATE BINET_TEST_QML_DIR="${CMAKE_BINARY_DIR}")
+
+    # BINET_QML_FILES 元素为相对 src/qml 的路径，兼作 QT_RESOURCE_ALIAS
+    set(qml_abs "")
     foreach(qml_rel IN LISTS BINET_QML_FILES)
-        list(APPEND BINET_SMOKE_QML_ABS "${CMAKE_SOURCE_DIR}/src/qml/${qml_rel}")
+        list(APPEND qml_abs "${CMAKE_SOURCE_DIR}/src/qml/${qml_rel}")
         set_source_files_properties("${CMAKE_SOURCE_DIR}/src/qml/${qml_rel}" PROPERTIES QT_RESOURCE_ALIAS "${qml_rel}")
     endforeach()
-    qt_add_resources(tst_network_options_smoke "binet_qml_smoke"
-        PREFIX "/BinEasyTier"
-        FILES ${BINET_SMOKE_QML_ABS}
-    )
-endif()
+    qt_add_resources(${name} "${name}_qml" PREFIX "/BinEasyTier" FILES ${qml_abs})
+endfunction()
+
+# 网络配置编辑器薄壳：验证数据驱动表单按 formSections 元数据完成实例化
+binet_add_qml_smoke_test(tst_network_options_smoke)
+
+# 临时节点密钥对话框：验证五种视图状态各渲染一次且无 QML 错误
+binet_add_qml_smoke_test(tst_credential_dialog_smoke)
 
 add_core_test(tst_favorite_node_repository tst_favorite_node_repository.cpp)
 target_link_libraries(tst_favorite_node_repository PRIVATE binet_sqlite_repository)
