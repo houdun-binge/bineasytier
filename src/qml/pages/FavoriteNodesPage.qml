@@ -250,35 +250,18 @@ Rectangle {
     /* ================= 对话框 ================= */
 
     /* 导入方式二选一 */
-    BinetDialog {
+    BinetChoiceDialog {
         id: importModeDialog
 
         title: qsTr("导入节点")
-        preferredWidth: 360
+        stacked: true
+        primaryText: qsTr("从本地文件导入")
+        secondaryText: qsTr("从 URL 导入")
 
-        ColumnLayout {
-            width: parent ? parent.width : 320
-            spacing: SwbTheme.spaceSm
-
-            SwbButton {
-                Layout.fillWidth: true
-                text: qsTr("从本地文件导入")
-                onClicked: {
-                    importModeDialog.close()
-                    importFileDialog.open()
-                }
-            }
-
-            SwbButton {
-                Layout.fillWidth: true
-                variant: "outline"
-                text: qsTr("从 URL 导入")
-                onClicked: {
-                    importModeDialog.close()
-                    importUrlField.text = ""
-                    importUrlDialog.open()
-                }
-            }
+        onPrimaryChosen: importFileDialog.open()
+        onSecondaryChosen: {
+            importUrlField.text = ""
+            importUrlDialog.open()
         }
     }
 

@@ -11,6 +11,7 @@ set(_ui_qml_files
     ui/primitives/BinetRowAction.qml
     ui/primitives/BinetDialog.qml
     ui/primitives/BinetConfirmDialog.qml
+    ui/primitives/BinetChoiceDialog.qml
     ui/primitives/BinetMessageDialog.qml
     ui/primitives/BinetEmptyState.qml
     ui/primitives/BinetDivider.qml

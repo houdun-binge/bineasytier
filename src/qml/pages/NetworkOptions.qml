@@ -88,13 +88,9 @@ ColumnLayout {
         }
     }
 
-    Rectangle {
-        Layout.fillWidth: true
+    BinetDivider {
         Layout.topMargin: SwbTheme.spaceSm
-        height: 1
-        color: SwbTheme.border
     }
-
     /*
      * 内容区：两张表单合计上千个 QML 对象，打开编辑器就全部实例化会明显抬高内存占用，
      * 因此都用 Loader 延迟创建——基础页常驻，高级页在首次激活时才建。
@@ -179,53 +175,27 @@ ColumnLayout {
     /* ================= 对话框 ================= */
 
     /* 清空配置：把当前实例的全部网络设置恢复为默认值（不可恢复） */
-    BinetDialog {
+    BinetConfirmDialog {
         id: resetConfirmDialog
 
         title: qsTr("清空配置")
-        preferredWidth: 360
-        standardButtons: Dialog.Yes | Dialog.No
+        questionWidth: 320
+        question: qsTr("将把当前实例「%1」的全部网络设置恢复为默认值。此操作不可恢复！\n\n是否继续？")
+            .arg(ConfigEditorViewModel.displayName)
 
-        SwbLabel {
-            width: parent ? parent.width : 320
-            text: qsTr("将把当前实例「%1」的全部网络设置恢复为默认值。此操作不可恢复！\n\n是否继续？")
-                .arg(ConfigEditorViewModel.displayName)
-            wrapMode: Text.WordWrap
-        }
-
-        onAccepted: ConfigEditorViewModel.resetToDefaults()
+        onConfirmed: ConfigEditorViewModel.resetToDefaults()
     }
 
     /* 导出方式选择：文件 / URL 二选一 */
-    BinetDialog {
+    BinetChoiceDialog {
         id: exportChoiceDialog
 
         title: qsTr("导出配置")
-        preferredWidth: 420
+        primaryText: qsTr("导出为文件")
+        secondaryText: qsTr("导出为 URL")
 
-        RowLayout {
-            width: parent ? parent.width : 400
-            spacing: SwbTheme.spaceSm
-
-            SwbButton {
-                Layout.fillWidth: true
-                text: qsTr("导出为文件")
-                onClicked: {
-                    exportChoiceDialog.close()
-                    exportFileDialog.open()
-                }
-            }
-
-            SwbButton {
-                Layout.fillWidth: true
-                variant: "outline"
-                text: qsTr("导出为 URL")
-                onClicked: {
-                    exportChoiceDialog.close()
-                    root.exportToUrl()
-                }
-            }
-        }
+        onPrimaryChosen: exportFileDialog.open()
+        onSecondaryChosen: root.exportToUrl()
     }
 
     /* 导出 URL 展示：只读文本域 + 复制 */
@@ -234,6 +204,8 @@ ColumnLayout {
 
         title: qsTr("导出 URL")
         preferredWidth: 520
+
+        BinetClipboard { id: clipboard }
 
         ColumnLayout {
             width: parent ? parent.width : 480
@@ -260,10 +232,7 @@ ColumnLayout {
 
                 SwbButton {
                     text: qsTr("复制")
-                    onClicked: {
-                        exportUrlField.selectAll()
-                        exportUrlField.copy()
-                    }
+                    onClicked: clipboard.copy(exportUrlField.text)
                 }
 
                 SwbButton {
