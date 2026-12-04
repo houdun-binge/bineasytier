@@ -25,7 +25,7 @@
 #include "daemon_service/DaemonApi.h"
 #include "daemon_service/DaemonClient.h"
 #include "system_tray/SystemTrayManager.h"
-#include "system_tray/TrayMessageHelper.h"
+#include "system_tray/TrayMessageBus.h"
 #include "platform/DaemonRegisterHelper.h"
 #include "platform/FontHelper.h"
 #include "core/settings/UpdateCheckService.h"
@@ -229,7 +229,7 @@ void AppServices::wireNotifications()
 
     QObject::connect(m_appState, &AppState::errorOccurred,
                      this, [](const QString &message) {
-                         TrayMessageHelper::showError(QStringLiteral("错误"), message);
+                         binet::tray::error(QStringLiteral("错误"), message);
                      });
 }
 
@@ -240,14 +240,14 @@ void AppServices::wireFavoriteNodeNotifications()
 
     QObject::connect(m_favoriteNodeViewModel, &FavoriteNodeViewModel::importCompleted,
                      this, [](int importedCount, int skippedCount) {
-                         TrayMessageHelper::showInfo(
+                         binet::tray::info(
                              QStringLiteral("节点导入完成"),
                              QStringLiteral("已导入 %1 个节点，跳过 %2 个节点").arg(importedCount).arg(skippedCount));
                      });
     QObject::connect(m_favoriteNodeViewModel, &FavoriteNodeViewModel::exportCompleted,
                      this, []() {
-                         TrayMessageHelper::showInfo(QStringLiteral("节点导出完成"),
-                                                     QStringLiteral("收藏节点已导出"));
+                         binet::tray::info(QStringLiteral("节点导出完成"),
+                                           QStringLiteral("收藏节点已导出"));
                      });
 }
 

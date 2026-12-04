@@ -1,11 +1,35 @@
-add_binet_library(binet_platform
+# 平台适配层：对外门面 + 按平台选择的实现单元。
+# 每个后端只在其对应平台参与编译，调用方因此不必再写 #if 分支。
+set(BINET_PLATFORM_SOURCES
+    AutoStartBackend.h
     AutoStartHelper.cpp
     AutoStartHelper.h
+    DaemonBackend.h
     DaemonRegisterHelper.cpp
     DaemonRegisterHelper.h
     FontHelper.cpp
     FontHelper.h
+    ProcessRunner.cpp
+    ProcessRunner.h
 )
+
+if(WIN32)
+    list(APPEND BINET_PLATFORM_SOURCES
+        AutoStartBackend_win.cpp
+        DaemonBackend_win.cpp
+    )
+elseif(UNIX AND NOT APPLE)
+    list(APPEND BINET_PLATFORM_SOURCES
+        AutoStartBackend_linux.cpp
+        DaemonBackend_linux.cpp
+        SystemdUnit.cpp
+        SystemdUnit.h
+    )
+else()
+    list(APPEND BINET_PLATFORM_SOURCES PlatformBackends_null.cpp)
+endif()
+
+add_binet_library(binet_platform ${BINET_PLATFORM_SOURCES})
 target_link_libraries(binet_platform PUBLIC Qt6::Core Qt6::Network Qt6::Widgets binet_log)
 
 if(WIN32)

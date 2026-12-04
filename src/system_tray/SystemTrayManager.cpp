@@ -1,37 +1,40 @@
 /**
  * @file SystemTrayManager.cpp
- * @brief 系统托盘管理器实现
+ * @brief 系统托盘控制器实现
  */
-#include "SystemTrayManager.h"
+#include "system_tray/SystemTrayManager.h"
 
-#include "system_tray/TrayMessageDispatcher.h"
-#include "system_tray/TrayMessageHelper.h"
 #include "log/LogBus.h"
+#include "system_tray/TrayMessageBus.h"
 
 #include <QAction>
 #include <QCoreApplication>
 #include <QEvent>
 #include <QIcon>
 #include <QMenu>
-#include <QSystemTrayIcon>
 #include <QTimer>
 #include <QWindow>
 
+namespace {
+
+constexpr char kLogTag[] = "SystemTray";
+
+} // namespace
+
 SystemTrayManager::SystemTrayManager(QObject *parent)
     : QObject(parent)
+    , m_tapScope(this)
 {
-    createTrayIcon();
-    TrayMessageDispatcher::instance()->addSink(this);
+    buildTray();
 }
 
 SystemTrayManager::~SystemTrayManager()
 {
-    TrayMessageDispatcher::instance()->removeSink(this);
     if (m_mainWindow)
         m_mainWindow->removeEventFilter(this);
+    // 菜单由本类独占，必须先与托盘图标解绑，避免图标持有悬空菜单指针
     if (m_trayIcon)
         m_trayIcon->setContextMenu(nullptr);
-    delete m_menu;
 }
 
 void SystemTrayManager::setMainWindow(QWindow *window)
@@ -48,11 +51,12 @@ void SystemTrayManager::setMainWindow(QWindow *window)
 
     if (m_mainWindow && isAvailable()) {
         m_mainWindow->installEventFilter(this);
-        connect(m_mainWindow, &QWindow::visibleChanged,
-                this, &SystemTrayManager::updateWindowActionText,
-                Qt::UniqueConnection);
-        connect(m_mainWindow, &QObject::destroyed, this, [this, window]() {
-            // QML 根窗口可能早于托盘管理器析构；窗口销毁后必须清空弱引用，避免退出时访问悬空窗口。
+        QObject::connect(m_mainWindow, &QWindow::visibleChanged,
+                         this, &SystemTrayManager::updateWindowActionText,
+                         Qt::UniqueConnection);
+        QObject::connect(m_mainWindow, &QObject::destroyed, this, [this, window]() {
+            // QML 根窗口可能早于托盘管理器析构，销毁后必须清空弱引用，
+            // 否则退出流程会访问悬空窗口。
             if (m_mainWindow == window)
                 m_mainWindow = nullptr;
             updateWindowActionText();
@@ -83,11 +87,11 @@ void SystemTrayManager::setDaemonConnectionState(DaemonClient::ConnectionState s
         return;
 
     m_daemonState = state;
-    // daemon 不可用时，本地运行实例状态已不可信，立即清空托盘侧计数。
+    // daemon 不可用时本地运行实例状态已不可信，立即清空，避免菜单显示虚假连接数
     if (m_daemonState != DaemonClient::ConnectionState::Connected)
         m_runningInstances.clear();
 
-    refreshTrayStatus();
+    refreshTray();
 }
 
 void SystemTrayManager::setConfigRunState(const QString &instanceName, ConfigRunState state)
@@ -100,7 +104,7 @@ void SystemTrayManager::setConfigRunState(const QString &instanceName, ConfigRun
     else
         m_runningInstances.remove(instanceName);
 
-    refreshTrayStatus();
+    refreshTray();
 }
 
 int SystemTrayManager::runningConfigCount() const
@@ -110,48 +114,30 @@ int SystemTrayManager::runningConfigCount() const
 
 QString SystemTrayManager::daemonStatusText() const
 {
-    switch (m_daemonState) {
-    case DaemonClient::ConnectionState::Connected:
-        return tr("已连接");
-    case DaemonClient::ConnectionState::Connecting:
-        return tr("连接中");
-    case DaemonClient::ConnectionState::Disconnected:
-        return tr("未连接");
-    }
-    return tr("未连接");
+    return descriptor().daemonText;
 }
 
 QString SystemTrayManager::daemonStatusMenuText() const
 {
-    switch (m_daemonState) {
-    case DaemonClient::ConnectionState::Connected:
-        return tr("🟢 后端状态：%1").arg(daemonStatusText());
-    case DaemonClient::ConnectionState::Connecting:
-        return tr("🟠 后端状态：%1").arg(daemonStatusText());
-    case DaemonClient::ConnectionState::Disconnected:
-        return tr("🔴 后端状态：%1").arg(daemonStatusText());
-    }
-    return tr("🔴 后端状态：%1").arg(daemonStatusText());
+    return descriptor().daemonMenuText;
 }
 
 QString SystemTrayManager::networkCountMenuText() const
 {
-    const QString indicator = runningConfigCount() > 0
-                                  ? QStringLiteral("🟢")
-                                  : QStringLiteral("🟠");
-    return tr("%1 网络连接：%2 个").arg(indicator).arg(runningConfigCount());
+    return descriptor().networkMenuText;
 }
 
 QString SystemTrayManager::currentIconPath() const
 {
-    if (m_daemonState != DaemonClient::ConnectionState::Connected)
-        return QStringLiteral(":/icons/binet-red.png");
-    if (!m_runningInstances.isEmpty())
-        return QStringLiteral(":/icons/binet-green.png");
-    return QStringLiteral(":/icons/binet.png");
+    return descriptor().iconPath;
 }
 
-void SystemTrayManager::showTrayMessage(const TrayMessage &message)
+binet::tray::StatusDescriptor SystemTrayManager::descriptor() const
+{
+    return binet::tray::describeStatus(m_daemonState, runningConfigCount());
+}
+
+void SystemTrayManager::onTrayMessage(const TrayMessage &message)
 {
     if (!m_trayIcon || !m_trayIcon->isVisible())
         return;
@@ -164,47 +150,73 @@ void SystemTrayManager::showTrayMessage(const TrayMessage &message)
 
 bool SystemTrayManager::eventFilter(QObject *watched, QEvent *event)
 {
-    if (m_mainWindow && watched == m_mainWindow.data() && event->type() == QEvent::Close && isAvailable() && !m_quitRequested) {
-        event->ignore();
-        hideMainWindow();
-        TrayMessageHelper::showInfo(QStringLiteral("BinEasyTier"),
-                                    tr("程序已隐藏到系统托盘，右键托盘图标可退出程序。"));
-        return true;
-    }
+    // 只有「托盘可用且不是托盘菜单发起的退出」才把关闭降级为隐藏，
+    // 否则用户永远关不掉窗口。
+    const bool shouldHide = m_mainWindow && watched == m_mainWindow.data()
+                            && event->type() == QEvent::Close
+                            && isAvailable() && !m_quitRequested;
+    if (!shouldHide)
+        return QObject::eventFilter(watched, event);
 
-    return QObject::eventFilter(watched, event);
+    event->ignore();
+    hideMainWindow();
+    binet::tray::info(QStringLiteral("BinEasyTier"),
+                      tr("程序已隐藏到系统托盘，右键托盘图标可退出程序。"));
+    return true;
 }
 
-void SystemTrayManager::createTrayIcon()
+void SystemTrayManager::buildTray()
 {
     if (!QSystemTrayIcon::isSystemTrayAvailable()) {
-        binet::log::warning(binet::log::Channel::Core, QStringLiteral("当前系统托盘不可用，托盘功能将被禁用。"), QStringLiteral("SystemTray"));
+        binet::log::warning(binet::log::Channel::Core,
+                            QStringLiteral("当前系统托盘不可用，托盘功能将被禁用"),
+                            kLogTag);
         return;
     }
 
-    m_menu = new QMenu();
+    m_menu = std::make_unique<QMenu>();
     m_daemonStatusAction = m_menu->addAction(QString());
     m_networkCountAction = m_menu->addAction(QString());
     m_menu->addSeparator();
-    m_toggleWindowAction = m_menu->addAction(tr("关闭程序页面"));
-    m_quitAction = m_menu->addAction(tr("退出程序"));
+    m_toggleWindowAction = m_menu->addAction(QString());
+    m_quitAction = m_menu->addAction(QString());
+
+    QObject::connect(m_toggleWindowAction, &QAction::triggered,
+                     this, &SystemTrayManager::toggleMainWindow);
+    QObject::connect(m_quitAction, &QAction::triggered,
+                     this, &SystemTrayManager::requestQuit);
 
     m_trayIcon = new QSystemTrayIcon(QIcon(currentIconPath()), this);
-    m_trayIcon->setContextMenu(m_menu);
+    m_trayIcon->setContextMenu(m_menu.get());
+    QObject::connect(m_trayIcon, &QSystemTrayIcon::activated,
+                     this, [this](QSystemTrayIcon::ActivationReason reason) {
+                         // 各桌面环境对单击的映射不一，Trigger 与 DoubleClick 都用来恢复窗口
+                         if (reason == QSystemTrayIcon::Trigger || reason == QSystemTrayIcon::DoubleClick)
+                             showMainWindowFromTray();
+                     });
 
-    connect(m_toggleWindowAction, &QAction::triggered,
-            this, &SystemTrayManager::toggleMainWindow);
-    connect(m_quitAction, &QAction::triggered,
-            this, &SystemTrayManager::requestQuit);
-    connect(m_trayIcon, &QSystemTrayIcon::activated,
-            this, [this](QSystemTrayIcon::ActivationReason reason) {
-                // 常见桌面环境下 Trigger 是左键单击，DoubleClick 是双击；二者都用于恢复窗口。
-                if (reason == QSystemTrayIcon::Trigger || reason == QSystemTrayIcon::DoubleClick)
-                    showMainWindowFromTray();
-            });
-
+    refreshTray();
     m_trayIcon->show();
-    refreshTrayStatus();
+}
+
+void SystemTrayManager::refreshTray()
+{
+    const auto status = descriptor();
+
+    // 文本一律在刷新时重设，语言切换后无需区分「已创建 / 未创建」
+    if (m_quitAction)
+        m_quitAction->setText(tr("退出程序"));
+    updateWindowActionText();
+
+    if (m_daemonStatusAction)
+        m_daemonStatusAction->setText(status.daemonMenuText);
+    if (m_networkCountAction)
+        m_networkCountAction->setText(status.networkMenuText);
+
+    if (m_trayIcon) {
+        m_trayIcon->setIcon(QIcon(status.iconPath));
+        m_trayIcon->setToolTip(status.toolTip);
+    }
 }
 
 void SystemTrayManager::updateWindowActionText()
@@ -213,49 +225,12 @@ void SystemTrayManager::updateWindowActionText()
         return;
 
     const bool windowVisible = m_mainWindow && m_mainWindow->isVisible();
-    m_toggleWindowAction->setText(windowVisible
-                                      ? tr("关闭程序页面")
-                                      : tr("开启程序页面"));
+    m_toggleWindowAction->setText(windowVisible ? tr("关闭程序页面") : tr("开启程序页面"));
 }
 
 void SystemTrayManager::retranslateTray()
 {
-    // 菜单状态项/图标/提示经 refreshTrayStatus 重建，窗口动作文字单独刷新
-    updateWindowActionText();
-    refreshTrayStatus();
-}
-
-void SystemTrayManager::updateStatusActions()
-{
-    if (m_daemonStatusAction)
-        m_daemonStatusAction->setText(daemonStatusMenuText());
-    if (m_networkCountAction)
-        m_networkCountAction->setText(networkCountMenuText());
-}
-
-void SystemTrayManager::updateTrayIcon()
-{
-    if (!m_trayIcon)
-        return;
-
-    m_trayIcon->setIcon(QIcon(currentIconPath()));
-}
-
-void SystemTrayManager::updateTrayToolTip()
-{
-    if (!m_trayIcon)
-        return;
-
-    m_trayIcon->setToolTip(QStringLiteral("BinEasyTier\n后端状态：%1\n网络连接：%2 个")
-                               .arg(daemonStatusText())
-                               .arg(runningConfigCount()));
-}
-
-void SystemTrayManager::refreshTrayStatus()
-{
-    updateStatusActions();
-    updateTrayIcon();
-    updateTrayToolTip();
+    refreshTray();
 }
 
 void SystemTrayManager::showMainWindow()
@@ -294,22 +269,25 @@ void SystemTrayManager::requestQuit()
 void SystemTrayManager::quitApplication()
 {
     m_quitRequested = true;
-    // 退出前主动解除窗口事件过滤，避免 QML 根窗口销毁时回调已进入退出流程的托盘管理器。
+
+    // 先解除窗口过滤与窗口弱引用，避免退出过程中窗口销毁回调再次进入本类
     if (m_mainWindow) {
         m_mainWindow->removeEventFilter(this);
         m_mainWindow = nullptr;
     }
-    // 托盘菜单由原生平台事件触发，先解绑并隐藏托盘图标，再延迟到当前菜单事件返回后退出。
+
+    // 托盘菜单由原生平台事件触发，直接析构会崩；先解绑并隐藏，再延迟到事件返回后退出
     if (m_trayIcon) {
         m_trayIcon->setContextMenu(nullptr);
         m_trayIcon->hide();
     }
+
     QTimer::singleShot(0, QCoreApplication::instance(), []() {
         QCoreApplication::quit();
     });
 }
 
-QSystemTrayIcon::MessageIcon SystemTrayManager::toQtMessageIcon(TrayMessageLevel level) const
+QSystemTrayIcon::MessageIcon SystemTrayManager::toQtMessageIcon(TrayMessageLevel level)
 {
     switch (level) {
     case TrayMessageLevel::Info:

@@ -1,95 +1,110 @@
 /**
  * @file SystemTrayManager.h
- * @brief 系统托盘管理器
+ * @brief 系统托盘控制器
  *
- * 负责创建托盘图标、右键菜单、窗口显隐行为和真实系统通知输出。
- * 托盘消息通过 TrayMessageSink 接口接入，调用方不直接依赖此类。
+ * 职责范围：托盘图标与右键菜单、窗口显隐切换、关闭拦截、真实通知输出。
+ *
+ * 设计约束：
+ * - 业务层不应直接依赖本类，发送通知统一走 binet::tray::info/warning/error；
+ * - 状态文案与图标由 tray::describeStatus 纯函数推导，本类只负责搬运；
+ * - 窗口用 QPointer 弱引用，QML 根窗口可能早于托盘管理器销毁。
  */
 #pragma once
 
 #include "config/ConfigRunState.h"
 #include "daemon_service/DaemonClient.h"
-#include "system_tray/TrayMessageSink.h"
+#include "system_tray/TrayMessageTap.h"
+#include "system_tray/TrayStatusDescriptor.h"
 
 #include <QObject>
 #include <QPointer>
 #include <QSet>
 #include <QSystemTrayIcon>
 
+#include <memory>
+
 class QAction;
 class QMenu;
 class QWindow;
 
 /** @brief 应用系统托盘控制器 */
-class SystemTrayManager : public QObject, public TrayMessageSink {
+class SystemTrayManager : public QObject, public binet::tray::Tap {
     Q_OBJECT
 
 public:
     explicit SystemTrayManager(QObject *parent = nullptr);
     ~SystemTrayManager() override;
 
-    /** @brief 绑定主窗口，托盘菜单和关闭拦截都围绕该窗口工作 */
+    /** @brief 绑定主窗口；托盘菜单与关闭拦截都围绕该窗口工作 */
     void setMainWindow(QWindow *window);
     /** @brief 从托盘或启动流程显示主窗口，并同步菜单文字 */
     void showMainWindowFromTray();
 
-    /** @brief 托盘菜单“退出程序”会设置该标记后允许应用真正退出 */
+    /** @brief 是否已由托盘菜单发起退出 */
     bool quitRequested() const;
-    /** @brief 当前平台是否成功创建了系统托盘图标 */
+    /** @brief 当前平台是否成功创建了托盘图标 */
     bool isAvailable() const;
 
     /** @brief 执行真实退出流程：解除窗口过滤、隐藏托盘并退出应用 */
     void quitApplication();
 
-    /** @brief 更新 daemon 连接状态，并刷新托盘菜单和图标 */
+    /** @brief 更新 daemon 连接状态，刷新菜单与图标 */
     void setDaemonConnectionState(DaemonClient::ConnectionState state);
-    /** @brief 语言切换后按新翻译重建托盘菜单与提示文案（LanguageController::retranslated 触发） */
+    /** @brief 语言切换后按新翻译重建菜单与提示文案 */
     void retranslateTray();
-    /** @brief 更新单个网络配置运行状态，仅 Running 会计入网络连接数量 */
+    /** @brief 更新单个配置的运行状态，仅 Running 计入网络连接数 */
     void setConfigRunState(const QString &instanceName, ConfigRunState state);
-    /** @brief 当前 Running 网络配置数量，供菜单展示和测试验证 */
+    /** @brief 当前 Running 配置数量 */
     int runningConfigCount() const;
-    /** @brief 当前 daemon 状态中文文案 */
+
+    /** @brief 后端状态纯文本 */
     QString daemonStatusText() const;
-    /** @brief 带颜色圆点的 daemon 状态菜单文本 */
+    /** @brief 带颜色圆点的后端状态菜单文本 */
     QString daemonStatusMenuText() const;
-    /** @brief 带颜色圆点的网络连接数量菜单文本 */
+    /** @brief 带颜色圆点的网络连接数菜单文本 */
     QString networkCountMenuText() const;
     /** @brief 当前应使用的托盘图标资源路径 */
     QString currentIconPath() const;
 
-    /** @brief TrayMessageSink 实现：把统一消息转换为 QSystemTrayIcon 通知 */
-    void showTrayMessage(const TrayMessage &message) override;
+    /** @brief 收到托盘通知，转换为系统通知气泡 */
+    void onTrayMessage(const TrayMessage &message) override;
 
 signals:
-    /** @brief 用户通过托盘菜单请求退出，由 AppServices 决定是否确认退出 */
+    /** @brief 用户通过托盘菜单请求退出，由 AppServices 决定是否确认 */
     void quitRequestedByUser();
 
 protected:
-    /** @brief 拦截主窗口关闭事件，将右上角关闭转换为隐藏到托盘 */
+    /** @brief 拦截主窗口关闭事件，把右上角关闭转换为隐藏到托盘 */
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
-    void createTrayIcon();
+    /// 构造托盘图标与菜单；托盘不可用时只记日志，其余接口保持空操作
+    void buildTray();
+    /// 按当前状态刷新全部菜单文案、图标与悬停提示
+    void refreshTray();
+    /// 只刷新窗口开关项的文案
     void updateWindowActionText();
-    void updateStatusActions();
-    void updateTrayIcon();
-    void updateTrayToolTip();
-    void refreshTrayStatus();
     void showMainWindow();
     void hideMainWindow();
     void toggleMainWindow();
     void requestQuit();
-    QSystemTrayIcon::MessageIcon toQtMessageIcon(TrayMessageLevel level) const;
 
-    QPointer<QWindow> m_mainWindow;           ///< QML 根窗口弱引用，窗口销毁后自动置空
-    QSystemTrayIcon *m_trayIcon = nullptr;    ///< 系统托盘图标
-    QMenu *m_menu = nullptr;                  ///< 托盘右键菜单
-    QAction *m_daemonStatusAction = nullptr;  ///< 只读状态项：daemon 连接状态
-    QAction *m_networkCountAction = nullptr;  ///< 只读状态项：Running 网络数量
-    QAction *m_toggleWindowAction = nullptr;  ///< 开启/关闭程序页面
-    QAction *m_quitAction = nullptr;          ///< 退出程序
-    QSet<QString> m_runningInstances;         ///< 当前 Running 状态的配置实例名集合
+    /// 当前状态对应的展示数据
+    binet::tray::StatusDescriptor descriptor() const;
+    /// 托盘消息级别到系统通知图标的映射
+    static QSystemTrayIcon::MessageIcon toQtMessageIcon(TrayMessageLevel level);
+
+    QPointer<QWindow> m_mainWindow;          ///< QML 根窗口弱引用，销毁后自动置空
+    std::unique_ptr<QMenu> m_menu;           ///< 托盘右键菜单（无父对象，由本类独占）
+    QSystemTrayIcon *m_trayIcon = nullptr;   ///< 系统托盘图标，父对象为 this
+    QAction *m_daemonStatusAction = nullptr; ///< 只读项：后端状态
+    QAction *m_networkCountAction = nullptr; ///< 只读项：运行中网络数
+    QAction *m_toggleWindowAction = nullptr; ///< 开启/关闭程序页面
+    QAction *m_quitAction = nullptr;         ///< 退出程序
+    QSet<QString> m_runningInstances;        ///< 处于 Running 的配置实例名
     DaemonClient::ConnectionState m_daemonState = DaemonClient::ConnectionState::Disconnected;
-    bool m_quitRequested = false;             ///< 是否由托盘菜单请求真正退出
+    bool m_quitRequested = false; ///< 是否由托盘菜单请求真正退出
+
+    /// 订阅作用域：声明在最后，析构时最先执行，保证先退订再拆托盘对象
+    binet::tray::Scope m_tapScope;
 };

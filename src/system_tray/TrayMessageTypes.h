@@ -1,25 +1,25 @@
 /**
  * @file TrayMessageTypes.h
- * @brief 系统托盘消息公共类型
+ * @brief 托盘通知的公共类型
  *
- * 托盘消息接口只描述“要显示什么”，不直接依赖 QSystemTrayIcon。
- * 这样业务代码可以通过统一 helper 发送消息，而无需知道托盘对象的生命周期。
+ * 这些类型刻意不依赖 QSystemTrayIcon：业务层只描述「要显示什么」，具体由谁
+ * 显示（真实托盘、测试记录器、未来的其他通知后端）由订阅方决定。
  */
 #pragma once
 
 #include <QString>
 
-/** @brief 托盘消息级别，用于映射到系统托盘的提示图标 */
+/// 通知级别，最终映射到系统托盘的提示图标
 enum class TrayMessageLevel {
     Info = 0,    ///< 普通提示
     Warning = 1, ///< 警告提示
     Error = 2    ///< 错误提示
 };
 
-/** @brief 一条托盘通知消息 */
+/// 一条托盘通知
 struct TrayMessage {
-    TrayMessageLevel level = TrayMessageLevel::Info; ///< 消息级别
-    QString title;                                   ///< 通知标题
-    QString message;                                 ///< 通知正文
-    int durationMs = 3000;                           ///< 建议显示时长，单位毫秒
+    TrayMessageLevel level = TrayMessageLevel::Info; ///< 级别
+    QString title;                                   ///< 标题
+    QString message;                                 ///< 正文
+    int durationMs = 3000;                           ///< 建议展示时长（毫秒）
 };

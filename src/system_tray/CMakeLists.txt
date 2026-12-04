@@ -1,11 +1,13 @@
+# 托盘：通知总线 + 状态派生 + Qt 托盘壳。
+# 业务层只依赖 TrayMessageBus 的发送函数，不直接接触 QSystemTrayIcon。
 add_binet_library(binet_system_tray
-    TrayMessageDispatcher.cpp
-    TrayMessageDispatcher.h
-    TrayMessageHelper.cpp
-    TrayMessageHelper.h
-    TrayMessageSink.h
-    TrayMessageTypes.h
     SystemTrayManager.cpp
     SystemTrayManager.h
+    TrayMessageBus.cpp
+    TrayMessageBus.h
+    TrayMessageTap.h
+    TrayMessageTypes.h
+    TrayStatusDescriptor.cpp
+    TrayStatusDescriptor.h
 )
 target_link_libraries(binet_system_tray PUBLIC Qt6::Core Qt6::Network Qt6::Widgets binet_daemon_service binet_config binet_log)
