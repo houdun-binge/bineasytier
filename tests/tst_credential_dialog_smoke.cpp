@@ -45,6 +45,55 @@ Window {
 
 } // namespace
 
+/// 单独承载列表行与结果视图：列表为空时 delegate 不会被创建，
+/// 这里直接给行灌入固定值，覆盖 delegate 侧的派生文案与可选行。
+constexpr char kRowHarness[] = R"QML(
+import QtQuick
+import BinEasyTier
+
+Window {
+    width: 600
+    height: 700
+    visible: false
+
+    Column {
+        spacing: 8
+
+        CredentialRow {
+            objectName: "rowFull"
+            width: 560
+            credentialId: "cred-alpha"
+            expiryUnix: 1767225600
+            groups: ["office", "lab"]
+            allowRelay: true
+            reusable: true
+            allowedProxyCidrs: ["10.0.0.0/8"]
+            publicKeyFingerprint: "AA:BB:CC:DD"
+        }
+
+        CredentialRow {
+            objectName: "rowBare"
+            width: 560
+            credentialId: "cred-beta"
+            expiryUnix: 0
+            groups: []
+            allowRelay: false
+            reusable: false
+            allowedProxyCidrs: []
+            publicKeyFingerprint: ""
+        }
+
+        CredentialOutcomeView {
+            objectName: "outcomeFailed"
+            width: 560
+            failed: true
+            title: "查询失败"
+            text: "守护进程未响应"
+        }
+    }
+}
+)QML";
+
 class TestCredentialDialogSmoke : public QObject {
     Q_OBJECT
 
@@ -75,12 +124,12 @@ private:
         QCOMPARE(dialog->property("viewState").toString(), QStringLiteral("edit"));
         QCOMPARE(dialog->property("creating").toBool(), true);
 
-        // 签发结果视图：密钥分支
+        // 签发结果视图：密钥分支（过期时间为 Unix 秒，由视图统一格式化）
         QVERIFY(QMetaObject::invokeMethod(dialog,
                                           "showIssuedCredential",
                                           Q_ARG(QVariant, QStringLiteral("cred-1")),
                                           Q_ARG(QVariant, QStringLiteral("secret-value")),
-                                          Q_ARG(QVariant, QStringLiteral("2026-01-01 00:00:00"))));
+                                          Q_ARG(QVariant, QVariant::fromValue<qint64>(1767225600))));
         QTest::qWait(50);
         QCOMPARE(dialog->property("viewState").toString(), QStringLiteral("success"));
 
@@ -148,6 +197,46 @@ private slots:
         QTest::qWait(100);
         capture.stop();
 
+        QVERIFY2(capture.isEmpty(), qPrintable(capture.report()));
+    }
+
+    /// 目标：列表行与结果视图脱离模型也能渲染，派生文案按字段正确成句
+    void rowRendersDerivedTextWithoutModel()
+    {
+        const QString buildDir = QStringLiteral(BINET_TEST_QML_DIR);
+
+        QQmlApplicationEngine engine;
+        engine.addImportPath(buildDir);
+
+        AppServices services(m_db->database(), &engine, AppServices::SkipDaemonConnection);
+        registerQmlSingletons(engine, services);
+
+        binet_test::MessageCapture capture;
+        engine.loadData(QByteArray(kRowHarness));
+
+        if (engine.rootObjects().isEmpty()) {
+            capture.stop();
+            QFAIL(qPrintable(QStringLiteral("QML 加载失败:\n%1").arg(capture.report())));
+        }
+
+        QObject *root = engine.rootObjects().first();
+        auto *full = root->findChild<QObject *>(QStringLiteral("rowFull"));
+        auto *bare = root->findChild<QObject *>(QStringLiteral("rowBare"));
+        QVERIFY(full != nullptr);
+        QVERIFY(bare != nullptr);
+
+        // 约束摘要只列生效项，顺序为 组 / 中继 / 复用
+        const QString fullText = full->property("constraintText").toString();
+        QVERIFY2(fullText.contains(QStringLiteral("组：office、lab")), qPrintable(fullText));
+        QVERIFY2(fullText.contains(QStringLiteral("允许中继")), qPrintable(fullText));
+        QVERIFY2(fullText.contains(QStringLiteral("可复用")), qPrintable(fullText));
+
+        // 全空的凭证：摘要为空且不显示指纹行
+        QCOMPARE(bare->property("constraintText").toString(), QString());
+        QCOMPARE(bare->property("fingerprint").toString(), QString());
+
+        QTest::qWait(100);
+        capture.stop();
         QVERIFY2(capture.isEmpty(), qPrintable(capture.report()));
     }
 };

@@ -17,4 +17,7 @@ list(APPEND BINET_QML_SHARED_FILES ${_components_shared_qml})
 # 配置表单渲染器(数据驱动配置表单)与列表编辑器组件
 add_subdirectory(config_form)
 
+# 临时凭证对话框的分视图组件
+add_subdirectory(credential)
+
 set(BINET_QML_SHARED_FILES ${BINET_QML_SHARED_FILES} PARENT_SCOPE)
