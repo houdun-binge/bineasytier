@@ -1,23 +1,23 @@
 {
-  "version": "1.0.2",
-  "title": "BinEasyTier 1.0.2",
-  "notes": "## BinEasyTier 1.0.2\n\n- 运行时拆分：心跳轮询（HeartbeatPoller）、批量停止编排（StopAllCoordinator）、日志导出格式化下沉为独立单元\n- 语言子系统拆分：LanguageCatalog（语言表/locale 推导）+ TranslatorInstaller（翻译器装卸）\n- 危险操作拆分：DataWiper 清库执行器 + DaemonRegisterHelper::toggleService 后端服务切换归一\n- QML 继续组件化：ImportNodeRow / FavoriteNodeEditDialog / FavoriteUrlImportDialog / BinetInputDialog / BinetBackButton / ProxyNetworkEditDialog / LogEntryRow / ConfigUrlImportDialog / ConfigUrlExportDialog / SidebarFooter\n- 翻译全量补齐：en / zh_TW 零未完成条目\n\n### 安装说明\n\n- Windows 安装版：`bineasytier_v1.0.2_windows_amd64_setup.exe`（推荐，含安装向导）\n- Windows 便携版：`BinEasyTier-1.0.2.exe`（单文件，免安装）\n",
-  "page": "https://gitee.com/Ru_Liu/bineasytier/releases/tag/v1.0.2",
+  "version": "1.1.0",
+  "title": "BinEasyTier 1.1.0",
+  "notes": "## BinEasyTier 1.1.0\n\n全新 BinetUI v2 界面：无边框窗口壳、自研设计系统、全量控件换代\n\n- 无边框窗口：自绘标题栏（拖拽/双击最大化/窗口控制钮），Windows 11 圆角，可折叠侧边栏导航\n- BinetUI v2 设计系统：明暗主题 + 跟随系统切换、语义色板 + 状态三态色、圆角/字阶/动效 token 全套\n- 全部控件换代：按钮/输入/下拉/开关/菜单/对话框/滚动条/标签页等 20+ 组件自绘重构，悬停浮起、按下微缩、焦点外圈等微动效\n- 移除第三方 UI 组件库（SWB-QML-UI）依赖，界面渲染完全自主可控\n- 翻译全量补齐：en / zh_TW 零未完成条目\n- 功能与 1.0.2 完全一致（37 项自动化测试全绿）\n\n### 安装说明\n\n- Windows 安装版：`bineasytier_v1.1.0_windows_amd64_setup.exe`（推荐，含安装向导）\n- Windows 便携版：`BinEasyTier-1.1.0.exe`（单文件，免安装）\n",
+  "page": "https://gitee.com/Ru_Liu/bineasytier/releases/tag/v1.1.0",
   "published_at": "2026-12-05",
   "downloads": [
     {
       "platform": "windows-x64",
       "kind": "setup",
-      "name": "bineasytier_v1.0.2_windows_amd64_setup.exe",
-      "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.0.2/bineasytier_v1.0.2_windows_amd64_setup.exe",
-      "size": 45130612
+      "name": "bineasytier_v1.1.0_windows_amd64_setup.exe",
+      "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.1.0/bineasytier_v1.1.0_windows_amd64_setup.exe",
+      "size": 44778184
     },
     {
       "platform": "windows-x64",
       "kind": "portable",
-      "name": "BinEasyTier-1.0.2.exe",
-      "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.0.2/BinEasyTier-1.0.2.exe",
-      "size": 43333274
+      "name": "BinEasyTier-1.1.0.exe",
+      "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.1.0/BinEasyTier-1.1.0.exe",
+      "size": 45406918
     }
   ]
 }
