@@ -1,23 +1,23 @@
 {
-  "version": "1.0.1",
-  "title": "BinEasyTier 1.0.1",
-  "notes": "## BinEasyTier 1.0.1\n\n- 修复暗色主题下设置、日志、节点收藏等页面卡片出现纯白描边的问题（组件库缺失 shadow 颜色令牌所致）\n- 彻底移除上游 qteasytier 命名残留，安装包、AUR、desktop 文件、CI 与文档统一为 BinEasyTier / bineasytier\n- AUR 包更名为 bineasytier / bineasytier-bin 并修复失效路径引用\n\n### 安装说明\n\n- Windows 安装版：`bineasytier_v1.0.1_windows_amd64_setup.exe`（推荐，含安装向导）\n- Windows 便携版：`BinEasyTier-1.0.1.exe`（单文件，免安装）\n",
-  "page": "https://gitee.com/Ru_Liu/bineasytier/releases/tag/v1.0.1",
-  "published_at": "2026-12-04",
+  "version": "1.0.2",
+  "title": "BinEasyTier 1.0.2",
+  "notes": "## BinEasyTier 1.0.2\n\n- 运行时拆分：心跳轮询（HeartbeatPoller）、批量停止编排（StopAllCoordinator）、日志导出格式化下沉为独立单元\n- 语言子系统拆分：LanguageCatalog（语言表/locale 推导）+ TranslatorInstaller（翻译器装卸）\n- 危险操作拆分：DataWiper 清库执行器 + DaemonRegisterHelper::toggleService 后端服务切换归一\n- QML 继续组件化：ImportNodeRow / FavoriteNodeEditDialog / FavoriteUrlImportDialog / BinetInputDialog / BinetBackButton / ProxyNetworkEditDialog / LogEntryRow / ConfigUrlImportDialog / ConfigUrlExportDialog / SidebarFooter\n- 翻译全量补齐：en / zh_TW 零未完成条目\n\n### 安装说明\n\n- Windows 安装版：`bineasytier_v1.0.2_windows_amd64_setup.exe`（推荐，含安装向导）\n- Windows 便携版：`BinEasyTier-1.0.2.exe`（单文件，免安装）\n",
+  "page": "https://gitee.com/Ru_Liu/bineasytier/releases/tag/v1.0.2",
+  "published_at": "2026-12-05",
   "downloads": [
     {
       "platform": "windows-x64",
       "kind": "setup",
-      "name": "bineasytier_v1.0.1_windows_amd64_setup.exe",
-      "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.0.1/bineasytier_v1.0.1_windows_amd64_setup.exe",
-      "size": 45092319
+      "name": "bineasytier_v1.0.2_windows_amd64_setup.exe",
+      "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.0.2/bineasytier_v1.0.2_windows_amd64_setup.exe",
+      "size": 45130612
     },
     {
       "platform": "windows-x64",
       "kind": "portable",
-      "name": "BinEasyTier-1.0.1.exe",
-      "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.0.1/BinEasyTier-1.0.1.exe",
-      "size": 43298797
+      "name": "BinEasyTier-1.0.2.exe",
+      "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.0.2/BinEasyTier-1.0.2.exe",
+      "size": 43333274
     }
   ]
 }

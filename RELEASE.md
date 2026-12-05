@@ -1,3 +1,15 @@
+## 版本发行说明 —— BinEasyTier 1.0.2
+
+1.0.2 为重构维护版本，功能行为与 1.0.1 一致，主要变更在内部结构与组件化：
+
+1. 运行时拆分：`HeartbeatPoller`（心跳轮询两段异步链）、`StopAllCoordinator`（批量停止编排 + 30s 安全超时）下沉，`VpnRuntimeService` 收敛为纯编排
+2. 语言子系统拆分：`LanguageCatalog`（语言表/locale 推导纯函数）+ `TranslatorInstaller`（翻译器装卸），新增语言只补一行表
+3. 危险操作拆分：`DataWiper`（逐项清库 + 失败清单）、`DaemonRegisterHelper::toggleService`（后端安装/卸载归一进平台层）
+4. QML 组件化：ImportNodeRow、FavoriteNodeEditDialog、FavoriteUrlImportDialog、BinetInputDialog、BinetBackButton、ProxyNetworkEditDialog、LogEntryRow、ConfigUrlImportDialog、ConfigUrlExportDialog、SidebarFooter 十个新组件，页面收敛为编排
+5. 翻译全量补齐：en / zh_TW 零未完成条目；更新检查服务三拆（UpdateTypes / SemanticVersion / UpdatePromptDialog）
+
+打包命令与 1.0.1 一致，版本号传入 1.0.2 即可。
+
 ## 版本发行说明 —— BinEasyTier 1.0.1
 
 1.0.1 为维护版本，包含以下变更：
