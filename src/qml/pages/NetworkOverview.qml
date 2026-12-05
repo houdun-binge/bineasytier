@@ -76,6 +76,18 @@ Item {
         return key
     }
 
+    /* 字节速率格式化：B/s → KB/s → MB/s → GB/s */
+    function formatRate(bytesPerSec) {
+        const v = Math.max(0, bytesPerSec)
+        if (v < 1024)
+            return Math.round(v) + " B/s"
+        if (v < 1024 * 1024)
+            return (v / 1024).toFixed(1) + " KB/s"
+        if (v < 1024 * 1024 * 1024)
+            return (v / (1024 * 1024)).toFixed(1) + " MB/s"
+        return (v / (1024 * 1024 * 1024)).toFixed(1) + " GB/s"
+    }
+
     /* 卡片最多展示 3 个标签，其余折成 +N */
     readonly property int maxTags: 3
 
@@ -524,6 +536,8 @@ Item {
                         required property string virtualIp
                         required property int nodeCount
                         required property int latencyMs
+                        required property double rxRate
+                        required property double txRate
                         required property var tags
 
                         readonly property bool busy: runState === 1 || runState === 3
@@ -653,16 +667,23 @@ Item {
                                 elide: Text.ElideRight
                             }
 
-                            // 第三行：虚拟 IP 或状态说明
+                            // 第三行：虚拟 IP / 状态说明 + 运行中实时收发速率
                             BinetLabel {
                                 Layout.fillWidth: true
                                 Layout.topMargin: 2
                                 text: {
+                                    let base = ""
                                     if (configCard.running && configCard.virtualIp !== "")
-                                        return qsTr("虚拟 IP  %1").arg(configCard.virtualIp)
-                                    if (configCard.isExternal)
-                                        return qsTr("daemon 中运行的实例")
-                                    return qsTr("未运行 · 点击卡片查看配置")
+                                        base = qsTr("虚拟 IP  %1").arg(configCard.virtualIp)
+                                    else if (configCard.isExternal)
+                                        base = qsTr("daemon 中运行的实例")
+                                    else
+                                        base = qsTr("未运行 · 点击卡片查看配置")
+                                    if (configCard.running)
+                                        base += "  " + qsTr("↓ %1  ↑ %2")
+                                                .arg(root.formatRate(configCard.rxRate))
+                                                .arg(root.formatRate(configCard.txRate))
+                                    return base
                                 }
                                 font.pixelSize: 11
                                 color: BinetTheme.mutedForeground

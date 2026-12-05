@@ -344,6 +344,9 @@ void AppServices::wireConfigLifecycle()
     // 心跳统计（IP / 节点数 / 延迟）→ 列表卡片副行
     QObject::connect(m_vpnRuntimeService, &VpnRuntimeService::instanceStatsChanged,
                      m_configListModel, &ConfigListModel::onInstanceStatsChanged);
+    // 心跳流量速率 → 列表卡片实时收发
+    QObject::connect(m_vpnRuntimeService, &VpnRuntimeService::instanceTrafficChanged,
+                     m_configListModel, &ConfigListModel::onInstanceTrafficChanged);
     // 状态变化 → 页面 ViewModel 刷新当前实例
     QObject::connect(m_vpnRuntimeService, &VpnRuntimeService::configStateChanged,
                      m_networkPageViewModel, &NetworkPageViewModel::refreshRunning);

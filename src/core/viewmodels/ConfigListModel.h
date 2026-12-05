@@ -45,7 +45,9 @@ public:
         VirtualIpRole,                        ///< 运行中实例的本机虚拟 IP（未运行/未获取到时为空）
         NodeCountRole,                        ///< 运行中实例的节点总数（含本机）
         LatencyMsRole,                        ///< 运行中实例的最快节点延迟（毫秒，无数据为 -1）
-        TagsRole                              ///< 配置特征标签键列表（私有模式/低延迟优先/KCP…），供卡片标签行使用
+        TagsRole,                             ///< 配置特征标签键列表（私有模式/低延迟优先/KCP…），供卡片标签行使用
+        RxRateRole,                           ///< 运行中实例的实时接收速率（字节/秒）
+        TxRateRole,                           ///< 运行中实例的实时发送速率（字节/秒）
     };
 
     /**
@@ -140,6 +142,17 @@ public slots:
                                 int nodeCount, int latencyMs);
 
     /**
+     * @brief 响应外部运行实例实时流量（VpnRuntimeService 心跳对每个运行实例产出）
+     * @param instanceName 实例名（本地与外部实例均有效）
+     * @param rxRate 接收速率（字节/秒）
+     * @param txRate 发送速率（字节/秒）
+     * @param rxTotal 累计接收字节（预留，当前列表卡片不展示）
+     * @param txTotal 累计发送字节（预留）
+     */
+    void onInstanceTrafficChanged(const QString &instanceName, double rxRate,
+                                  double txRate, qint64 rxTotal, qint64 txTotal);
+
+    /**
      * @brief 响应外部实例集合变更（VpnRuntimeService 心跳同步发现）
      * @param instanceNames 当前全部外部实例名列表（按 daemon 返回顺序）
      *
@@ -166,6 +179,8 @@ private:
         QString ip;        ///< 本机虚拟 IP（空 = 未获取到）
         int nodeCount = 0; ///< 节点总数（含本机）
         int latencyMs = -1; ///< 最快节点延迟毫秒（-1 = 无有效数据）
+        double rxRate = 0; ///< 实时接收速率字节/秒（心跳流量产出）
+        double txRate = 0; ///< 实时发送速率字节/秒
         bool operator==(const InstanceStats &other) const = default;
     };
 

@@ -156,6 +156,10 @@ QVariant ConfigListModel::data(const QModelIndex &index, int role) const
         return view.stats.nodeCount;
     case LatencyMsRole:
         return view.stats.latencyMs;
+    case RxRateRole:
+        return view.stats.rxRate;
+    case TxRateRole:
+        return view.stats.txRate;
     case TagsRole:
         return view.tags;
     default:
@@ -177,6 +181,8 @@ QHash<int, QByteArray> ConfigListModel::roleNames() const
         {NodeCountRole, "nodeCount"},
         {LatencyMsRole, "latencyMs"},
         {TagsRole, "tags"},
+        {RxRateRole, "rxRate"},
+        {TxRateRole, "txRate"},
     };
 }
 
@@ -395,6 +401,27 @@ void ConfigListModel::onInstanceStatsChanged(const QString &instanceName, const 
 
     const QModelIndex changed = index(row);
     emit dataChanged(changed, changed, {VirtualIpRole, NodeCountRole, LatencyMsRole});
+}
+
+void ConfigListModel::onInstanceTrafficChanged(const QString &instanceName, double rxRate,
+                                               double txRate, qint64 rxTotal, qint64 txTotal)
+{
+    Q_UNUSED(rxTotal);
+    Q_UNUSED(txTotal);
+
+    // 速率随每次心跳波动，跳过等值去重、直接覆盖；
+    // 实例尚无统计缓存时（理论上 stats 先于 traffic 到达）建一条默认统计兜底
+    InstanceStats next = m_instanceStats.value(instanceName);
+    next.rxRate = rxRate;
+    next.txRate = txRate;
+    m_instanceStats.insert(instanceName, next);
+
+    const int row = rowOf(instanceName);
+    if (row < 0)
+        return;
+
+    const QModelIndex changed = index(row);
+    emit dataChanged(changed, changed, {RxRateRole, TxRateRole});
 }
 
 // ==================== 查询 ====================
