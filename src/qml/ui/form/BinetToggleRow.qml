@@ -14,7 +14,6 @@
 import QtQuick
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 ColumnLayout {
     id: root
@@ -40,24 +39,24 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
 
-        SwbLabel {
+        BinetLabel {
             Layout.fillWidth: true
             text: root.label
         }
 
-        SwbSwitch {
+        BinetSwitch {
             id: switchItem
             enabled: root.switchEnabled
             onToggled: root.toggled(checked)
         }
     }
 
-    SwbLabel {
+    BinetLabel {
         Layout.fillWidth: true
         visible: root.hint !== ""
         text: root.hint
         font.pixelSize: 11
-        color: SwbTheme.mutedForeground
+        color: BinetTheme.mutedForeground
         wrapMode: Text.WordWrap
     }
 }

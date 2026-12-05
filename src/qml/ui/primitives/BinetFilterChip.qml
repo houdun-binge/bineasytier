@@ -8,7 +8,7 @@
  * 可选圆点用于「有语义色」的芯片（日志级别）；不需要时传默认值即可隐去。
  */
 import QtQuick
-import SwbControls
+import BinEasyTier
 
 Rectangle {
     id: chip
@@ -18,7 +18,7 @@ Rectangle {
     /// 是否选中
     property bool selected: false
     /// 选中时的强调色（日志级别用各自颜色，其余用主色）
-    property color accent: SwbTheme.primary
+    property color accent: BinetTheme.primary
     /// 左侧圆点颜色；transparent 表示不显示圆点
     property color dotColor: "transparent"
     /// 芯片高度：工具条一行用 30，紧凑标签行用 28
@@ -32,13 +32,13 @@ Rectangle {
     implicitHeight: chip.chipHeight
     width: implicitWidth
     height: implicitHeight
-    radius: SwbTheme.radiusSm
+    radius: BinetTheme.radiusSm
     color: chip.selected
-           ? SwbTheme.withAlpha(chip.accent, 0.12)
-           : (hover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.05) : "transparent")
+           ? BinetTheme.withAlpha(chip.accent, 0.12)
+           : (hover.hovered ? BinetTheme.withAlpha(BinetTheme.foreground, 0.05) : "transparent")
 
     Behavior on color {
-        ColorAnimation { duration: SwbTheme.animationDuration }
+        ColorAnimation { duration: BinetTheme.animationDuration }
     }
 
     HoverHandler {
@@ -66,12 +66,12 @@ Rectangle {
             opacity: chip.selected ? 1.0 : 0.45
         }
 
-        SwbLabel {
+        BinetLabel {
             anchors.verticalCenter: parent.verticalCenter
             text: chip.text
             font.pixelSize: 12
             font.weight: chip.selected ? Font.DemiBold : Font.Normal
-            color: chip.selected ? chip.accent : SwbTheme.mutedForeground
+            color: chip.selected ? chip.accent : BinetTheme.mutedForeground
         }
     }
 }

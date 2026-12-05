@@ -5,7 +5,7 @@
  * 右侧可放自定义后缀内容（suffixItem）。
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import BinEasyTier
 
 TextField {

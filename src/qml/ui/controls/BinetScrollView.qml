@@ -4,7 +4,7 @@
  * 默认挂 BinetScrollBar，contentWidth 铺满可视宽度（与 SwbScrollView 用法一致）。
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import BinEasyTier
 
 ScrollView {

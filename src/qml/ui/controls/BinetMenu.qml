@@ -4,7 +4,7 @@
  * 直接扩展 QtQuick.Controls 的 Menu（Basic 样式底座），圆角 popover 外观。
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import BinEasyTier
 
 Menu {

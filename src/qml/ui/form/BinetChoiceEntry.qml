@@ -7,7 +7,6 @@
 import QtQuick
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 BinetFormRow {
     id: root
@@ -16,7 +15,7 @@ BinetFormRow {
 
     label: root.field.title
 
-    SwbComboBox {
+    BinetComboBox {
         id: combo
 
         Layout.fillWidth: true

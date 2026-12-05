@@ -4,7 +4,7 @@
  * 滑块位移 + 色彩过渡动画；禁用态降低饱和。
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import BinEasyTier
 
 Switch {

@@ -2,7 +2,7 @@
  * 二次确认对话框
  *
  * 「删除节点 / 清空列表 / 撤销凭证」原本各自写了一份 BinetDialog + 一个
- * SwbLabel + Yes/No 按钮，差别只有一句提问和确认后调什么。收成一处后，
+ * BinetLabel + Yes/No 按钮，差别只有一句提问和确认后调什么。收成一处后，
  * 提问走 question，动作走 confirmed()，按钮与宽度不再各写各的。
  *
  * 确认类动作默认落在「否」上：BinetDialog 未指定 defaultButton，
@@ -11,7 +11,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import SwbControls
+import BinEasyTier
 
 BinetDialog {
     id: root
@@ -28,10 +28,10 @@ BinetDialog {
     preferredWidth: 340
     standardButtons: Dialog.Yes | Dialog.No
 
-    SwbLabel {
+    BinetLabel {
         width: Math.min(root.questionWidth, parent ? parent.width : root.questionWidth)
         text: root.question
-        color: SwbTheme.foreground
+        color: BinetTheme.foreground
         wrapMode: Text.WordWrap
     }
 

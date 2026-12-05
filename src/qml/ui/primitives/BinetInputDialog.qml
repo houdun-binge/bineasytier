@@ -8,7 +8,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 BinetDialog {
     id: dialog
@@ -31,15 +30,15 @@ BinetDialog {
 
     ColumnLayout {
         width: parent ? parent.width : 360
-        spacing: SwbTheme.spaceSm
+        spacing: BinetTheme.spaceSm
 
-        SwbLabel {
+        BinetLabel {
             visible: dialog.labelText !== ""
             text: dialog.labelText
-            color: SwbTheme.mutedForeground
+            color: BinetTheme.mutedForeground
         }
 
-        SwbTextField {
+        BinetTextField {
             id: inputField
 
             Layout.fillWidth: true

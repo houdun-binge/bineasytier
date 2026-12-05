@@ -7,7 +7,6 @@
  */
 import QtQuick
 import BinEasyTier
-import SwbControls
 
 Item {
     id: root
@@ -29,7 +28,7 @@ Item {
         label: root.field.title
         labelMode: "stretch"
 
-        SwbSwitch {
+        BinetSwitch {
             checked: ConfigEditorViewModel[root.field.key]
             onToggled: ConfigEditorViewModel.setFieldValue(root.field.key, checked)
         }

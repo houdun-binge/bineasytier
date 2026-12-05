@@ -4,7 +4,7 @@
  * 勾选动画：主色填充 + 白色对勾缩放浮现。
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import BinEasyTier
 
 CheckBox {

@@ -11,7 +11,7 @@
  *       icon: "qrc:/icons/log.svg"
  *       title: qsTr("暂无日志")
  *       hint: qsTr("网络运行后，daemon 输出的日志会实时滚动显示在这里。")
- *       extraContent: SwbButton { Layout.alignment: Qt.AlignHCenter; text: "..." }
+ *       extraContent: BinetButton { Layout.alignment: Qt.AlignHCenter; text: "..." }
  *   }
  */
 import QtQuick
@@ -19,7 +19,6 @@ import QtQuick.Layouts
 // IconImage：按 DPR 栅格化并按 color 着色的图标，与 Sidebar / NetworkOverview 一致
 import QtQuick.Controls.impl
 import BinEasyTier
-import SwbControls
 
 ColumnLayout {
     id: root
@@ -41,7 +40,7 @@ ColumnLayout {
     readonly property int iconSize: 22
 
     width: parent ? Math.min(parent.width, root.maxWidth) : root.maxWidth
-    spacing: SwbTheme.spaceSm
+    spacing: BinetTheme.spaceSm
 
     Rectangle {
         Layout.alignment: Qt.AlignHCenter
@@ -49,12 +48,12 @@ ColumnLayout {
         width: root.badgeSize
         height: root.badgeSize
         radius: 16
-        color: SwbTheme.withAlpha(SwbTheme.primary, 0.10)
+        color: BinetTheme.withAlpha(BinetTheme.primary, 0.10)
 
         IconImage {
             anchors.centerIn: parent
             source: root.icon
-            color: SwbTheme.primary
+            color: BinetTheme.primary
             sourceSize.width: root.iconSize
             sourceSize.height: root.iconSize
             width: root.iconSize
@@ -69,22 +68,22 @@ ColumnLayout {
         Layout.preferredHeight: 2
     }
 
-    SwbLabel {
+    BinetLabel {
         Layout.fillWidth: true
         visible: root.title !== ""
         text: root.title
         font.pixelSize: 14
         font.bold: true
-        color: SwbTheme.foreground
+        color: BinetTheme.foreground
         horizontalAlignment: Text.AlignHCenter
     }
 
-    SwbLabel {
+    BinetLabel {
         Layout.fillWidth: true
         visible: root.hint !== ""
         text: root.hint
         font.pixelSize: 12
-        color: SwbTheme.mutedForeground
+        color: BinetTheme.mutedForeground
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
     }
@@ -93,6 +92,6 @@ ColumnLayout {
     ColumnLayout {
         id: extraArea
         Layout.fillWidth: true
-        spacing: SwbTheme.spaceSm
+        spacing: BinetTheme.spaceSm
     }
 }

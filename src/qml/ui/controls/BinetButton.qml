@@ -6,7 +6,7 @@
  * 视觉语言：悬停提亮、按下 0.97 缩放、焦点外圈 ring，全部 token 来自 BinetTheme。
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import QtQuick.Controls.impl
 import BinEasyTier
 
@@ -63,7 +63,6 @@ AbstractButton {
         text: control.text
         font: control.font
         color: control.fg
-        icon.color: control.fg
     }
 
     background: Rectangle {

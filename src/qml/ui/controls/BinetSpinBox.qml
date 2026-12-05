@@ -2,7 +2,7 @@
  * BinetSpinBox v2 — 数值输入
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import BinEasyTier
 
 SpinBox {
@@ -12,11 +12,6 @@ SpinBox {
     implicitHeight: BinetTheme.controlHeight
 
     font.pixelSize: BinetTheme.fontSize
-    renderType: Text.QtRendering
-    color: BinetTheme.foreground
-    selectionColor: BinetTheme.ring
-    selectedTextColor: BinetTheme.foreground
-    placeholderTextColor: BinetTheme.faintForeground
 
     background: Rectangle {
         radius: BinetTheme.radius

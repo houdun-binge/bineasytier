@@ -2,7 +2,7 @@
  * BinetTextArea v2 — 多行输入
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import BinEasyTier
 
 TextArea {

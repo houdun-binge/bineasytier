@@ -6,7 +6,6 @@ import QtQuick
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 ColumnLayout {
     id: root
@@ -14,19 +13,19 @@ ColumnLayout {
     required property var field
 
     width: parent ? parent.width : 0
-    spacing: SwbTheme.spaceXs
+    spacing: BinetTheme.spaceXs
 
-    SwbLabel {
+    BinetLabel {
         text: root.field.title
         visible: root.field.title !== ""
-        Layout.topMargin: SwbTheme.spaceXs
+        Layout.topMargin: BinetTheme.spaceXs
     }
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: SwbTheme.spaceSm
+        spacing: BinetTheme.spaceSm
 
-        SwbTextField {
+        BinetTextField {
             Layout.fillWidth: true
             placeholderText: root.field.placeholder ?? ""
             text: ConfigEditorViewModel[root.field.key]
@@ -35,7 +34,7 @@ ColumnLayout {
 
         BinetIconButton {
             source: "qrc:/icons/edit.svg"
-            tint: SwbTheme.mutedForeground
+            tint: BinetTheme.mutedForeground
             onClicked: picker.open()
         }
     }

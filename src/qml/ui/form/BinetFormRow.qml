@@ -11,12 +11,12 @@
  * 用法：本组件自身即 RowLayout，直接把控件写成子项即可，标签会自动排在最前。
  *   BinetFormRow {
  *       label: "网络名称"
- *       SwbTextField { Layout.fillWidth: true }
+ *       BinetTextField { Layout.fillWidth: true }
  *   }
  */
 import QtQuick
 import QtQuick.Layouts
-import SwbControls
+import BinEasyTier
 
 RowLayout {
     id: root
@@ -34,9 +34,9 @@ RowLayout {
     readonly property bool _isColumn: root.labelMode === "column"
 
     width: parent ? parent.width : 0
-    spacing: SwbTheme.spaceSm
+    spacing: BinetTheme.spaceSm
 
-    SwbLabel {
+    BinetLabel {
         text: root.label
         visible: root._hasLabel
         elide: Text.ElideRight

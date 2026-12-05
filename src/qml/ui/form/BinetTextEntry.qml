@@ -5,7 +5,6 @@
 import QtQuick
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 BinetFormRow {
     id: root
@@ -14,7 +13,7 @@ BinetFormRow {
 
     label: root.field.title
 
-    SwbTextField {
+    BinetTextField {
         Layout.fillWidth: true
         placeholderText: root.field.placeholder ?? ""
         text: ConfigEditorViewModel[root.field.key]

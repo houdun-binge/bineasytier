@@ -7,7 +7,6 @@
 import QtQuick
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 ColumnLayout {
     id: root
@@ -15,14 +14,14 @@ ColumnLayout {
     required property var field
 
     width: parent ? parent.width : 0
-    spacing: SwbTheme.spaceSm
-    Layout.topMargin: SwbTheme.spaceXs
+    spacing: BinetTheme.spaceSm
+    Layout.topMargin: BinetTheme.spaceXs
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: SwbTheme.spaceSm
+        spacing: BinetTheme.spaceSm
 
-        SwbButton {
+        BinetButton {
             text: qsTr("随机生成")
             onClicked: {
                 if (!ConfigEditorViewModel.generateRandomPrivateKey())
@@ -30,7 +29,7 @@ ColumnLayout {
             }
         }
 
-        SwbButton {
+        BinetButton {
             variant: "outline"
             text: qsTr("显示公钥")
             onClicked: root.showPublicKey()
@@ -45,13 +44,13 @@ ColumnLayout {
 
         ColumnLayout {
             width: parent ? parent.width : 480
-            spacing: SwbTheme.spaceSm
+            spacing: BinetTheme.spaceSm
 
-            SwbLabel {
+            BinetLabel {
                 text: qsTr("复制以下公钥即可分享给其他节点：")
             }
 
-            SwbTextField {
+            BinetTextField {
                 id: publicKeyField
                 readOnly: true
                 Layout.fillWidth: true
@@ -59,11 +58,11 @@ ColumnLayout {
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: SwbTheme.spaceSm
+                spacing: BinetTheme.spaceSm
 
                 Item { Layout.fillWidth: true }
 
-                SwbButton {
+                BinetButton {
                     text: qsTr("复制")
                     onClicked: {
                         publicKeyField.selectAll()
@@ -71,7 +70,7 @@ ColumnLayout {
                     }
                 }
 
-                SwbButton {
+                BinetButton {
                     variant: "outline"
                     text: qsTr("确定")
                     onClicked: publicKeyDialog.close()

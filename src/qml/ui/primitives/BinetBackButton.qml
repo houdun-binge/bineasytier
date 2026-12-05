@@ -6,7 +6,6 @@
 import QtQuick
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 Rectangle {
     id: root
@@ -14,7 +13,7 @@ Rectangle {
     implicitWidth: backRow.implicitWidth + 12
     implicitHeight: 22
     radius: 6
-    color: backHover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.06)
+    color: backHover.hovered ? BinetTheme.withAlpha(BinetTheme.foreground, 0.06)
                              : "transparent"
 
     /* 返回文字（默认「总览」） */
@@ -23,7 +22,7 @@ Rectangle {
     signal backRequested()
 
     Behavior on color {
-        ColorAnimation { duration: SwbTheme.animationDuration }
+        ColorAnimation { duration: BinetTheme.animationDuration }
     }
 
     HoverHandler {
@@ -41,18 +40,18 @@ Rectangle {
         anchors.centerIn: parent
         spacing: 3
 
-        SwbLabel {
+        BinetLabel {
             anchors.verticalCenter: parent.verticalCenter
             text: "‹"
             font.pixelSize: 14
-            color: backHover.hovered ? SwbTheme.primary : SwbTheme.mutedForeground
+            color: backHover.hovered ? BinetTheme.primary : BinetTheme.mutedForeground
         }
 
-        SwbLabel {
+        BinetLabel {
             anchors.verticalCenter: parent.verticalCenter
             text: root.label
             font.pixelSize: 12
-            color: backHover.hovered ? SwbTheme.primary : SwbTheme.mutedForeground
+            color: backHover.hovered ? BinetTheme.primary : BinetTheme.mutedForeground
         }
     }
 }

@@ -9,10 +9,9 @@
 import QtQuick
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 Rectangle {
     Layout.fillWidth: true
     Layout.preferredHeight: 1
-    color: SwbTheme.withAlpha(SwbTheme.border, 0.7)
+    color: BinetTheme.withAlpha(BinetTheme.border, 0.7)
 }

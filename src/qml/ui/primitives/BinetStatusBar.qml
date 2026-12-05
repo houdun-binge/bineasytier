@@ -14,7 +14,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 Rectangle {
     id: root
@@ -35,7 +34,7 @@ Rectangle {
 
     implicitHeight: 24
     // 正常走次级底色，断连时整条转红告警底
-    color: disconnected ? SwbTheme.withAlpha(theme.statusRed, 0.12) : SwbTheme.secondary
+    color: disconnected ? BinetTheme.withAlpha(theme.statusRed, 0.12) : BinetTheme.secondary
 
     Theme { id: theme }
 
@@ -98,7 +97,7 @@ Rectangle {
         Label {
             text: root.statusText
             font.pixelSize: 11
-            color: root.disconnected ? theme.statusRed : SwbTheme.foreground
+            color: root.disconnected ? theme.statusRed : BinetTheme.foreground
         }
 
         // 弹簧占位：把版本号推到右侧
@@ -111,12 +110,12 @@ Rectangle {
             height: 18
             width: reconnectLabel.implicitWidth + 16
             color: reconnectArea.containsMouse
-                   ? SwbTheme.withAlpha(theme.statusRed, 0.20)
-                   : SwbTheme.withAlpha(theme.statusRed, 0.10)
+                   ? BinetTheme.withAlpha(theme.statusRed, 0.20)
+                   : BinetTheme.withAlpha(theme.statusRed, 0.10)
             border.width: 1
-            border.color: SwbTheme.withAlpha(theme.statusRed, 0.45)
+            border.color: BinetTheme.withAlpha(theme.statusRed, 0.45)
 
-            SwbLabel {
+            BinetLabel {
                 id: reconnectLabel
 
                 anchors.centerIn: parent
@@ -140,7 +139,7 @@ Rectangle {
             visible: !root.disconnected && root.versionText !== ""
             text: root.versionText
             font.pixelSize: 11
-            color: SwbTheme.mutedForeground
+            color: BinetTheme.mutedForeground
         }
     }
 }

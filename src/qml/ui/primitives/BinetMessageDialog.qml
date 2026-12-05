@@ -4,7 +4,7 @@
  */
 import QtQuick
 import QtQuick.Controls
-import SwbControls
+import BinEasyTier
 
 BinetDialog {
     id: root
@@ -15,7 +15,7 @@ BinetDialog {
     preferredWidth: 420
     standardButtons: Dialog.Ok
 
-    SwbLabel {
+    BinetLabel {
         text: root.text
         wrapMode: Text.WordWrap
         width: parent ? parent.width : 360

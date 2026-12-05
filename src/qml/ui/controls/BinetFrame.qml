@@ -4,7 +4,7 @@
  * 圆角面板 + 细描边；padding 语义与 SwbFrame 对齐。
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import BinEasyTier
 
 Frame {

@@ -24,5 +24,4 @@ Text {
                   : BinetTheme.fontSize
     font.weight: isTitle ? Font.DemiBold : Font.Medium
     renderType: Text.QtRendering
-    renderTypeQuality: Text.HighQuality
 }

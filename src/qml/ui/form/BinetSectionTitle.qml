@@ -6,14 +6,13 @@
  *
  * 用法：
  *   BinetSectionTitle { text: qsTr("行为设置") }
- *   BinetSectionTitle { text: qsTr("危险操作"); textColor: SwbTheme.destructive }
+ *   BinetSectionTitle { text: qsTr("危险操作"); textColor: BinetTheme.destructive }
  */
 import QtQuick
 import BinEasyTier
-import SwbControls
 
-SwbLabel {
+BinetLabel {
     font.pixelSize: 14
     font.bold: true
-    color: SwbTheme.foreground
+    color: BinetTheme.foreground
 }

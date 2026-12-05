@@ -5,7 +5,7 @@
  * 换皮不改行为；SwbMenuItem 同款写法，IconLabel 来自 Controls.impl。
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import QtQuick.Controls.impl
 import BinEasyTier
 

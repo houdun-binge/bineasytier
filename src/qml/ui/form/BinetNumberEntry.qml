@@ -5,7 +5,6 @@
 import QtQuick
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 BinetFormRow {
     id: root
@@ -14,7 +13,7 @@ BinetFormRow {
 
     label: root.field.title
 
-    SwbSpinBox {
+    BinetSpinBox {
         Layout.fillWidth: true
         from: root.field.from ?? 0
         to: root.field.to ?? 99

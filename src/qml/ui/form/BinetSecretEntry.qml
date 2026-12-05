@@ -5,7 +5,6 @@
 import QtQuick
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 BinetFormRow {
     id: root
@@ -21,12 +20,12 @@ BinetFormRow {
         Layout.fillWidth: true
         implicitHeight: secretField.implicitHeight
 
-        SwbTextField {
+        BinetTextField {
             id: secretField
 
             anchors.fill: parent
             // 给右侧切换按钮留出空间，避免长密钥被按钮压住
-            rightPadding: revealButton.width + SwbTheme.spaceSm
+            rightPadding: revealButton.width + BinetTheme.spaceSm
             placeholderText: root.field.placeholder ?? ""
             text: ConfigEditorViewModel[root.field.key]
             echoMode: root.revealed ? TextInput.Normal : TextInput.Password
@@ -39,7 +38,7 @@ BinetFormRow {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             source: root.revealed ? "qrc:/icons/eye-slash.svg" : "qrc:/icons/eye.svg"
-            tint: SwbTheme.mutedForeground
+            tint: BinetTheme.mutedForeground
             dimension: 30
             onClicked: root.revealed = !root.revealed
         }

@@ -5,7 +5,7 @@
  * 选中项带主色高亮条。
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import QtQuick.Controls.impl
 import BinEasyTier
 
@@ -16,7 +16,6 @@ ComboBox {
     implicitHeight: BinetTheme.controlHeight
 
     font.pixelSize: BinetTheme.fontSize
-    renderType: Text.QtRendering
 
     // 自绘内容颜色
     contentItem: Text {

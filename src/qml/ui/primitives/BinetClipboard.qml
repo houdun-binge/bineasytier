@@ -6,6 +6,7 @@
  * 收进一个不可见组件，调用方只写 clipboard.copy(text)。
  */
 import QtQuick
+import BinEasyTier
 
 Item {
     id: root

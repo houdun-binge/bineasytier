@@ -13,11 +13,10 @@
  *       onClicked: ...
  *   }
  *
- * 尺寸、着色细节、气泡定位全部沿用 BinetIconButton / SwbToolTip，不再各处重复。
+ * 尺寸、着色细节、气泡定位全部沿用 BinetIconButton / BinetToolTip，不再各处重复。
  */
 import QtQuick
 import BinEasyTier
-import SwbControls
 
 BinetIconButton {
     id: root
@@ -29,16 +28,16 @@ BinetIconButton {
     property bool rowHovered: false
 
     /* 悬浮时的着色，静息态统一用弱前景色 */
-    property color activeTint: SwbTheme.foreground
+    property color activeTint: BinetTheme.foreground
 
-    tint: root.rowHovered ? root.activeTint : SwbTheme.mutedForeground
+    tint: root.rowHovered ? root.activeTint : BinetTheme.mutedForeground
     opacity: root.rowHovered ? 1.0 : 0.6
 
     Behavior on opacity {
-        NumberAnimation { duration: SwbTheme.animationDuration }
+        NumberAnimation { duration: BinetTheme.animationDuration }
     }
 
-    SwbToolTip {
+    BinetToolTip {
         text: root.tooltip
         visible: root.hovered && root.tooltip !== ""
     }

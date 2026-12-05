@@ -11,7 +11,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import SwbControls
+import BinEasyTier
 
 BinetDialog {
     id: root
@@ -32,10 +32,10 @@ BinetDialog {
     GridLayout {
         width: parent ? parent.width : root.preferredWidth - 48
         columns: root.stacked ? 1 : 2
-        columnSpacing: SwbTheme.spaceSm
-        rowSpacing: SwbTheme.spaceSm
+        columnSpacing: BinetTheme.spaceSm
+        rowSpacing: BinetTheme.spaceSm
 
-        SwbButton {
+        BinetButton {
             Layout.fillWidth: true
             text: root.primaryText
             onClicked: {
@@ -44,7 +44,7 @@ BinetDialog {
             }
         }
 
-        SwbButton {
+        BinetButton {
             Layout.fillWidth: true
             variant: "outline"
             text: root.secondaryText

@@ -4,7 +4,7 @@
  * 悬浮胶囊：平时细窄半透明，悬停/拖动加宽变实。
  */
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import BinEasyTier
 
 ScrollBar {
