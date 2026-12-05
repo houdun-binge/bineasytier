@@ -1,0 +1,141 @@
+/*
+ * BinetWindow v2 — 无边框应用窗口壳
+ *
+ * Windows 下 flags: FramelessWindowHint，自绘标题栏（拖拽 / 双击最大化 /
+ * 最小化 / 最大化还原 / 关闭）。圆角仅在 Windows 11 生效（系统支持），旧系统方角。
+ *
+ * 用法：
+ *   BinetWindow {
+ *       contentItem 的默认子项即页面区域
+ *       signal closeRequested 由外部决定是否真的关闭（拦截退出确认）
+ *   }
+ *
+ * 注意：真正关闭仍走 Window.close()；拦截退出逻辑由主壳 Connections 处理，
+ * 本组件只发 closeRequested，默认直接 close()。
+ */
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import QtQuick.Window
+import BinEasyTier
+
+Window {
+    id: root
+
+    flags: Qt.Window | Qt.FramelessWindowHint
+    color: "transparent"
+
+    /* 关闭按钮点击；默认行为为直接关闭，外部可覆盖 onClosed 语义 */
+    signal closeRequested()
+    property bool interceptClose: false
+
+    onClosing: function(close) {
+        if (interceptClose) {
+            close.accepted = false
+            root.closeRequested()
+        }
+    }
+
+    /* 标题栏右侧附加内容槽（主题切换按钮等） */
+    default property alias contentData: pageArea.data
+    property alias titleBarExtras: titleBarExtras.data
+
+    /* 标题栏高度 */
+    readonly property int titleBarHeight: 40
+
+    // ============ 窗体圆角容器 ============
+    Rectangle {
+        id: chrome
+
+        anchors.fill: parent
+        radius: canRound ? BinetTheme.radiusLg : 0
+        color: BinetTheme.background
+        border.width: 1
+        border.color: BinetTheme.border
+
+        // Windows 11 圆角检测：由 main.cpp 根据系统版本注入
+        // context property BinetWindowRounded（未注入时视为不支持）
+        readonly property bool canRound: typeof BinetWindowRounded !== "undefined" && BinetWindowRounded
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 0
+
+            // ==================== 自绘标题栏 ====================
+            Rectangle {
+                id: titleBar
+
+                Layout.fillWidth: true
+                Layout.preferredHeight: root.titleBarHeight
+                color: "transparent"
+
+                // 拖拽移动 + 双击最大化
+                DragHandler {
+                    target: null
+                    onActiveChanged: {
+                        if (active)
+                            root.startSystemMove()
+                    }
+                }
+                TapHandler {
+                    gesturePolicy: TapHandler.DragThreshold
+                    onDoubleTapped: root.toggleMaximize()
+                }
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: BinetTheme.spaceLg
+                    anchors.rightMargin: BinetTheme.spaceSm
+                    spacing: BinetTheme.spaceSm
+
+                    BinetLabel {
+                        text: root.title
+                        variant: "default"
+                        font.pixelSize: BinetTheme.fontH3
+                        Layout.fillWidth: true
+                    }
+
+                    Item {
+                        id: titleBarExtras
+                        Layout.fillWidth: false
+                        implicitWidth: childrenRect.width
+                        implicitHeight: childrenRect.height
+                    }
+
+                    // ---- 窗口控制按钮 ----
+                    BinetTitleBarButton {
+                        kind: "minimize"
+                        onClicked: root.showMinimized()
+                    }
+                    BinetTitleBarButton {
+                        kind: root.visibility === Window.Maximized ? "restore" : "maximize"
+                        onClicked: root.toggleMaximize()
+                    }
+                    BinetTitleBarButton {
+                        kind: "close"
+                        onClicked: {
+                            if (root.interceptClose)
+                                root.closeRequested()
+                            else
+                                root.close()
+                        }
+                    }
+                }
+            }
+
+            // ==================== 页面区域 ====================
+            Item {
+                id: pageArea
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+            }
+        }
+    }
+
+    function toggleMaximize() {
+        if (visibility === Window.Maximized)
+            root.showNormal()
+        else
+            root.showMaximized()
+    }
+}

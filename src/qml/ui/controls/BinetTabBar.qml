@@ -1,0 +1,36 @@
+/*
+ * BinetTabBar v2 — 标签栏
+ */
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Templates as T
+import BinEasyTier
+
+T.TabBar {
+    id: control
+
+    implicitWidth: Math.max(implicitBackgroundWidth + leftPadding + rightPadding,
+                            implicitContentWidth + leftPadding + rightPadding)
+    implicitHeight: 38
+
+    spacing: BinetTheme.spaceSm
+
+    contentItem: ListView {
+        model: control.contentModel
+        implicitWidth: contentWidth
+        implicitHeight: 38
+        currentIndex: control.currentIndex
+        spacing: control.spacing
+        orientation: ListView.Horizontal
+        boundsBehavior: Flickable.StopAtBounds
+        flickableDirection: Flickable.AutoFlickIfNeeded
+        snapMode: ListView.SnapToItem
+        clip: true
+    }
+
+    background: Rectangle {
+        implicitHeight: 1
+        color: BinetTheme.border
+        anchors.bottom: parent.bottom
+    }
+}
