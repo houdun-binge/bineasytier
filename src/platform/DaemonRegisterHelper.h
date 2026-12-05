@@ -48,6 +48,22 @@ public:
     /// daemon 可执行文件路径；当前平台不支持时返回空
     static QString daemonBinaryPath();
 
+    /// toggleService() 的归一结果
+    struct ToggleResult {
+        bool success = false;   ///< 安装/卸载是否成功
+        QString failMessage;    ///< 失败时的用户文案，成功为空
+    };
+
+    /**
+     * @brief 按当前状态切换后端服务：已安装则卸载，未安装则注册并启动。
+     *
+     * 「操作前的状态决定文案」语义由调用方保证——本函数只按传入的
+     * wasInstalled 分流执行并归一结果，不再回头探测状态（探测结果
+     * 可能在提权弹窗期间翻转，说了与用户预期相反的话）。
+     * 同步阻塞，可能触发提权弹窗。
+     */
+    static ToggleResult toggleService(bool wasInstalled);
+
 #if defined(Q_OS_LINUX)
     /// 测试专用：覆盖 systemd unit 路径
     static void setSystemdServicePathOverrideForTesting(const QString &path);

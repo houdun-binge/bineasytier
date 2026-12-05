@@ -46,6 +46,8 @@ add_binet_library(binet_appcore
     runtime/VpnRuntimeService.h
     settings/DangerousOperationService.cpp
     settings/DangerousOperationService.h
+    settings/DataWiper.cpp
+    settings/DataWiper.h
     settings/SemanticVersion.cpp
     settings/SemanticVersion.h
     settings/SettingsStore.cpp

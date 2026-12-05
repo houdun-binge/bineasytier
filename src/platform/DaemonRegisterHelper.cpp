@@ -189,6 +189,26 @@ DaemonRegisterHelper::EnsureResult DaemonRegisterHelper::ensureDaemonService()
     return EnsureResult::UnsupportedPlatform;
 }
 
+DaemonRegisterHelper::ToggleResult DaemonRegisterHelper::toggleService(bool wasInstalled)
+{
+    ToggleResult result;
+    if (wasInstalled) {
+        result.success = uninstallDaemonService();
+        if (!result.success)
+            result.failMessage =
+                QStringLiteral("停止并卸载后端服务失败，请检查管理员权限后重试");
+        return result;
+    }
+
+    const EnsureResult ensure = ensureDaemonService();
+    result.success = (ensure == EnsureResult::AlreadyRunning
+                      || ensure == EnsureResult::RegisteredAndStartRequested
+                      || ensure == EnsureResult::StartRequested);
+    if (!result.success)
+        result.failMessage = QStringLiteral("安装或启动后端服务失败，请检查管理员权限后重试");
+    return result;
+}
+
 bool DaemonRegisterHelper::uninstallDaemonService()
 {
     const auto backend = binet::platform::createDaemonBackend();

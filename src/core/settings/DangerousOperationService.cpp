@@ -4,16 +4,37 @@
  * 与 allStopped 的连接放在构造函数里而不是每次 clearAllData：
  * 原来用 UniqueConnection 反复连接，虽然不会重复回调，但意图含糊；
  * 更关键的是清空失败后再次点击，连接语义会让人误以为"这次才算数"。
+ *
+ * 清库清单在 DataWiper、后端切换在 DaemonRegisterHelper::toggleService，
+ * 本体只做 busy 状态、停机时序与结果广播。
  */
-#include "DangerousOperationService.h"
+#include "core/settings/DangerousOperationService.h"
 
 #include "core/runtime/VpnRuntimeService.h"
+#include "core/settings/DataWiper.h"
 #include "log/LogBus.h"
-#include "platform/AutoStartHelper.h"
 #include "platform/DaemonRegisterHelper.h"
-#include "sqlite_repository/FavoriteNodeRepository.h"
-#include "sqlite_repository/LogRepository.h"
-#include "sqlite_repository/NetworkConfigRepository.h"
+
+namespace {
+
+constexpr char kLogTag[] = "DangerousOperation";
+
+void logInfo(const QString &message)
+{
+    binet::log::info(binet::log::Channel::Settings, message, kLogTag);
+}
+
+void logWarning(const QString &message)
+{
+    binet::log::warning(binet::log::Channel::Settings, message, kLogTag);
+}
+
+void logError(const QString &message)
+{
+    binet::log::error(binet::log::Channel::Settings, message, kLogTag);
+}
+
+} // namespace
 
 DangerousOperationService::DangerousOperationService(VpnRuntimeService *vpnRuntimeService,
                                                      NetworkConfigRepository *configRepository,
@@ -68,26 +89,11 @@ void DangerousOperationService::performDaemonOperation()
 
     // 用操作前的状态决定文案：刷新状态后 daemonInstalled 可能已经翻转，
     // 那时再拼提示就会说出与用户预期相反的话
-    const bool wasInstalled = daemonInstalled();
-
-    bool success = false;
-    if (wasInstalled) {
-        success = DaemonRegisterHelper::uninstallDaemonService();
-    } else {
-        const auto result = DaemonRegisterHelper::ensureDaemonService();
-        success = (result == DaemonRegisterHelper::EnsureResult::AlreadyRunning
-                   || result == DaemonRegisterHelper::EnsureResult::RegisteredAndStartRequested
-                   || result == DaemonRegisterHelper::EnsureResult::StartRequested);
-    }
-
-    const QString failMessage =
-        success ? QString()
-                : (wasInstalled ? QStringLiteral("停止并卸载后端服务失败，请检查管理员权限后重试")
-                                : QStringLiteral("安装或启动后端服务失败，请检查管理员权限后重试"));
+    const auto result = DaemonRegisterHelper::toggleService(daemonInstalled());
 
     refreshDaemonStatus();
     setBusy(false);
-    emit operationFinished(success, failMessage);
+    emit operationFinished(result.success, result.failMessage);
 }
 
 void DangerousOperationService::clearAllData()
@@ -100,9 +106,7 @@ void DangerousOperationService::clearAllData()
         return;
     }
 
-    binet::log::info(binet::log::Channel::Settings,
-                     QStringLiteral("危险操作：请求清空全部数据"),
-                     QStringLiteral("DangerousOperation"));
+    logInfo(QStringLiteral("危险操作：请求清空全部数据"));
     setBusy(true);
 
     // 必须先让所有实例停下，否则文件被占用、库被写，清完也会被重新写回
@@ -112,9 +116,7 @@ void DangerousOperationService::clearAllData()
 void DangerousOperationService::onAllStopped(bool success)
 {
     if (!success) {
-        binet::log::warning(binet::log::Channel::Settings,
-                            QStringLiteral("危险操作：停止网络服务失败，取消清空"),
-                            QStringLiteral("DangerousOperation"));
+        logWarning(QStringLiteral("危险操作：停止网络服务失败，取消清空"));
         setBusy(false);
         emit operationFinished(false, QStringLiteral("停止网络服务失败，已取消清空，请稍后重试"));
         return;
@@ -124,33 +126,18 @@ void DangerousOperationService::onAllStopped(bool success)
 
 void DangerousOperationService::performClear()
 {
-    // 逐个记录失败项，让日志能直接指出是库写不了还是文件权限不够
-    QStringList failures;
-    const auto check = [&failures](bool ok, const QString &what) {
-        if (!ok) {
-            failures << what;
-        }
-    };
-
-    check(m_configRepository && m_configRepository->clearAll(), QStringLiteral("配置表"));
-    check(m_favoriteRepository && m_favoriteRepository->clear(), QStringLiteral("收藏表"));
-    check(m_logRepository && m_logRepository->clearAll(), QStringLiteral("日志表"));
-    check(m_store.save(SettingsStore::Settings{}), QStringLiteral("设置文件"));
-    // 数据清空后不该留下自启动项，否则下次开机还会拉起一个空配置的应用
-    check(AutoStartHelper::setAutoStart(false), QStringLiteral("开机自启动"));
+    DataWiper wiper(m_configRepository, m_favoriteRepository, m_logRepository, &m_store);
+    const QStringList failures = wiper.wipeAll();
 
     if (!failures.isEmpty()) {
-        binet::log::error(binet::log::Channel::Settings,
-                          QStringLiteral("危险操作：清空失败，未完成的项：%1").arg(failures.join(QStringLiteral("、"))),
-                          QStringLiteral("DangerousOperation"));
+        logError(QStringLiteral("危险操作：清空失败，未完成的项：%1")
+                     .arg(failures.join(QStringLiteral("、"))));
         setBusy(false);
         emit operationFinished(false, QStringLiteral("清空数据失败，请检查存储权限后重试"));
         return;
     }
 
-    binet::log::info(binet::log::Channel::Settings,
-                     QStringLiteral("危险操作：全部数据已清空，请求退出应用"),
-                     QStringLiteral("DangerousOperation"));
+    logInfo(QStringLiteral("危险操作：全部数据已清空，请求退出应用"));
     setBusy(false);
     emit operationFinished(true, QString());
     emit quitRequested();
