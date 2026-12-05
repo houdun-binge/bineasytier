@@ -57,11 +57,10 @@ function(binet_add_qml_smoke_test name)
 
     add_core_test(${name} ${name}.cpp
         ${CMAKE_SOURCE_DIR}/assets/resources.qrc
-        # SwbTheme 的明暗切换图标（qrc:/swb/theme/*.svg）：主程序里由根 CMake 加入，
+        # BinetUI v2 明暗切换图标（qrc:/swb/theme/*.svg）：主程序里由根 CMake 加入，
         # 测试进程若不带，Sidebar 一渲染就报 "Cannot open"
-        ${CMAKE_SOURCE_DIR}/ThirdParty/SWB-QML-UI/assets/theme.qrc)
-    # 静态集成：按上游 README 同时链接 SwbControlsplugin（QML 插件与类型注册）
-    target_link_libraries(${name} PRIVATE binet_appsupport SwbControls SwbControlsplugin)
+        ${CMAKE_SOURCE_DIR}/assets/theme.qrc)
+    target_link_libraries(${name} PRIVATE binet_appsupport)
     target_compile_definitions(${name} PRIVATE
         BINET_TEST_QML_DIR="${CMAKE_BINARY_DIR}"
         BINET_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
