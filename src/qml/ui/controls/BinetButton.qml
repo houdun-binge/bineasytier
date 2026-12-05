@@ -39,7 +39,7 @@ AbstractButton {
     font.weight: BinetTheme.fontWeight
 
     readonly property color bg: {
-        if (!enabled) return BinetTheme.darkMode ? "#ffffff0f" : "#0000000d"
+        if (!enabled) return BinetTheme.darkMode ? "#0fffffff" : "#0d000000"
         if (isDestructive) return pressed ? BinetTheme.destructiveBgHover : BinetTheme.destructiveBg
         if (isOutline || isGhost) return hovered ? BinetTheme.secondaryHover : "transparent"
         if (isAccent) return hovered ? BinetTheme.accentHover : BinetTheme.accent

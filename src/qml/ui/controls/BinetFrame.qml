@@ -10,8 +10,13 @@ import BinEasyTier
 Frame {
     id: control
 
-    implicitWidth: Math.max(implicitBackgroundWidth + leftPadding + rightPadding, 100)
-    implicitHeight: Math.max(implicitBackgroundHeight + topPadding + bottomPadding, 60)
+    /* 隐式尺寸必须以 contentItem（内容布局）为准：
+       background 是三个 anchors.fill 的 Rectangle，implicit 尺寸为 0，
+       若按 background 计算，卡片高度会塌缩到 padding，内容全部溢出 */
+    implicitWidth: Math.max(implicitContentWidth + leftPadding + rightPadding,
+                            implicitBackgroundWidth + leftPadding + rightPadding, 100)
+    implicitHeight: Math.max(implicitContentHeight + topPadding + bottomPadding,
+                             implicitBackgroundHeight + topPadding + bottomPadding, 60)
 
     leftPadding: BinetTheme.cardPadding
     rightPadding: BinetTheme.cardPadding

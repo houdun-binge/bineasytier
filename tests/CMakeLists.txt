@@ -98,6 +98,9 @@ binet_add_qml_smoke_test(tst_main_window_smoke)
 # 运行状态页：注入节点数据后 delegate 与流量面板实例化
 binet_add_qml_smoke_test(tst_runtime_status_smoke)
 
+# 视觉抓帧工具：BINET_SNAPSHOT_DIR 未设置时 QSKIP，常规回归不受影响
+binet_add_qml_smoke_test(tst_snapshot_pages)
+
 add_core_test(tst_favorite_node_repository tst_favorite_node_repository.cpp)
 target_link_libraries(tst_favorite_node_repository PRIVATE binet_sqlite_repository)
 

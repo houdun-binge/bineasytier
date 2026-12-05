@@ -36,7 +36,7 @@ Switch {
             radius: 9
             color: control.checked ? BinetTheme.handleColor : BinetTheme.darkMode ? "#b8bfca" : "#ffffff"
             border.width: 1
-            border.color: "#0000001a"
+            border.color: "#1a000000"
 
             Behavior on x { NumberAnimation { duration: BinetTheme.durationNormal; easing.type: BinetTheme.easing } }
             Behavior on color { ColorAnimation { duration: BinetTheme.durationNormal } }
