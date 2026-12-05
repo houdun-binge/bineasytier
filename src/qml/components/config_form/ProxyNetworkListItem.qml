@@ -13,7 +13,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 ColumnLayout {
     id: root
@@ -29,7 +28,7 @@ ColumnLayout {
     /* 双行行高，与列表高度计算共用 */
     readonly property int rowHeight: 42
 
-    spacing: SwbTheme.spaceXs
+    spacing: BinetTheme.spaceXs
 
     Theme { id: appTheme }
 
@@ -97,7 +96,7 @@ ColumnLayout {
         }
     }
 
-    SwbButton {
+    BinetButton {
         Layout.fillWidth: true
         variant: "ghost"
         size: "sm"

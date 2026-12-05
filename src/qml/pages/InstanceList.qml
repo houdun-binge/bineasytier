@@ -11,12 +11,11 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 Rectangle {
     id: root
 
-    color: SwbTheme.background
+    color: BinetTheme.background
     implicitWidth: 200
     implicitHeight: 400
 
@@ -117,17 +116,17 @@ Rectangle {
     // ============================================
     ColumnLayout {
         anchors.fill: parent
-        anchors.topMargin: SwbTheme.spaceLg
-        anchors.leftMargin: SwbTheme.spaceSm
-        anchors.rightMargin: SwbTheme.spaceSm
-        anchors.bottomMargin: SwbTheme.spaceMd
-        spacing: SwbTheme.spaceMd
+        anchors.topMargin: BinetTheme.spaceLg
+        anchors.leftMargin: BinetTheme.spaceSm
+        anchors.rightMargin: BinetTheme.spaceSm
+        anchors.bottomMargin: BinetTheme.spaceMd
+        spacing: BinetTheme.spaceMd
 
         // 面包屑式返回：点击回到总览卡片页
         RowLayout {
             Layout.fillWidth: true
-            Layout.bottomMargin: -SwbTheme.spaceXs
-            spacing: SwbTheme.spaceXs
+            Layout.bottomMargin: -BinetTheme.spaceXs
+            spacing: BinetTheme.spaceXs
 
             BinetBackButton {
                 onBackRequested: root.backRequested()
@@ -136,11 +135,11 @@ Rectangle {
             Item { Layout.fillWidth: true }
         }
 
-        SwbLabel {
+        BinetLabel {
             text: qsTr("实例列表")
             font.pixelSize: 20
             font.bold: true
-            color: SwbTheme.foreground
+            color: BinetTheme.foreground
         }
 
         // 空态引导：与其他页同一套占位语言，主操作直接附在说明下方。
@@ -157,9 +156,9 @@ Rectangle {
                 hint: qsTr("新建配置或从文件 / URL 导入，\n即可开始组网")
                 maxWidth: 320
 
-                extraContent: SwbButton {
+                extraContent: BinetButton {
                     Layout.alignment: Qt.AlignHCenter
-                    Layout.topMargin: SwbTheme.spaceXs
+                    Layout.topMargin: BinetTheme.spaceXs
                     text: qsTr("新建配置")
                     onClicked: root.createRequested()
                 }
@@ -175,7 +174,7 @@ Rectangle {
             spacing: 4
             model: ConfigListModel
 
-            ScrollBar.vertical: SwbScrollBar {}
+            ScrollBar.vertical: BinetScrollBar {}
 
             // 行渲染在 InstanceCard 里；这里只把行内动作接到本页的信号与对话框上
             delegate: InstanceCard {
@@ -202,14 +201,14 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 4
 
-            SwbButton {
+            BinetButton {
                 Layout.fillWidth: true
                 size: "sm"
                 text: qsTr("新建配置")
                 onClicked: root.createRequested()
             }
 
-            SwbButton {
+            BinetButton {
                 Layout.fillWidth: true
                 size: "sm"
                 text: qsTr("导入配置")

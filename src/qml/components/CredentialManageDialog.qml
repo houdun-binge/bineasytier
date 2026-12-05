@@ -16,7 +16,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 BinetDialog {
     id: root
@@ -221,7 +220,7 @@ BinetDialog {
     /* ================= 视图 ================= */
 
     contentItem: ColumnLayout {
-        spacing: SwbTheme.spaceMd
+        spacing: BinetTheme.spaceMd
 
         CredentialListView {
             Layout.fillWidth: true
@@ -237,12 +236,12 @@ BinetDialog {
             onCloseRequested: root.close()
         }
 
-        SwbLabel {
+        BinetLabel {
             Layout.fillWidth: true
             Layout.preferredHeight: 160
             visible: root.fetching
             text: qsTr("正在获取原密钥…")
-            color: SwbTheme.mutedForeground
+            color: BinetTheme.mutedForeground
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }

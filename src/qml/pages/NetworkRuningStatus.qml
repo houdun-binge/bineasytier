@@ -13,7 +13,6 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
 import BinEasyTier
-import SwbControls
 
 ColumnLayout {
     id: root
@@ -34,26 +33,26 @@ ColumnLayout {
 
     // ==================== 标签栏 ====================
     // 与配置编辑页同一套边距：顶部 8、左右 16，指示条只覆盖文字宽度
-    SwbTabBar {
+    BinetTabBar {
         id: tabBar
 
         objectName: "tabBar"
         Layout.fillWidth: true
-        Layout.topMargin: SwbTheme.spaceSm
-        Layout.leftMargin: SwbTheme.spaceLg
-        Layout.rightMargin: SwbTheme.spaceLg
+        Layout.topMargin: BinetTheme.spaceSm
+        Layout.leftMargin: BinetTheme.spaceLg
+        Layout.rightMargin: BinetTheme.spaceLg
         variant: "line"
 
         // 两个标签等分内容区宽度。绑定页面根宽而非 tabBar.width：
         // 后者经 implicitWidth 依赖子项宽度，会形成绑定循环
-        readonly property int tabWidth: (root.width - SwbTheme.spaceLg * 2) / 2
+        readonly property int tabWidth: (root.width - BinetTheme.spaceLg * 2) / 2
 
-        SwbTabButton {
+        BinetTabButton {
             text: qsTr("运行状态")
             width: tabBar.tabWidth
         }
 
-        SwbTabButton {
+        BinetTabButton {
             text: qsTr("运行日志")
             width: tabBar.tabWidth
         }
@@ -74,8 +73,8 @@ ColumnLayout {
             ColumnLayout {
                 visible: root.hasNodes
                 anchors.fill: parent
-                anchors.margins: SwbTheme.spaceLg
-                spacing: SwbTheme.spaceMd
+                anchors.margins: BinetTheme.spaceLg
+                spacing: BinetTheme.spaceMd
 
                 // 内嵌浅表面：详情页本身已是白色卡片，不再套第二层描边卡
                 TrafficPanel {
@@ -87,24 +86,24 @@ ColumnLayout {
                 RowLayout {
                     visible: root.hasNodes
                     Layout.fillWidth: true
-                    spacing: SwbTheme.spaceSm
+                    spacing: BinetTheme.spaceSm
 
-                    SwbLabel {
+                    BinetLabel {
                         text: qsTr("在线节点（%1）").arg(VpnRuntimeService.nodeInfoModel.count)
                         font.pixelSize: 13
                         font.weight: Font.DemiBold
-                        color: SwbTheme.foreground
+                        color: BinetTheme.foreground
                     }
 
                     Item { Layout.fillWidth: true }
 
-                    SwbLabel {
+                    BinetLabel {
                         text: qsTr("按延迟排序")
                         font.pixelSize: 11
-                        color: SwbTheme.mutedForeground
+                        color: BinetTheme.mutedForeground
                     }
 
-                    SwbSwitch {
+                    BinetSwitch {
                         checked: VpnRuntimeService.nodeInfoModel.sortByLatency
                         onToggled: VpnRuntimeService.nodeInfoModel.sortByLatency = checked
                     }
@@ -118,10 +117,10 @@ ColumnLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     model: VpnRuntimeService.nodeInfoModel
-                    spacing: SwbTheme.spaceXs
+                    spacing: BinetTheme.spaceXs
                     clip: true
 
-                    ScrollBar.vertical: SwbScrollBar {}
+                    ScrollBar.vertical: BinetScrollBar {}
 
                     delegate: NodeInfoRow {}
                 }
@@ -141,23 +140,23 @@ ColumnLayout {
             ColumnLayout {
                 visible: root.hasLogs
                 anchors.fill: parent
-                anchors.margins: SwbTheme.spaceLg
-                spacing: SwbTheme.spaceMd
+                anchors.margins: BinetTheme.spaceLg
+                spacing: BinetTheme.spaceMd
 
                 // 与流量面板同款内嵌浅表面，文本避开滚动条边界
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    radius: SwbTheme.radiusSm
-                    color: SwbTheme.withAlpha(SwbTheme.foreground, 0.028)
+                    radius: BinetTheme.radiusSm
+                    color: BinetTheme.withAlpha(BinetTheme.foreground, 0.028)
                     clip: true
 
-                    SwbScrollView {
+                    BinetScrollView {
                         anchors.fill: parent
                         anchors.margins: 12
                         clip: true
 
-                        SwbTextArea {
+                        BinetTextArea {
                             id: runtimeLogTextArea
 
                             text: VpnRuntimeService.daemonLogModel.plainText
@@ -187,20 +186,20 @@ ColumnLayout {
 
     // ==================== 底部工具栏 ====================
     BinetDivider {
-        Layout.leftMargin: SwbTheme.spaceLg
-        Layout.rightMargin: SwbTheme.spaceLg
+        Layout.leftMargin: BinetTheme.spaceLg
+        Layout.rightMargin: BinetTheme.spaceLg
     }
 
     RowLayout {
         Layout.fillWidth: true
-        Layout.leftMargin: SwbTheme.spaceLg
-        Layout.rightMargin: SwbTheme.spaceLg
-        Layout.topMargin: SwbTheme.spaceMd
-        Layout.bottomMargin: SwbTheme.spaceMd
-        spacing: SwbTheme.spaceSm
+        Layout.leftMargin: BinetTheme.spaceLg
+        Layout.rightMargin: BinetTheme.spaceLg
+        Layout.topMargin: BinetTheme.spaceMd
+        Layout.bottomMargin: BinetTheme.spaceMd
+        spacing: BinetTheme.spaceSm
 
         // 本机虚拟 IP 快捷复制：按钮文字短暂切到「已复制」作反馈
-        SwbButton {
+        BinetButton {
             id: copyIpButton
 
             visible: root.localIp !== ""
@@ -220,7 +219,7 @@ ColumnLayout {
 
         Item { Layout.fillWidth: true }
 
-        SwbButton {
+        BinetButton {
             variant: "outline"
             text: qsTr("管理临时节点密钥")
             enabled: NetworkPageViewModel.currentInstanceSecureMode
@@ -232,7 +231,7 @@ ColumnLayout {
             }
         }
 
-        SwbButton {
+        BinetButton {
             text: qsTr("导出日志")
             onClicked: exportLogDialog.open()
         }

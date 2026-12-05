@@ -16,7 +16,6 @@
 import QtQuick
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 Rectangle {
     id: root
@@ -38,11 +37,11 @@ Rectangle {
 
     width: parent ? parent.width : 200
     height: root.rowHeight
-    color: rowHover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.04) : "transparent"
-    radius: SwbTheme.radiusSm
+    color: rowHover.hovered ? BinetTheme.withAlpha(BinetTheme.foreground, 0.04) : "transparent"
+    radius: BinetTheme.radiusSm
 
     Behavior on color {
-        ColorAnimation { duration: SwbTheme.animationDuration }
+        ColorAnimation { duration: BinetTheme.animationDuration }
     }
 
     HoverHandler {
@@ -55,21 +54,21 @@ Rectangle {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: 1
-        color: SwbTheme.border
+        color: BinetTheme.border
         visible: root.itemIndex < (parent.ListView.view ? parent.ListView.view.count - 1 : 0)
     }
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: SwbTheme.spaceSm
-        anchors.rightMargin: SwbTheme.spaceXs
-        spacing: SwbTheme.spaceXs
+        anchors.leftMargin: BinetTheme.spaceSm
+        anchors.rightMargin: BinetTheme.spaceXs
+        spacing: BinetTheme.spaceXs
 
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 0
 
-            SwbLabel {
+            BinetLabel {
                 Layout.fillWidth: true
                 text: root.itemText
                 font.bold: root.emphasized
@@ -77,11 +76,11 @@ Rectangle {
                 verticalAlignment: Text.AlignVCenter
             }
 
-            SwbLabel {
+            BinetLabel {
                 Layout.fillWidth: true
                 visible: root.itemSubtitle !== ""
                 text: root.itemSubtitle
-                color: SwbTheme.mutedForeground
+                color: BinetTheme.mutedForeground
                 font.pixelSize: 11
                 elide: Text.ElideRight
             }

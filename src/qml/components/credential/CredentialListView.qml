@@ -10,7 +10,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 ColumnLayout {
     id: root
@@ -37,23 +36,23 @@ ColumnLayout {
     readonly property bool idle: !root.listing && !root.busy
     readonly property bool hasRows: root.count > 0
 
-    spacing: SwbTheme.spaceSm
+    spacing: BinetTheme.spaceSm
 
-    SwbLabel {
+    BinetLabel {
         Layout.fillWidth: true
         visible: root.instanceName !== ""
         text: qsTr("当前实例「%1」已签发的临时凭证。").arg(root.instanceName)
         font: FontHelper.smallFont
-        color: SwbTheme.mutedForeground
+        color: BinetTheme.mutedForeground
         wrapMode: Text.WordWrap
     }
 
-    SwbLabel {
+    BinetLabel {
         Layout.fillWidth: true
         visible: root.listing
         text: qsTr("加载中…")
         font: FontHelper.smallFont
-        color: SwbTheme.mutedForeground
+        color: BinetTheme.mutedForeground
     }
 
     // 空态：用统一占位而不是一条居中的大字标签
@@ -71,7 +70,7 @@ ColumnLayout {
         }
     }
 
-    SwbScrollView {
+    BinetScrollView {
         Layout.fillWidth: true
         Layout.preferredHeight: root.listHeight
         visible: !root.listing && root.hasRows
@@ -94,22 +93,22 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: SwbTheme.spaceSm
+        spacing: BinetTheme.spaceSm
 
         Item { Layout.fillWidth: true }
 
-        SwbButton {
+        BinetButton {
             text: qsTr("新增临时节点密钥")
             enabled: root.idle
             onClicked: root.createRequested()
         }
-        SwbButton {
+        BinetButton {
             variant: "outline"
             text: qsTr("刷新")
             enabled: root.idle
             onClicked: root.refreshRequested()
         }
-        SwbButton {
+        BinetButton {
             variant: "outline"
             text: qsTr("关闭")
             enabled: !root.busy

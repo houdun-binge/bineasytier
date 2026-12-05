@@ -10,7 +10,6 @@
 import QtQuick
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 Rectangle {
     id: row
@@ -23,7 +22,7 @@ Rectangle {
     /// 测速结果文案：空串表示还没测过
     property string resultText: ""
     /// 测速结果配色
-    property color resultTone: SwbTheme.mutedForeground
+    property color resultTone: BinetTheme.mutedForeground
     /// 地址是否可测（未填写的地址不允许发起测速）
     property bool testable: true
 
@@ -36,12 +35,12 @@ Rectangle {
 
     width: ListView.view ? ListView.view.width : implicitWidth
     height: 58
-    radius: SwbTheme.radiusSm
-    color: rowHover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.05)
-                            : SwbTheme.withAlpha(SwbTheme.foreground, 0.022)
+    radius: BinetTheme.radiusSm
+    color: rowHover.hovered ? BinetTheme.withAlpha(BinetTheme.foreground, 0.05)
+                            : BinetTheme.withAlpha(BinetTheme.foreground, 0.022)
 
     Behavior on color {
-        ColorAnimation { duration: SwbTheme.animationDuration }
+        ColorAnimation { duration: BinetTheme.animationDuration }
     }
 
     HoverHandler {
@@ -50,11 +49,11 @@ Rectangle {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: SwbTheme.spaceMd
-        anchors.rightMargin: SwbTheme.spaceSm
-        anchors.topMargin: SwbTheme.spaceSm
-        anchors.bottomMargin: SwbTheme.spaceSm
-        spacing: SwbTheme.spaceSm
+        anchors.leftMargin: BinetTheme.spaceMd
+        anchors.rightMargin: BinetTheme.spaceSm
+        anchors.topMargin: BinetTheme.spaceSm
+        anchors.bottomMargin: BinetTheme.spaceSm
+        spacing: BinetTheme.spaceSm
 
         // 测速状态点：有结果为语义色，未测为弱前景色
         Rectangle {
@@ -63,7 +62,7 @@ Rectangle {
             height: 7
             radius: 4
             color: row.hasResult ? row.resultTone
-                                 : SwbTheme.withAlpha(SwbTheme.foreground, 0.25)
+                                 : BinetTheme.withAlpha(BinetTheme.foreground, 0.25)
         }
 
         ColumnLayout {
@@ -71,12 +70,12 @@ Rectangle {
             Layout.alignment: Qt.AlignVCenter
             spacing: 1
 
-            SwbLabel {
+            BinetLabel {
                 Layout.fillWidth: true
                 text: row.nodeName
                 font.pixelSize: 13
                 font.weight: row.secured ? Font.DemiBold : Font.Normal
-                color: SwbTheme.foreground
+                color: BinetTheme.foreground
                 elide: Text.ElideRight
             }
 
@@ -90,22 +89,22 @@ Rectangle {
                     height: 16
                     radius: 4
                     visible: row.secured
-                    color: SwbTheme.withAlpha(SwbTheme.primary, 0.12)
+                    color: BinetTheme.withAlpha(BinetTheme.primary, 0.12)
 
-                    SwbLabel {
+                    BinetLabel {
                         id: secureText
                         anchors.centerIn: parent
                         text: qsTr("安全")
                         font.pixelSize: 10
-                        color: SwbTheme.primary
+                        color: BinetTheme.primary
                     }
                 }
 
-                SwbLabel {
+                BinetLabel {
                     Layout.fillWidth: true
                     text: row.nodeUri
                     font.pixelSize: 11
-                    color: SwbTheme.mutedForeground
+                    color: BinetTheme.mutedForeground
                     font.family: "monospace"
                     elide: Text.ElideMiddle
                 }
@@ -113,7 +112,7 @@ Rectangle {
         }
 
         // 结果列固定宽度：测试中 / 延迟 / 失败原因长度不同，定宽避免行内元素左右跳
-        SwbLabel {
+        BinetLabel {
             Layout.alignment: Qt.AlignVCenter
             Layout.preferredWidth: 76
             visible: row.hasResult
@@ -128,7 +127,7 @@ Rectangle {
             source: "qrc:/icons/test.svg"
             tooltip: qsTr("测试连通性")
             rowHovered: rowHover.hovered
-            activeTint: SwbTheme.foreground
+            activeTint: BinetTheme.foreground
             enabled: row.testable
             onClicked: row.testRequested()
         }
@@ -137,7 +136,7 @@ Rectangle {
             source: "qrc:/icons/edit.svg"
             tooltip: qsTr("编辑节点")
             rowHovered: rowHover.hovered
-            activeTint: SwbTheme.primary
+            activeTint: BinetTheme.primary
             onClicked: row.editRequested()
         }
 
@@ -145,7 +144,7 @@ Rectangle {
             source: "qrc:/icons/delete.svg"
             tooltip: qsTr("删除节点")
             rowHovered: rowHover.hovered
-            activeTint: SwbTheme.destructive
+            activeTint: BinetTheme.destructive
             onClicked: row.deleteRequested()
         }
     }

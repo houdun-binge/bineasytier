@@ -9,6 +9,9 @@ import BinEasyTier
 T.TabBar {
     id: control
 
+    /* 兼容旧 API："line"（底部指示线风格，当前唯一视觉） */
+    property string variant: "line"
+
     implicitWidth: Math.max(implicitBackgroundWidth + leftPadding + rightPadding,
                             implicitContentWidth + leftPadding + rightPadding)
     implicitHeight: 38

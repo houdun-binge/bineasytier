@@ -2,7 +2,6 @@
 import QtQuick
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 /*
  * 服务器列表渲染器
@@ -32,7 +31,7 @@ ColumnLayout {
     }
 
     // 从已收藏的服务器节点中导入
-    SwbButton {
+    BinetButton {
         text: qsTr("从收藏导入")
         variant: "ghost"
         size: "sm"

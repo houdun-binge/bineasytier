@@ -1,12 +1,12 @@
-/* @brief 卡片容器组件：基于 SwbFrame 提供 shadcn 风格圆角面板、统一内边距与可选加粗标题 */
+/* @brief 卡片容器组件：基于 BinetFrame 提供 shadcn 风格圆角面板、统一内边距与可选加粗标题 */
 import QtQuick
 import QtQuick.Layouts
-import SwbControls
+import BinEasyTier
 
-// 卡片容器：基于 SwbFrame（Frame），提供圆角边框、统一内边距与可选加粗标题
+// 卡片容器：基于 BinetFrame（Frame），提供圆角边框、统一内边距与可选加粗标题
 // contentSpacing 属性名避免与 Qt 6.7+ Frame.spacing (FINAL) 冲突
 /* @brief 卡片面板，标题（可选）与内容按 ColumnLayout 垂直排列 */
-SwbFrame {
+BinetFrame {
     id: root
 
     /* 卡片标题：非空时在内容区顶部以粗体显示 */
@@ -16,33 +16,33 @@ SwbFrame {
     property string density: "base"
 
     /* 档位对应的内边距 */
-    readonly property int tierPadding: density === "tight" ? root.theme.cardPaddingTight
-                                      : density === "roomy" ? root.theme.cardPaddingRoomy
-                                      : root.theme.cardPadding
+    readonly property int tierPadding: density === "tight" ? BinetTheme.cardPaddingTight
+                                      : density === "roomy" ? BinetTheme.cardPaddingRoomy
+                                      : BinetTheme.cardPadding
 
     /* 内容间距：-1 表示跟随档位（tight 8 / base 12 / roomy 16），显式赋值优先 */
     property int contentSpacing: -1
 
     /* 实际生效的内容间距 */
     readonly property int effectiveSpacing: contentSpacing >= 0 ? contentSpacing
-                                          : density === "tight" ? root.theme.spaceSm
-                                          : density === "roomy" ? root.theme.spaceLg
-                                          : root.theme.spaceMd
+                                          : density === "tight" ? BinetTheme.spaceSm
+                                          : density === "roomy" ? BinetTheme.spaceLg
+                                          : BinetTheme.spaceMd
 
     // 边框颜色，可由外部覆盖（如危险操作卡片使用红色边框）
-    property color borderColor: root.theme.border
+    property color borderColor: BinetTheme.border
 
     padding: root.tierPadding
 
     contentItem: ColumnLayout {
         spacing: root.effectiveSpacing
 
-        // 加粗标题（显式 Font.Bold 覆盖 SwbLabel 的 Medium weight 默认绑定）
-        SwbLabel {
+        // 加粗标题（显式 Font.Bold 覆盖 BinetLabel 的 Medium weight 默认绑定）
+        BinetLabel {
             text: root.title
             visible: root.title !== ""
             font.weight: Font.Bold
-            Layout.bottomMargin: root.theme.spaceXs
+            Layout.bottomMargin: BinetTheme.spaceXs
         }
     }
 
@@ -53,23 +53,23 @@ SwbFrame {
             anchors.fill: parent
             anchors.margins: -1
             anchors.topMargin: 3
-            radius: root.theme.radius + 1
-            color: root.theme.withAlpha(root.theme.shadow, root.theme.darkMode ? 0.5 : 0.055)
+            radius: BinetTheme.radius + 1
+            color: BinetTheme.withAlpha(BinetTheme.shadow, BinetTheme.darkMode ? 0.5 : 0.055)
         }
 
         Rectangle {
             anchors.fill: parent
             anchors.margins: -3
             anchors.topMargin: 5
-            radius: root.theme.radius + 3
-            color: root.theme.withAlpha(root.theme.shadow, root.theme.darkMode ? 0.35 : 0.03)
+            radius: BinetTheme.radius + 3
+            color: BinetTheme.withAlpha(BinetTheme.shadow, BinetTheme.darkMode ? 0.35 : 0.03)
         }
 
         // 卡片主体
         Rectangle {
             anchors.fill: parent
-            radius: root.theme.radius
-            color: root.theme.popover
+            radius: BinetTheme.radius
+            color: BinetTheme.popover
             border.color: root.borderColor
             border.width: 1
         }

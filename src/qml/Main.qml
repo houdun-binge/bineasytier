@@ -9,7 +9,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 Window {
     id: root
@@ -31,7 +30,7 @@ Window {
     }
 
     // 与页面底色一致，避免暗色模式下前后景割裂
-    color: SwbTheme.background
+    color: BinetTheme.background
 
     ColumnLayout {
         anchors.fill: parent

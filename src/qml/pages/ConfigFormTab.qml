@@ -16,9 +16,8 @@
 import QtQuick
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
-SwbScrollView {
+BinetScrollView {
     id: root
 
     /* 归属页签：basic / advanced */
@@ -59,16 +58,16 @@ SwbScrollView {
 
     ColumnLayout {
         width: root.availableWidth
-        spacing: SwbTheme.spaceMd
+        spacing: BinetTheme.spaceMd
 
-        SwbLabel {
-            Layout.topMargin: SwbTheme.spaceLg
-            Layout.leftMargin: SwbTheme.spaceLg
-            Layout.bottomMargin: SwbTheme.spaceMd
+        BinetLabel {
+            Layout.topMargin: BinetTheme.spaceLg
+            Layout.leftMargin: BinetTheme.spaceLg
+            Layout.bottomMargin: BinetTheme.spaceMd
             text: root.heading
             font.pixelSize: 14
             font.bold: true
-            color: SwbTheme.foreground
+            color: BinetTheme.foreground
         }
 
         Repeater {
@@ -80,9 +79,9 @@ SwbScrollView {
                 required property var modelData
 
                 Layout.fillWidth: true
-                Layout.leftMargin: SwbTheme.spaceMd
-                Layout.rightMargin: SwbTheme.spaceMd
-                contentSpacing: SwbTheme.spaceSm
+                Layout.leftMargin: BinetTheme.spaceMd
+                Layout.rightMargin: BinetTheme.spaceMd
+                contentSpacing: BinetTheme.spaceSm
                 // 加粗标题由 Card 内置渲染（元数据未提供时不显示）
                 title: formCard.modelData.cardTitle
 
@@ -102,14 +101,14 @@ SwbScrollView {
         // 底部占位：内容不满时把卡片留在顶部，不随容器拉伸
         Item { Layout.fillHeight: true }
 
-        SwbLabel {
-            Layout.leftMargin: SwbTheme.spaceLg
+        BinetLabel {
+            Layout.leftMargin: BinetTheme.spaceLg
             visible: root.showInstanceName
             text: ConfigEditorViewModel.currentInstanceName
             font: FontHelper.smallFont
-            color: SwbTheme.mutedForeground
+            color: BinetTheme.mutedForeground
         }
 
-        Item { Layout.preferredHeight: SwbTheme.spaceLg }
+        Item { Layout.preferredHeight: BinetTheme.spaceLg }
     }
 }

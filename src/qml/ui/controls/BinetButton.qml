@@ -16,8 +16,11 @@ AbstractButton {
     property string variant: "solid"
     property string size: "md"
 
-    readonly property bool isSolid: variant === "solid"
-    readonly property bool isOutline: variant === "outline"
+    /* 文字/图标颜色覆盖：默认 transparent 时按 variant 推导 */
+    property color textColor: "transparent"
+
+    readonly property bool isSolid: variant === "solid" || variant === "default"
+    readonly property bool isOutline: variant === "outline" || variant === "line"
     readonly property bool isGhost: variant === "ghost"
     readonly property bool isDestructive: variant === "destructive"
     readonly property bool isAccent: variant === "accent"
@@ -43,13 +46,17 @@ AbstractButton {
         return hovered ? BinetTheme.primaryHover : BinetTheme.primary
     }
 
-    readonly property color fg: {
+    /* variant 推导的前景色 */
+    readonly property color variantFg: {
         if (!enabled) return BinetTheme.faintForeground
         if (isDestructive) return BinetTheme.destructive
         if (isOutline || isGhost) return BinetTheme.foreground
         if (isAccent) return BinetTheme.accentForeground
         return BinetTheme.primaryForeground
     }
+
+    /* 实际前景：textColor 显式赋值时优先（color 默认值 transparent，alpha 为 0） */
+    readonly property color fg: textColor.a > 0 ? textColor : variantFg
 
     opacity: pressed && enabled ? 0.92 : 1.0
     scale: pressed && enabled ? 0.97 : 1.0

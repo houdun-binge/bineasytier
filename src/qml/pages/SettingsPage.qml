@@ -3,7 +3,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 /*
  * 设置页
@@ -16,15 +15,15 @@ import SwbControls
 Rectangle {
     id: root
 
-    color: SwbTheme.background
+    color: BinetTheme.background
 
     /* 说明性文字颜色，用于开关下方的补充说明 */
-    readonly property color dimTextColor: SwbTheme.mutedForeground
+    readonly property color dimTextColor: BinetTheme.mutedForeground
 
     /* 卡片通用左右边距，统一页面栅格 */
-    readonly property int pageMargin: SwbTheme.spaceXl
+    readonly property int pageMargin: BinetTheme.spaceXl
 
-    SwbScrollView {
+    BinetScrollView {
         id: scrollView
 
         anchors.fill: parent
@@ -32,7 +31,7 @@ Rectangle {
 
         ColumnLayout {
             width: scrollView.availableWidth
-            spacing: SwbTheme.spaceLg
+            spacing: BinetTheme.spaceLg
 
             // ==================== 页面标题 ====================
             RowLayout {
@@ -40,21 +39,21 @@ Rectangle {
                 Layout.topMargin: root.pageMargin
                 Layout.leftMargin: root.pageMargin
                 Layout.rightMargin: root.pageMargin
-                spacing: SwbTheme.spaceSm
+                spacing: BinetTheme.spaceSm
 
-                SwbLabel {
+                BinetLabel {
                     text: qsTr("设置")
                     font.pixelSize: 22
                     font.bold: true
-                    color: SwbTheme.foreground
+                    color: BinetTheme.foreground
                 }
 
-                SwbLabel {
+                BinetLabel {
                     Layout.alignment: Qt.AlignBottom
                     Layout.bottomMargin: 3
                     text: qsTr("应用偏好与维护")
                     font.pixelSize: 12
-                    color: SwbTheme.mutedForeground
+                    color: BinetTheme.mutedForeground
                 }
 
                 Item { Layout.fillWidth: true }
@@ -66,7 +65,7 @@ Rectangle {
                 Layout.leftMargin: root.pageMargin
                 Layout.rightMargin: root.pageMargin
                 density: "roomy"
-                contentSpacing: SwbTheme.spaceMd
+                contentSpacing: BinetTheme.spaceMd
 
                 BinetSectionTitle { text: qsTr("行为设置") }
 
@@ -127,9 +126,9 @@ Rectangle {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: SwbTheme.spaceSm
+                    spacing: BinetTheme.spaceSm
 
-                    SwbLabel {
+                    BinetLabel {
                         text: qsTr("当前版本 %1").arg(SettingsViewModel.frontendVersion)
                         font.pixelSize: 11
                         color: root.dimTextColor
@@ -137,7 +136,7 @@ Rectangle {
 
                     Item { Layout.fillWidth: true }
 
-                    SwbButton {
+                    BinetButton {
                         text: SettingsViewModel.updateCheckBusy ? qsTr("检查中…") : qsTr("检查更新")
                         variant: "outline"
                         size: "sm"
@@ -154,21 +153,21 @@ Rectangle {
                 Layout.leftMargin: root.pageMargin
                 Layout.rightMargin: root.pageMargin
                 density: "roomy"
-                contentSpacing: SwbTheme.spaceMd
+                contentSpacing: BinetTheme.spaceMd
 
                 BinetSectionTitle { text: qsTr("日志设置") }
 
                 // 字段行：标签在左吃满宽度、控件在右定宽，读起来像一张参数表
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: SwbTheme.spaceMd
+                    spacing: BinetTheme.spaceMd
 
-                    SwbLabel {
+                    BinetLabel {
                         Layout.fillWidth: true
                         text: qsTr("日志输出等级")
                     }
 
-                    SwbComboBox {
+                    BinetComboBox {
                         Layout.preferredWidth: 160
                         model: [qsTr("信息"), qsTr("警告"), qsTr("错误"), qsTr("关闭")]
                         currentIndex: SettingsViewModel.logLevel
@@ -180,14 +179,14 @@ Rectangle {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: SwbTheme.spaceMd
+                    spacing: BinetTheme.spaceMd
 
-                    SwbLabel {
+                    BinetLabel {
                         Layout.fillWidth: true
                         text: qsTr("最大日志保存条数")
                     }
 
-                    SwbSpinBox {
+                    BinetSpinBox {
                         Layout.preferredWidth: 160
                         from: 1
                         to: 1000
@@ -203,20 +202,20 @@ Rectangle {
                 Layout.leftMargin: root.pageMargin
                 Layout.rightMargin: root.pageMargin
                 density: "roomy"
-                contentSpacing: SwbTheme.spaceXs
+                contentSpacing: BinetTheme.spaceXs
 
                 BinetSectionTitle {
                     text: qsTr("版本信息")
-                    Layout.bottomMargin: SwbTheme.spaceXs
+                    Layout.bottomMargin: BinetTheme.spaceXs
                 }
 
-                SwbLabel {
+                BinetLabel {
                     text: qsTr("BinEasyTier %1 (Desktop)").arg(SettingsViewModel.frontendVersion)
                     font.pixelSize: 13
-                    color: SwbTheme.foreground
+                    color: BinetTheme.foreground
                 }
 
-                SwbLabel {
+                BinetLabel {
                     text: qsTr("基于 EasyTier %1").arg(SettingsViewModel.easyTierVersion)
                     font.pixelSize: 11
                     color: root.dimTextColor
@@ -229,22 +228,22 @@ Rectangle {
                 Layout.leftMargin: root.pageMargin
                 Layout.rightMargin: root.pageMargin
                 density: "roomy"
-                contentSpacing: SwbTheme.spaceMd
-                borderColor: SwbTheme.withAlpha(SwbTheme.destructive, 0.4)
+                contentSpacing: BinetTheme.spaceMd
+                borderColor: BinetTheme.withAlpha(BinetTheme.destructive, 0.4)
 
                 // 进入页面时刷新后端按钮状态
                 Component.onCompleted: DangerousOperationViewModel.refreshDaemonStatus()
 
                 BinetSectionTitle {
                     text: qsTr("危险操作")
-                    color: SwbTheme.destructive
+                    color: BinetTheme.destructive
                 }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: SwbTheme.spaceSm
+                    spacing: BinetTheme.spaceSm
 
-                    SwbLabel {
+                    BinetLabel {
                         Layout.fillWidth: true
                         text: qsTr("维护后端服务，或清空全部本地数据")
                         font.pixelSize: 11
@@ -253,7 +252,7 @@ Rectangle {
                     }
 
                     // 后端安装/卸载：按钮文本与动作随后端状态切换
-                    SwbButton {
+                    BinetButton {
                         text: DangerousOperationViewModel.daemonInstalled ? qsTr("卸载后端") : qsTr("安装后端")
                         variant: "outline"
                         enabled: DangerousOperationViewModel.daemonOperationEnabled
@@ -266,7 +265,7 @@ Rectangle {
                         }
                     }
 
-                    SwbButton {
+                    BinetButton {
                         text: qsTr("清空配置")
                         variant: "destructive"
                         enabled: !DangerousOperationViewModel.busy
@@ -277,20 +276,20 @@ Rectangle {
             }
 
             // 版权信息
-            SwbLabel {
+            BinetLabel {
                 text: qsTr("BinEasyTier 独立优化版本")
                 font: FontHelper.smallFont
                 color: root.dimTextColor
                 Layout.alignment: Qt.AlignHCenter
                 horizontalAlignment: Text.AlignHCenter
                 Layout.fillWidth: true
-                Layout.topMargin: SwbTheme.spaceMd
+                Layout.topMargin: BinetTheme.spaceMd
             }
 
             // 底部留白
             Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: SwbTheme.spaceXl
+                Layout.preferredHeight: BinetTheme.spaceXl
             }
         }
     }

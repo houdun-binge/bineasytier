@@ -5,6 +5,7 @@
  */
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.impl
 import QtQuick.Templates as T
 import BinEasyTier
 
@@ -28,7 +29,6 @@ T.TabButton {
         text: control.text
         font: control.font
         color: control.checked ? BinetTheme.primary : BinetTheme.mutedForeground
-        icon.color: control.checked ? BinetTheme.primary : BinetTheme.mutedForeground
     }
 
     background: Item {

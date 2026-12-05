@@ -12,7 +12,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 ColumnLayout {
     id: root
@@ -28,7 +27,7 @@ ColumnLayout {
     /* 单行行高，与列表高度计算共用 */
     readonly property int rowHeight: 38
 
-    spacing: SwbTheme.spaceXs
+    spacing: BinetTheme.spaceXs
 
     Theme { id: appTheme }
 
@@ -102,7 +101,7 @@ ColumnLayout {
         }
     }
 
-    SwbButton {
+    BinetButton {
         Layout.fillWidth: true
         variant: "ghost"
         size: "sm"
@@ -160,11 +159,11 @@ ColumnLayout {
 
         ColumnLayout {
             width: parent ? parent.width : 360
-            spacing: SwbTheme.spaceSm
+            spacing: BinetTheme.spaceSm
 
-            SwbLabel { text: qsTr("服务器地址（必填）") }
+            BinetLabel { text: qsTr("服务器地址（必填）") }
 
-            SwbTextField {
+            BinetTextField {
                 id: uriField
 
                 Layout.fillWidth: true
@@ -172,9 +171,9 @@ ColumnLayout {
                 onAccepted: addDialog.submit()
             }
 
-            SwbLabel { text: qsTr("服务器公钥（选填）") }
+            BinetLabel { text: qsTr("服务器公钥（选填）") }
 
-            SwbTextField {
+            BinetTextField {
                 id: publicKeyField
 
                 Layout.fillWidth: true

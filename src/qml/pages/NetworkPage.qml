@@ -13,23 +13,22 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
 import BinEasyTier
-import SwbControls
 
 Rectangle {
     id: root
 
-    color: SwbTheme.background
+    color: BinetTheme.background
 
     // 页面初始化时查询一次运行状态，避免首帧把在跑的配置画成已停止
     Component.onCompleted: NetworkPageViewModel.refreshRunning()
 
     /* 未连接提示：连接过程中与彻底断开只差一行文案 */
-    SwbLabel {
+    BinetLabel {
         anchors.centerIn: parent
         visible: !BackendStatusViewModel.connected
         text: BackendStatusViewModel.connecting ? qsTr("正在连接后端...") : qsTr("后端尚未连接")
         font.pixelSize: 24
-        color: SwbTheme.mutedForeground
+        color: BinetTheme.mutedForeground
     }
 
     /* 已连接：总览与详情共用一个容器，切换只改 overviewMode */
@@ -126,11 +125,11 @@ Rectangle {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.margins: SwbTheme.spaceLg
-                radius: SwbTheme.radius
-                color: SwbTheme.popover
+                Layout.margins: BinetTheme.spaceLg
+                radius: BinetTheme.radius
+                color: BinetTheme.popover
                 border.width: 1
-                border.color: SwbTheme.border
+                border.color: BinetTheme.border
 
                 Loader {
                     id: contentLoader

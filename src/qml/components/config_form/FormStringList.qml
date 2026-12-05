@@ -2,7 +2,6 @@
 import QtQuick
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 /*
  * 字符串列表渲染器
@@ -24,7 +23,7 @@ ColumnLayout {
     property var values: ConfigEditorViewModel[root.field.key]
     onValuesChanged: editList.loadRows(root.values || [])
 
-    SwbLabel {
+    BinetLabel {
         text: root.field.title
         font.bold: true
         visible: root.field.title !== ""

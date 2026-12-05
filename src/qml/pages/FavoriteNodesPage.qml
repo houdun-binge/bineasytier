@@ -14,12 +14,11 @@ import QtQuick.Controls.impl
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 Rectangle {
     id: root
 
-    color: SwbTheme.background
+    color: BinetTheme.background
 
     /* 测速结果分级用色 */
     Theme { id: appTheme }
@@ -61,7 +60,7 @@ Rectangle {
         if (result === undefined || result === null)
             return "transparent"
         if (result.state === "testing")
-            return SwbTheme.mutedForeground
+            return BinetTheme.mutedForeground
         if (!result.ok)
             return appTheme.statusRed
         if (result.latency < 60)
@@ -113,32 +112,32 @@ Rectangle {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: SwbTheme.spaceXl
-        spacing: SwbTheme.spaceLg
+        anchors.margins: BinetTheme.spaceXl
+        spacing: BinetTheme.spaceLg
 
         /* 标题行 */
         RowLayout {
             Layout.fillWidth: true
-            spacing: SwbTheme.spaceSm
+            spacing: BinetTheme.spaceSm
 
-            SwbLabel {
+            BinetLabel {
                 text: qsTr("节点收藏")
                 font.pixelSize: 22
                 font.bold: true
-                color: SwbTheme.foreground
+                color: BinetTheme.foreground
             }
 
-            SwbLabel {
+            BinetLabel {
                 Layout.alignment: Qt.AlignBottom
                 Layout.bottomMargin: 3
                 text: qsTr("已收藏 %1 个节点").arg(FavoriteNodeViewModel.count)
                 font.pixelSize: 12
-                color: SwbTheme.mutedForeground
+                color: BinetTheme.mutedForeground
             }
 
             Item { Layout.fillWidth: true }
 
-            SwbButton {
+            BinetButton {
                 text: qsTr("添加节点")
                 onClicked: root.openNodeDialog(-1)
             }
@@ -163,9 +162,9 @@ Rectangle {
                     title: qsTr("还没有收藏节点")
                     hint: qsTr("收藏常用节点后，可以在创建网络时直接选用，也方便统一测速。")
 
-                    extraContent: SwbButton {
+                    extraContent: BinetButton {
                         Layout.alignment: Qt.AlignHCenter
-                        Layout.topMargin: SwbTheme.spaceSm
+                        Layout.topMargin: BinetTheme.spaceSm
                         text: qsTr("添加第一个节点")
                         onClicked: root.openNodeDialog(-1, "", "", "")
                     }
@@ -178,10 +177,10 @@ Rectangle {
                     anchors.fill: parent
                     visible: FavoriteNodeViewModel.count > 0
                     clip: true
-                    spacing: SwbTheme.spaceXs
+                    spacing: BinetTheme.spaceXs
                     model: FavoriteNodeViewModel
 
-                    ScrollBar.vertical: SwbScrollBar {}
+                    ScrollBar.vertical: BinetScrollBar {}
 
                     delegate: FavoriteNodeRow {
                         resultText: root.resultText(nodeUri)
@@ -203,22 +202,22 @@ Rectangle {
         /* 底部操作栏 */
         RowLayout {
             Layout.fillWidth: true
-            spacing: SwbTheme.spaceSm
+            spacing: BinetTheme.spaceSm
 
-            SwbButton {
+            BinetButton {
                 text: qsTr("全部测速")
                 variant: "outline"
                 enabled: FavoriteNodeViewModel.count > 0
                 onClicked: root.testAllNodes()
             }
 
-            SwbButton {
+            BinetButton {
                 text: qsTr("导入节点")
                 variant: "outline"
                 onClicked: importModeDialog.open()
             }
 
-            SwbButton {
+            BinetButton {
                 text: qsTr("导出节点")
                 variant: "outline"
                 enabled: FavoriteNodeViewModel.count > 0
@@ -227,10 +226,10 @@ Rectangle {
 
             Item { Layout.fillWidth: true }
 
-            SwbButton {
+            BinetButton {
                 text: qsTr("清空列表")
                 variant: "ghost"
-                textColor: SwbTheme.destructive
+                textColor: BinetTheme.destructive
                 enabled: FavoriteNodeViewModel.count > 0
                 onClicked: clearConfirmDialog.open()
             }

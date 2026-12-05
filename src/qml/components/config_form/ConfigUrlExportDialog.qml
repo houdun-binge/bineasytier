@@ -8,7 +8,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 BinetDialog {
     id: dialog
@@ -26,15 +25,15 @@ BinetDialog {
 
     ColumnLayout {
         width: parent ? parent.width : 480
-        spacing: SwbTheme.spaceSm
+        spacing: BinetTheme.spaceSm
 
-        SwbLabel { text: qsTr("复制以下 URL 即可分享配置：") }
+        BinetLabel { text: qsTr("复制以下 URL 即可分享配置：") }
 
-        SwbScrollView {
+        BinetScrollView {
             Layout.fillWidth: true
             Layout.preferredHeight: 100
 
-            SwbTextArea {
+            BinetTextArea {
                 id: exportUrlField
                 readOnly: true
                 wrapMode: TextEdit.WrapAnywhere
@@ -43,16 +42,16 @@ BinetDialog {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: SwbTheme.spaceSm
+            spacing: BinetTheme.spaceSm
 
             Item { Layout.fillWidth: true }
 
-            SwbButton {
+            BinetButton {
                 text: qsTr("复制")
                 onClicked: clipboard.copy(exportUrlField.text)
             }
 
-            SwbButton {
+            BinetButton {
                 variant: "outline"
                 text: qsTr("确定")
                 onClicked: dialog.close()

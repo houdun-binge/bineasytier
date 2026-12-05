@@ -14,7 +14,6 @@ import QtQuick.Controls
 import QtQuick.Controls.impl
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 Rectangle {
     id: card
@@ -50,7 +49,7 @@ Rectangle {
     readonly property color statusColor: runState === 4 ? theme.statusRed
          : isBusy ? theme.statusOrange
          : running ? theme.statusGreen
-         : SwbTheme.mutedForeground
+         : BinetTheme.mutedForeground
     /// 完整状态文案，区分启动/停止过渡与错误
     readonly property string statusText: {
         if (isExternal)
@@ -66,18 +65,18 @@ Rectangle {
 
     width: ListView.view ? ListView.view.width : implicitWidth
     height: 60
-    radius: SwbTheme.radiusSm
+    radius: BinetTheme.radiusSm
     color: isSelected
-           ? SwbTheme.accent
-           : (hover.hovered ? SwbTheme.withAlpha(SwbTheme.foreground, 0.035) : "transparent")
+           ? BinetTheme.accent
+           : (hover.hovered ? BinetTheme.withAlpha(BinetTheme.foreground, 0.035) : "transparent")
     border.width: 1
-    border.color: isSelected ? SwbTheme.ring : "transparent"
+    border.color: isSelected ? BinetTheme.ring : "transparent"
 
     Behavior on color {
-        ColorAnimation { duration: SwbTheme.animationDuration }
+        ColorAnimation { duration: BinetTheme.animationDuration }
     }
     Behavior on border.color {
-        ColorAnimation { duration: SwbTheme.animationDuration }
+        ColorAnimation { duration: BinetTheme.animationDuration }
     }
 
     Theme { id: theme }
@@ -104,15 +103,15 @@ Rectangle {
                 contextMenu.popup()
         }
 
-        SwbMenu {
+        BinetMenu {
             id: contextMenu
 
-            SwbMenuItem {
+            BinetMenuItem {
                 text: qsTr("重命名")
                 onTriggered: card.renameClicked()
             }
 
-            SwbMenuItem {
+            BinetMenuItem {
                 text: qsTr("删除")
                 variant: "destructive"
                 onTriggered: card.deleteClicked()
@@ -142,7 +141,7 @@ Rectangle {
                 height: 15
                 radius: 8
                 visible: card.running && !card.isBusy && card.runState !== 4
-                color: SwbTheme.withAlpha(card.statusColor, 0.18)
+                color: BinetTheme.withAlpha(card.statusColor, 0.18)
             }
         }
 
@@ -151,12 +150,12 @@ Rectangle {
             Layout.alignment: Qt.AlignVCenter
             spacing: 1
 
-            SwbLabel {
+            BinetLabel {
                 Layout.fillWidth: true
                 text: card.labelText
                 font.pixelSize: 13
                 font.weight: card.isSelected ? Font.DemiBold : Font.Normal
-                color: SwbTheme.foreground
+                color: BinetTheme.foreground
                 elide: Text.ElideRight
             }
 
@@ -165,7 +164,7 @@ Rectangle {
                 Layout.fillWidth: true
                 spacing: 6
 
-                SwbLabel {
+                BinetLabel {
                     visible: !card.running
                     text: card.statusText
                     font.pixelSize: 11
@@ -174,11 +173,11 @@ Rectangle {
                 }
 
                 // 虚拟 IP：点击复制，复制后短暂显示确认
-                SwbLabel {
+                BinetLabel {
                     visible: card.running && card.virtualIp !== ""
                     text: card.ipCopied ? qsTr("已复制 ✓") : card.virtualIp
                     font.pixelSize: 11
-                    color: card.ipCopied ? theme.statusGreen : SwbTheme.mutedForeground
+                    color: card.ipCopied ? theme.statusGreen : BinetTheme.mutedForeground
 
                     HoverHandler {
                         cursorShape: Qt.PointingHandCursor
@@ -190,7 +189,7 @@ Rectangle {
                 }
 
                 // 节点数 / 最快延迟
-                SwbLabel {
+                BinetLabel {
                     visible: card.running
                     text: {
                         const parts = []
@@ -201,7 +200,7 @@ Rectangle {
                         return parts.join(" · ")
                     }
                     font.pixelSize: 11
-                    color: SwbTheme.mutedForeground
+                    color: BinetTheme.mutedForeground
                 }
 
                 Item { Layout.fillWidth: true }
@@ -218,7 +217,7 @@ Rectangle {
             opacity: hover.hovered && !card.isExternal ? 1.0 : 0.0
 
             Behavior on opacity {
-                NumberAnimation { duration: SwbTheme.animationDuration }
+                NumberAnimation { duration: BinetTheme.animationDuration }
             }
 
             Row {
@@ -230,7 +229,7 @@ Rectangle {
                     source: "qrc:/icons/edit.svg"
                     tooltip: qsTr("重命名")
                     rowHovered: hover.hovered
-                    activeTint: SwbTheme.primary
+                    activeTint: BinetTheme.primary
                     glyph: 13
                     dimension: 22
                     enabled: hover.hovered
@@ -241,7 +240,7 @@ Rectangle {
                     source: "qrc:/icons/delete.svg"
                     tooltip: qsTr("删除")
                     rowHovered: hover.hovered
-                    activeTint: SwbTheme.destructive
+                    activeTint: BinetTheme.destructive
                     glyph: 13
                     dimension: 22
                     enabled: hover.hovered
@@ -258,24 +257,24 @@ Rectangle {
             radius: 15
             opacity: card.isBusy ? 0.5 : 1.0
             color: powerHover.hovered
-                   ? SwbTheme.withAlpha(card.running ? theme.statusRed : SwbTheme.primary, 0.12)
-                   : SwbTheme.popover
+                   ? BinetTheme.withAlpha(card.running ? theme.statusRed : BinetTheme.primary, 0.12)
+                   : BinetTheme.popover
             border.width: 1
             border.color: powerHover.hovered || card.running
-                          ? SwbTheme.withAlpha(card.running ? theme.statusRed : SwbTheme.primary, 0.55)
-                          : SwbTheme.border
+                          ? BinetTheme.withAlpha(card.running ? theme.statusRed : BinetTheme.primary, 0.55)
+                          : BinetTheme.border
 
             Behavior on color {
-                ColorAnimation { duration: SwbTheme.animationDuration }
+                ColorAnimation { duration: BinetTheme.animationDuration }
             }
             Behavior on border.color {
-                ColorAnimation { duration: SwbTheme.animationDuration }
+                ColorAnimation { duration: BinetTheme.animationDuration }
             }
 
             IconImage {
                 anchors.centerIn: parent
                 source: card.running ? "qrc:/icons/stop.svg" : "qrc:/icons/play.svg"
-                color: card.running ? theme.statusRed : SwbTheme.primary
+                color: card.running ? theme.statusRed : BinetTheme.primary
                 sourceSize.width: 13
                 sourceSize.height: 13
                 width: 13

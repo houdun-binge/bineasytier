@@ -11,7 +11,6 @@
 import QtQuick
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 ColumnLayout {
     id: root
@@ -35,7 +34,7 @@ ColumnLayout {
     readonly property bool canSubmit: !root.busy && (root.creating || root.secretReady)
                                        && (root.creating || draft.credentialId !== "")
 
-    spacing: SwbTheme.spaceSm
+    spacing: BinetTheme.spaceSm
 
     QtObject {
         id: draft
@@ -115,11 +114,11 @@ ColumnLayout {
         secretField.text = draft.secret
     }
 
-    SwbLabel {
+    BinetLabel {
         Layout.fillWidth: true
         text: root.creating ? qsTr("新增临时节点密钥") : qsTr("编辑凭证")
         font.bold: true
-        color: SwbTheme.foreground
+        color: BinetTheme.foreground
     }
 
     // 凭证 ID：新增可填（留空由服务端生成），编辑只读
@@ -127,7 +126,7 @@ ColumnLayout {
         Layout.fillWidth: true
         label: qsTr("凭证 ID")
 
-        SwbTextField {
+        BinetTextField {
             id: idField
 
             Layout.fillWidth: true
@@ -148,11 +147,11 @@ ColumnLayout {
             Layout.fillWidth: true
             implicitHeight: secretField.implicitHeight
 
-            SwbTextField {
+            BinetTextField {
                 id: secretField
 
                 anchors.fill: parent
-                rightPadding: secretToggle.width + SwbTheme.spaceSm
+                rightPadding: secretToggle.width + BinetTheme.spaceSm
                 placeholderText: root.secretReady
                                  ? qsTr("留空使用原密钥")
                                  : qsTr("正在获取原密钥…")
@@ -168,7 +167,7 @@ ColumnLayout {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 source: draft.secretVisible ? "qrc:/icons/eye-slash.svg" : "qrc:/icons/eye.svg"
-                tint: SwbTheme.mutedForeground
+                tint: BinetTheme.mutedForeground
                 dimension: 30
                 onClicked: draft.secretVisible = !draft.secretVisible
             }
@@ -180,7 +179,7 @@ ColumnLayout {
         Layout.fillWidth: true
         label: qsTr("有效期（秒）")
 
-        SwbSpinBox {
+        BinetSpinBox {
             id: ttlSpin
 
             Layout.fillWidth: true
@@ -194,7 +193,7 @@ ColumnLayout {
         Layout.fillWidth: true
         label: qsTr("ACL 组")
 
-        SwbTextField {
+        BinetTextField {
             id: groupsField
 
             Layout.fillWidth: true
@@ -208,7 +207,7 @@ ColumnLayout {
         Layout.fillWidth: true
         label: qsTr("允许代理 CIDR")
 
-        SwbTextField {
+        BinetTextField {
             id: cidrsField
 
             Layout.fillWidth: true
@@ -219,14 +218,14 @@ ColumnLayout {
     }
 
     // 两个勾选框分行：文案较长，横排会溢出
-    SwbCheckBox {
+    BinetCheckBox {
         id: allowRelayCheck
 
         text: qsTr("允许通过该凭证节点中继数据")
         onToggled: draft.allowRelay = checked
     }
 
-    SwbCheckBox {
+    BinetCheckBox {
         id: reusableCheck
 
         text: qsTr("允许多个节点并发复用该凭证")
@@ -235,18 +234,18 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: SwbTheme.spaceSm
+        spacing: BinetTheme.spaceSm
 
         Item { Layout.fillWidth: true }
 
-        SwbButton {
+        BinetButton {
             variant: "outline"
             text: qsTr("返回")
             enabled: !root.busy
             onClicked: root.backRequested()
         }
 
-        SwbButton {
+        BinetButton {
             text: root.creating ? (root.busy ? qsTr("生成中…") : qsTr("生成"))
                                 : (root.busy ? qsTr("保存中…") : qsTr("保存"))
             enabled: root.canSubmit

@@ -4,19 +4,18 @@ import QtQuick.Controls
 import QtQuick.Controls.impl
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 /* @brief 日志页面根容器，包含筛选栏和日志列表 */
 Rectangle {
     id: root
 
-    color: SwbTheme.background
+    color: BinetTheme.background
     /* 当前日志级别筛选条件：all/info/warning/error */
     property string levelFilter: "all"
 
     /* 筛选条与条目配色共用这张表：级别 -> 显示名 + 主题色 */
     readonly property var levelOptions: [
-        { level: "all", label: qsTr("全部"), color: SwbTheme.foreground },
+        { level: "all", label: qsTr("全部"), color: BinetTheme.foreground },
         { level: "info", label: qsTr("信息"), color: appTheme.statusGreen },
         { level: "warning", label: qsTr("警告"), color: appTheme.statusOrange },
         { level: "error", label: qsTr("错误"), color: appTheme.statusRed }
@@ -34,7 +33,7 @@ Rectangle {
     /* 根据日志级别字符串返回对应的主题颜色 */
     function levelColor(level) {
         const option = root.optionFor(level)
-        return option ? option.color : SwbTheme.mutedForeground
+        return option ? option.color : BinetTheme.mutedForeground
     }
 
     /* 根据日志级别字符串返回对应的中文显示文本 */
@@ -51,32 +50,32 @@ Rectangle {
     // 主布局
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: SwbTheme.spaceXl
-        spacing: SwbTheme.spaceLg
+        anchors.margins: BinetTheme.spaceXl
+        spacing: BinetTheme.spaceLg
 
         // ==================== 页面标题 ====================
         RowLayout {
             Layout.fillWidth: true
-            spacing: SwbTheme.spaceSm
+            spacing: BinetTheme.spaceSm
 
-            SwbLabel {
+            BinetLabel {
                 text: qsTr("运行日志")
                 font.pixelSize: 22
                 font.bold: true
-                color: SwbTheme.foreground
+                color: BinetTheme.foreground
             }
 
-            SwbLabel {
+            BinetLabel {
                 Layout.alignment: Qt.AlignBottom
                 Layout.bottomMargin: 3
                 text: qsTr("已保存 %1 / %2").arg(LogViewModel.count).arg(SettingsViewModel.maxLogEntries)
                 font.pixelSize: 12
-                color: SwbTheme.mutedForeground
+                color: BinetTheme.mutedForeground
             }
 
             Item { Layout.fillWidth: true }
 
-            SwbButton {
+            BinetButton {
                 variant: "outline"
                 text: qsTr("清空日志")
                 enabled: LogViewModel.count > 0
@@ -94,7 +93,7 @@ Rectangle {
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: SwbTheme.spaceXs
+                spacing: BinetTheme.spaceXs
 
                 Repeater {
                     model: root.levelOptions
@@ -141,7 +140,7 @@ Rectangle {
                     clip: true
                     model: LogViewModel
 
-                    ScrollBar.vertical: SwbScrollBar {}
+                    ScrollBar.vertical: BinetScrollBar {}
 
                     // 单条日志行渲染在 LogEntryRow 里，这里注入筛选与等级配色
                     delegate: LogEntryRow {

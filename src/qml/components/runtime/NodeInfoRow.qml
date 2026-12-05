@@ -10,7 +10,6 @@
 import QtQuick
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 Rectangle {
     id: row
@@ -40,18 +39,18 @@ Rectangle {
             return theme.statusRed
         if (level === "blue")
             return theme.statusBlue
-        return SwbTheme.withAlpha(SwbTheme.foreground, 0.15)
+        return BinetTheme.withAlpha(BinetTheme.foreground, 0.15)
     }
 
     width: ListView.view ? ListView.view.width : implicitWidth
     height: 56
-    radius: SwbTheme.radiusSm
+    radius: BinetTheme.radiusSm
     color: hover.hovered
-           ? SwbTheme.withAlpha(SwbTheme.foreground, 0.05)
-           : SwbTheme.withAlpha(SwbTheme.foreground, 0.022)
+           ? BinetTheme.withAlpha(BinetTheme.foreground, 0.05)
+           : BinetTheme.withAlpha(BinetTheme.foreground, 0.022)
 
     Behavior on color {
-        ColorAnimation { duration: SwbTheme.animationDuration }
+        ColorAnimation { duration: BinetTheme.animationDuration }
     }
 
     Theme { id: theme }
@@ -66,7 +65,7 @@ Rectangle {
         anchors.rightMargin: 12
         anchors.topMargin: 9
         anchors.bottomMargin: 9
-        spacing: SwbTheme.spaceSm
+        spacing: BinetTheme.spaceSm
 
         Rectangle {
             Layout.alignment: Qt.AlignTop
@@ -74,7 +73,7 @@ Rectangle {
             width: 7
             height: 7
             radius: 4
-            color: row.isLocalNode ? SwbTheme.withAlpha(SwbTheme.foreground, 0.35) : row.typeColor
+            color: row.isLocalNode ? BinetTheme.withAlpha(BinetTheme.foreground, 0.35) : row.typeColor
         }
 
         ColumnLayout {
@@ -87,23 +86,23 @@ Rectangle {
                 spacing: 6
 
                 // 虚拟 IP：等宽字体定宽，各行列对齐
-                SwbLabel {
+                BinetLabel {
                     Layout.alignment: Qt.AlignVCenter
                     Layout.preferredWidth: 96
                     text: row.virtualIp
                     font.pixelSize: 12
                     font.weight: Font.DemiBold
                     font.family: "monospace"
-                    color: SwbTheme.foreground
+                    color: BinetTheme.foreground
                     elide: Text.ElideRight
                 }
 
-                SwbLabel {
+                BinetLabel {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
                     text: row.hostname
                     font.pixelSize: 12
-                    color: SwbTheme.mutedForeground
+                    color: BinetTheme.mutedForeground
                     elide: Text.ElideRight
                 }
 
@@ -114,28 +113,28 @@ Rectangle {
                     width: typeLabel.implicitWidth + 12
                     radius: 4
                     color: row.isLocalNode
-                           ? SwbTheme.withAlpha(SwbTheme.foreground, 0.10)
-                           : SwbTheme.withAlpha(row.typeColor, 0.16)
+                           ? BinetTheme.withAlpha(BinetTheme.foreground, 0.10)
+                           : BinetTheme.withAlpha(row.typeColor, 0.16)
 
-                    SwbLabel {
+                    BinetLabel {
                         id: typeLabel
 
                         anchors.centerIn: parent
                         text: row.isLocalNode ? qsTr("本机") : row.connectionTypeText
                         font.pixelSize: 10
-                        color: row.isLocalNode ? SwbTheme.mutedForeground : row.typeColor
+                        color: row.isLocalNode ? BinetTheme.mutedForeground : row.typeColor
                     }
                 }
 
                 // 延迟：绿(<60ms) / 橙(<200ms) / 红(>=200ms)，未知弱化
-                SwbLabel {
+                BinetLabel {
                     Layout.alignment: Qt.AlignVCenter
                     Layout.preferredWidth: 54
                     visible: row.showLatency
                     text: row.latencyText
                     font.pixelSize: 11
                     color: row.latencyLevel === "unknown"
-                           ? SwbTheme.mutedForeground
+                           ? BinetTheme.mutedForeground
                            : row.levelColor(row.latencyLevel)
                     horizontalAlignment: Text.AlignRight
                 }
@@ -145,22 +144,22 @@ Rectangle {
                 Layout.fillWidth: true
                 spacing: 6
 
-                SwbLabel {
+                BinetLabel {
                     visible: row.protocol !== ""
                     text: row.protocol
                     font.pixelSize: 10
-                    color: SwbTheme.mutedForeground
+                    color: BinetTheme.mutedForeground
                 }
 
                 Item { Layout.fillWidth: true }
 
-                SwbLabel {
+                BinetLabel {
                     visible: row.hasTraffic
                     text: qsTr("↓%1 ↑%2")
                           .arg(BinetFormat.bytes(row.rxBytes))
                           .arg(BinetFormat.bytes(row.txBytes))
                     font.pixelSize: 11
-                    color: SwbTheme.mutedForeground
+                    color: BinetTheme.mutedForeground
                 }
             }
         }

@@ -11,7 +11,6 @@
 import QtQuick
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 Card {
     id: row
@@ -70,29 +69,29 @@ Card {
             Layout.fillWidth: true
             spacing: 6
 
-            SwbLabel {
+            BinetLabel {
                 Layout.fillWidth: true
                 text: row.credentialId
                 font.bold: true
                 font.family: "monospace"
-                color: SwbTheme.foreground
+                color: BinetTheme.foreground
                 elide: Text.ElideMiddle
             }
 
-            SwbLabel {
+            BinetLabel {
                 text: qsTr("过期：%1").arg(BinetFormat.dateTime(row.expiryUnix))
                 font: FontHelper.smallFont
-                color: SwbTheme.mutedForeground
+                color: BinetTheme.mutedForeground
             }
         }
 
-        SwbLabel {
+        BinetLabel {
             Layout.fillWidth: true
             visible: row.fingerprint !== ""
             text: qsTr("指纹：%1").arg(row.fingerprint)
             font.family: "monospace"
             font.pixelSize: 11
-            color: SwbTheme.mutedForeground
+            color: BinetTheme.mutedForeground
             elide: Text.ElideMiddle
         }
 
@@ -100,15 +99,15 @@ Card {
             Layout.fillWidth: true
             spacing: 6
 
-            SwbLabel {
+            BinetLabel {
                 Layout.fillWidth: true
                 text: row.constraintText
                 font: FontHelper.smallFont
-                color: SwbTheme.mutedForeground
+                color: BinetTheme.mutedForeground
                 elide: Text.ElideRight
             }
 
-            SwbButton {
+            BinetButton {
                 size: "sm"
                 variant: "outline"
                 text: qsTr("编辑")
@@ -116,7 +115,7 @@ Card {
                 onClicked: row.editRequested(row.toFormData())
             }
 
-            SwbButton {
+            BinetButton {
                 size: "sm"
                 variant: "destructive"
                 text: qsTr("撤销")

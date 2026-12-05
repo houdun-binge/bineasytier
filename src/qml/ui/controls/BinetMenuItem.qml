@@ -12,6 +12,11 @@ import BinEasyTier
 MenuItem {
     id: control
 
+    /* default | destructive：destructive 时文字与图标用危险色 */
+    property string variant: "default"
+
+    readonly property bool isDestructive: variant === "destructive"
+
     implicitHeight: BinetTheme.controlHeightSm + 8
 
     leftPadding: 12
@@ -24,19 +29,21 @@ MenuItem {
 
     icon.width: BinetTheme.iconSize
     icon.height: BinetTheme.iconSize
-    icon.color: BinetTheme.mutedForeground
+    icon.color: isDestructive ? BinetTheme.destructive : BinetTheme.mutedForeground
 
     contentItem: IconLabel {
         spacing: control.spacing
         icon: control.icon
         text: control.text
         font: control.font
-        color: BinetTheme.foreground
+        color: control.isDestructive ? BinetTheme.destructive : BinetTheme.foreground
     }
 
     background: Rectangle {
         radius: BinetTheme.radiusSm
-        color: control.highlighted ? BinetTheme.surfaceHover : "transparent"
+        color: control.isDestructive && control.highlighted
+               ? BinetTheme.destructiveBg
+               : control.highlighted ? BinetTheme.surfaceHover : "transparent"
 
         Behavior on color { ColorAnimation { duration: BinetTheme.durationFast } }
     }

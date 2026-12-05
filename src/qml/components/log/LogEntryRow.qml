@@ -8,7 +8,6 @@
 import QtQuick
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 ColumnLayout {
     id: entry
@@ -22,7 +21,7 @@ ColumnLayout {
     property string levelFilter: "all"
     /* 等级显示名与配色，由页面按等级表解析后注入 */
     property string levelName: ""
-    property color levelTone: SwbTheme.mutedForeground
+    property color levelTone: BinetTheme.mutedForeground
 
     readonly property bool matchesFilter: entry.levelFilter === "all" || entry.levelFilter === level
 
@@ -43,34 +42,34 @@ ColumnLayout {
             color: entry.levelTone
         }
 
-        SwbLabel {
+        BinetLabel {
             text: entry.levelName
             font.pixelSize: 11
             font.weight: Font.DemiBold
             color: entry.levelTone
         }
 
-        SwbLabel {
+        BinetLabel {
             Layout.fillWidth: true
             text: entry.timestamp
             font.pixelSize: 11
-            color: SwbTheme.mutedForeground
+            color: BinetTheme.mutedForeground
             elide: Text.ElideRight
         }
     }
 
-    SwbLabel {
+    BinetLabel {
         Layout.fillWidth: true
         Layout.leftMargin: 12
         text: entry.message
         font.pixelSize: 12
-        color: SwbTheme.foreground
+        color: BinetTheme.foreground
         horizontalAlignment: Text.AlignLeft
         wrapMode: Text.WrapAnywhere
     }
 
     BinetDivider {
-        Layout.topMargin: SwbTheme.spaceSm
-        Layout.bottomMargin: SwbTheme.spaceSm
+        Layout.topMargin: BinetTheme.spaceSm
+        Layout.bottomMargin: BinetTheme.spaceSm
     }
 }

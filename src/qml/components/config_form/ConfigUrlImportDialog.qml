@@ -8,7 +8,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 BinetDialog {
     id: dialog
@@ -19,15 +18,15 @@ BinetDialog {
 
     ColumnLayout {
         width: parent ? parent.width : 480
-        spacing: SwbTheme.spaceSm
+        spacing: BinetTheme.spaceSm
 
-        SwbLabel { text: qsTr("粘贴 bin:// 开头的配置 URL：") }
+        BinetLabel { text: qsTr("粘贴 bin:// 开头的配置 URL：") }
 
-        SwbScrollView {
+        BinetScrollView {
             Layout.fillWidth: true
             Layout.preferredHeight: 80
 
-            SwbTextArea {
+            BinetTextArea {
                 id: importUrlField
                 placeholderText: "bin://..."
                 wrapMode: TextEdit.WrapAnywhere

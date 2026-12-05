@@ -11,7 +11,6 @@
 import QtQuick
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 Rectangle {
     id: root
@@ -33,8 +32,8 @@ Rectangle {
     property string rxTotalText: ""
     property string txTotalText: ""
 
-    radius: SwbTheme.radiusSm
-    color: SwbTheme.withAlpha(SwbTheme.foreground, 0.028)
+    radius: BinetTheme.radiusSm
+    color: BinetTheme.withAlpha(BinetTheme.foreground, 0.028)
     implicitHeight: column.implicitHeight + 28
 
     Theme { id: theme }
@@ -83,7 +82,7 @@ Rectangle {
         ctx.clearRect(0, 0, w, h)
 
         ctx.lineWidth = 1
-        ctx.strokeStyle = SwbTheme.withAlpha(SwbTheme.border, 0.6)
+        ctx.strokeStyle = BinetTheme.withAlpha(BinetTheme.border, 0.6)
         for (let g = 1; g <= 3; g++) {
             const gy = (h / 4) * g
             ctx.beginPath()
@@ -124,8 +123,8 @@ Rectangle {
         ctx.closePath()
 
         const grad = ctx.createLinearGradient(0, 0, 0, h)
-        grad.addColorStop(0, SwbTheme.withAlpha(color, 0.22))
-        grad.addColorStop(1, SwbTheme.withAlpha(color, 0.02))
+        grad.addColorStop(0, BinetTheme.withAlpha(color, 0.22))
+        grad.addColorStop(1, BinetTheme.withAlpha(color, 0.02))
         ctx.fillStyle = grad
         ctx.fill()
     }
@@ -135,18 +134,18 @@ Rectangle {
 
         anchors.fill: parent
         anchors.margins: 14
-        spacing: SwbTheme.spaceSm
+        spacing: BinetTheme.spaceSm
 
         // 标题行：图例 + 当前速率 + 累计量
         RowLayout {
             Layout.fillWidth: true
-            spacing: SwbTheme.spaceSm
+            spacing: BinetTheme.spaceSm
 
-            SwbLabel {
+            BinetLabel {
                 text: qsTr("实时流量")
                 font.pixelSize: 13
                 font.weight: Font.DemiBold
-                color: SwbTheme.foreground
+                color: BinetTheme.foreground
             }
 
             Rectangle {
@@ -156,10 +155,10 @@ Rectangle {
                 color: theme.statusBlue
             }
 
-            SwbLabel {
+            BinetLabel {
                 text: qsTr("下行 %1").arg(root.rxRateText)
                 font.pixelSize: 11
-                color: SwbTheme.mutedForeground
+                color: BinetTheme.mutedForeground
             }
 
             Rectangle {
@@ -169,19 +168,19 @@ Rectangle {
                 color: theme.statusOrange
             }
 
-            SwbLabel {
+            BinetLabel {
                 text: qsTr("上行 %1").arg(root.txRateText)
                 font.pixelSize: 11
-                color: SwbTheme.mutedForeground
+                color: BinetTheme.mutedForeground
             }
 
             Item { Layout.fillWidth: true }
 
-            SwbLabel {
+            BinetLabel {
                 visible: root.rxTotalText !== ""
                 text: qsTr("累计 ↓%1 ↑%2").arg(root.rxTotalText).arg(root.txTotalText)
                 font.pixelSize: 11
-                color: SwbTheme.mutedForeground
+                color: BinetTheme.mutedForeground
             }
         }
 

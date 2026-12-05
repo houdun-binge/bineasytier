@@ -11,7 +11,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 BinetDialog {
     id: dialog
@@ -121,11 +120,11 @@ BinetDialog {
 
     ColumnLayout {
         width: parent ? parent.width : 360
-        spacing: SwbTheme.spaceSm
+        spacing: BinetTheme.spaceSm
 
-        SwbLabel { text: qsTr("CIDR（必填）") }
+        BinetLabel { text: qsTr("CIDR（必填）") }
 
-        SwbTextField {
+        BinetTextField {
             id: cidrField
 
             Layout.fillWidth: true
@@ -133,9 +132,9 @@ BinetDialog {
             onAccepted: dialog.submit()
         }
 
-        SwbLabel { text: qsTr("映射网段（选填）") }
+        BinetLabel { text: qsTr("映射网段（选填）") }
 
-        SwbTextField {
+        BinetTextField {
             id: mappedCidrField
 
             Layout.fillWidth: true
@@ -143,32 +142,32 @@ BinetDialog {
             onAccepted: dialog.submit()
         }
 
-        SwbLabel { text: qsTr("允许协议") }
+        BinetLabel { text: qsTr("允许协议") }
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: SwbTheme.spaceSm
+            spacing: BinetTheme.spaceSm
 
-            SwbCheckBox { id: tcpCheck; text: "tcp"; checked: true }
-            SwbCheckBox { id: udpCheck; text: "udp"; checked: true }
-            SwbCheckBox { id: icmpCheck; text: "icmp"; checked: true }
+            BinetCheckBox { id: tcpCheck; text: "tcp"; checked: true }
+            BinetCheckBox { id: udpCheck; text: "udp"; checked: true }
+            BinetCheckBox { id: icmpCheck; text: "icmp"; checked: true }
         }
     }
 
     footer: DialogButtonBox {
-        spacing: SwbTheme.spaceSm
-        leftPadding: SwbTheme.spaceLg
-        rightPadding: SwbTheme.spaceLg
-        topPadding: SwbTheme.spaceSm
-        bottomPadding: SwbTheme.spaceMd
+        spacing: BinetTheme.spaceSm
+        leftPadding: BinetTheme.spaceLg
+        rightPadding: BinetTheme.spaceLg
+        topPadding: BinetTheme.spaceSm
+        bottomPadding: BinetTheme.spaceMd
 
-        SwbButton {
+        BinetButton {
             variant: "outline"
             text: qsTr("取消")
             onClicked: dialog.close()
         }
 
-        SwbButton {
+        BinetButton {
             text: dialog.editingIndex >= 0 ? qsTr("保存") : qsTr("添加")
             onClicked: dialog.submit()
         }

@@ -7,7 +7,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 BinetDialog {
     id: dialog
@@ -18,11 +17,11 @@ BinetDialog {
 
     ColumnLayout {
         width: parent ? parent.width : 360
-        spacing: SwbTheme.spaceSm
+        spacing: BinetTheme.spaceSm
 
-        SwbLabel { text: qsTr("节点 JSON 地址（http/https）") }
+        BinetLabel { text: qsTr("节点 JSON 地址（http/https）") }
 
-        SwbTextField {
+        BinetTextField {
             id: importUrlField
 
             Layout.fillWidth: true

@@ -21,7 +21,6 @@ import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 /* @brief 配置编辑器根布局：页签 + 底部操作栏 + 导出/清空对话框 */
 ColumnLayout {
@@ -62,13 +61,13 @@ ColumnLayout {
 
     /* ================= 页签 ================= */
 
-    SwbTabBar {
+    BinetTabBar {
         id: tabBar
 
         Layout.fillWidth: true
-        Layout.topMargin: SwbTheme.spaceSm
-        Layout.leftMargin: SwbTheme.spaceLg
-        Layout.rightMargin: SwbTheme.spaceLg
+        Layout.topMargin: BinetTheme.spaceSm
+        Layout.leftMargin: BinetTheme.spaceLg
+        Layout.rightMargin: BinetTheme.spaceLg
         variant: "line"
 
         onCurrentIndexChanged: {
@@ -76,19 +75,19 @@ ColumnLayout {
                 root.advancedTabCreated = true
         }
 
-        SwbTabButton {
+        BinetTabButton {
             text: qsTr("基础设置")
             // 绑定页面根宽而非 tabBar.width：后者经 implicitWidth 依赖子项宽度，会形成绑定循环
             width: root.width / 2
         }
-        SwbTabButton {
+        BinetTabButton {
             text: qsTr("高级设置")
             width: root.width / 2
         }
     }
 
     BinetDivider {
-        Layout.topMargin: SwbTheme.spaceSm
+        Layout.topMargin: BinetTheme.spaceSm
     }
     /*
      * 内容区：两张表单合计上千个 QML 对象，打开编辑器就全部实例化会明显抬高内存占用，
@@ -138,18 +137,18 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        Layout.margins: SwbTheme.spaceMd
-        spacing: SwbTheme.spaceSm
+        Layout.margins: BinetTheme.spaceMd
+        spacing: BinetTheme.spaceSm
 
         Item { Layout.fillWidth: true }
 
-        SwbButton {
+        BinetButton {
             text: qsTr("导出配置")
             enabled: root.hasInstance
             onClicked: exportChoiceDialog.open()
         }
 
-        SwbButton {
+        BinetButton {
             variant: "outline"
             text: qsTr("清空配置")
             enabled: root.hasInstance

@@ -8,7 +8,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 BinetDialog {
     id: dialog
@@ -33,27 +32,27 @@ BinetDialog {
 
     ColumnLayout {
         width: parent ? parent.width : 360
-        spacing: SwbTheme.spaceSm
+        spacing: BinetTheme.spaceSm
 
-        SwbLabel { text: qsTr("节点名称（必填）") }
+        BinetLabel { text: qsTr("节点名称（必填）") }
 
-        SwbTextField {
+        BinetTextField {
             id: nameField
             Layout.fillWidth: true
             placeholderText: qsTr("请输入节点名称")
         }
 
-        SwbLabel { text: qsTr("节点地址（必填）") }
+        BinetLabel { text: qsTr("节点地址（必填）") }
 
-        SwbTextField {
+        BinetTextField {
             id: uriField
             Layout.fillWidth: true
             placeholderText: qsTr("例如：tcp://example.com:27773")
         }
 
-        SwbLabel { text: qsTr("节点公钥（选填）") }
+        BinetLabel { text: qsTr("节点公钥（选填）") }
 
-        SwbTextField {
+        BinetTextField {
             id: publicKeyField
             Layout.fillWidth: true
             placeholderText: qsTr("留空表示不使用公钥验证")

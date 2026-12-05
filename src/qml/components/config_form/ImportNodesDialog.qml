@@ -3,7 +3,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
-import SwbControls
 
 /*
  * 从收藏导入节点对话框
@@ -52,30 +51,30 @@ BinetDialog {
             section.delegate: Rectangle {
                 width: listView.width
                 height: 32
-                color: SwbTheme.secondary
+                color: BinetTheme.secondary
 
-                SwbLabel {
+                BinetLabel {
                     anchors.left: parent.left
                     anchors.leftMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     text: section
                     font.bold: true
                     font.pixelSize: 13
-                    color: SwbTheme.foreground
+                    color: BinetTheme.foreground
                 }
             }
 
             delegate: ImportNodeRow {}
 
-            ScrollBar.vertical: SwbScrollBar {}
+            ScrollBar.vertical: BinetScrollBar {}
         }
 
         // 空列表占位：与列表互斥，不必再套一层容器
-        SwbLabel {
+        BinetLabel {
             anchors.centerIn: parent
             visible: !root.hasNodes
             text: qsTr("暂无收藏节点，请先在\"节点收藏\"页面添加")
-            color: SwbTheme.mutedForeground
+            color: BinetTheme.mutedForeground
             font.pixelSize: 13
         }
     }

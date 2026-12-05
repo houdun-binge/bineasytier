@@ -3,7 +3,6 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls.impl
 import BinEasyTier
-import SwbControls
 
 // 侧边栏导航：品牌区 + "导航" 分组 + 图标文字项 + 底部语言/主题区（SidebarFooter）
 // 通过 currentIndex 控制选中项，itemClicked 信号通知外部切换页面
@@ -11,7 +10,7 @@ import SwbControls
 Rectangle {
     id: root
 
-    color: SwbTheme.background
+    color: BinetTheme.background
 
     /* 当前选中项的索引，0=网络配置 1=节点收藏 2=日志 3=设置 */
     property int currentIndex: 0
@@ -30,7 +29,7 @@ Rectangle {
       主题模式：auto=跟随系统（默认）/ light / dark。
       数据源为 SettingsViewModel.themeMode（持久化到 settings3.json，启动时自动恢复）；
       底部区只写 ViewModel，经 NOTIFY 回推本属性后统一在 onThemeModeChanged 生效。
-      SwbTheme.darkMode 默认绑定 Application.styleHints.colorScheme，系统深浅色
+      BinetTheme.darkMode 默认绑定 Application.styleHints.colorScheme，系统深浅色
       变化会实时生效；但手动赋值会打断该绑定，故仅显式选择时覆盖，
       切回 auto 时通过 applyThemeMode() 重建响应式绑定恢复跟随。
     */
@@ -41,15 +40,11 @@ Rectangle {
     /* 导航项被点击时发出，外部按索引切换对应页面 */
     signal itemClicked(int index)
 
-    /* 应用当前主题模式：auto 时重建对系统 colorScheme 的绑定，否则固定覆盖 */
+    /* 应用当前主题模式：v2 主题引擎以 mode("system"/"light"/"dark") 驱动，
+       auto 即跟随系统；不再直写 darkMode（v2 中为只读派生属性） */
     function applyThemeMode() {
-        if (themeMode === "auto") {
-            SwbTheme.darkMode = Qt.binding(function() {
-                return Application.styleHints.colorScheme === Qt.Dark
-            })
-        } else {
-            SwbTheme.darkMode = (themeMode === "dark")
-        }
+        BinetTheme.mode = themeMode === "light" ? "light"
+                        : themeMode === "dark" ? "dark" : "system"
     }
 
     ColumnLayout {
@@ -74,23 +69,23 @@ Rectangle {
                 smooth: true
             }
 
-            SwbLabel {
+            BinetLabel {
                 Layout.fillWidth: true
                 text: qsTr("BinEasyTier")
                 font.pixelSize: 14
                 font.bold: true
-                color: SwbTheme.foreground
+                color: BinetTheme.foreground
                 elide: Text.ElideRight
             }
         }
 
         // 分组标题
-        SwbLabel {
+        BinetLabel {
             Layout.leftMargin: 18
             Layout.bottomMargin: 8
             text: qsTr("导航")
             font.pixelSize: 11
-            color: SwbTheme.mutedForeground
+            color: BinetTheme.mutedForeground
         }
 
         // 导航项：图标 + 文字，选中项强调色胶囊
@@ -123,6 +118,6 @@ Rectangle {
         anchors.bottom: parent.bottom
         anchors.right: parent.right
         width: 1
-        color: SwbTheme.border
+        color: BinetTheme.border
     }
 }
