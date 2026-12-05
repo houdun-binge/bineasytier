@@ -30,6 +30,8 @@ set(_ui_qml_files
 
     ui/shell/BinetWindow.qml
     ui/shell/BinetTitleBarButton.qml
+    ui/shell/BinetNavRow.qml
+    ui/shell/BinetSidebar.qml
 
     ui/primitives/BinetIconButton.qml
     ui/primitives/BinetRowAction.qml

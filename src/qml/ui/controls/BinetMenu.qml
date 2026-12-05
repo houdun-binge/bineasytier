@@ -1,12 +1,13 @@
 /*
  * BinetMenu v2 — 弹出菜单
+ *
+ * 直接扩展 QtQuick.Controls 的 Menu（Basic 样式底座），圆角 popover 外观。
  */
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Templates as T
 import BinEasyTier
 
-T.Menu {
+Menu {
     id: control
 
     implicitWidth: Math.max(contentWidth + leftPadding + rightPadding, 180)
@@ -21,13 +22,6 @@ T.Menu {
         color: BinetTheme.popover
         border.width: 1
         border.color: BinetTheme.border
-    }
-
-    contentItem: ListView {
-        implicitHeight: contentHeight
-        model: control.contentModel
-        interactive: control.height < control.implicitHeight
-        clip: true
     }
 
     delegate: BinetMenuItem {}

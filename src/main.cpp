@@ -14,8 +14,12 @@
 #include <QApplication>
 #include <QIcon>
 #include <QQmlApplicationEngine>
+#include <QQmlContext>
+#include <QQmlError>
 #include <QUrl>
 #include <QQuickWindow>
+#include <QSysInfo>
+#include <QVersionNumber>
 
 #include "app/AppLaunchManager.h"
 #include "app/AppServices.h"
@@ -25,6 +29,21 @@
 #include "log/LogBus.h"
 
 namespace {
+
+/**
+ * @brief Windows 11（build 22000+）检测，用于 BinetWindow 圆角
+ *
+ * QSysInfo::productVersion() 返回 "10"/"11" 等内核版本号，
+ * 仅在 Windows 平台有意义，其他平台一律返回 false。
+ */
+bool isWindows11OrLater()
+{
+#ifndef Q_OS_WIN
+    return false;
+#else
+    return QVersionNumber::fromString(QSysInfo::productVersion()).majorVersion() >= 11;
+#endif
+}
 
 /**
  * @brief 加载主界面，并把窗口生命周期交给托盘管理器
@@ -40,11 +59,31 @@ bool loadMainUi(QQmlApplicationEngine &engine,
                 SystemTrayManager *tray,
                 bool autoStartLaunch)
 {
+    // BinetUI v2 特性开关：环境变量 BINET_UI_V2=1 加载新版无边框窗口壳。
+    // 页面迁移完成后 v2 转正，旧 Main.qml 移除，开关届时删除。
+    const bool uiV2 = qEnvironmentVariableIsSet("BINET_UI_V2")
+                      && qEnvironmentVariable("BINET_UI_V2") == QStringLiteral("1");
+
+    // Windows 11 圆角检测：RtlGetVersion >= 10.0.22000（Win11）视为支持圆角。
+    // 未注入时 BinetWindow 走方角兜底，不影响其余平台。
+    engine.rootContext()->setContextProperty(
+        QStringLiteral("BinetWindowRounded"), isWindows11OrLater());
+
+    // QML 加载失败与运行期告警统一转进 binet 日志通道，保证排障有据可查
+    QObject::connect(&engine, &QQmlEngine::warnings,
+                     [](const QList<QQmlError> &warnings) {
+        for (const auto &warning : warnings)
+            binet::log::error(binet::log::Channel::Core, warning.toString());
+    });
+
     // 从内嵌 QRC 加载，避免依赖程序目录中的本地 QML 文件
 #ifdef BINET_WITH_DDE
     engine.load(QUrl(QStringLiteral("qrc:/BinEasyTier/dde/DdeMain.qml")));
 #else
-    engine.load(QUrl(QStringLiteral("qrc:/BinEasyTier/Main.qml")));
+    if (uiV2)
+        engine.load(QUrl(QStringLiteral("qrc:/BinEasyTier/MainV2.qml")));
+    else
+        engine.load(QUrl(QStringLiteral("qrc:/BinEasyTier/Main.qml")));
 #endif
 
     if (engine.rootObjects().isEmpty()) {
