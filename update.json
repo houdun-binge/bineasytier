@@ -1,23 +1,23 @@
 {
-  "version": "1.1.0",
-  "title": "BinEasyTier 1.1.0",
-  "notes": "## BinEasyTier 1.1.0\n\n全新 BinetUI v2 界面：无边框窗口壳、自研设计系统、全量控件换代\n\n- 无边框窗口：自绘标题栏（拖拽/双击最大化/窗口控制钮），Windows 11 圆角，可折叠侧边栏导航\n- BinetUI v2 设计系统：明暗主题 + 跟随系统切换、语义色板 + 状态三态色、圆角/字阶/动效 token 全套\n- 全部控件换代：按钮/输入/下拉/开关/菜单/对话框/滚动条/标签页等 20+ 组件自绘重构，悬停浮起、按下微缩、焦点外圈等微动效\n- 移除第三方 UI 组件库（SWB-QML-UI）依赖，界面渲染完全自主可控\n- 翻译全量补齐：en / zh_TW 零未完成条目\n- 功能与 1.0.2 完全一致（37 项自动化测试全绿）\n\n### 安装说明\n\n- Windows 安装版：`bineasytier_v1.1.0_windows_amd64_setup.exe`（推荐，含安装向导）\n- Windows 便携版：`BinEasyTier-1.1.0.exe`（单文件，免安装）\n",
-  "page": "https://gitee.com/Ru_Liu/bineasytier/releases/tag/v1.1.0",
-  "published_at": "2026-12-05",
+  "version": "1.2.0",
+  "title": "BinEasyTier 1.2.0",
+  "notes": "## BinEasyTier 1.2.0\n\n新建网络体验重构（一期「卡片 + 向导」）：\n\n- 新建网络四步向导：模式选择（快速加入/自建/导入直达）→ 基本参数 → 对等节点 → 确认启动，创建后可一键启动\n- 总览卡片实时速率：运行中的网络卡片直接显示 ↓/↑ 实时收发速率\n- 翻译全量补齐：en / zh_TW 零未完成条目（含向导全部文案）\n- 视觉缺陷修复：描边/分隔线异常黄色、设置页卡片高度塌缩（v1.1.0 修订）\n- 39 项自动化测试全绿，深浅双主题抓帧验收\n\n### 安装说明\n\n- Windows 安装版：`bineasytier_v1.2.0_windows_amd64_setup.exe`（推荐，含安装向导）\n- Windows 便携版：`BinEasyTier-1.2.0.exe`（单文件，免安装）\n",
+  "page": "https://gitee.com/Ru_Liu/bineasytier/releases/tag/v1.2.0",
+  "published_at": "2026-12-06",
   "downloads": [
     {
       "platform": "windows-x64",
       "kind": "setup",
-      "name": "bineasytier_v1.1.0_windows_amd64_setup.exe",
-      "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.1.0/bineasytier_v1.1.0_windows_amd64_setup.exe",
-      "size": 44780005
+      "name": "bineasytier_v1.2.0_windows_amd64_setup.exe",
+      "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.2.0/bineasytier_v1.2.0_windows_amd64_setup.exe",
+      "size": 44827360
     },
     {
       "platform": "windows-x64",
       "kind": "portable",
-      "name": "BinEasyTier-1.1.0.exe",
-      "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.1.0/BinEasyTier-1.1.0.exe",
-      "size": 45399830
+      "name": "BinEasyTier-1.2.0.exe",
+      "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.2.0/BinEasyTier-1.2.0.exe",
+      "size": 45621397
     }
   ]
 }
