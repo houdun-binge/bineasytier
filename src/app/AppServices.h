@@ -74,11 +74,13 @@ public:
      * @param database             SQLite 数据库连接（isValid() 为 false 时不创建数据相关服务）
      * @param engine               QQmlApplicationEngine，作为服务对象的父级
      * @param daemonConnectionMode daemon 连接策略
+     * @param settingsFilePath     设置文件路径（空串用默认 AppConfigLocation/settings3.json，测试注入临时路径）
      * @param parent               父对象
      */
     explicit AppServices(const QSqlDatabase &database,
                          QQmlApplicationEngine *engine,
                          DaemonConnectionMode daemonConnectionMode = ConnectToDaemon,
+                         const QString &settingsFilePath = QString(),
                          QObject *parent = nullptr);
 
     // ===== 服务对象访问器 =====
@@ -173,6 +175,7 @@ private:
     BackendStatusViewModel *m_backendStatusViewModel = nullptr;
     AppState *m_appState = nullptr;
     SettingsViewModel *m_settingsViewModel = nullptr;
+    QString m_settingsFilePath;                          ///< 设置文件路径（空串用默认路径）
     FavoriteNodeImportExportService *m_favoriteNodeImportExportService = nullptr;
     FavoriteNodeViewModel *m_favoriteNodeViewModel = nullptr;
     ImportNodesViewModel *m_importNodesViewModel = nullptr;

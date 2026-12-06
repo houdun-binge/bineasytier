@@ -285,6 +285,18 @@ void SettingsViewModel::setThemeMode(const QString &value)
     updateField(m_settings.themeMode, known ? value : QStringLiteral("auto"), &Self::themeModeChanged);
 }
 
+QString SettingsViewModel::uiMaterial() const
+{
+    return m_settings.uiMaterial;
+}
+
+void SettingsViewModel::setUiMaterial(const QString &value)
+{
+    // 仅接受合法两态，其余值一律回退 glass
+    const bool known = value == QLatin1String("classic");
+    updateField(m_settings.uiMaterial, known ? value : QStringLiteral("glass"), &Self::uiMaterialChanged);
+}
+
 QString SettingsViewModel::language() const
 {
     return m_settings.language;

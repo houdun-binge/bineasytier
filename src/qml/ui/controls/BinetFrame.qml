@@ -27,6 +27,20 @@ Frame {
         radius: BinetTheme.radiusLg
         color: BinetTheme.surface
         border.width: 1
-        border.color: BinetTheme.border
+        // 玻璃材质用加强描边提升半透明卡片的轮廓清晰度
+        border.color: BinetTheme.glass ? BinetTheme.glassBorder : BinetTheme.border
+
+        // 玻璃材质：顶部 1px 高光线，模拟光从上方打在玻璃面板的反射
+        Rectangle {
+            visible: BinetTheme.glass
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.topMargin: 1
+            anchors.leftMargin: parent.radius
+            anchors.rightMargin: parent.radius
+            height: 1
+            color: BinetTheme.glassSheen
+        }
     }
 }

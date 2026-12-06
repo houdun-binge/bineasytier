@@ -69,8 +69,44 @@
     <name>BinetDialog</name>
     <message>
         <location filename="../src/qml/ui/primitives/BinetDialog.qml" line="84"/>
+        <location filename="../src/qml/ui/primitives/BinetDialog.qml" line="125"/>
         <source>关闭</source>
         <translation>Close</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/ui/primitives/BinetDialog.qml" line="121"/>
+        <source>确定</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/ui/primitives/BinetDialog.qml" line="122"/>
+        <source>取消</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/ui/primitives/BinetDialog.qml" line="123"/>
+        <source>是</source>
+        <translation>Yes</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/ui/primitives/BinetDialog.qml" line="124"/>
+        <source>否</source>
+        <translation>No</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/ui/primitives/BinetDialog.qml" line="126"/>
+        <source>应用</source>
+        <translation>Apply</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/ui/primitives/BinetDialog.qml" line="127"/>
+        <source>保存</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/ui/primitives/BinetDialog.qml" line="128"/>
+        <source>放弃</source>
+        <translation>Discard</translation>
     </message>
 </context>
 <context>
@@ -1332,29 +1368,29 @@
         <translation>Not Running</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/InstanceCard.qml" line="110"/>
-        <location filename="../src/qml/components/InstanceCard.qml" line="230"/>
+        <location filename="../src/qml/components/InstanceCard.qml" line="114"/>
+        <location filename="../src/qml/components/InstanceCard.qml" line="242"/>
         <source>重命名</source>
         <translation>Rename</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/InstanceCard.qml" line="115"/>
-        <location filename="../src/qml/components/InstanceCard.qml" line="241"/>
+        <location filename="../src/qml/components/InstanceCard.qml" line="119"/>
+        <location filename="../src/qml/components/InstanceCard.qml" line="253"/>
         <source>删除</source>
         <translation>Delete</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/InstanceCard.qml" line="178"/>
+        <location filename="../src/qml/components/InstanceCard.qml" line="187"/>
         <source>已复制 ✓</source>
         <translation>Copied ✓</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/InstanceCard.qml" line="197"/>
+        <location filename="../src/qml/components/InstanceCard.qml" line="208"/>
         <source>%1 节点</source>
         <translation>%1 nodes</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/InstanceCard.qml" line="199"/>
+        <location filename="../src/qml/components/InstanceCard.qml" line="210"/>
         <source>%1ms</source>
         <translation>%1ms</translation>
     </message>
@@ -1554,12 +1590,12 @@ to start networking</translation>
 <context>
     <name>Main</name>
     <message>
-        <location filename="../src/qml/Main.qml" line="22"/>
+        <location filename="../src/qml/Main.qml" line="23"/>
         <source>BinEasyTier</source>
         <translation>BinEasyTier</translation>
     </message>
     <message>
-        <location filename="../src/qml/Main.qml" line="80"/>
+        <location filename="../src/qml/Main.qml" line="99"/>
         <source>BinEasyTier v%1</source>
         <translation>BinEasyTier v%1</translation>
     </message>
@@ -1567,12 +1603,12 @@ to start networking</translation>
 <context>
     <name>MainV2</name>
     <message>
-        <location filename="../src/qml/MainV2.qml" line="26"/>
+        <location filename="../src/qml/MainV2.qml" line="28"/>
         <source>BinEasyTier</source>
         <translation>BinEasyTier</translation>
     </message>
     <message>
-        <location filename="../src/qml/MainV2.qml" line="94"/>
+        <location filename="../src/qml/MainV2.qml" line="103"/>
         <source>BinEasyTier v%1</source>
         <translation>BinEasyTier v%1</translation>
     </message>
@@ -2050,22 +2086,22 @@ This cannot be undone. Continue?</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkRuningStatus.qml" line="63"/>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="133"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="136"/>
         <source>暂无节点信息</source>
         <translation>No node information yet</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="134"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="137"/>
         <source>网络启动并与其他节点建立连接后，这里会显示在线节点、延迟与实时流量。</source>
         <translation>Once the network is up and connected to peers, online nodes, latency and live traffic will appear here.</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="92"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="94"/>
         <source>在线节点（%1）</source>
         <translation>Online Nodes (%1)</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="101"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="104"/>
         <source>按延迟排序</source>
         <translation>Sort by latency</translation>
     </message>
@@ -2076,48 +2112,48 @@ This cannot be undone. Continue?</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkRuningStatus.qml" line="186"/>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="181"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="184"/>
         <source>暂无日志</source>
         <translation>No logs yet</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="182"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="185"/>
         <source>网络运行后，daemon 输出的日志会实时滚动显示在这里。</source>
         <translation>When the network is running, daemon logs will stream here in real time.</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkRuningStatus.qml" line="237"/>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="224"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="227"/>
         <source>管理临时节点密钥</source>
         <translation>Manage Temporary Node Keys</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkRuningStatus.qml" line="247"/>
         <location filename="../src/qml/dde/pages/NetworkRuningStatus.qml" line="269"/>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="235"/>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="262"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="238"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="265"/>
         <source>导出日志</source>
         <translation>Export Logs</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkRuningStatus.qml" line="270"/>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="263"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="266"/>
         <source>日志文件 (*.log)</source>
         <translation>Log Files (*.log)</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkRuningStatus.qml" line="270"/>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="263"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="266"/>
         <source>所有文件 (*)</source>
         <translation>All Files (*)</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="207"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="210"/>
         <source>已复制 ✓</source>
         <translation>Copied ✓</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="208"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="211"/>
         <source>复制虚拟IP：%1</source>
         <translation>Copy virtual IP: %1</translation>
     </message>
@@ -2796,12 +2832,12 @@ Continue?</translation>
         <translation>Settings</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/Sidebar.qml" line="74"/>
+        <location filename="../src/qml/components/Sidebar.qml" line="89"/>
         <source>BinEasyTier</source>
         <translation>BinEasyTier</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/Sidebar.qml" line="86"/>
+        <location filename="../src/qml/components/Sidebar.qml" line="101"/>
         <source>导航</source>
         <translation>Navigation</translation>
     </message>
@@ -2830,6 +2866,16 @@ Continue?</translation>
     </message>
     <message>
         <location filename="../src/qml/components/SidebarFooter.qml" line="48"/>
+        <source>材质：玻璃</source>
+        <translation>Material: Glass</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SidebarFooter.qml" line="49"/>
+        <source>材质：经典</source>
+        <translation>Material: Classic</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SidebarFooter.qml" line="63"/>
         <source>语言</source>
         <translation>Language</translation>
     </message>

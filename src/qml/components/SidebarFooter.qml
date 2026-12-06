@@ -40,6 +40,21 @@ ColumnLayout {
         }
     }
 
+    // 界面材质行：glass=柔光玻璃（默认）/ classic=原版实底，
+    // 写 ViewModel 持久化，主壳监听 uiMaterialChanged 同步到 BinetTheme.materialMode
+    SidebarRow {
+        iconSource: ""
+        letterText: "M"
+        label: SettingsViewModel.uiMaterial === "glass" ? qsTr("材质：玻璃")
+             : qsTr("材质：经典")
+        muted: true
+        rowHeight: 34
+        onClicked: {
+            SettingsViewModel.uiMaterial = SettingsViewModel.uiMaterial === "glass"
+                                         ? "classic" : "glass"
+        }
+    }
+
     // 语言切换：点击弹出菜单，四选一（跟随系统/简体/繁體/English），
     // 当前语言以 "✓" 后缀标记；写入经 LanguageController→SettingsViewModel 持久化，
     // 生效（换翻译器 + retranslate）由控制器监听设置变化统一完成。

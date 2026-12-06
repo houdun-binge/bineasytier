@@ -16,6 +16,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Effects
 import QtQuick.Window
 import BinEasyTier
 
@@ -49,13 +50,34 @@ Window {
 
         anchors.fill: parent
         radius: canRound ? BinetTheme.radiusLg : 0
-        color: BinetTheme.background
+        // 玻璃材质下 chrome 本体透明，由底部氛围模糊层提供背景
+        color: BinetTheme.glass ? "transparent" : BinetTheme.background
         border.width: 1
         border.color: BinetTheme.border
 
         // Windows 11 圆角检测：由 main.cpp 根据系统版本注入
         // context property BinetWindowRounded（未注入时视为不支持）
         readonly property bool canRound: typeof BinetWindowRounded !== "undefined" && BinetWindowRounded
+
+        // ============ 柔光玻璃氛围层 ============
+        // 色斑场景（隐藏）→ MultiEffect 高斯模糊铺满窗口。
+        // 场景静态布局，稳态不重模糊；Win11 系统圆角裁掉直角溢出，
+        // Win10 方角窗口无溢出问题。
+        BinetGlassAmbient {
+            id: glassAmbient
+
+            anchors.fill: parent
+            visible: false
+        }
+
+        MultiEffect {
+            anchors.fill: parent
+            source: glassAmbient
+            blurEnabled: true
+            blur: 1.0
+            blurMax: 64
+            visible: BinetTheme.glass
+        }
 
         ColumnLayout {
             anchors.fill: parent

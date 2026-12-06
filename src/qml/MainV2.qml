@@ -36,15 +36,22 @@ BinetWindow {
     }
 
     // ==================== 主题模式跟随设置 ====================
-    Component.onCompleted: syncThemeMode()
+    Component.onCompleted: {
+        syncThemeMode()
+        syncMaterialMode()
+    }
     Connections {
         target: SettingsViewModel
         function onThemeModeChanged() { root.syncThemeMode() }
+        function onUiMaterialChanged() { root.syncMaterialMode() }
     }
     function syncThemeMode() {
         BinetTheme.mode = SettingsViewModel.themeMode === "dark" ? "dark"
                         : SettingsViewModel.themeMode === "light" ? "light"
                         : "system"
+    }
+    function syncMaterialMode() {
+        BinetTheme.materialMode = SettingsViewModel.uiMaterial === "glass" ? "glass" : "classic"
     }
 
     // ==================== 退出拦截占位（ExitPromptPolicy 接线在后续批次） ====================

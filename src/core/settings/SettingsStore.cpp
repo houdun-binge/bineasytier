@@ -24,12 +24,19 @@ constexpr char kHideServerNodes[] = "hideServerNodes";
 constexpr char kLogLevel[] = "logLevel";
 constexpr char kMaxLogEntries[] = "maxLogEntries";
 constexpr char kThemeMode[] = "themeMode";
+constexpr char kUiMaterial[] = "uiMaterial";
 constexpr char kLanguage[] = "language";
 
 const QSet<QString> &themeModes()
 {
     static const QSet<QString> values = {
         QStringLiteral("auto"), QStringLiteral("light"), QStringLiteral("dark")};
+    return values;
+}
+
+const QSet<QString> &uiMaterials()
+{
+    static const QSet<QString> values = {QStringLiteral("classic"), QStringLiteral("glass")};
     return values;
 }
 
@@ -86,6 +93,7 @@ SettingsStore::Settings SettingsStore::load(const Settings &defaults) const
     settings.maxLogEntries =
         object.value(QLatin1String(kMaxLogEntries)).toInt(settings.maxLogEntries);
     settings.themeMode = object.value(QLatin1String(kThemeMode)).toString(settings.themeMode);
+    settings.uiMaterial = object.value(QLatin1String(kUiMaterial)).toString(settings.uiMaterial);
     settings.language = object.value(QLatin1String(kLanguage)).toString(settings.language);
 
     return normalized(settings);
@@ -102,6 +110,7 @@ bool SettingsStore::save(const Settings &settings) const
     object[QLatin1String(kLogLevel)] = safe.logLevel;
     object[QLatin1String(kMaxLogEntries)] = safe.maxLogEntries;
     object[QLatin1String(kThemeMode)] = safe.themeMode;
+    object[QLatin1String(kUiMaterial)] = safe.uiMaterial;
     object[QLatin1String(kLanguage)] = safe.language;
 
     const QFileInfo info(m_filePath);
@@ -157,6 +166,9 @@ SettingsStore::Settings SettingsStore::normalized(Settings settings)
 
     if (!themeModes().contains(settings.themeMode)) {
         settings.themeMode = QStringLiteral("auto");
+    }
+    if (!uiMaterials().contains(settings.uiMaterial)) {
+        settings.uiMaterial = QStringLiteral("glass");
     }
     if (!languages().contains(settings.language)) {
         settings.language = QStringLiteral("system");

@@ -131,6 +131,38 @@ private slots:
         QCOMPARE(SettingsViewModel(nullptr, nullptr, path).themeMode(), QStringLiteral("auto"));
     }
 
+    /// 目标：setUiMaterial() 即时落盘 settings3.json，新实例可恢复；非法值回退 glass；同值幂等
+    void setUiMaterial_persistsAndRestores()
+    {
+        QTemporaryDir tempDir;
+        QVERIFY(tempDir.isValid());
+        const QString path = QDir(tempDir.path()).filePath(QStringLiteral("settings3.json"));
+
+        {
+            SettingsViewModel vm(nullptr, nullptr, path);
+            // 缺省即柔光玻璃
+            QCOMPARE(vm.uiMaterial(), QStringLiteral("glass"));
+
+            QSignalSpy spy(&vm, &SettingsViewModel::uiMaterialChanged);
+            vm.setUiMaterial(QStringLiteral("classic"));
+            QCOMPARE(vm.uiMaterial(), QStringLiteral("classic"));
+            QCOMPARE(spy.count(), 1);
+            // 同值设置幂等：不发信号
+            vm.setUiMaterial(QStringLiteral("classic"));
+            QCOMPARE(spy.count(), 1);
+        }
+
+        // 新实例从 settings3.json 恢复持久化的 classic
+        {
+            SettingsViewModel vm(nullptr, nullptr, path);
+            QCOMPARE(vm.uiMaterial(), QStringLiteral("classic"));
+            // 非法材质值规范化回 glass 并落盘
+            vm.setUiMaterial(QStringLiteral("hologram"));
+            QCOMPARE(vm.uiMaterial(), QStringLiteral("glass"));
+        }
+        QCOMPARE(SettingsViewModel(nullptr, nullptr, path).uiMaterial(), QStringLiteral("glass"));
+    }
+
     /// 目标：setLanguage() 即时落盘 settings3.json，新实例可恢复；非法值回退 system；同值幂等
     void setLanguage_persistsAndRestores()
     {

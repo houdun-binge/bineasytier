@@ -29,6 +29,7 @@ set(_ui_qml_files
     ui/controls/BinetTabButton.qml
 
     ui/shell/BinetWindow.qml
+    ui/shell/BinetGlassAmbient.qml
     ui/shell/BinetTitleBarButton.qml
     ui/shell/BinetNavRow.qml
     ui/shell/BinetSidebar.qml

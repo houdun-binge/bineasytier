@@ -49,9 +49,11 @@
 AppServices::AppServices(const QSqlDatabase &database,
                          QQmlApplicationEngine *engine,
                          DaemonConnectionMode daemonConnectionMode,
+                         const QString &settingsFilePath,
                          QObject *parent)
     : QObject(parent)
     , m_engine(engine)
+    , m_settingsFilePath(settingsFilePath)
 {
     buildDaemonLayer(daemonConnectionMode);
     buildBaseServices();
@@ -81,7 +83,7 @@ void AppServices::buildBaseServices()
     m_appState = new AppState(parentObject);
     m_updateCheckService = new UpdateCheckService(parentObject);
     // 设置 ViewModel：直接协调本地设置、daemon 自动回连与版本更新检查
-    m_settingsViewModel = new SettingsViewModel(m_daemonApi, m_updateCheckService, QString(), parentObject);
+    m_settingsViewModel = new SettingsViewModel(m_daemonApi, m_updateCheckService, m_settingsFilePath, parentObject);
     // 语言控制器：构造时按持久化语言安装翻译器（早于 engine.load，首帧即正确语言）
     m_languageController = new LanguageController(m_engine, m_settingsViewModel, parentObject);
     m_fontHelper = new FontHelper(parentObject);

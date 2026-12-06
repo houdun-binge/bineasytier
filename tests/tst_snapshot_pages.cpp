@@ -76,7 +76,9 @@ private slots:
         QQmlApplicationEngine engine;
         engine.addImportPath(buildDir);
 
-        AppServices services(m_db->database(), &engine, AppServices::SkipDaemonConnection);
+        // 设置文件指向临时目录：抓帧改写的 themeMode/uiMaterial 不得污染真实用户配置
+        AppServices services(m_db->database(), &engine, AppServices::SkipDaemonConnection,
+                             m_tempDir.filePath(QStringLiteral("settings3.json")));
         registerQmlSingletons(engine, services);
 
         binet_test::MessageCapture capture;
@@ -89,10 +91,15 @@ private slots:
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
         QVERIFY(window != nullptr);
 
-        // 主题参数：BINET_SNAPSHOT_THEME=dark 抓深色，默认浅色
+        // 主题参数：BINET_SNAPSHOT_THEME=dark/light 显式指定，缺省跟随系统
         const QString theme = qEnvironmentVariable("BINET_SNAPSHOT_THEME");
-        if (theme == QStringLiteral("dark"))
-            services.settingsViewModel()->setThemeMode(QStringLiteral("dark"));
+        if (theme == QStringLiteral("dark") || theme == QStringLiteral("light"))
+            services.settingsViewModel()->setThemeMode(theme);
+
+        // 材质参数：BINET_SNAPSHOT_MATERIAL=classic 抓原版实底，默认玻璃
+        const QString material = qEnvironmentVariable("BINET_SNAPSHOT_MATERIAL");
+        if (material == QStringLiteral("classic"))
+            services.settingsViewModel()->setUiMaterial(QStringLiteral("classic"));
 
         window->setWidth(1180);
         window->setHeight(780);

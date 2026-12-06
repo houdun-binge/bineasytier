@@ -31,6 +31,13 @@ QtObject {
     readonly property var _dark: DarkPalette {}
     readonly property var palette: darkMode ? _dark : _light
 
+    // ==================== 材质模式 ====================
+    /* "classic" 原版实底 | "glass" 柔光玻璃，由主壳绑定 SettingsViewModel.uiMaterial。
+       glass 时 background/surface/sidebar/popover 四个表面 token 透明化，
+       窗口底层铺 BinetGlassAmbient 模糊氛围层，控件无需逐个感知材质。 */
+    property string materialMode: "classic"
+    readonly property bool glass: materialMode === "glass"
+
     // ==================== 语义色（沿用 SwbTheme 命名） ====================
     readonly property color primary:               palette.primary
     readonly property color primaryForeground:     palette.primaryForeground
@@ -41,13 +48,21 @@ QtObject {
     readonly property color accent:                palette.accent
     readonly property color accentForeground:      palette.accentForeground
     readonly property color accentHover:           palette.accentHover
-    readonly property color background:            palette.background
-    readonly property color surface:               palette.surface
+    /* 玻璃材质下四个表面透明化，classic 下与色板原值一致 */
+    readonly property color background: glass ? withAlpha(palette.background, palette.glassBgAlpha)
+                                             : palette.background
+    readonly property color surface:   glass ? withAlpha(palette.surface, palette.glassSurfaceAlpha)
+                                            : palette.surface
+    readonly property color sidebar:   glass ? withAlpha(palette.sidebar, palette.glassBgAlpha)
+                                            : palette.sidebar
+    readonly property color popover:   glass ? withAlpha(palette.popover, palette.glassPopoverAlpha)
+                                            : palette.popover
+    /* 玻璃专属：卡片顶部高光线与加强描边（classic 下无人消费） */
+    readonly property color glassSheen:  palette.glassSheen
+    readonly property color glassBorder: palette.glassBorder
     readonly property color surfaceHover:          palette.surfaceHover
-    readonly property color sidebar:               palette.sidebar
     readonly property color sidebarHover:          palette.sidebarHover
     readonly property color sidebarActive:         palette.sidebarActive
-    readonly property color popover:               palette.popover
     readonly property color foreground:            palette.foreground
     readonly property color mutedForeground:       palette.mutedForeground
     readonly property color faintForeground:       palette.faintForeground
@@ -178,6 +193,13 @@ QtObject {
         readonly property color statusWarningBg:       "#1add8b08"
         readonly property color statusInfo:            "#3b82c4"
         readonly property color statusInfoBg:          "#1a3b82c4"
+        // ---- 柔光玻璃参数（仅 glass 材质消费） ----
+        readonly property real glassBgAlpha:      0.80
+        readonly property real glassSurfaceAlpha: 0.72
+        readonly property real glassPopoverAlpha: 0.88
+        readonly property color glassSheen:       "#59ffffff"
+        readonly property color glassBorder:      "#3d1a1d21"
+        readonly property color glassBlob3:       "#8b5cf6"
     }
 
     component DarkPalette: QtObject {
@@ -217,5 +239,12 @@ QtObject {
         readonly property color statusWarningBg:       "#24f0a12f"
         readonly property color statusInfo:            "#5ba2dd"
         readonly property color statusInfoBg:          "#245ba2dd"
+        // ---- 柔光玻璃参数（仅 glass 材质消费） ----
+        readonly property real glassBgAlpha:      0.76
+        readonly property real glassSurfaceAlpha: 0.66
+        readonly property real glassPopoverAlpha: 0.86
+        readonly property color glassSheen:       "#80ffffff"
+        readonly property color glassBorder:      "#42e6e9ee"
+        readonly property color glassBlob3:       "#7c5cf0"
     }
 }

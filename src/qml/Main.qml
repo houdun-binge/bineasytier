@@ -8,6 +8,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Effects
 import BinEasyTier
 
 Window {
@@ -29,8 +30,26 @@ Window {
         }
     }
 
-    // 与页面底色一致，避免暗色模式下前后景割裂
-    color: BinetTheme.background
+    // 与页面底色一致，避免暗色模式下前后景割裂；
+    // 玻璃材质下窗口底色取不透明原值（其上由氛围模糊层铺背景）
+    color: BinetTheme.glass ? BinetTheme.palette.background : BinetTheme.background
+
+    // ============ 柔光玻璃氛围层（材质 = glass 时可见） ============
+    BinetGlassAmbient {
+        id: glassAmbient
+
+        anchors.fill: parent
+        visible: false
+    }
+
+    MultiEffect {
+        anchors.fill: parent
+        source: glassAmbient
+        blurEnabled: true
+        blur: 1.0
+        blurMax: 64
+        visible: BinetTheme.glass
+    }
 
     ColumnLayout {
         anchors.fill: parent
