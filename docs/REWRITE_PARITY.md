@@ -84,21 +84,24 @@
 - [ ] 系统托盘联动：显示/隐藏主窗、退出确认（ExitPromptPolicy）
 
 ### 2. 网络总览 NetworkOverview（751 行）
-- [ ] 顶部统计卡：运行中 / 已停止 / 配置总数
-- [ ] 配置卡片网格（宽屏 3 列 / 常规 2 列，卡片高 178）
-- [ ] 关键字搜索 + 状态过滤 + 标签过滤（ConfigFilterProxyModel.searchText/stateFilter/tagFilter）
-- [ ] 标签 facets 展示（tagFacets），卡片最多 3 个标签折 +N
-- [ ] 12 种特征标签文案（私有/公开/低延迟/静态IP/KCP/QUIC/出口节点/免TUN/P2P关闭/仅P2P/未加密）
-- [ ] 卡片内联启动 / 停止（过渡态：启动中/停止中/运行错误/运行中·外部）
-- [ ] 卡片右键菜单：重命名 / 删除
-- [ ] 新建配置 / 导入（文件 + URL，ConfigUrlImportDialog）
-- [ ] 外部实例标识（isExternal）
+- [x] 顶部统计卡：运行中 / 已停止 / 配置总数
+- [x] 配置卡片网格（宽屏 3 列 / 常规 2 列，卡片高 178）
+- [x] 关键字搜索 + 状态过滤 + 标签过滤（ConfigFilterProxyModel.searchText/stateFilter/tagFilter）
+- [x] 标签 facets 展示（tagFacets），卡片最多 3 个标签折 +N
+- [x] 12 种特征标签文案（私有/公开/低延迟/静态IP/KCP/QUIC/出口节点/免TUN/P2P关闭/仅P2P/未加密）
+- [x] 卡片内联启动 / 停止（过渡态：启动中/停止中/运行错误/运行中·外部）
+- [x] 卡片右键菜单：重命名 / 删除
+- [x] 新建配置 / 导入（文件 + URL，ConfigUrlImportDialog）
+  - v2 增强：新建走 NewNetworkWizard 四步向导（模式/参数/节点/确认，导入分支仍直达既有对话框）
+- [x] 外部实例标识（isExternal）
+- [x] v2 增强：卡片第三行运行中显示 ↓/↑ 实时收发速率（instanceTrafficChanged 接入）
 
 ### 3. 网络详情 NetworkPage + InstanceList
-- [ ] 总览/详情双模式切换（overviewMode）
-- [ ] 左列表 + 右详情布局，返回按钮
-- [ ] 列表选择、复制实例 IP、重命名、删除（二次确认）、启停
-- [ ] 导入失败错误提示（onImportFailed → AppState.showError）
+- [x] 总览/详情双模式切换（overviewMode）
+- [x] 左列表 + 右详情布局，返回按钮
+- [x] 列表选择、复制实例 IP、重命名、删除（二次确认）、启停
+- [x] 导入失败错误提示（onImportFailed → AppState.showError）
+- [x] 入口收拢：卡片点击 → enterDetail → selectConfig；运行中自动进 RuntimeStatus（showRuntimeStatus 分支），未运行进编辑器
 
 ### 4. 配置编辑 ConfigFormTab + NetworkOptions
 - [ ] Schema 驱动表单渲染（formSections 分组）
