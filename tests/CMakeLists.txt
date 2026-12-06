@@ -101,6 +101,9 @@ binet_add_qml_smoke_test(tst_runtime_status_smoke)
 # BinetSwitch 布局回归：开关控件不得越过详情卡片右边框（历史压线 bug）
 binet_add_qml_smoke_test(tst_switch_layout_probe)
 
+# 对话框 footer 主题化回归：标准按钮走 BinetButton 且文案已本地化
+binet_add_qml_smoke_test(tst_dialog_snapshot)
+
 # 视觉抓帧工具：BINET_SNAPSHOT_DIR 未设置时 QSKIP，常规回归不受影响
 binet_add_qml_smoke_test(tst_new_network_wizard_smoke)
 binet_add_qml_smoke_test(tst_snapshot_pages)

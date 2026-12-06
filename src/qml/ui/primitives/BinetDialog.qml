@@ -101,8 +101,50 @@ Dialog {
         }
     }
 
+    /* 底部按钮区：Basic 默认按钮/底色（palette.window 深色条）与浅色卡片撞色，
+     * 统一走 BinetButton：肯定类（OK/Yes/Apply）主色实底，否定类描边样式，
+     * 标准按钮文案按当前语言映射（应用未加载 qtbase 翻译，OK/Cancel 会落英文）。 */
     footer: DialogButtonBox {
+        id: buttonBox
+
         visible: count > 0
+        spacing: BinetTheme.spaceSm
+        padding: 0
+        topPadding: BinetTheme.spaceMd
+        /* 必须显式右对齐：undefined 时按钮会被均分拉伸占满整行并溢出卡片内边距 */
+        alignment: Qt.AlignRight
+
+        background: null
+
+        function retranslateButtons() {
+            const map = {}
+            map[DialogButtonBox.Ok] = qsTr("确定")
+            map[DialogButtonBox.Cancel] = qsTr("取消")
+            map[DialogButtonBox.Yes] = qsTr("是")
+            map[DialogButtonBox.No] = qsTr("否")
+            map[DialogButtonBox.Close] = qsTr("关闭")
+            map[DialogButtonBox.Apply] = qsTr("应用")
+            map[DialogButtonBox.Save] = qsTr("保存")
+            map[DialogButtonBox.Discard] = qsTr("放弃")
+            for (const sb in map) {
+                const button = standardButton(sb)
+                if (button)
+                    button.text = map[sb]
+            }
+        }
+
+        Component.onCompleted: buttonBox.retranslateButtons()
+
+        delegate: BinetButton {
+            // 注意：role 是顺序枚举值而非位标志，按位与不可靠，必须等值判断
+            readonly property int role: DialogButtonBox.buttonRole
+            readonly property bool affirmative:
+                role === DialogButtonBox.AcceptRole
+                || role === DialogButtonBox.YesRole
+                || role === DialogButtonBox.ApplyRole
+
+            variant: affirmative ? "solid" : "outline"
+        }
     }
 
     T.Overlay.modal: Rectangle {
