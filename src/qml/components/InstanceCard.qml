@@ -62,6 +62,10 @@ Rectangle {
             return qsTr("运行错误")
         return qsTr("未运行")
     }
+    /// 选中态整卡是 accent 底色，muted 灰字压在上面对比不足，副行统一提亮
+    readonly property color subTextColor: isSelected
+         ? BinetTheme.withAlpha(BinetTheme.foreground, 0.72)
+         : BinetTheme.mutedForeground
 
     width: ListView.view ? ListView.view.width : implicitWidth
     height: 60
@@ -177,7 +181,7 @@ Rectangle {
                     visible: card.running && card.virtualIp !== ""
                     text: card.ipCopied ? qsTr("已复制 ✓") : card.virtualIp
                     font.pixelSize: 11
-                    color: card.ipCopied ? theme.statusGreen : BinetTheme.mutedForeground
+                    color: card.ipCopied ? theme.statusGreen : card.subTextColor
 
                     HoverHandler {
                         cursorShape: Qt.PointingHandCursor
@@ -200,7 +204,7 @@ Rectangle {
                         return parts.join(" · ")
                     }
                     font.pixelSize: 11
-                    color: BinetTheme.mutedForeground
+                    color: card.subTextColor
                 }
 
                 Item { Layout.fillWidth: true }

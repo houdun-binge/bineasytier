@@ -26,7 +26,7 @@ TextField {
     selectionColor: BinetTheme.ring
     selectedTextColor: BinetTheme.foreground
     font.pixelSize: BinetTheme.fontSize
-    renderType: Text.QtRendering
+    renderType: Text.NativeRendering
 
     background: Rectangle {
         radius: BinetTheme.radius

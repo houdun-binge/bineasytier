@@ -89,7 +89,7 @@ Dialog {
                 color: closeButton.hovered ? BinetTheme.foreground : BinetTheme.mutedForeground
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             background: Rectangle {

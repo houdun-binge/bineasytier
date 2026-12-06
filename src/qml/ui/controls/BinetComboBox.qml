@@ -26,7 +26,7 @@ ComboBox {
         color: BinetTheme.foreground
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     indicator: Canvas {
@@ -78,7 +78,7 @@ ComboBox {
             color: BinetTheme.foreground
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         // 选中态左侧高亮条

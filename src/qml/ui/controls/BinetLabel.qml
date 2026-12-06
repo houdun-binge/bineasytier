@@ -23,5 +23,5 @@ Text {
                   : isSubtitle ? BinetTheme.fontSizeSm
                   : BinetTheme.fontSize
     font.weight: isTitle ? Font.DemiBold : Font.Medium
-    renderType: Text.QtRendering
+    renderType: Text.NativeRendering
 }

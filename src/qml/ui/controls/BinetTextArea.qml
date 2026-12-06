@@ -18,7 +18,7 @@ TextArea {
     selectedTextColor: BinetTheme.foreground
     font.pixelSize: BinetTheme.fontSize
     wrapMode: TextArea.Wrap
-    renderType: Text.QtRendering
+    renderType: Text.NativeRendering
 
     background: Rectangle {
         radius: BinetTheme.radius

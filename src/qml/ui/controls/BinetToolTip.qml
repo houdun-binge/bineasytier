@@ -27,6 +27,6 @@ T.ToolTip {
         font: control.font
         color: BinetTheme.darkMode ? "#e6e9ee" : "#f2f4f7"
         wrapMode: Text.WordWrap
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

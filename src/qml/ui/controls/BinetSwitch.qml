@@ -49,6 +49,6 @@ Switch {
         color: BinetTheme.foreground
         verticalAlignment: Text.AlignVCenter
         leftPadding: control.indicator ? control.spacing : 0
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }
