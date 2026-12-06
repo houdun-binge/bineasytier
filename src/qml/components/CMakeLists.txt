@@ -11,6 +11,7 @@ set(_components_shared_qml
     components/Card.qml
     components/CredentialManageDialog.qml
     components/InstanceCard.qml
+    components/NewNetworkWizard.qml
     components/runtime/TrafficPanel.qml
     components/runtime/NodeInfoRow.qml
 )

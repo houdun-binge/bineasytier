@@ -68,9 +68,8 @@ Rectangle {
                 connectedContent.enterDetail(instanceName)
             }
             onCreateRequested: {
-                // 新建失败（重名等）时留在总览，错误提示由列表模型发出
-                if (NetworkPageViewModel.createConfig() !== "")
-                    connectedContent.overviewMode = false
+                // 新建走向导：确认汇总一步才真正 createConfig；导入分支由向导回抛 importChosen
+                newNetworkWizard.open()
             }
             onImportRequested: importChoiceDialog.open()
             onStartRequested: function(instanceName) {
@@ -86,6 +85,17 @@ Rectangle {
             }
             onDeleteRequested: function(instanceName) {
                 NetworkPageViewModel.deleteConfig(instanceName)
+            }
+        }
+
+        // ==================== 新建向导 ====================
+        NewNetworkWizard {
+            id: newNetworkWizard
+
+            onImportChosen: importChoiceDialog.open()
+            onCreated: function(instanceName) {
+                // 创建成功后进详情视图（与旧直建流一致），错误提示由列表模型统一给出
+                connectedContent.overviewMode = false
             }
         }
 
