@@ -315,6 +315,7 @@ BinetDialog {
 
                 BinetTextArea {
                     id: peersInput
+                    objectName: "peersInput"
 
                     Layout.fillWidth: true
                     Layout.preferredHeight: 140

@@ -19,6 +19,7 @@
 #include <QUrl>
 
 #include "app/AppServices.h"
+#include "core/viewmodels/SettingsViewModel.h"
 #include "app/QmlSingletonRegistrar.h"
 #include "sqlite_repository/DatabaseConnection.h"
 
@@ -87,6 +88,11 @@ private slots:
 
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
         QVERIFY(window != nullptr);
+
+        // 主题参数：BINET_SNAPSHOT_THEME=dark 抓深色，默认浅色
+        const QString theme = qEnvironmentVariable("BINET_SNAPSHOT_THEME");
+        if (theme == QStringLiteral("dark"))
+            services.settingsViewModel()->setThemeMode(QStringLiteral("dark"));
 
         window->setWidth(1180);
         window->setHeight(780);
