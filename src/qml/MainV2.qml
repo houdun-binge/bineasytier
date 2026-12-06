@@ -51,7 +51,8 @@ BinetWindow {
                         : "system"
     }
     function syncMaterialMode() {
-        BinetTheme.materialMode = SettingsViewModel.uiMaterial === "glass" ? "glass" : "classic"
+        BinetTheme.materialMode = SettingsViewModel.uiMaterial === "glass" ? "glass"
+                                : SettingsViewModel.uiMaterial === "frost" ? "frost" : "classic"
     }
 
     // ==================== 退出拦截占位（ExitPromptPolicy 接线在后续批次） ====================

@@ -59,9 +59,10 @@ Window {
         // context property BinetWindowRounded（未注入时视为不支持）
         readonly property bool canRound: typeof BinetWindowRounded !== "undefined" && BinetWindowRounded
 
-        // ============ 柔光玻璃氛围层 ============
+        // ============ 半透明材质氛围层 ============
         // 色斑场景（隐藏）→ MultiEffect 高斯模糊铺满窗口。
-        // 场景静态布局，稳态不重模糊；Win11 系统圆角裁掉直角溢出，
+        // 场景静态布局，稳态不重模糊；磨砂形态模糊更重（雾面），
+        // 柔光玻璃较轻（透出色斑）。Win11 系统圆角裁掉直角溢出，
         // Win10 方角窗口无溢出问题。
         BinetGlassAmbient {
             id: glassAmbient
@@ -75,7 +76,7 @@ Window {
             source: glassAmbient
             blurEnabled: true
             blur: 1.0
-            blurMax: 64
+            blurMax: BinetTheme.frost ? 96 : 64
             visible: BinetTheme.glass
         }
 

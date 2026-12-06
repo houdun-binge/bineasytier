@@ -30,7 +30,7 @@ private slots:
         settings.logLevel = 2;
         settings.maxLogEntries = 250;
         settings.themeMode = QStringLiteral("dark");
-        settings.uiMaterial = QStringLiteral("classic");
+        settings.uiMaterial = QStringLiteral("frost");
         settings.language = QStringLiteral("zh_TW");
 
         QVERIFY(store.save(settings));
@@ -42,7 +42,7 @@ private slots:
         QCOMPARE(loaded.logLevel, 2);
         QCOMPARE(loaded.maxLogEntries, 250);
         QCOMPARE(loaded.themeMode, QStringLiteral("dark"));
-        QCOMPARE(loaded.uiMaterial, QStringLiteral("classic"));
+        QCOMPARE(loaded.uiMaterial, QStringLiteral("frost"));
         QCOMPARE(loaded.language, QStringLiteral("zh_TW"));
     }
 

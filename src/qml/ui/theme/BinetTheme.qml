@@ -32,11 +32,14 @@ QtObject {
     readonly property var palette: darkMode ? _dark : _light
 
     // ==================== 材质模式 ====================
-    /* "classic" 原版实底 | "glass" 柔光玻璃，由主壳绑定 SettingsViewModel.uiMaterial。
-       glass 时 background/surface/sidebar/popover 四个表面 token 透明化，
-       窗口底层铺 BinetGlassAmbient 模糊氛围层，控件无需逐个感知材质。 */
+    /* "classic" 简洁实底 | "glass" 柔光玻璃 | "frost" 清透磨砂，
+       由主壳绑定 SettingsViewModel.uiMaterial。
+       glass/frost 同属半透明材质族：background/surface/sidebar/popover 四个
+       表面 token 透明化，窗口底层铺 BinetGlassAmbient 模糊氛围层，
+       控件无需逐个感知材质；两者仅透明度、色斑形态与模糊强度不同。 */
     property string materialMode: "classic"
-    readonly property bool glass: materialMode === "glass"
+    readonly property bool frost: materialMode === "frost"
+    readonly property bool glass: materialMode !== "classic"
 
     // ==================== 语义色（沿用 SwbTheme 命名） ====================
     readonly property color primary:               palette.primary
@@ -48,18 +51,22 @@ QtObject {
     readonly property color accent:                palette.accent
     readonly property color accentForeground:      palette.accentForeground
     readonly property color accentHover:           palette.accentHover
-    /* 玻璃材质下四个表面透明化，classic 下与色板原值一致 */
-    readonly property color background: glass ? withAlpha(palette.background, palette.glassBgAlpha)
+    /* 半透明材质下四个表面透明化（frost 比 glass 更清透），classic 下与色板原值一致 */
+    readonly property color background: glass ? withAlpha(palette.background,
+                                              frost ? palette.frostBgAlpha : palette.glassBgAlpha)
                                              : palette.background
-    readonly property color surface:   glass ? withAlpha(palette.surface, palette.glassSurfaceAlpha)
+    readonly property color surface:   glass ? withAlpha(palette.surface,
+                                              frost ? palette.frostSurfaceAlpha : palette.glassSurfaceAlpha)
                                             : palette.surface
-    readonly property color sidebar:   glass ? withAlpha(palette.sidebar, palette.glassBgAlpha)
+    readonly property color sidebar:   glass ? withAlpha(palette.sidebar,
+                                              frost ? palette.frostBgAlpha : palette.glassBgAlpha)
                                             : palette.sidebar
-    readonly property color popover:   glass ? withAlpha(palette.popover, palette.glassPopoverAlpha)
+    readonly property color popover:   glass ? withAlpha(palette.popover,
+                                              frost ? palette.frostPopoverAlpha : palette.glassPopoverAlpha)
                                             : palette.popover
-    /* 玻璃专属：卡片顶部高光线与加强描边（classic 下无人消费） */
-    readonly property color glassSheen:  palette.glassSheen
-    readonly property color glassBorder: palette.glassBorder
+    /* 材质专属：卡片顶部高光线与加强描边（classic 下无人消费） */
+    readonly property color glassSheen:  frost ? palette.frostSheen  : palette.glassSheen
+    readonly property color glassBorder: frost ? palette.frostBorder : palette.glassBorder
     readonly property color surfaceHover:          palette.surfaceHover
     readonly property color sidebarHover:          palette.sidebarHover
     readonly property color sidebarActive:         palette.sidebarActive
@@ -200,6 +207,12 @@ QtObject {
         readonly property color glassSheen:       "#59ffffff"
         readonly property color glassBorder:      "#3d1a1d21"
         readonly property color glassBlob3:       "#8b5cf6"
+        // ---- 清透磨砂参数（仅 frost 材质消费）：比柔光玻璃更透、色斑更淡更匀 ----
+        readonly property real frostBgAlpha:      0.62
+        readonly property real frostSurfaceAlpha: 0.55
+        readonly property real frostPopoverAlpha: 0.84
+        readonly property color frostSheen:       "#4dffffff"
+        readonly property color frostBorder:      "#2e1a1d21"
     }
 
     component DarkPalette: QtObject {
@@ -246,5 +259,11 @@ QtObject {
         readonly property color glassSheen:       "#80ffffff"
         readonly property color glassBorder:      "#42e6e9ee"
         readonly property color glassBlob3:       "#7c5cf0"
+        // ---- 清透磨砂参数（仅 frost 材质消费）：比柔光玻璃更透、色斑更淡更匀 ----
+        readonly property real frostBgAlpha:      0.58
+        readonly property real frostSurfaceAlpha: 0.48
+        readonly property real frostPopoverAlpha: 0.82
+        readonly property color frostSheen:       "#66ffffff"
+        readonly property color frostBorder:      "#38e6e9ee"
     }
 }

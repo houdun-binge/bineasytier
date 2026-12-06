@@ -4,7 +4,7 @@ zh_tw = {
     "关闭": "關閉", "网络配置": "網路設定", "节点收藏": "節點收藏", "日志": "日誌",
     "设置": "設定", "BinEasyTier": "BinEasyTier", "展开": "展開", "收起": "收起",
     "主题：自动": "主題：自動", "主题：亮色": "主題：亮色", "主题：暗色": "主題：暗色",
-    "材质：玻璃": "材質：玻璃", "材质：经典": "材質：經典",
+    "材质：简洁": "材質：簡潔", "材质：柔光玻璃": "材質：柔光玻璃", "材质：清透磨砂": "材質：清透磨砂",
     "语言": "語言", "BinEasyTier v%1": "BinEasyTier v%1",
     # 一期 B：新建向导 + 卡片速率
     "↓ %1  ↑ %2": "↓ %1  ↑ %2",
@@ -33,7 +33,7 @@ en = {
     "关闭": "Close", "网络配置": "Networks", "节点收藏": "Favorites", "日志": "Logs",
     "设置": "Settings", "BinEasyTier": "BinEasyTier", "展开": "Expand", "收起": "收起".replace("收起", "Collapse"),
     "主题：自动": "Theme: Auto", "主题：亮色": "Theme: Light", "主题：暗色": "Theme: Dark",
-    "材质：玻璃": "Material: Glass", "材质：经典": "Material: Classic",
+    "材质：简洁": "Material: Simple", "材质：柔光玻璃": "Material: Soft Glass", "材质：清透磨砂": "Material: Frosted",
     "语言": "Language", "BinEasyTier v%1": "BinEasyTier v%1",
     # Phase B: new-network wizard + card live rates
     "↓ %1  ↑ %2": "↓ %1  ↑ %2",

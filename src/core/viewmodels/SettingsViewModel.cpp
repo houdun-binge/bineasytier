@@ -292,8 +292,8 @@ QString SettingsViewModel::uiMaterial() const
 
 void SettingsViewModel::setUiMaterial(const QString &value)
 {
-    // 仅接受合法两态，其余值一律回退 glass
-    const bool known = value == QLatin1String("classic");
+    // 仅接受合法三态，其余值一律回退 glass
+    const bool known = value == QLatin1String("classic") || value == QLatin1String("frost");
     updateField(m_settings.uiMaterial, known ? value : QStringLiteral("glass"), &Self::uiMaterialChanged);
 }
 

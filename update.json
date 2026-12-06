@@ -1,23 +1,23 @@
 {
-  "version": "1.2.0",
-  "title": "BinEasyTier 1.2.0",
-  "notes": "## BinEasyTier 1.2.0\n\n新建网络体验重构（一期「卡片 + 向导」）：\n\n- 新建网络四步向导：模式选择（快速加入/自建/导入直达）→ 基本参数 → 对等节点 → 确认启动，创建后可一键启动\n- 总览卡片实时速率：运行中的网络卡片直接显示 ↓/↑ 实时收发速率\n- 翻译全量补齐：en / zh_TW 零未完成条目（含向导全部文案）\n- 视觉缺陷修复：描边/分隔线异常黄色、设置页卡片高度塌缩（v1.1.0 修订）\n- 39 项自动化测试全绿，深浅双主题抓帧验收\n\n### 安装说明\n\n- Windows 安装版：`bineasytier_v1.2.0_windows_amd64_setup.exe`（推荐，含安装向导）\n- Windows 便携版：`BinEasyTier-1.2.0.exe`（单文件，免安装）\n",
-  "page": "https://gitee.com/Ru_Liu/bineasytier/releases/tag/v1.2.0",
+  "version": "1.2.1",
+  "title": "BinEasyTier 1.2.1",
+  "notes": "## BinEasyTier 1.2.1\n\n界面材质体系扩展，三款主题随意切换：\n\n- 新增「清透磨砂」材质：比柔光玻璃更清透的雾面质感，色斑更淡更匀、模糊更重，暗/亮双色适配\n- 原版实底主题更名「简洁」，与柔光玻璃、清透磨砂三款主题在侧边栏一键循环切换，选择持久化\n- 半透明材质卡片刻意强化：描边与顶部高光线按材质细分，磨砂形态更柔和\n- 材质设置合法性校验同步扩展（非法值回退柔光玻璃）\n- 41 项自动化测试全绿，三材质 × 明暗六组快照验收\n\n### 安装说明\n\n- Windows 安装版：`bineasytier_v1.2.1_windows_amd64_setup.exe`（推荐，含安装向导）\n- Windows 便携版：`BinEasyTier-1.2.1.exe`（单文件，免安装）\n",
+  "page": "https://gitee.com/Ru_Liu/bineasytier/releases/tag/v1.2.1",
   "published_at": "2026-12-06",
   "downloads": [
     {
       "platform": "windows-x64",
       "kind": "setup",
-      "name": "bineasytier_v1.2.0_windows_amd64_setup.exe",
-      "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.2.0/bineasytier_v1.2.0_windows_amd64_setup.exe",
-      "size": 46920582
+      "name": "bineasytier_v1.2.1_windows_amd64_setup.exe",
+      "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.2.1/bineasytier_v1.2.1_windows_amd64_setup.exe",
+      "size": 46919082
     },
     {
       "platform": "windows-x64",
       "kind": "portable",
-      "name": "BinEasyTier-1.2.0.exe",
-      "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.2.0/BinEasyTier-1.2.0.exe",
-      "size": 46163410
+      "name": "BinEasyTier-1.2.1.exe",
+      "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.2.1/BinEasyTier-1.2.1.exe",
+      "size": 46177771
     }
   ]
 }

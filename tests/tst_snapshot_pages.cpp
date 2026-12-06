@@ -96,10 +96,10 @@ private slots:
         if (theme == QStringLiteral("dark") || theme == QStringLiteral("light"))
             services.settingsViewModel()->setThemeMode(theme);
 
-        // 材质参数：BINET_SNAPSHOT_MATERIAL=classic 抓原版实底，默认玻璃
+        // 材质参数：BINET_SNAPSHOT_MATERIAL=classic/frost 抓对应材质，默认柔光玻璃
         const QString material = qEnvironmentVariable("BINET_SNAPSHOT_MATERIAL");
-        if (material == QStringLiteral("classic"))
-            services.settingsViewModel()->setUiMaterial(QStringLiteral("classic"));
+        if (material == QStringLiteral("classic") || material == QStringLiteral("frost"))
+            services.settingsViewModel()->setUiMaterial(material);
 
         window->setWidth(1180);
         window->setHeight(780);

@@ -1608,7 +1608,7 @@
         <translation>BinEasyTier</translation>
     </message>
     <message>
-        <location filename="../src/qml/MainV2.qml" line="103"/>
+        <location filename="../src/qml/MainV2.qml" line="104"/>
         <source>BinEasyTier v%1</source>
         <translation>BinEasyTier v%1</translation>
     </message>
@@ -2832,12 +2832,12 @@
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/Sidebar.qml" line="89"/>
+        <location filename="../src/qml/components/Sidebar.qml" line="90"/>
         <source>BinEasyTier</source>
         <translation>BinEasyTier</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/Sidebar.qml" line="101"/>
+        <location filename="../src/qml/components/Sidebar.qml" line="102"/>
         <source>导航</source>
         <translation>導覽</translation>
     </message>
@@ -2866,16 +2866,21 @@
     </message>
     <message>
         <location filename="../src/qml/components/SidebarFooter.qml" line="48"/>
-        <source>材质：玻璃</source>
-        <translation>材質：玻璃</translation>
+        <source>材质：柔光玻璃</source>
+        <translation>材質：柔光玻璃</translation>
     </message>
     <message>
         <location filename="../src/qml/components/SidebarFooter.qml" line="49"/>
-        <source>材质：经典</source>
-        <translation>材質：經典</translation>
+        <source>材质：清透磨砂</source>
+        <translation>材質：清透磨砂</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/SidebarFooter.qml" line="63"/>
+        <location filename="../src/qml/components/SidebarFooter.qml" line="50"/>
+        <source>材质：简洁</source>
+        <translation>材質：簡潔</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/SidebarFooter.qml" line="65"/>
         <source>语言</source>
         <translation>語言</translation>
     </message>

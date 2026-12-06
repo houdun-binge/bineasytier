@@ -150,12 +150,16 @@ private slots:
             // 同值设置幂等：不发信号
             vm.setUiMaterial(QStringLiteral("classic"));
             QCOMPARE(spy.count(), 1);
+            // 三态：frost（清透磨砂）可设置并落盘
+            vm.setUiMaterial(QStringLiteral("frost"));
+            QCOMPARE(vm.uiMaterial(), QStringLiteral("frost"));
+            QCOMPARE(spy.count(), 2);
         }
 
-        // 新实例从 settings3.json 恢复持久化的 classic
+        // 新实例从 settings3.json 恢复持久化的 frost
         {
             SettingsViewModel vm(nullptr, nullptr, path);
-            QCOMPARE(vm.uiMaterial(), QStringLiteral("classic"));
+            QCOMPARE(vm.uiMaterial(), QStringLiteral("frost"));
             // 非法材质值规范化回 glass 并落盘
             vm.setUiMaterial(QStringLiteral("hologram"));
             QCOMPARE(vm.uiMaterial(), QStringLiteral("glass"));

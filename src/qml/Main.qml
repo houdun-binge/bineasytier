@@ -34,7 +34,7 @@ Window {
     // 玻璃材质下窗口底色取不透明原值（其上由氛围模糊层铺背景）
     color: BinetTheme.glass ? BinetTheme.palette.background : BinetTheme.background
 
-    // ============ 柔光玻璃氛围层（材质 = glass 时可见） ============
+    // ============ 半透明材质氛围层（glass/frost 时可见） ============
     BinetGlassAmbient {
         id: glassAmbient
 
@@ -47,7 +47,7 @@ Window {
         source: glassAmbient
         blurEnabled: true
         blur: 1.0
-        blurMax: 64
+        blurMax: BinetTheme.frost ? 96 : 64
         visible: BinetTheme.glass
     }
 

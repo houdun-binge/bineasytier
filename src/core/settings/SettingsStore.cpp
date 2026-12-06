@@ -36,7 +36,8 @@ const QSet<QString> &themeModes()
 
 const QSet<QString> &uiMaterials()
 {
-    static const QSet<QString> values = {QStringLiteral("classic"), QStringLiteral("glass")};
+    static const QSet<QString> values = {QStringLiteral("classic"), QStringLiteral("glass"),
+                                         QStringLiteral("frost")};
     return values;
 }
 

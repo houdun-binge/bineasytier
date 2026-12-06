@@ -60,7 +60,7 @@ class SettingsViewModel : public QObject {
     /// 界面主题模式（auto=跟随系统 / light=亮色 / dark=暗色），由侧边栏切换按钮读写
     Q_PROPERTY(QString themeMode READ themeMode WRITE setThemeMode NOTIFY themeModeChanged FINAL)
 
-    /// 界面材质（glass=柔光玻璃（默认）/ classic=原版实底），由侧边栏材质行读写
+    /// 界面材质（glass=柔光玻璃（默认）/ frost=清透磨砂 / classic=简洁实底），由侧边栏材质行读写
     Q_PROPERTY(QString uiMaterial READ uiMaterial WRITE setUiMaterial NOTIFY uiMaterialChanged FINAL)
 
     /// 界面语言（system=跟随系统 / zh_CN=简体 / zh_TW=繁體 / en=English），由侧边栏语言菜单读写

@@ -22,7 +22,7 @@ public:
         int logLevel = 1;                            ///< 0=Info 1=Warning 2=Error 3=关闭
         int maxLogEntries = 100;
         QString themeMode = QStringLiteral("auto");  ///< auto / light / dark
-        QString uiMaterial = QStringLiteral("glass"); ///< classic（原版实底）/ glass（柔光玻璃）
+        QString uiMaterial = QStringLiteral("glass"); ///< classic（简洁实底）/ glass（柔光玻璃）/ frost（清透磨砂）
         QString language = QStringLiteral("system"); ///< system / zh_CN / zh_TW / en
     };
 

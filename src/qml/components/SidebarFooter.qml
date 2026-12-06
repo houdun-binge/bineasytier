@@ -40,18 +40,20 @@ ColumnLayout {
         }
     }
 
-    // 界面材质行：glass=柔光玻璃（默认）/ classic=原版实底，
+    // 界面材质行：三态循环（简洁 → 柔光玻璃 → 清透磨砂 → 简洁），
     // 写 ViewModel 持久化，主壳监听 uiMaterialChanged 同步到 BinetTheme.materialMode
     SidebarRow {
         iconSource: ""
         letterText: "M"
-        label: SettingsViewModel.uiMaterial === "glass" ? qsTr("材质：玻璃")
-             : qsTr("材质：经典")
+        label: SettingsViewModel.uiMaterial === "glass" ? qsTr("材质：柔光玻璃")
+             : SettingsViewModel.uiMaterial === "frost" ? qsTr("材质：清透磨砂")
+             : qsTr("材质：简洁")
         muted: true
         rowHeight: 34
         onClicked: {
-            SettingsViewModel.uiMaterial = SettingsViewModel.uiMaterial === "glass"
-                                         ? "classic" : "glass"
+            SettingsViewModel.uiMaterial = SettingsViewModel.uiMaterial === "classic" ? "glass"
+                                         : SettingsViewModel.uiMaterial === "glass" ? "frost"
+                                         : "classic"
         }
     }
 

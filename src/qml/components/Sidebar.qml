@@ -36,7 +36,7 @@ Rectangle {
     property string themeMode: SettingsViewModel.themeMode
     onThemeModeChanged: applyThemeMode()
 
-    /* 界面材质：glass=柔光玻璃（默认）/ classic=原版实底。
+    /* 界面材质：glass=柔光玻璃（默认）/ frost=清透磨砂 / classic=简洁实底。
        与主题模式同样经由本组件统一同步到 BinetTheme（v1/v2 主壳共用），
        ViewModel 值变化后 NOTIFY 回推生效。 */
     readonly property string uiMaterial: SettingsViewModel.uiMaterial
@@ -56,10 +56,11 @@ Rectangle {
                         : themeMode === "dark" ? "dark" : "system"
     }
 
-    /* 应用当前材质模式：BinetTheme.materialMode("classic"/"glass") 驱动
+    /* 应用当前材质模式：BinetTheme.materialMode("classic"/"glass"/"frost") 驱动
        表面 token 透明化与窗口氛围模糊层显隐 */
     function applyMaterialMode() {
-        BinetTheme.materialMode = uiMaterial === "glass" ? "glass" : "classic"
+        BinetTheme.materialMode = uiMaterial === "glass" ? "glass"
+                                : uiMaterial === "frost" ? "frost" : "classic"
     }
 
     ColumnLayout {
