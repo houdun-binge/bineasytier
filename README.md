@@ -219,6 +219,5 @@ bin://<base64url 编码的配置数据>
 
 - [EasyTier](https://github.com/EasyTier/EasyTier) — 简单、去中心化的异地组网方案（MIT），本项目所对接的内核与服务端能力均由它提供
 - [Qt](https://www.qt.io/) — 跨平台应用框架（LGPL-3.0 / 商业双许可）
-- [QtEasyTier](https://gitee.com/qteasytier/qt-easy-tier) — 本项目早期版本的代码基座（LGPL-3.0）。当前版本在其基础上做了大量重构与重写，界面、交互与功能均已独立演进，仍按 LGPL-3.0 保留其原始版权声明与许可条款
 
 感谢 EasyTier 与 Qt 的开源贡献。

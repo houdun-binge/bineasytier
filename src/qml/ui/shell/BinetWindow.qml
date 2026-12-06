@@ -64,10 +64,22 @@ Window {
         // 场景静态布局，稳态不重模糊；磨砂形态模糊更重（雾面），
         // 柔光玻璃较轻（透出色斑）。Win11 系统圆角裁掉直角溢出，
         // Win10 方角窗口无溢出问题。
+        //
+        // 基色垫层：模糊输出在边缘有 alpha 衰减带，不垫色会透出
+        // 真实桌面（壁纸文字鬼影）；垫上不透明表面色后衰减带与
+        // 基色平滑融合。
+        Rectangle {
+            anchors.fill: parent
+            color: BinetTheme.palette.background
+            visible: BinetTheme.glass
+        }
+
         BinetGlassAmbient {
             id: glassAmbient
 
+            // 源外扩 128px：让模糊在窗口边缘仍有完整采样数据
             anchors.fill: parent
+            anchors.margins: -128
             visible: false
         }
 

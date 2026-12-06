@@ -38,7 +38,9 @@ Window {
     BinetGlassAmbient {
         id: glassAmbient
 
+        // 源外扩 128px：防止窗口边缘模糊衰减透出真实桌面
         anchors.fill: parent
+        anchors.margins: -128
         visible: false
     }
 

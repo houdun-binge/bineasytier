@@ -32,6 +32,11 @@ Rectangle {
 
     readonly property string themeMode: SettingsViewModel.themeMode
 
+    /* 界面材质：glass=柔光玻璃（默认）/ frost=清透磨砂 / classic=简洁实底。
+       三态循环写 SettingsViewModel（持久化），MainV2 监听 uiMaterialChanged
+       同步到 BinetTheme.materialMode，与 v1 侧栏（SidebarFooter）行为一致。 */
+    readonly property string uiMaterial: SettingsViewModel.uiMaterial
+
     ColumnLayout {
         anchors.fill: parent
         anchors.topMargin: 8
@@ -107,6 +112,21 @@ Rectangle {
                 SettingsViewModel.themeMode = root.themeMode === "auto" ? "light"
                                            : root.themeMode === "light" ? "dark"
                                            : "auto"
+            }
+        }
+
+        // 界面材质三态循环：简洁 → 柔光玻璃 → 清透磨砂 → 简洁
+        BinetNavRow {
+            Layout.fillWidth: true
+            iconSource: "qrc:/icons/material.svg"
+            label: root.uiMaterial === "glass" ? qsTr("材质：柔光玻璃")
+                 : root.uiMaterial === "frost" ? qsTr("材质：清透磨砂")
+                 : qsTr("材质：简洁")
+            collapsed: root.collapsed
+            onClicked: {
+                SettingsViewModel.uiMaterial = root.uiMaterial === "classic" ? "glass"
+                                             : root.uiMaterial === "glass" ? "frost"
+                                             : "classic"
             }
         }
 

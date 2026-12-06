@@ -2,12 +2,16 @@
  * @file tst_snapshot_pages.cpp
  * @brief 视觉验收抓帧工具（手动运行，不作为常规回归）
  *
- * 加载真实 Main.qml，逐个导航页 grabWindow 落 PNG，供人工/视觉检查。
+ * 加载真实 Main.qml（BINET_SNAPSHOT_QML=v2 时加载 MainV2.qml 无边框壳），
+ * 逐个导航页 grabWindow 落 PNG，供人工/视觉检查。
  * 仅当环境变量 BINET_SNAPSHOT_DIR 指向可写目录时执行，否则 QSKIP，
  * 保证常规 ctest 不受影响。
  *
  * 用法：
  *   BINET_SNAPSHOT_DIR=D:/work/.../snapshots ./Output/tst_snapshot_pages.exe
+ *   BINET_SNAPSHOT_MATERIAL=frost BINET_SNAPSHOT_THEME=light
+ *   BINET_SNAPSHOT_QML=v2                    加载 MainV2.qml（无边框壳）
+ *   BINET_SNAPSHOT_DETAIL=1                  追加抓配置详情页
  */
 #include <QApplication>
 #include <QQmlApplicationEngine>
@@ -20,19 +24,38 @@
 
 #include "app/AppServices.h"
 #include "core/viewmodels/SettingsViewModel.h"
+#include "core/viewmodels/ConfigListModel.h"
 #include "app/QmlSingletonRegistrar.h"
 #include "sqlite_repository/DatabaseConnection.h"
 
 #include "QmlSmokeSupport.h"
 
 #include <QTemporaryDir>
+#include <functional>
 #include <memory>
 
 namespace {
 
 QString mainQmlPath()
 {
+    if (qEnvironmentVariable("BINET_SNAPSHOT_QML") == QStringLiteral("v2"))
+        return QStringLiteral(BINET_TEST_QML_DIR "/BinEasyTier/MainV2.qml");
     return QStringLiteral(BINET_TEST_QML_DIR "/BinEasyTier/Main.qml");
+}
+
+/* 递归查找拥有指定动态属性的对象（如 NetworkPage 内持有 overviewMode 的容器） */
+QObject *findObjectWithProperty(QObject *root, const char *propertyName)
+{
+    if (root == nullptr)
+        return nullptr;
+    if (root->property(propertyName).isValid())
+        return root;
+    const auto children = root->children();
+    for (QObject *child : children) {
+        if (QObject *hit = findObjectWithProperty(child, propertyName))
+            return hit;
+    }
+    return nullptr;
 }
 
 struct PageSpec {
@@ -131,6 +154,35 @@ private slots:
             if (!capture.isEmpty())
                 warnings << QStringLiteral("---- %1 ----\n%2")
                                 .arg(QLatin1String(page.name), capture.report());
+            capture.stop();
+        }
+
+        // 配置详情页：BINET_SNAPSHOT_DETAIL=1 时进入第一条配置的详情并抓帧。
+        // 页面经 Loader 惰性加载，须先切回网络页再找视图容器
+        if (qEnvironmentVariable("BINET_SNAPSHOT_DETAIL") == QStringLiteral("1")) {
+            binet_test::MessageCapture capture;
+            QVERIFY(QMetaObject::invokeMethod(sidebar, "itemClicked", Q_ARG(int, 0)));
+            QTest::qWait(500);
+
+            services.configListModel()->refresh();
+            QTest::qWait(200);
+
+            const QModelIndex first = services.configListModel()->index(0, 0);
+            const QString instanceName = first.data(Qt::UserRole + 2).toString(); // DisplayNameRole
+            QVERIFY2(!instanceName.isEmpty(), "配置列表为空，无法抓详情页");
+
+            QObject *host = findObjectWithProperty(window, "overviewMode");
+            QVERIFY2(host != nullptr, "未找到 NetworkPage 的视图容器（overviewMode）");
+            QVERIFY(QMetaObject::invokeMethod(host, "enterDetail", Q_ARG(QString, instanceName)));
+            QTest::qWait(500);
+
+            const QImage detailFrame = window->grabWindow();
+            const QString detailPath = outDir + QStringLiteral("/page4_detail.png");
+            QVERIFY2(detailFrame.save(detailPath), qPrintable(QStringLiteral("保存失败: %1").arg(detailPath)));
+            QTest::qWait(100);
+
+            if (!capture.isEmpty())
+                warnings << QStringLiteral("---- page4_detail ----\n%1").arg(capture.report());
             capture.stop();
         }
 
