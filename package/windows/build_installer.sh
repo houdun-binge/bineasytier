@@ -17,7 +17,7 @@ SH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SH_DIR/../.." && pwd)"
 WS_ROOT="$(cd "$REPO_ROOT/.." && pwd)"
 
-VERSION="${1:-1.1.0}"
+VERSION="${1:-1.2.0}"
 SRC_DIR="${SRC_DIR:-$WS_ROOT/stage-ui}"
 OUT_DIR="${OUT_DIR:-$WS_ROOT/dist}"
 NSIS_BIN="${NSIS_BIN:-$WS_ROOT/build-env/msys64/ucrt64/bin}"

@@ -1745,15 +1745,15 @@ This cannot be undone. Continue?</translation>
     </message>
     <message>
         <location filename="../src/qml/pages/NetworkOverview.qml" line="57"/>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="180"/>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="384"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="192"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="396"/>
         <source>运行中</source>
         <translation>Running</translation>
     </message>
     <message>
         <location filename="../src/qml/pages/NetworkOverview.qml" line="58"/>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="242"/>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="385"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="254"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="397"/>
         <source>已停止</source>
         <translation>Stopped</translation>
     </message>
@@ -1803,154 +1803,159 @@ This cannot be undone. Continue?</translation>
         <translation>Unencrypted</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="93"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="105"/>
         <source>总览</source>
         <translation>Overview</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="102"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="114"/>
         <source>集中管理所有网络配置</source>
         <translation>Manage all your network profiles</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="111"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="123"/>
         <source>导入</source>
         <translation>Import</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="116"/>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="470"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="128"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="482"/>
         <source>新建配置</source>
         <translation>New profile</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="304"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="316"/>
         <source>配置总数</source>
         <translation>Total profiles</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="331"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="343"/>
         <source>我的网络</source>
         <translation>My networks</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="340"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="352"/>
         <source>筛出 %1 个 / 共 %2 个</source>
         <translation>%1 of %2 shown</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="341"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="353"/>
         <source>共 %1 个配置</source>
         <translation>%1 profiles in total</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="352"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="364"/>
         <source>+ 新建配置</source>
         <translation>+ New profile</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="371"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="383"/>
         <source>搜索名称 / 虚拟 IP / 主机名</source>
         <translation>Search name, virtual IP, or hostname</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="383"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="395"/>
         <source>全部</source>
         <translation>All</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="406"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="418"/>
         <source>清除</source>
         <translation>Clear</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="434"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="446"/>
         <source>全部标签</source>
         <translation>All tags</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="464"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="476"/>
         <source>还没有网络配置</source>
         <translation>No network profiles yet</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="465"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="477"/>
         <source>新建配置或从文件 / URL 导入，即可开始组网</source>
         <translation>Create a profile, or import one from a file or URL to get started.</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="484"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="496"/>
         <source>没有匹配的配置</source>
         <translation>No matching configurations</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="485"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="497"/>
         <source>换个关键字，或清除筛选条件</source>
         <translation>Try another keyword, or clear the filters</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="491"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="503"/>
         <source>清除筛选</source>
         <translation>Clear filters</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="574"/>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="737"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="588"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="758"/>
         <source>查看详情</source>
         <translation>View details</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="578"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="592"/>
         <source>重命名</source>
         <translation>Rename</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="582"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="596"/>
         <source>删除</source>
         <translation>Delete</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="635"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="649"/>
         <source>%1 节点</source>
         <translation>%1 nodes</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="637"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="651"/>
         <source>%1 ms</source>
         <translation>%1 ms</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="662"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="677"/>
         <source>虚拟 IP  %1</source>
         <translation>Virtual IP  %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="664"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="679"/>
         <source>daemon 中运行的实例</source>
         <translation>Instance running in daemon</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="665"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="681"/>
         <source>未运行 · 点击卡片查看配置</source>
         <translation>Stopped · click the card to view settings</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="723"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="683"/>
+        <source>↓ %1  ↑ %2</source>
+        <translation>↓ %1  ↑ %2</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="744"/>
         <source>启动中…</source>
         <translation>Starting…</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="724"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="745"/>
         <source>停止中…</source>
         <translation>Stopping…</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="725"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="746"/>
         <source>停止</source>
         <translation>Stop</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkOverview.qml" line="725"/>
+        <location filename="../src/qml/pages/NetworkOverview.qml" line="746"/>
         <source>运行</source>
         <translation>Run</translation>
     </message>
@@ -1971,28 +1976,28 @@ This cannot be undone. Continue?</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkPage.qml" line="60"/>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="155"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="165"/>
         <source>请先选中或新建配置项</source>
         <translation>Select or create a config first</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkPage.qml" line="137"/>
         <location filename="../src/qml/dde/pages/NetworkPage.qml" line="261"/>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="182"/>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="197"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="192"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="207"/>
         <source>导入配置</source>
         <translation>Import Config</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkPage.qml" line="150"/>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="183"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="193"/>
         <source>从文件导入</source>
         <translation>Import from File</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkPage.qml" line="159"/>
         <location filename="../src/qml/dde/pages/NetworkPage.qml" line="206"/>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="184"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="194"/>
         <source>从 URL 导入</source>
         <translation>Import from URL</translation>
     </message>
@@ -2013,18 +2018,18 @@ This cannot be undone. Continue?</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkPage.qml" line="262"/>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="198"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="208"/>
         <source>TOML 文件 (*.toml)</source>
         <translation>TOML Files (*.toml)</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkPage.qml" line="262"/>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="198"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="208"/>
         <source>所有文件 (*)</source>
         <translation>All Files (*)</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkPage.qml" line="156"/>
+        <location filename="../src/qml/pages/NetworkPage.qml" line="166"/>
         <source>选中左侧配置查看详情，运行后此处展示网络状态</source>
         <translation>Select a config on the left to view details; its network status shows here once running</translation>
     </message>
@@ -2115,6 +2120,192 @@ This cannot be undone. Continue?</translation>
         <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="208"/>
         <source>复制虚拟IP：%1</source>
         <translation>Copy virtual IP: %1</translation>
+    </message>
+</context>
+<context>
+    <name>NewNetworkWizard</name>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="120"/>
+        <source>新建网络</source>
+        <translation>New Network</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="159"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="332"/>
+        <source>模式</source>
+        <translation>Mode</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="159"/>
+        <source>参数</source>
+        <translation>Parameters</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="159"/>
+        <source>节点</source>
+        <translation>Peers</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="159"/>
+        <source>确认</source>
+        <translation>Review</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="191"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="332"/>
+        <source>快速加入</source>
+        <translation>Quick Join</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="192"/>
+        <source>加入已有的 EasyTier 网络，只需网络名与密钥</source>
+        <translation>Join an existing EasyTier network with just a name and secret</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="199"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="332"/>
+        <source>自建网络</source>
+        <translation>Create Network</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="200"/>
+        <source>创建自己的虚拟网络，可自定义网段与节点</source>
+        <translation>Create your own virtual network with custom subnets and peers</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="207"/>
+        <source>导入配置</source>
+        <translation>Import Config</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="208"/>
+        <source>从 TOML 文件或 URL 导入完整配置，无需向导</source>
+        <translation>Import a full TOML config from file or URL — no wizard needed</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="224"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="333"/>
+        <source>配置名称</source>
+        <translation>Profile Name</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="227"/>
+        <source>在本应用中显示的名字，如&quot;我的局域网&quot;</source>
+        <translation>Name shown in this app, e.g. &quot;My LAN&quot;</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="235"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="334"/>
+        <source>网络名称</source>
+        <translation>Network Name</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="238"/>
+        <source>EasyTier 网络标识，加入方须一致</source>
+        <translation>EasyTier network identifier, must match on joiners</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="247"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="335"/>
+        <source>网络密钥</source>
+        <translation>Network Secret</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="250"/>
+        <source>同网络名 + 密钥的设备才能加入</source>
+        <translation>Only devices with the same name + secret can join</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="259"/>
+        <source>主机名</source>
+        <translation>Hostname</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="262"/>
+        <source>选填，留空自动生成</source>
+        <translation>Optional, auto-generated if left empty</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="272"/>
+        <source>自动分配 IP (DHCP)</source>
+        <translation>Assign IP automatically (DHCP)</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="279"/>
+        <source>自动分配 IP</source>
+        <translation>Assign IP automatically</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="285"/>
+        <source>本机虚拟 IP</source>
+        <translation>Local Virtual IP</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="288"/>
+        <source>如 10.144.144.1/24</source>
+        <translation>e.g. 10.144.144.1/24</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="304"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="337"/>
+        <source>对等节点</source>
+        <translation>Peer Nodes</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="309"/>
+        <source>可跳过：之后在配置页随时添加。每行一条 peer URI，可空格分隔公钥，# 开头为注释。</source>
+        <translation>Optional: add later in the config page. One peer URI per line, optionally followed by a public key; lines starting with # are comments.</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="322"/>
+        <source>tcp://public.easytier.top:11010</source>
+        <translation>tcp://public.easytier.top:11010</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="336"/>
+        <source>IP 分配</source>
+        <translation>IP Assignment</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="336"/>
+        <source>DHCP 自动</source>
+        <translation>DHCP (auto)</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="337"/>
+        <source>无</source>
+        <translation>None</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="337"/>
+        <source>%1 条</source>
+        <translation>%1 item(s)</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="342"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="347"/>
+        <source>创建后立即启动</source>
+        <translation>Start right after creation</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="356"/>
+        <source>取消</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="362"/>
+        <source>上一步</source>
+        <translation>Back</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="369"/>
+        <source>创建网络</source>
+        <translation>Create Network</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="369"/>
+        <source>下一步</source>
+        <translation>Next</translation>
     </message>
 </context>
 <context>

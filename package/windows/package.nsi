@@ -25,7 +25,7 @@ Unicode true
 !define UNINST_REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
 
 !ifndef APP_VERSION
-  !define APP_VERSION "1.1.0"
+  !define APP_VERSION "1.2.0"
 !endif
 
 ; 待打包目录：默认取工作区根目录下的 stage-ui
