@@ -17,7 +17,7 @@ Window {
     visible: false
     width: 960
     height: 640
-    minimumWidth: 640
+    minimumWidth: 760
     minimumHeight: 420
     title: qsTr("BinEasyTier")
 

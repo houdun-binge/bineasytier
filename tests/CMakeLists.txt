@@ -98,6 +98,9 @@ binet_add_qml_smoke_test(tst_main_window_smoke)
 # 运行状态页：注入节点数据后 delegate 与流量面板实例化
 binet_add_qml_smoke_test(tst_runtime_status_smoke)
 
+# BinetSwitch 布局回归：开关控件不得越过详情卡片右边框（历史压线 bug）
+binet_add_qml_smoke_test(tst_switch_layout_probe)
+
 # 视觉抓帧工具：BINET_SNAPSHOT_DIR 未设置时 QSKIP，常规回归不受影响
 binet_add_qml_smoke_test(tst_new_network_wizard_smoke)
 binet_add_qml_smoke_test(tst_snapshot_pages)

@@ -10,6 +10,17 @@ import BinEasyTier
 Switch {
     id: control
 
+    // Qt Basic 样式的 implicitWidth 只算「内容 + padding」不含 indicator，
+    // 而本控件的自定义 contentItem（空文本）宽仅 spacing，导致控件盒比
+    // 40px 轨道窄 26px、轨道右端整体溢出控件盒（在卡片右缘直接越过边框）。
+    // 这里显式补上 indicator 宽度：无文本时盒宽 = 轨道 + 左右 padding，
+    // 有文本时再叠加 spacing + 文本宽。
+    implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
+                            implicitIndicatorWidth + leftPadding + rightPadding,
+                            text !== ""
+                                ? implicitIndicatorWidth + spacing + implicitContentWidth
+                                      + leftPadding + rightPadding
+                                : 0)
     implicitHeight: BinetTheme.controlHeightSm + 4
     spacing: BinetTheme.spaceSm
     font.pixelSize: BinetTheme.fontSize

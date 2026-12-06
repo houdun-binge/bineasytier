@@ -21,7 +21,9 @@ BinetWindow {
     visible: false
     width: 1000
     height: 660
-    minimumWidth: 680
+    // 最小宽度 ≥ 运行状态页底部工具栏的隐式宽（约 466）+ 左栏 248 + 边距：
+    // Qt 布局不会把子项排到 implicitWidth 以下，压到更窄会整页右移越出卡片
+    minimumWidth: 760
     minimumHeight: 440
     title: qsTr("BinEasyTier")
 
