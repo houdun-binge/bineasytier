@@ -223,6 +223,7 @@ void SystemTrayManager::refreshTray()
     m_menuController->setTexts(m_status.daemonMenuText,
                                m_status.networkMenuText,
                                windowToggleText());
+    m_menuController->setQuitText(tr("退出程序"));
 
     m_trayIcon->setIcon(QIcon(m_status.iconPath));
     m_trayIcon->setToolTip(m_status.toolTip);
@@ -242,6 +243,7 @@ void SystemTrayManager::updateWindowActionText()
     m_menuController->setTexts(m_status.daemonMenuText,
                                m_status.networkMenuText,
                                windowToggleText());
+    m_menuController->setQuitText(tr("退出程序"));
 }
 
 void SystemTrayManager::detachMenu()

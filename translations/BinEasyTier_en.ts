@@ -2842,12 +2842,18 @@ Continue?</translation>
         <translation>The app has been hidden to the system tray. Right-click the tray icon to quit.</translation>
     </message>
     <message>
-        <location filename="../src/system_tray/SystemTrayManager.cpp" line="234"/>
+        <location filename="../src/system_tray/SystemTrayManager.cpp" line="226"/>
+        <location filename="../src/system_tray/SystemTrayManager.cpp" line="246"/>
+        <source>退出程序</source>
+        <translation>Quit</translation>
+    </message>
+    <message>
+        <location filename="../src/system_tray/SystemTrayManager.cpp" line="235"/>
         <source>关闭程序页面</source>
         <translation>Hide Window</translation>
     </message>
     <message>
-        <location filename="../src/system_tray/SystemTrayManager.cpp" line="234"/>
+        <location filename="../src/system_tray/SystemTrayManager.cpp" line="235"/>
         <source>开启程序页面</source>
         <translation>Show Window</translation>
     </message>
@@ -2881,6 +2887,14 @@ Continue?</translation>
         <location filename="../src/qml/components/runtime/TrafficPanel.qml" line="181"/>
         <source>累计 ↓%1 ↑%2</source>
         <translation>Total ↓%1 ↑%2</translation>
+    </message>
+</context>
+<context>
+    <name>TrayMenuController</name>
+    <message>
+        <location filename="../src/system_tray/TrayMenuController.cpp" line="29"/>
+        <source>退出程序</source>
+        <translation>Quit</translation>
     </message>
 </context>
 <context>

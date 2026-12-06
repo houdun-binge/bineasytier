@@ -36,6 +36,9 @@ public:
     void setTexts(const QString &daemonStatus, const QString &networkCount,
                   const QString &windowToggle);
 
+    /// 写入退出项文案；文案固定，但语言切换后需随 setTexts 一并重刷
+    void setQuitText(const QString &quitText);
+
     /** @brief 托盘不可用时跳过对应文案的写入 */
     bool hasDaemonStatusAction() const;
     bool hasNetworkCountAction() const;

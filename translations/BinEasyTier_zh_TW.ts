@@ -2842,12 +2842,18 @@
         <translation>程式已隱藏到系統匣，右鍵系統匣圖示可退出程式。</translation>
     </message>
     <message>
-        <location filename="../src/system_tray/SystemTrayManager.cpp" line="234"/>
+        <location filename="../src/system_tray/SystemTrayManager.cpp" line="226"/>
+        <location filename="../src/system_tray/SystemTrayManager.cpp" line="246"/>
+        <source>退出程序</source>
+        <translation>退出程式</translation>
+    </message>
+    <message>
+        <location filename="../src/system_tray/SystemTrayManager.cpp" line="235"/>
         <source>关闭程序页面</source>
         <translation>關閉程式頁面</translation>
     </message>
     <message>
-        <location filename="../src/system_tray/SystemTrayManager.cpp" line="234"/>
+        <location filename="../src/system_tray/SystemTrayManager.cpp" line="235"/>
         <source>开启程序页面</source>
         <translation>開啟程式頁面</translation>
     </message>
@@ -2881,6 +2887,14 @@
         <location filename="../src/qml/components/runtime/TrafficPanel.qml" line="181"/>
         <source>累计 ↓%1 ↑%2</source>
         <translation>累計 ↓%1 ↑%2</translation>
+    </message>
+</context>
+<context>
+    <name>TrayMenuController</name>
+    <message>
+        <location filename="../src/system_tray/TrayMenuController.cpp" line="29"/>
+        <source>退出程序</source>
+        <translation>退出程式</translation>
     </message>
 </context>
 <context>

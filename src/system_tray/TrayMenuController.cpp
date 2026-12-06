@@ -25,6 +25,8 @@ void TrayMenuController::build()
     m_menu->addSeparator();
     m_toggleWindowAction = m_menu->addAction(QString());
     m_quitAction = m_menu->addAction(QString());
+    // 兜底默认文案：语言刷新会覆盖；防止只调 setTexts 漏掉退出项时再现空菜单条
+    m_quitAction->setText(tr("退出程序"));
 
     QObject::connect(m_toggleWindowAction, &QAction::triggered,
                      this, &TrayMenuController::toggleWindowRequested);
@@ -51,6 +53,12 @@ void TrayMenuController::setTexts(const QString &daemonStatus, const QString &ne
         m_networkCountAction->setText(networkCount);
     if (m_toggleWindowAction)
         m_toggleWindowAction->setText(windowToggle);
+}
+
+void TrayMenuController::setQuitText(const QString &quitText)
+{
+    if (m_quitAction)
+        m_quitAction->setText(quitText);
 }
 
 bool TrayMenuController::hasDaemonStatusAction() const

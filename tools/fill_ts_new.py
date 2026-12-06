@@ -25,7 +25,7 @@ zh_tw = {
         "可跳過：之後在設定頁隨時新增。每行一條 peer URI，可空格分隔公鑰，# 開頭為註解。",
     "tcp://public.easytier.top:11010": "tcp://public.easytier.top:11010",
     "IP 分配": "IP 分配", "DHCP 自动": "DHCP 自動", "无": "無", "%1 条": "%1 條",
-    "创建后立即启动": "建立後立即啟動", "上一步": "上一步", "创建网络": "建立網路", "下一步": "下一步",
+    "创建后立即启动": "建立後立即啟動", "上一步": "上一步", "创建网络": "建立網路", "下一步": "下一步", "退出程序": "結束程式",
 }
 en = {
     "关闭": "Close", "网络配置": "Networks", "节点收藏": "Favorites", "日志": "Logs",
@@ -52,7 +52,7 @@ en = {
         "Optional: add later in the config page. One peer URI per line, optionally followed by a public key; lines starting with # are comments.",
     "tcp://public.easytier.top:11010": "tcp://public.easytier.top:11010",
     "IP 分配": "IP Assignment", "DHCP 自动": "DHCP (auto)", "无": "None", "%1 条": "%1 item(s)",
-    "创建后立即启动": "Start right after creation", "上一步": "Back", "创建网络": "Create Network", "下一步": "Next",
+    "创建后立即启动": "Start right after creation", "上一步": "Back", "创建网络": "Create Network", "下一步": "Next", "退出程序": "Quit",
 }
 
 def fill(path, table):
