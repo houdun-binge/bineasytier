@@ -151,6 +151,9 @@ Rectangle {
 
         ColumnLayout {
             Layout.fillWidth: true
+            // 允许被压缩到隐式宽度以下：否则副行长文本（IP · 节点 · 延迟）会把
+            // 右侧的悬浮操作区与启停圆钮一起挤出卡片右缘（被裁剪不可见、无法停止）
+            Layout.minimumWidth: 0
             Layout.alignment: Qt.AlignVCenter
             spacing: 1
 
@@ -166,22 +169,26 @@ Rectangle {
             // 副行：运行中显示 IP / 节点 / 延迟，未运行显示状态文案
             RowLayout {
                 Layout.fillWidth: true
+                Layout.minimumWidth: 0
                 spacing: 6
 
                 BinetLabel {
                     visible: !card.running
                     text: card.statusText
                     font.pixelSize: 11
+                    elide: Text.ElideRight
                     // 未运行时只有「错误 / 过渡」两态需要着色，与状态点同源
                     color: card.statusColor
                 }
 
-                // 虚拟 IP：点击复制，复制后短暂显示确认
+                // 虚拟 IP：点击复制，复制后短暂显示确认（空间不足时优先被省略）
                 BinetLabel {
                     visible: card.running && card.virtualIp !== ""
                     text: card.ipCopied ? qsTr("已复制 ✓") : card.virtualIp
                     font.pixelSize: 11
                     color: card.ipCopied ? theme.statusGreen : card.subTextColor
+                    elide: Text.ElideRight
+                    Layout.fillWidth: true
 
                     HoverHandler {
                         cursorShape: Qt.PointingHandCursor
@@ -205,6 +212,7 @@ Rectangle {
                     }
                     font.pixelSize: 11
                     color: card.subTextColor
+                    elide: Text.ElideRight
                 }
 
                 Item { Layout.fillWidth: true }
