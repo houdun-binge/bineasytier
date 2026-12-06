@@ -1,15 +1,15 @@
 /**
  * @file tst_dialog_snapshot.cpp
- * @brief BinetDialog footer 主题化复核：标准按钮走 BinetButton 且文案已本地化
+ * @brief BinDialog footer 主题化复核：标准按钮走 BinButton 且文案已本地化
  *
- * 历史 bug：BinetDialog 的 footer 是裸 DialogButtonBox（Basic 样式默认
+ * 历史 bug：BinDialog 的 footer 是裸 DialogButtonBox（Basic 样式默认
  * palette.window 底色 + palette.button 深灰按钮），在浅色卡片上方出现一条
- * 深色底条，OK/Cancel 还是英文。修复后 footer 的 delegate 统一为 BinetButton
+ * 深色底条，OK/Cancel 还是英文。修复后 footer 的 delegate 统一为 BinButton
  * （肯定类 solid / 否定类 outline），标准按钮文案按当前语言映射。
  *
  * 本测试断言：
- *   1. 输入对话框确认按钮为 BinetButton（solid）且文案「确定」；
- *   2. 确认对话框为 是/否 两个 BinetButton；
+ *   1. 输入对话框确认按钮为 BinButton（solid）且文案「确定」；
+ *   2. 确认对话框为 是/否 两个 BinButton；
  *   3. BINET_SNAPSHOT_DIR 设置时抓帧落盘供人工复核。
  */
 #include <QApplication>
@@ -85,7 +85,7 @@ QString dumpQmlTree(QObject *root, int depth = 0)
     return line;
 }
 
-/* 在子树里找带 variant 属性的 BinetButton，按 text 匹配。
+/* 在子树里找带 variant 属性的 BinButton，按 text 匹配。
  * 双通道遍历：footer 是 Dialog 的 QObject 子级（其 item 父级未必在 popupItem
  * 的 childItems 里），因此 QObject children() 与 item childItems() 都要走。 */
 QQuickItem *findButtonByText(QObject *root, const QString &text)
@@ -118,7 +118,7 @@ QString dumpButtonRoles(QObject *dialog)
     std::function<void(QObject *)> walk = [&](QObject *obj) {
         if (obj != nullptr
             && QString::fromLatin1(obj->metaObject()->className())
-                   .contains(QStringLiteral("BinetButton"))) {
+                   .contains(QStringLiteral("BinButton"))) {
             for (QObject *child : obj->children()) {
                 if (QString::fromLatin1(child->metaObject()->className())
                         .contains(QStringLiteral("DialogButtonBoxAttached"))) {
@@ -221,8 +221,8 @@ private slots:
 
         QObject *inputDialog = findByName(window, QStringLiteral("inputDialog"));
         QObject *confirmDialog = findByName(window, QStringLiteral("confirmDialog"));
-        QVERIFY2(inputDialog != nullptr, "BinetInputDialog 未实例化");
-        QVERIFY2(confirmDialog != nullptr, "BinetConfirmDialog 未实例化");
+        QVERIFY2(inputDialog != nullptr, "BinInputDialog 未实例化");
+        QVERIFY2(confirmDialog != nullptr, "BinConfirmDialog 未实例化");
 
         // 输入对话框：openWith 预填文本
         const QString prefill = QStringLiteral("URL导入配置");

@@ -15,7 +15,7 @@ import BinEasyTier
 Rectangle {
     id: root
 
-    color: BinetTheme.background
+    color: BinTheme.background
     implicitWidth: 200
     implicitHeight: 400
 
@@ -44,7 +44,7 @@ Rectangle {
     property string copiedInstance: ""
 
     /* 隐藏的剪贴板写入器：卡片上的虚拟 IP 点击复制走它 */
-    BinetClipboard { id: clipboard }
+    BinClipboard { id: clipboard }
 
     /* 复制反馈定时器：1.5s 后恢复 IP 文本显示 */
     Timer {
@@ -76,7 +76,7 @@ Rectangle {
     // ============================================
     // 删除确认对话框
     // ============================================
-    BinetConfirmDialog {
+    BinConfirmDialog {
         id: deleteDialog
 
         title: qsTr("删除配置")
@@ -96,7 +96,7 @@ Rectangle {
     // ============================================
     // 重命名对话框
     // ============================================
-    BinetInputDialog {
+    BinInputDialog {
         id: renameDialog
 
         title: qsTr("重命名配置")
@@ -116,30 +116,30 @@ Rectangle {
     // ============================================
     ColumnLayout {
         anchors.fill: parent
-        anchors.topMargin: BinetTheme.spaceLg
-        anchors.leftMargin: BinetTheme.spaceSm
-        anchors.rightMargin: BinetTheme.spaceSm
-        anchors.bottomMargin: BinetTheme.spaceMd
-        spacing: BinetTheme.spaceMd
+        anchors.topMargin: BinTheme.spaceLg
+        anchors.leftMargin: BinTheme.spaceSm
+        anchors.rightMargin: BinTheme.spaceSm
+        anchors.bottomMargin: BinTheme.spaceMd
+        spacing: BinTheme.spaceMd
 
         // 面包屑式返回：点击回到总览卡片页
         RowLayout {
             Layout.fillWidth: true
-            Layout.bottomMargin: -BinetTheme.spaceXs
-            spacing: BinetTheme.spaceXs
+            Layout.bottomMargin: -BinTheme.spaceXs
+            spacing: BinTheme.spaceXs
 
-            BinetBackButton {
+            BinBackButton {
                 onBackRequested: root.backRequested()
             }
 
             Item { Layout.fillWidth: true }
         }
 
-        BinetLabel {
+        BinLabel {
             text: qsTr("实例列表")
             font.pixelSize: 20
             font.bold: true
-            color: BinetTheme.foreground
+            color: BinTheme.foreground
         }
 
         // 空态引导：与其他页同一套占位语言，主操作直接附在说明下方。
@@ -149,16 +149,16 @@ Rectangle {
             Layout.preferredHeight: 220
             visible: configListView.count === 0
 
-            BinetEmptyState {
+            BinEmptyState {
                 anchors.centerIn: parent
                 icon: "qrc:/icons/network.svg"
                 title: qsTr("还没有网络配置")
                 hint: qsTr("新建配置或从文件 / URL 导入，\n即可开始组网")
                 maxWidth: 320
 
-                extraContent: BinetButton {
+                extraContent: BinButton {
                     Layout.alignment: Qt.AlignHCenter
-                    Layout.topMargin: BinetTheme.spaceXs
+                    Layout.topMargin: BinTheme.spaceXs
                     text: qsTr("新建配置")
                     onClicked: root.createRequested()
                 }
@@ -174,7 +174,7 @@ Rectangle {
             spacing: 4
             model: ConfigListModel
 
-            ScrollBar.vertical: BinetScrollBar {}
+            ScrollBar.vertical: BinScrollBar {}
 
             // 行渲染在 InstanceCard 里；这里只把行内动作接到本页的信号与对话框上
             delegate: InstanceCard {
@@ -201,14 +201,14 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 4
 
-            BinetButton {
+            BinButton {
                 Layout.fillWidth: true
                 size: "sm"
                 text: qsTr("新建配置")
                 onClicked: root.createRequested()
             }
 
-            BinetButton {
+            BinButton {
                 Layout.fillWidth: true
                 size: "sm"
                 text: qsTr("导入配置")

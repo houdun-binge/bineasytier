@@ -1,64 +1,64 @@
 # 自研 UI 层
 #
 # 与 src/qml/components 下的旧组件并行存在，按模块逐块替换：
-# 新组件一律以 Binet 前缀命名，替换完成后删除对应的旧组件。
+# 新组件一律以 Bin 前缀命名，替换完成后删除对应的旧组件。
 # 列表元素为相对 src/qml/ 的路径，由根 CMake 统一设置 QT_RESOURCE_ALIAS。
 
 set(_ui_qml_files
-    ui/BinetFormat.qml
+    ui/BinFormat.qml
 
-    ui/theme/BinetTheme.qml
+    ui/theme/BinTheme.qml
 
-    ui/controls/BinetButton.qml
-    ui/controls/BinetLabel.qml
-    ui/controls/BinetTextField.qml
-    ui/controls/BinetTextArea.qml
-    ui/controls/BinetComboBox.qml
-    ui/controls/BinetCheckBox.qml
-    ui/controls/BinetSwitch.qml
-    ui/controls/BinetSpinBox.qml
-    ui/controls/BinetFrame.qml
-    ui/controls/BinetScrollBar.qml
-    ui/controls/BinetScrollView.qml
-    ui/controls/BinetMenu.qml
-    ui/controls/BinetMenuItem.qml
-    ui/controls/BinetMenuSeparator.qml
-    ui/controls/BinetToolTip.qml
-    ui/controls/BinetSearchField.qml
-    ui/controls/BinetTabBar.qml
-    ui/controls/BinetTabButton.qml
+    ui/controls/BinButton.qml
+    ui/controls/BinLabel.qml
+    ui/controls/BinTextField.qml
+    ui/controls/BinTextArea.qml
+    ui/controls/BinComboBox.qml
+    ui/controls/BinCheckBox.qml
+    ui/controls/BinSwitch.qml
+    ui/controls/BinSpinBox.qml
+    ui/controls/BinFrame.qml
+    ui/controls/BinScrollBar.qml
+    ui/controls/BinScrollView.qml
+    ui/controls/BinMenu.qml
+    ui/controls/BinMenuItem.qml
+    ui/controls/BinMenuSeparator.qml
+    ui/controls/BinToolTip.qml
+    ui/controls/BinSearchField.qml
+    ui/controls/BinTabBar.qml
+    ui/controls/BinTabButton.qml
 
-    ui/shell/BinetWindow.qml
-    ui/shell/BinetGlassAmbient.qml
-    ui/shell/BinetTitleBarButton.qml
-    ui/shell/BinetNavRow.qml
-    ui/shell/BinetSidebar.qml
+    ui/shell/BinWindow.qml
+    ui/shell/BinGlassAmbient.qml
+    ui/shell/BinTitleBarButton.qml
+    ui/shell/BinNavRow.qml
+    ui/shell/BinSidebar.qml
 
-    ui/primitives/BinetIconButton.qml
-    ui/primitives/BinetRowAction.qml
-    ui/primitives/BinetFilterChip.qml
-    ui/primitives/BinetDialog.qml
-    ui/primitives/BinetConfirmDialog.qml
-    ui/primitives/BinetChoiceDialog.qml
-    ui/primitives/BinetMessageDialog.qml
-    ui/primitives/BinetEmptyState.qml
-    ui/primitives/BinetDivider.qml
-    ui/primitives/BinetClipboard.qml
-    ui/primitives/BinetStatusBar.qml
-    ui/primitives/BinetInputDialog.qml
-    ui/primitives/BinetBackButton.qml
+    ui/primitives/BinIconButton.qml
+    ui/primitives/BinRowAction.qml
+    ui/primitives/BinFilterChip.qml
+    ui/primitives/BinDialog.qml
+    ui/primitives/BinConfirmDialog.qml
+    ui/primitives/BinChoiceDialog.qml
+    ui/primitives/BinMessageDialog.qml
+    ui/primitives/BinEmptyState.qml
+    ui/primitives/BinDivider.qml
+    ui/primitives/BinClipboard.qml
+    ui/primitives/BinStatusBar.qml
+    ui/primitives/BinInputDialog.qml
+    ui/primitives/BinBackButton.qml
 
-    ui/form/BinetFormRow.qml
-    ui/form/BinetSectionTitle.qml
-    ui/form/BinetToggleRow.qml
-    ui/form/BinetFormEntry.qml
-    ui/form/BinetTextEntry.qml
-    ui/form/BinetSecretEntry.qml
-    ui/form/BinetChoiceEntry.qml
-    ui/form/BinetNumberEntry.qml
-    ui/form/BinetToggleEntry.qml
-    ui/form/BinetPathEntry.qml
-    ui/form/BinetKeyActions.qml
+    ui/form/BinFormRow.qml
+    ui/form/BinSectionTitle.qml
+    ui/form/BinToggleRow.qml
+    ui/form/BinFormEntry.qml
+    ui/form/BinTextEntry.qml
+    ui/form/BinSecretEntry.qml
+    ui/form/BinChoiceEntry.qml
+    ui/form/BinNumberEntry.qml
+    ui/form/BinToggleEntry.qml
+    ui/form/BinPathEntry.qml
+    ui/form/BinKeyActions.qml
 )
 
 # 用独立变量名回传，避免覆盖父作用域里已累积的 BINET_QML_SHARED_FILES
@@ -68,4 +68,4 @@ set(BINET_QML_UI_FILES ${_ui_qml_files} PARENT_SCOPE)
 # 不会自动识别，需在根目录（qt_add_qml_module 所在作用域）显式设置
 # QT_QML_SINGLETON_TYPE，否则 qmldir 里只生成普通类型条目，
 # 使用者拿到的是类型对象而不是实例（调用其函数会报 not a function）
-set(BINET_QML_SINGLETON_FILES ui/BinetFormat.qml ui/theme/BinetTheme.qml PARENT_SCOPE)
+set(BINET_QML_SINGLETON_FILES ui/BinFormat.qml ui/theme/BinTheme.qml PARENT_SCOPE)

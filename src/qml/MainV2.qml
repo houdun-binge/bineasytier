@@ -1,13 +1,13 @@
 /*
- * MainV2 — BinetUI v2 应用主窗口
+ * MainV2 — BinUI v2 应用主窗口
  *
- * 无边框窗口壳（BinetWindow）+ v2 侧边栏（BinetSidebar）+ 旧 PageContainer +
- * 底部状态栏（BinetStatusBar 过渡保留）。
+ * 无边框窗口壳（BinWindow）+ v2 侧边栏（BinSidebar）+ 旧 PageContainer +
+ * 底部状态栏（BinStatusBar 过渡保留）。
  *
  * 与 Main.qml 的差异：
  *   - 无边框 + 自绘标题栏 + Windows 11 圆角
  *   - 侧边栏可折叠、v2 视觉
- *   - BinetTheme.mode 跟随 SettingsViewModel.themeMode（v2 控件全部读 BinetTheme）
+ *   - BinTheme.mode 跟随 SettingsViewModel.themeMode（v2 控件全部读 BinTheme）
  * 旧版 Main.qml 保留：main.cpp 按 BINET_UI_V2=1 环境变量选择加载本文件。
  */
 import QtQuick
@@ -15,7 +15,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
 
-BinetWindow {
+BinWindow {
     id: root
 
     visible: false
@@ -46,12 +46,12 @@ BinetWindow {
         function onUiMaterialChanged() { root.syncMaterialMode() }
     }
     function syncThemeMode() {
-        BinetTheme.mode = SettingsViewModel.themeMode === "dark" ? "dark"
+        BinTheme.mode = SettingsViewModel.themeMode === "dark" ? "dark"
                         : SettingsViewModel.themeMode === "light" ? "light"
                         : "system"
     }
     function syncMaterialMode() {
-        BinetTheme.materialMode = SettingsViewModel.uiMaterial === "glass" ? "glass"
+        BinTheme.materialMode = SettingsViewModel.uiMaterial === "glass" ? "glass"
                                 : SettingsViewModel.uiMaterial === "frost" ? "frost" : "classic"
     }
 
@@ -67,7 +67,7 @@ BinetWindow {
             Layout.fillHeight: true
             spacing: 0
 
-            BinetSidebar {
+            BinSidebar {
                 id: sidebar
 
                 objectName: "sidebar"
@@ -90,9 +90,9 @@ BinetWindow {
             }
         }
 
-        BinetDivider {}
+        BinDivider {}
 
-        BinetStatusBar {
+        BinStatusBar {
             id: statusBar
 
             objectName: "statusBar"
@@ -107,7 +107,7 @@ BinetWindow {
     }
 
     // 全局错误弹窗：由 AppState 的 errorOccurred 信号驱动（旧组件过渡复用）
-    BinetMessageDialog {
+    BinMessageDialog {
         id: errorDialog
     }
 

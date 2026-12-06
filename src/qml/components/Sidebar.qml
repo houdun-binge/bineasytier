@@ -10,7 +10,7 @@ import BinEasyTier
 Rectangle {
     id: root
 
-    color: BinetTheme.background
+    color: BinTheme.background
 
     /* 当前选中项的索引，0=网络配置 1=节点收藏 2=日志 3=设置 */
     property int currentIndex: 0
@@ -29,7 +29,7 @@ Rectangle {
       主题模式：auto=跟随系统（默认）/ light / dark。
       数据源为 SettingsViewModel.themeMode（持久化到 settings3.json，启动时自动恢复）；
       底部区只写 ViewModel，经 NOTIFY 回推本属性后统一在 onThemeModeChanged 生效。
-      BinetTheme.darkMode 默认绑定 Application.styleHints.colorScheme，系统深浅色
+      BinTheme.darkMode 默认绑定 Application.styleHints.colorScheme，系统深浅色
       变化会实时生效；但手动赋值会打断该绑定，故仅显式选择时覆盖，
       切回 auto 时通过 applyThemeMode() 重建响应式绑定恢复跟随。
     */
@@ -37,7 +37,7 @@ Rectangle {
     onThemeModeChanged: applyThemeMode()
 
     /* 界面材质：glass=柔光玻璃（默认）/ frost=清透磨砂 / classic=简洁实底。
-       与主题模式同样经由本组件统一同步到 BinetTheme（v1/v2 主壳共用），
+       与主题模式同样经由本组件统一同步到 BinTheme（v1/v2 主壳共用），
        ViewModel 值变化后 NOTIFY 回推生效。 */
     readonly property string uiMaterial: SettingsViewModel.uiMaterial
     onUiMaterialChanged: applyMaterialMode()
@@ -52,14 +52,14 @@ Rectangle {
     /* 应用当前主题模式：v2 主题引擎以 mode("system"/"light"/"dark") 驱动，
        auto 即跟随系统；不再直写 darkMode（v2 中为只读派生属性） */
     function applyThemeMode() {
-        BinetTheme.mode = themeMode === "light" ? "light"
+        BinTheme.mode = themeMode === "light" ? "light"
                         : themeMode === "dark" ? "dark" : "system"
     }
 
-    /* 应用当前材质模式：BinetTheme.materialMode("classic"/"glass"/"frost") 驱动
+    /* 应用当前材质模式：BinTheme.materialMode("classic"/"glass"/"frost") 驱动
        表面 token 透明化与窗口氛围模糊层显隐 */
     function applyMaterialMode() {
-        BinetTheme.materialMode = uiMaterial === "glass" ? "glass"
+        BinTheme.materialMode = uiMaterial === "glass" ? "glass"
                                 : uiMaterial === "frost" ? "frost" : "classic"
     }
 
@@ -85,23 +85,23 @@ Rectangle {
                 smooth: true
             }
 
-            BinetLabel {
+            BinLabel {
                 Layout.fillWidth: true
                 text: qsTr("BinEasyTier")
                 font.pixelSize: 14
                 font.bold: true
-                color: BinetTheme.foreground
+                color: BinTheme.foreground
                 elide: Text.ElideRight
             }
         }
 
         // 分组标题
-        BinetLabel {
+        BinLabel {
             Layout.leftMargin: 18
             Layout.bottomMargin: 8
             text: qsTr("导航")
             font.pixelSize: 11
-            color: BinetTheme.mutedForeground
+            color: BinTheme.mutedForeground
         }
 
         // 导航项：图标 + 文字，选中项强调色胶囊
@@ -134,6 +134,6 @@ Rectangle {
         anchors.bottom: parent.bottom
         anchors.right: parent.right
         width: 1
-        color: BinetTheme.border
+        color: BinTheme.border
     }
 }

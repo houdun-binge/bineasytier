@@ -1,5 +1,5 @@
 /*
- * 对话框抓帧载体：BinetInputDialog 与 BinetConfirmDialog 各挂一个实例，
+ * 对话框抓帧载体：BinInputDialog 与 BinConfirmDialog 各挂一个实例，
  * 打开动作由测试侧控制，用于复核 footer 按钮的主题化视觉。
  */
 import QtQuick
@@ -11,15 +11,15 @@ Window {
     width: 560
     height: 420
     visible: true
-    color: BinetTheme.background
+    color: BinTheme.background
 
     // 抓帧主题：测试侧经 context property snapshotTheme 传 "light"/"dark"，缺省跟随系统
     Component.onCompleted: {
         if (typeof snapshotTheme !== "undefined" && snapshotTheme !== "")
-            BinetTheme.mode = snapshotTheme
+            BinTheme.mode = snapshotTheme
     }
 
-    BinetInputDialog {
+    BinInputDialog {
         id: inputDialog
 
         objectName: "inputDialog"
@@ -27,7 +27,7 @@ Window {
         placeholderText: qsTr("请输入新的配置名称")
     }
 
-    BinetConfirmDialog {
+    BinConfirmDialog {
         id: confirmDialog
 
         objectName: "confirmDialog"

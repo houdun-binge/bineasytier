@@ -35,23 +35,23 @@ Rectangle {
 
     signal clicked()
 
-    readonly property color labelColor: row.active ? BinetTheme.primary
-                                       : row.muted ? BinetTheme.mutedForeground
-                                       : BinetTheme.foreground
-    readonly property color iconColor: row.active ? BinetTheme.primary : BinetTheme.mutedForeground
+    readonly property color labelColor: row.active ? BinTheme.primary
+                                       : row.muted ? BinTheme.mutedForeground
+                                       : BinTheme.foreground
+    readonly property color iconColor: row.active ? BinTheme.primary : BinTheme.mutedForeground
     readonly property bool hasIcon: row.iconSource !== ""
 
     Layout.fillWidth: true
     Layout.leftMargin: 10
     Layout.rightMargin: 10
     Layout.preferredHeight: row.rowHeight
-    radius: BinetTheme.radiusSm
-    color: row.active ? BinetTheme.withAlpha(BinetTheme.primary, 0.10)
-         : hover.hovered ? BinetTheme.withAlpha(BinetTheme.foreground, 0.05)
+    radius: BinTheme.radiusSm
+    color: row.active ? BinTheme.withAlpha(BinTheme.primary, 0.10)
+         : hover.hovered ? BinTheme.withAlpha(BinTheme.foreground, 0.05)
          : "transparent"
 
     Behavior on color {
-        ColorAnimation { duration: BinetTheme.animationDuration }
+        ColorAnimation { duration: BinTheme.animationDuration }
     }
 
     HoverHandler {
@@ -83,12 +83,12 @@ Rectangle {
             mipmap: false
 
             Behavior on color {
-                ColorAnimation { duration: BinetTheme.animationDuration }
+                ColorAnimation { duration: BinTheme.animationDuration }
             }
         }
 
         // 字母占位与图标同宽，保证同一列的行文字左缘对齐
-        BinetLabel {
+        BinLabel {
             Layout.alignment: Qt.AlignVCenter
             visible: !row.hasIcon && row.letterText !== ""
             Layout.preferredWidth: row.iconSize
@@ -99,7 +99,7 @@ Rectangle {
             horizontalAlignment: Text.AlignHCenter
         }
 
-        BinetLabel {
+        BinLabel {
             Layout.fillWidth: true
             text: row.label
             font.pixelSize: 13
@@ -108,7 +108,7 @@ Rectangle {
             elide: Text.ElideRight
 
             Behavior on color {
-                ColorAnimation { duration: BinetTheme.animationDuration }
+                ColorAnimation { duration: BinTheme.animationDuration }
             }
         }
     }

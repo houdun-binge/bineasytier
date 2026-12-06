@@ -49,7 +49,7 @@ Rectangle {
     readonly property color statusColor: runState === 4 ? theme.statusRed
          : isBusy ? theme.statusOrange
          : running ? theme.statusGreen
-         : BinetTheme.mutedForeground
+         : BinTheme.mutedForeground
     /// 完整状态文案，区分启动/停止过渡与错误
     readonly property string statusText: {
         if (isExternal)
@@ -64,23 +64,23 @@ Rectangle {
     }
     /// 选中态整卡是 accent 底色，muted 灰字压在上面对比不足，副行统一提亮
     readonly property color subTextColor: isSelected
-         ? BinetTheme.withAlpha(BinetTheme.foreground, 0.72)
-         : BinetTheme.mutedForeground
+         ? BinTheme.withAlpha(BinTheme.foreground, 0.72)
+         : BinTheme.mutedForeground
 
     width: ListView.view ? ListView.view.width : implicitWidth
     height: 60
-    radius: BinetTheme.radiusSm
+    radius: BinTheme.radiusSm
     color: isSelected
-           ? BinetTheme.accent
-           : (hover.hovered ? BinetTheme.withAlpha(BinetTheme.foreground, 0.035) : "transparent")
+           ? BinTheme.accent
+           : (hover.hovered ? BinTheme.withAlpha(BinTheme.foreground, 0.035) : "transparent")
     border.width: 1
-    border.color: isSelected ? BinetTheme.ring : "transparent"
+    border.color: isSelected ? BinTheme.ring : "transparent"
 
     Behavior on color {
-        ColorAnimation { duration: BinetTheme.animationDuration }
+        ColorAnimation { duration: BinTheme.animationDuration }
     }
     Behavior on border.color {
-        ColorAnimation { duration: BinetTheme.animationDuration }
+        ColorAnimation { duration: BinTheme.animationDuration }
     }
 
     Theme { id: theme }
@@ -107,15 +107,15 @@ Rectangle {
                 contextMenu.popup()
         }
 
-        BinetMenu {
+        BinMenu {
             id: contextMenu
 
-            BinetMenuItem {
+            BinMenuItem {
                 text: qsTr("重命名")
                 onTriggered: card.renameClicked()
             }
 
-            BinetMenuItem {
+            BinMenuItem {
                 text: qsTr("删除")
                 variant: "destructive"
                 onTriggered: card.deleteClicked()
@@ -145,7 +145,7 @@ Rectangle {
                 height: 15
                 radius: 8
                 visible: card.running && !card.isBusy && card.runState !== 4
-                color: BinetTheme.withAlpha(card.statusColor, 0.18)
+                color: BinTheme.withAlpha(card.statusColor, 0.18)
             }
         }
 
@@ -157,12 +157,12 @@ Rectangle {
             Layout.alignment: Qt.AlignVCenter
             spacing: 1
 
-            BinetLabel {
+            BinLabel {
                 Layout.fillWidth: true
                 text: card.labelText
                 font.pixelSize: 13
                 font.weight: card.isSelected ? Font.DemiBold : Font.Normal
-                color: BinetTheme.foreground
+                color: BinTheme.foreground
                 elide: Text.ElideRight
             }
 
@@ -172,7 +172,7 @@ Rectangle {
                 Layout.minimumWidth: 0
                 spacing: 6
 
-                BinetLabel {
+                BinLabel {
                     visible: !card.running
                     text: card.statusText
                     font.pixelSize: 11
@@ -182,7 +182,7 @@ Rectangle {
                 }
 
                 // 虚拟 IP：点击复制，复制后短暂显示确认（空间不足时优先被省略）
-                BinetLabel {
+                BinLabel {
                     visible: card.running && card.virtualIp !== ""
                     text: card.ipCopied ? qsTr("已复制 ✓") : card.virtualIp
                     font.pixelSize: 11
@@ -200,7 +200,7 @@ Rectangle {
                 }
 
                 // 节点数 / 最快延迟
-                BinetLabel {
+                BinLabel {
                     visible: card.running
                     text: {
                         const parts = []
@@ -229,7 +229,7 @@ Rectangle {
             opacity: hover.hovered && !card.isExternal ? 1.0 : 0.0
 
             Behavior on opacity {
-                NumberAnimation { duration: BinetTheme.animationDuration }
+                NumberAnimation { duration: BinTheme.animationDuration }
             }
 
             Row {
@@ -237,22 +237,22 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 6
 
-                BinetRowAction {
+                BinRowAction {
                     source: "qrc:/icons/edit.svg"
                     tooltip: qsTr("重命名")
                     rowHovered: hover.hovered
-                    activeTint: BinetTheme.primary
+                    activeTint: BinTheme.primary
                     glyph: 13
                     dimension: 22
                     enabled: hover.hovered
                     onClicked: card.renameClicked()
                 }
 
-                BinetRowAction {
+                BinRowAction {
                     source: "qrc:/icons/delete.svg"
                     tooltip: qsTr("删除")
                     rowHovered: hover.hovered
-                    activeTint: BinetTheme.destructive
+                    activeTint: BinTheme.destructive
                     glyph: 13
                     dimension: 22
                     enabled: hover.hovered
@@ -269,24 +269,24 @@ Rectangle {
             radius: 15
             opacity: card.isBusy ? 0.5 : 1.0
             color: powerHover.hovered
-                   ? BinetTheme.withAlpha(card.running ? theme.statusRed : BinetTheme.primary, 0.12)
-                   : BinetTheme.popover
+                   ? BinTheme.withAlpha(card.running ? theme.statusRed : BinTheme.primary, 0.12)
+                   : BinTheme.popover
             border.width: 1
             border.color: powerHover.hovered || card.running
-                          ? BinetTheme.withAlpha(card.running ? theme.statusRed : BinetTheme.primary, 0.55)
-                          : BinetTheme.border
+                          ? BinTheme.withAlpha(card.running ? theme.statusRed : BinTheme.primary, 0.55)
+                          : BinTheme.border
 
             Behavior on color {
-                ColorAnimation { duration: BinetTheme.animationDuration }
+                ColorAnimation { duration: BinTheme.animationDuration }
             }
             Behavior on border.color {
-                ColorAnimation { duration: BinetTheme.animationDuration }
+                ColorAnimation { duration: BinTheme.animationDuration }
             }
 
             IconImage {
                 anchors.centerIn: parent
                 source: card.running ? "qrc:/icons/stop.svg" : "qrc:/icons/play.svg"
-                color: card.running ? theme.statusRed : BinetTheme.primary
+                color: card.running ? theme.statusRed : BinTheme.primary
                 sourceSize.width: 13
                 sourceSize.height: 13
                 width: 13

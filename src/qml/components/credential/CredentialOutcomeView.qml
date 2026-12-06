@@ -28,19 +28,19 @@ ColumnLayout {
 
     readonly property bool issued: root.secret !== ""
 
-    spacing: BinetTheme.spaceSm
+    spacing: BinTheme.spaceSm
 
     Theme { id: palette }
 
-    BinetClipboard { id: clipboard }
+    BinClipboard { id: clipboard }
 
     /* 签发成功：密钥区（仅本次展示） */
     ColumnLayout {
         Layout.fillWidth: true
         visible: root.issued
-        spacing: BinetTheme.spaceSm
+        spacing: BinTheme.spaceSm
 
-        BinetLabel {
+        BinLabel {
             Layout.fillWidth: true
             text: qsTr("关闭本页面后密钥将不再显示，请妥善保管")
             font.bold: true
@@ -48,10 +48,10 @@ ColumnLayout {
             wrapMode: Text.WordWrap
         }
 
-        BinetLabel {
+        BinLabel {
             Layout.fillWidth: true
             text: qsTr("临时凭证生成成功，复制密钥分发给其他节点即可临时加入网络：")
-            color: BinetTheme.foreground
+            color: BinTheme.foreground
             wrapMode: Text.WordWrap
         }
 
@@ -59,24 +59,24 @@ ColumnLayout {
             Layout.fillWidth: true
             visible: root.credentialId !== ""
 
-            BinetLabel {
+            BinLabel {
                 text: qsTr("凭证 ID")
-                color: BinetTheme.mutedForeground
+                color: BinTheme.mutedForeground
             }
-            BinetLabel {
+            BinLabel {
                 Layout.fillWidth: true
                 text: root.credentialId
                 font.family: "monospace"
-                color: BinetTheme.foreground
+                color: BinTheme.foreground
                 elide: Text.ElideMiddle
             }
         }
 
-        BinetFormRow {
+        BinFormRow {
             Layout.fillWidth: true
             label: qsTr("密钥")
 
-            BinetTextField {
+            BinTextField {
                 Layout.fillWidth: true
                 text: root.secret
                 readOnly: true
@@ -87,9 +87,9 @@ ColumnLayout {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: BinetTheme.spaceSm
+            spacing: BinTheme.spaceSm
 
-            BinetButton {
+            BinButton {
                 text: qsTr("复制密钥")
                 onClicked: {
                     clipboard.copy(root.secret)
@@ -98,7 +98,7 @@ ColumnLayout {
                 }
             }
 
-            BinetLabel {
+            BinLabel {
                 id: copyHint
 
                 visible: false
@@ -115,16 +115,16 @@ ColumnLayout {
 
             Item { Layout.fillWidth: true }
 
-            BinetLabel {
+            BinLabel {
                 text: qsTr("过期时间：%1").arg(root.expiryText)
                 font: FontHelper.smallFont
-                color: BinetTheme.mutedForeground
+                color: BinTheme.mutedForeground
             }
         }
     }
 
     /* 无密钥的结果：更新、撤销，或失败原因 */
-    BinetLabel {
+    BinLabel {
         Layout.fillWidth: true
         visible: !root.issued
         text: root.title
@@ -132,21 +132,21 @@ ColumnLayout {
         color: root.failed ? palette.statusRed : palette.statusGreen
     }
 
-    BinetLabel {
+    BinLabel {
         Layout.fillWidth: true
         visible: !root.issued
         text: root.text
-        color: BinetTheme.foreground
+        color: BinTheme.foreground
         wrapMode: Text.WordWrap
     }
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: BinetTheme.spaceSm
+        spacing: BinTheme.spaceSm
 
         Item { Layout.fillWidth: true }
 
-        BinetButton {
+        BinButton {
             variant: root.failed ? "outline" : "default"
             text: root.failed ? qsTr("返回") : qsTr("完成")
             onClicked: root.failed ? root.backRequested() : root.closeRequested()

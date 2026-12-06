@@ -58,201 +58,216 @@
     </message>
 </context>
 <context>
-    <name>BinetBackButton</name>
+    <name>BinBackButton</name>
     <message>
-        <location filename="../src/qml/ui/primitives/BinetBackButton.qml" line="20"/>
+        <location filename="../src/qml/ui/primitives/BinBackButton.qml" line="20"/>
         <source>总览</source>
         <translation>總覽</translation>
     </message>
 </context>
 <context>
-    <name>BinetDialog</name>
+    <name>BinDialog</name>
     <message>
-        <location filename="../src/qml/ui/primitives/BinetDialog.qml" line="84"/>
-        <location filename="../src/qml/ui/primitives/BinetDialog.qml" line="125"/>
+        <location filename="../src/qml/ui/primitives/BinDialog.qml" line="84"/>
+        <location filename="../src/qml/ui/primitives/BinDialog.qml" line="125"/>
         <source>关闭</source>
         <translation>關閉</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/primitives/BinetDialog.qml" line="121"/>
+        <location filename="../src/qml/ui/primitives/BinDialog.qml" line="121"/>
         <source>确定</source>
         <translation>確定</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/primitives/BinetDialog.qml" line="122"/>
+        <location filename="../src/qml/ui/primitives/BinDialog.qml" line="122"/>
         <source>取消</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/primitives/BinetDialog.qml" line="123"/>
+        <location filename="../src/qml/ui/primitives/BinDialog.qml" line="123"/>
         <source>是</source>
         <translation>是</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/primitives/BinetDialog.qml" line="124"/>
+        <location filename="../src/qml/ui/primitives/BinDialog.qml" line="124"/>
         <source>否</source>
         <translation>否</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/primitives/BinetDialog.qml" line="126"/>
+        <location filename="../src/qml/ui/primitives/BinDialog.qml" line="126"/>
         <source>应用</source>
         <translation>應用</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/primitives/BinetDialog.qml" line="127"/>
+        <location filename="../src/qml/ui/primitives/BinDialog.qml" line="127"/>
         <source>保存</source>
         <translation>儲存</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/primitives/BinetDialog.qml" line="128"/>
+        <location filename="../src/qml/ui/primitives/BinDialog.qml" line="128"/>
         <source>放弃</source>
         <translation>放棄</translation>
     </message>
 </context>
 <context>
-    <name>BinetFormat</name>
+    <name>BinFormat</name>
     <message>
-        <location filename="../src/qml/ui/BinetFormat.qml" line="36"/>
+        <location filename="../src/qml/ui/BinFormat.qml" line="36"/>
         <source>未知</source>
         <translation>未知</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/BinetFormat.qml" line="38"/>
+        <location filename="../src/qml/ui/BinFormat.qml" line="38"/>
         <source>%1（本地时间）</source>
         <translation>%1（本地時間）</translation>
     </message>
 </context>
 <context>
-    <name>BinetKeyActions</name>
+    <name>BinKeyActions</name>
     <message>
-        <location filename="../src/qml/ui/form/BinetKeyActions.qml" line="25"/>
+        <location filename="../src/qml/ui/form/BinKeyActions.qml" line="25"/>
         <source>随机生成</source>
         <translation>隨機產生</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/form/BinetKeyActions.qml" line="28"/>
+        <location filename="../src/qml/ui/form/BinKeyActions.qml" line="28"/>
         <source>随机私钥生成失败</source>
         <translation>隨機私鑰產生失敗</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/form/BinetKeyActions.qml" line="34"/>
+        <location filename="../src/qml/ui/form/BinKeyActions.qml" line="34"/>
         <source>显示公钥</source>
         <translation>顯示公鑰</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/form/BinetKeyActions.qml" line="42"/>
+        <location filename="../src/qml/ui/form/BinKeyActions.qml" line="42"/>
         <source>本地公钥</source>
         <translation>本機公鑰</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/form/BinetKeyActions.qml" line="50"/>
+        <location filename="../src/qml/ui/form/BinKeyActions.qml" line="50"/>
         <source>复制以下公钥即可分享给其他节点：</source>
         <translation>複製以下公鑰即可分享給其他節點：</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/form/BinetKeyActions.qml" line="66"/>
+        <location filename="../src/qml/ui/form/BinKeyActions.qml" line="66"/>
         <source>复制</source>
         <translation>複製</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/form/BinetKeyActions.qml" line="75"/>
+        <location filename="../src/qml/ui/form/BinKeyActions.qml" line="75"/>
         <source>确定</source>
         <translation>確定</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/form/BinetKeyActions.qml" line="86"/>
+        <location filename="../src/qml/ui/form/BinKeyActions.qml" line="86"/>
         <source>私钥为空或无效，请先输入或随机生成私钥</source>
         <translation>私鑰為空或無效，請先輸入或隨機產生私鑰</translation>
     </message>
 </context>
 <context>
-    <name>BinetMessageDialog</name>
+    <name>BinMessageDialog</name>
     <message>
-        <location filename="../src/qml/ui/primitives/BinetMessageDialog.qml" line="14"/>
+        <location filename="../src/qml/ui/primitives/BinMessageDialog.qml" line="14"/>
         <source>错误</source>
         <translation>錯誤</translation>
     </message>
 </context>
 <context>
-    <name>BinetPathEntry</name>
+    <name>BinPathEntry</name>
     <message>
-        <location filename="../src/qml/ui/form/BinetPathEntry.qml" line="45"/>
+        <location filename="../src/qml/ui/form/BinPathEntry.qml" line="45"/>
         <source>选择临时密钥文件</source>
         <translation>選擇臨時金鑰檔案</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/form/BinetPathEntry.qml" line="46"/>
+        <location filename="../src/qml/ui/form/BinPathEntry.qml" line="46"/>
         <source>JSON 文件 (*.json)</source>
         <translation>JSON 檔案 (*.json)</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/form/BinetPathEntry.qml" line="46"/>
+        <location filename="../src/qml/ui/form/BinPathEntry.qml" line="46"/>
         <source>所有文件 (*)</source>
         <translation>所有檔案 (*)</translation>
     </message>
 </context>
 <context>
-    <name>BinetSidebar</name>
+    <name>BinSidebar</name>
     <message>
-        <location filename="../src/qml/ui/shell/BinetSidebar.qml" line="27"/>
+        <location filename="../src/qml/ui/shell/BinSidebar.qml" line="27"/>
         <source>网络配置</source>
         <translation>網路設定</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/shell/BinetSidebar.qml" line="28"/>
+        <location filename="../src/qml/ui/shell/BinSidebar.qml" line="28"/>
         <source>节点收藏</source>
         <translation>節點收藏</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/shell/BinetSidebar.qml" line="29"/>
+        <location filename="../src/qml/ui/shell/BinSidebar.qml" line="29"/>
         <source>日志</source>
         <translation>日誌</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/shell/BinetSidebar.qml" line="30"/>
+        <location filename="../src/qml/ui/shell/BinSidebar.qml" line="30"/>
         <source>设置</source>
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/shell/BinetSidebar.qml" line="58"/>
+        <location filename="../src/qml/ui/shell/BinSidebar.qml" line="63"/>
         <source>BinEasyTier</source>
         <translation>BinEasyTier</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/shell/BinetSidebar.qml" line="90"/>
+        <location filename="../src/qml/ui/shell/BinSidebar.qml" line="95"/>
         <source>展开</source>
         <translation>展開</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/shell/BinetSidebar.qml" line="90"/>
+        <location filename="../src/qml/ui/shell/BinSidebar.qml" line="95"/>
         <source>收起</source>
         <translation>收起</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/shell/BinetSidebar.qml" line="102"/>
+        <location filename="../src/qml/ui/shell/BinSidebar.qml" line="107"/>
         <source>主题：自动</source>
         <translation>主題：自動</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/shell/BinetSidebar.qml" line="103"/>
+        <location filename="../src/qml/ui/shell/BinSidebar.qml" line="108"/>
         <source>主题：亮色</source>
         <translation>主題：亮色</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/shell/BinetSidebar.qml" line="104"/>
+        <location filename="../src/qml/ui/shell/BinSidebar.qml" line="109"/>
         <source>主题：暗色</source>
         <translation>主題：暗色</translation>
     </message>
     <message>
-        <location filename="../src/qml/ui/shell/BinetSidebar.qml" line="119"/>
+        <location filename="../src/qml/ui/shell/BinSidebar.qml" line="122"/>
+        <source>材质：柔光玻璃</source>
+        <translation>材質：柔光玻璃</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/ui/shell/BinSidebar.qml" line="123"/>
+        <source>材质：清透磨砂</source>
+        <translation>材質：清透磨砂</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/ui/shell/BinSidebar.qml" line="124"/>
+        <source>材质：简洁</source>
+        <translation>材質：簡潔</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/ui/shell/BinSidebar.qml" line="139"/>
         <source>语言</source>
         <translation>語言</translation>
     </message>
 </context>
 <context>
-    <name>BinetStatusBar</name>
+    <name>BinStatusBar</name>
     <message>
-        <location filename="../src/qml/ui/primitives/BinetStatusBar.qml" line="122"/>
+        <location filename="../src/qml/ui/primitives/BinStatusBar.qml" line="122"/>
         <source>重新连接</source>
         <translation>重新連線</translation>
     </message>
@@ -1595,7 +1610,7 @@
         <translation>BinEasyTier</translation>
     </message>
     <message>
-        <location filename="../src/qml/Main.qml" line="99"/>
+        <location filename="../src/qml/Main.qml" line="101"/>
         <source>BinEasyTier v%1</source>
         <translation>BinEasyTier v%1</translation>
     </message>

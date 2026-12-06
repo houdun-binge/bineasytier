@@ -14,7 +14,7 @@ Window {
     width: 1180
     height: 780
     visible: true
-    color: BinetTheme.background
+    color: BinTheme.background
 
     RowLayout {
         anchors.fill: parent
@@ -24,7 +24,7 @@ Window {
         Rectangle {
             Layout.preferredWidth: 248
             Layout.fillHeight: true
-            color: BinetTheme.sidebar
+            color: BinTheme.sidebar
         }
 
         // 右侧内容卡片（NetworkPage.qml 详情视图原样）
@@ -34,11 +34,11 @@ Window {
             objectName: "contentCard"
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.margins: BinetTheme.spaceLg
-            radius: BinetTheme.radius
-            color: BinetTheme.popover
+            Layout.margins: BinTheme.spaceLg
+            radius: BinTheme.radius
+            color: BinTheme.popover
             border.width: 1
-            border.color: BinetTheme.border
+            border.color: BinTheme.border
 
             // Loader margins 1
             Item {

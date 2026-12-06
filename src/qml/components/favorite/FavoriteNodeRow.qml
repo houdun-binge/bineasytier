@@ -22,7 +22,7 @@ Rectangle {
     /// 测速结果文案：空串表示还没测过
     property string resultText: ""
     /// 测速结果配色
-    property color resultTone: BinetTheme.mutedForeground
+    property color resultTone: BinTheme.mutedForeground
     /// 地址是否可测（未填写的地址不允许发起测速）
     property bool testable: true
 
@@ -35,12 +35,12 @@ Rectangle {
 
     width: ListView.view ? ListView.view.width : implicitWidth
     height: 58
-    radius: BinetTheme.radiusSm
-    color: rowHover.hovered ? BinetTheme.withAlpha(BinetTheme.foreground, 0.05)
-                            : BinetTheme.withAlpha(BinetTheme.foreground, 0.022)
+    radius: BinTheme.radiusSm
+    color: rowHover.hovered ? BinTheme.withAlpha(BinTheme.foreground, 0.05)
+                            : BinTheme.withAlpha(BinTheme.foreground, 0.022)
 
     Behavior on color {
-        ColorAnimation { duration: BinetTheme.animationDuration }
+        ColorAnimation { duration: BinTheme.animationDuration }
     }
 
     HoverHandler {
@@ -49,11 +49,11 @@ Rectangle {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: BinetTheme.spaceMd
-        anchors.rightMargin: BinetTheme.spaceSm
-        anchors.topMargin: BinetTheme.spaceSm
-        anchors.bottomMargin: BinetTheme.spaceSm
-        spacing: BinetTheme.spaceSm
+        anchors.leftMargin: BinTheme.spaceMd
+        anchors.rightMargin: BinTheme.spaceSm
+        anchors.topMargin: BinTheme.spaceSm
+        anchors.bottomMargin: BinTheme.spaceSm
+        spacing: BinTheme.spaceSm
 
         // 测速状态点：有结果为语义色，未测为弱前景色
         Rectangle {
@@ -62,7 +62,7 @@ Rectangle {
             height: 7
             radius: 4
             color: row.hasResult ? row.resultTone
-                                 : BinetTheme.withAlpha(BinetTheme.foreground, 0.25)
+                                 : BinTheme.withAlpha(BinTheme.foreground, 0.25)
         }
 
         ColumnLayout {
@@ -70,12 +70,12 @@ Rectangle {
             Layout.alignment: Qt.AlignVCenter
             spacing: 1
 
-            BinetLabel {
+            BinLabel {
                 Layout.fillWidth: true
                 text: row.nodeName
                 font.pixelSize: 13
                 font.weight: row.secured ? Font.DemiBold : Font.Normal
-                color: BinetTheme.foreground
+                color: BinTheme.foreground
                 elide: Text.ElideRight
             }
 
@@ -89,22 +89,22 @@ Rectangle {
                     height: 16
                     radius: 4
                     visible: row.secured
-                    color: BinetTheme.withAlpha(BinetTheme.primary, 0.12)
+                    color: BinTheme.withAlpha(BinTheme.primary, 0.12)
 
-                    BinetLabel {
+                    BinLabel {
                         id: secureText
                         anchors.centerIn: parent
                         text: qsTr("安全")
                         font.pixelSize: 10
-                        color: BinetTheme.primary
+                        color: BinTheme.primary
                     }
                 }
 
-                BinetLabel {
+                BinLabel {
                     Layout.fillWidth: true
                     text: row.nodeUri
                     font.pixelSize: 11
-                    color: BinetTheme.mutedForeground
+                    color: BinTheme.mutedForeground
                     font.family: "monospace"
                     elide: Text.ElideMiddle
                 }
@@ -112,7 +112,7 @@ Rectangle {
         }
 
         // 结果列固定宽度：测试中 / 延迟 / 失败原因长度不同，定宽避免行内元素左右跳
-        BinetLabel {
+        BinLabel {
             Layout.alignment: Qt.AlignVCenter
             Layout.preferredWidth: 76
             visible: row.hasResult
@@ -123,28 +123,28 @@ Rectangle {
             elide: Text.ElideRight
         }
 
-        BinetRowAction {
+        BinRowAction {
             source: "qrc:/icons/test.svg"
             tooltip: qsTr("测试连通性")
             rowHovered: rowHover.hovered
-            activeTint: BinetTheme.foreground
+            activeTint: BinTheme.foreground
             enabled: row.testable
             onClicked: row.testRequested()
         }
 
-        BinetRowAction {
+        BinRowAction {
             source: "qrc:/icons/edit.svg"
             tooltip: qsTr("编辑节点")
             rowHovered: rowHover.hovered
-            activeTint: BinetTheme.primary
+            activeTint: BinTheme.primary
             onClicked: row.editRequested()
         }
 
-        BinetRowAction {
+        BinRowAction {
             source: "qrc:/icons/delete.svg"
             tooltip: qsTr("删除节点")
             rowHovered: rowHover.hovered
-            activeTint: BinetTheme.destructive
+            activeTint: BinTheme.destructive
             onClicked: row.deleteRequested()
         }
     }

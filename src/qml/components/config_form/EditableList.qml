@@ -41,7 +41,7 @@ ColumnLayout {
     /* 单行行高，与列表高度计算共用 */
     readonly property int rowHeight: 38
 
-    spacing: BinetTheme.spaceXs
+    spacing: BinTheme.spaceXs
 
     Theme { id: appTheme }
 
@@ -97,7 +97,7 @@ ColumnLayout {
         }
     }
 
-    BinetButton {
+    BinButton {
         Layout.fillWidth: true
         variant: "ghost"
         size: "sm"
@@ -107,7 +107,7 @@ ColumnLayout {
     }
 
     /* 添加/编辑对话框：editingIndex 区分模式（-1 添加，>=0 编辑） */
-    BinetDialog {
+    BinDialog {
         id: addDialog
 
         title: editingIndex >= 0 ? root.editDialogTitle() : root.addDialogTitle
@@ -155,7 +155,7 @@ ColumnLayout {
             root.changed()
         }
 
-        BinetTextField {
+        BinTextField {
             id: editField
 
             width: parent ? parent.width : 360

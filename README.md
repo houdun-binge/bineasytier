@@ -29,7 +29,7 @@ BinEasyTier 在 EasyTier 之上重新设计了整个客户端界面与交互，�
   - **柔光玻璃**：表面半透明 + 底层主题色斑经高斯模糊铺满窗口，卡片加玻璃描边与顶部高光线，色块感柔和
   - **清透磨砂**：更清透的雾面质感——表面透明度更高，色斑更淡更匀（掺中性白雾斑），模糊更重，整体呈均匀磨砂雾面
 - **明暗主题三态**：跟随系统 / 亮色 / 暗色，半透明材质在两种色系下分别调参保证文字对比度
-- **BinetUI v2 设计系统**：自研 token 化主题引擎（`BinetTheme`：色板 / 间距 / 圆角 / 字阶 / 动效）+ 全套 Binet* 控件（按钮、开关、下拉、菜单、对话框、滚动条等 18 个），无边框窗口壳支持自绘标题栏、双击最大化与 Windows 11 圆角
+- **BinUI v2 设计系统**：自研 token 化主题引擎（`BinTheme`：色板 / 间距 / 圆角 / 字阶 / 动效）+ 全套 Bin* 控件（按钮、开关、下拉、菜单、对话框、滚动条等 18 个），无边框窗口壳支持自绘标题栏、双击最大化与 Windows 11 圆角
 - **奶油暖调配色**：奶油底 + 暖黑文字 + 低饱和青绿强调，卡片柔和投影与 14px 圆角，明暗两套色板同步，长时间挂机不刺眼
 
 ### 体验与工程
@@ -62,7 +62,7 @@ BinEasyTier 在 EasyTier 之上重新设计了整个客户端界面与交互，�
 
 - CMake 3.16+
 - Qt 6.8+（QML / Qt Quick）
-- BinetUI v2：自研 token 化 QML 设计系统与控件库（`src/qml/ui/`）
+- BinUI v2：自研 token 化 QML 设计系统与控件库（`src/qml/ui/`）
 - C++ 20
 - SQLite
 - OpenSSL
@@ -88,7 +88,7 @@ src/
     ├── Main.qml / MainV2.qml        主窗口（v2 为无边框壳，BINET_UI_V2=1 启用）
     ├── components/                  页面级共用组件（侧边栏、卡片、向导等）
     ├── pages/                       业务页面
-    └── ui/                          BinetUI v2（theme 主题 token / controls 控件 / shell 窗口壳 / primitives 基元）
+    └── ui/                          BinUI v2（theme 主题 token / controls 控件 / shell 窗口壳 / primitives 基元）
 translations/                        三语翻译源（.ts），经 lupdate/lrelease 内嵌进可执行文件
 tests/                               41 项自动化测试（含页面快照工具 tst_snapshot_pages）
 tools/                               开发脚本（翻译回填、继承审计等）

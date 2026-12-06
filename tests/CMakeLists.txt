@@ -57,7 +57,7 @@ function(binet_add_qml_smoke_test name)
 
     add_core_test(${name} ${name}.cpp
         ${CMAKE_SOURCE_DIR}/assets/resources.qrc
-        # BinetUI v2 明暗切换图标（qrc:/swb/theme/*.svg）：主程序里由根 CMake 加入，
+        # BinUI v2 明暗切换图标（qrc:/swb/theme/*.svg）：主程序里由根 CMake 加入，
         # 测试进程若不带，Sidebar 一渲染就报 "Cannot open"
         ${CMAKE_SOURCE_DIR}/assets/theme.qrc)
     target_link_libraries(${name} PRIVATE binet_appsupport)
@@ -98,10 +98,10 @@ binet_add_qml_smoke_test(tst_main_window_smoke)
 # 运行状态页：注入节点数据后 delegate 与流量面板实例化
 binet_add_qml_smoke_test(tst_runtime_status_smoke)
 
-# BinetSwitch 布局回归：开关控件不得越过详情卡片右边框（历史压线 bug）
+# BinSwitch 布局回归：开关控件不得越过详情卡片右边框（历史压线 bug）
 binet_add_qml_smoke_test(tst_switch_layout_probe)
 
-# 对话框 footer 主题化回归：标准按钮走 BinetButton 且文案已本地化
+# 对话框 footer 主题化回归：标准按钮走 BinButton 且文案已本地化
 binet_add_qml_smoke_test(tst_dialog_snapshot)
 
 # 视觉抓帧工具：BINET_SNAPSHOT_DIR 未设置时 QSKIP，常规回归不受影响

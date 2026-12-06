@@ -9,13 +9,13 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
 
-BinetDialog {
+BinDialog {
     id: dialog
 
     title: qsTr("导出 URL")
     preferredWidth: 520
 
-    BinetClipboard { id: clipboard }
+    BinClipboard { id: clipboard }
 
     /* 填入 URL 并打开 */
     function openWith(url) {
@@ -25,15 +25,15 @@ BinetDialog {
 
     ColumnLayout {
         width: parent ? parent.width : 480
-        spacing: BinetTheme.spaceSm
+        spacing: BinTheme.spaceSm
 
-        BinetLabel { text: qsTr("复制以下 URL 即可分享配置：") }
+        BinLabel { text: qsTr("复制以下 URL 即可分享配置：") }
 
-        BinetScrollView {
+        BinScrollView {
             Layout.fillWidth: true
             Layout.preferredHeight: 100
 
-            BinetTextArea {
+            BinTextArea {
                 id: exportUrlField
                 readOnly: true
                 wrapMode: TextEdit.WrapAnywhere
@@ -42,16 +42,16 @@ BinetDialog {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: BinetTheme.spaceSm
+            spacing: BinTheme.spaceSm
 
             Item { Layout.fillWidth: true }
 
-            BinetButton {
+            BinButton {
                 text: qsTr("复制")
                 onClicked: clipboard.copy(exportUrlField.text)
             }
 
-            BinetButton {
+            BinButton {
                 variant: "outline"
                 text: qsTr("确定")
                 onClicked: dialog.close()

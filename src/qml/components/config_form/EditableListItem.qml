@@ -37,11 +37,11 @@ Rectangle {
 
     width: parent ? parent.width : 200
     height: root.rowHeight
-    color: rowHover.hovered ? BinetTheme.withAlpha(BinetTheme.foreground, 0.04) : "transparent"
-    radius: BinetTheme.radiusSm
+    color: rowHover.hovered ? BinTheme.withAlpha(BinTheme.foreground, 0.04) : "transparent"
+    radius: BinTheme.radiusSm
 
     Behavior on color {
-        ColorAnimation { duration: BinetTheme.animationDuration }
+        ColorAnimation { duration: BinTheme.animationDuration }
     }
 
     HoverHandler {
@@ -54,21 +54,21 @@ Rectangle {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: 1
-        color: BinetTheme.border
+        color: BinTheme.border
         visible: root.itemIndex < (parent.ListView.view ? parent.ListView.view.count - 1 : 0)
     }
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: BinetTheme.spaceSm
-        anchors.rightMargin: BinetTheme.spaceXs
-        spacing: BinetTheme.spaceXs
+        anchors.leftMargin: BinTheme.spaceSm
+        anchors.rightMargin: BinTheme.spaceXs
+        spacing: BinTheme.spaceXs
 
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 0
 
-            BinetLabel {
+            BinLabel {
                 Layout.fillWidth: true
                 text: root.itemText
                 font.bold: root.emphasized
@@ -76,22 +76,22 @@ Rectangle {
                 verticalAlignment: Text.AlignVCenter
             }
 
-            BinetLabel {
+            BinLabel {
                 Layout.fillWidth: true
                 visible: root.itemSubtitle !== ""
                 text: root.itemSubtitle
-                color: BinetTheme.mutedForeground
+                color: BinTheme.mutedForeground
                 font.pixelSize: 11
                 elide: Text.ElideRight
             }
         }
 
-        BinetIconButton {
+        BinIconButton {
             source: "qrc:/icons/edit.svg"
             onClicked: root.editRequested(root.itemIndex)
         }
 
-        BinetIconButton {
+        BinIconButton {
             source: "qrc:/icons/delete.svg"
             onClicked: root.removeRequested(root.itemIndex)
         }

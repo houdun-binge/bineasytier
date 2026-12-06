@@ -31,7 +31,7 @@ ColumnLayout {
     }
 
     // 从已收藏的服务器节点中导入
-    BinetButton {
+    BinButton {
         text: qsTr("从收藏导入")
         variant: "ghost"
         size: "sm"

@@ -1,9 +1,9 @@
 /**
  * @file tst_switch_layout_probe.cpp
- * @brief BinetSwitch 布局回归：开关不得越过详情卡片右边框
+ * @brief BinSwitch 布局回归：开关不得越过详情卡片右边框
  *
  * 历史 bug：Qt Basic 样式 Switch 的 implicitWidth 公式不含 indicator，而
- * BinetSwitch 的自定义 contentItem（空文本）内容宽仅 spacing，控件盒 20px
+ * BinSwitch 的自定义 contentItem（空文本）内容宽仅 spacing，控件盒 20px
  * 而 40px 轨道右端溢出控件盒 26px，在 NetworkRuningStatus 标题行越过卡片
  * 边框 9px（圆钮压线）。修复后本测试在多个窗口宽度下断言：
  *   开关控件右缘 <= 卡片右缘 - 16（页边距）

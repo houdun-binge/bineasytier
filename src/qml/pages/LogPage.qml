@@ -9,13 +9,13 @@ import BinEasyTier
 Rectangle {
     id: root
 
-    color: BinetTheme.background
+    color: BinTheme.background
     /* 当前日志级别筛选条件：all/info/warning/error */
     property string levelFilter: "all"
 
     /* 筛选条与条目配色共用这张表：级别 -> 显示名 + 主题色 */
     readonly property var levelOptions: [
-        { level: "all", label: qsTr("全部"), color: BinetTheme.foreground },
+        { level: "all", label: qsTr("全部"), color: BinTheme.foreground },
         { level: "info", label: qsTr("信息"), color: appTheme.statusGreen },
         { level: "warning", label: qsTr("警告"), color: appTheme.statusOrange },
         { level: "error", label: qsTr("错误"), color: appTheme.statusRed }
@@ -33,7 +33,7 @@ Rectangle {
     /* 根据日志级别字符串返回对应的主题颜色 */
     function levelColor(level) {
         const option = root.optionFor(level)
-        return option ? option.color : BinetTheme.mutedForeground
+        return option ? option.color : BinTheme.mutedForeground
     }
 
     /* 根据日志级别字符串返回对应的中文显示文本 */
@@ -50,32 +50,32 @@ Rectangle {
     // 主布局
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: BinetTheme.spaceXl
-        spacing: BinetTheme.spaceLg
+        anchors.margins: BinTheme.spaceXl
+        spacing: BinTheme.spaceLg
 
         // ==================== 页面标题 ====================
         RowLayout {
             Layout.fillWidth: true
-            spacing: BinetTheme.spaceSm
+            spacing: BinTheme.spaceSm
 
-            BinetLabel {
+            BinLabel {
                 text: qsTr("运行日志")
                 font.pixelSize: 22
                 font.bold: true
-                color: BinetTheme.foreground
+                color: BinTheme.foreground
             }
 
-            BinetLabel {
+            BinLabel {
                 Layout.alignment: Qt.AlignBottom
                 Layout.bottomMargin: 3
                 text: qsTr("已保存 %1 / %2").arg(LogViewModel.count).arg(SettingsViewModel.maxLogEntries)
                 font.pixelSize: 12
-                color: BinetTheme.mutedForeground
+                color: BinTheme.mutedForeground
             }
 
             Item { Layout.fillWidth: true }
 
-            BinetButton {
+            BinButton {
                 variant: "outline"
                 text: qsTr("清空日志")
                 enabled: LogViewModel.count > 0
@@ -93,12 +93,12 @@ Rectangle {
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: BinetTheme.spaceXs
+                spacing: BinTheme.spaceXs
 
                 Repeater {
                     model: root.levelOptions
 
-                    delegate: BinetFilterChip {
+                    delegate: BinFilterChip {
                         required property var modelData
 
                         text: modelData.label
@@ -123,7 +123,7 @@ Rectangle {
                 Layout.fillHeight: true
 
                 // 无日志时的空状态提示
-                BinetEmptyState {
+                BinEmptyState {
                     anchors.centerIn: parent
                     visible: LogViewModel.count === 0
                     icon: "qrc:/icons/log.svg"
@@ -140,7 +140,7 @@ Rectangle {
                     clip: true
                     model: LogViewModel
 
-                    ScrollBar.vertical: BinetScrollBar {}
+                    ScrollBar.vertical: BinScrollBar {}
 
                     // 单条日志行渲染在 LogEntryRow 里，这里注入筛选与等级配色
                     delegate: LogEntryRow {

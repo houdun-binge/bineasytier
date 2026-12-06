@@ -10,7 +10,7 @@ import BinEasyTier
  * 数据全来自 ImportNodesViewModel（count / section / checked 角色），
  * 打开时重新加载，确定后把勾选项交给调用方。
  */
-BinetDialog {
+BinDialog {
     id: root
 
     title: qsTr("从收藏导入节点")
@@ -51,30 +51,30 @@ BinetDialog {
             section.delegate: Rectangle {
                 width: listView.width
                 height: 32
-                color: BinetTheme.secondary
+                color: BinTheme.secondary
 
-                BinetLabel {
+                BinLabel {
                     anchors.left: parent.left
                     anchors.leftMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     text: section
                     font.bold: true
                     font.pixelSize: 13
-                    color: BinetTheme.foreground
+                    color: BinTheme.foreground
                 }
             }
 
             delegate: ImportNodeRow {}
 
-            ScrollBar.vertical: BinetScrollBar {}
+            ScrollBar.vertical: BinScrollBar {}
         }
 
         // 空列表占位：与列表互斥，不必再套一层容器
-        BinetLabel {
+        BinLabel {
             anchors.centerIn: parent
             visible: !root.hasNodes
             text: qsTr("暂无收藏节点，请先在\"节点收藏\"页面添加")
-            color: BinetTheme.mutedForeground
+            color: BinTheme.mutedForeground
             font.pixelSize: 13
         }
     }

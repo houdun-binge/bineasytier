@@ -30,7 +30,7 @@ Item {
     readonly property int columnCount: width > 1000 ? 3 : 2
     /* 卡片高度与网格间距 */
     readonly property int cardHeight: 178
-    readonly property int gridSpacing: BinetTheme.spaceMd
+    readonly property int gridSpacing: BinTheme.spaceMd
 
     /* 状态色：运行=绿，过渡=橙，错误=红，停止=灰 */
     function stateColor(runState, running) {
@@ -40,7 +40,7 @@ Item {
             return appTheme.statusOrange
         if (running)
             return appTheme.statusGreen
-        return BinetTheme.mutedForeground
+        return BinTheme.mutedForeground
     }
 
     /* 状态文案 */
@@ -93,38 +93,38 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: BinetTheme.spaceXl
-        spacing: BinetTheme.spaceLg
+        anchors.margins: BinTheme.spaceXl
+        spacing: BinTheme.spaceLg
 
         // ==================== 标题行 ====================
         RowLayout {
             Layout.fillWidth: true
-            spacing: BinetTheme.spaceSm
+            spacing: BinTheme.spaceSm
 
-            BinetLabel {
+            BinLabel {
                 text: qsTr("总览")
                 font.pixelSize: 22
                 font.bold: true
-                color: BinetTheme.foreground
+                color: BinTheme.foreground
             }
 
-            BinetLabel {
+            BinLabel {
                 Layout.alignment: Qt.AlignBottom
                 Layout.bottomMargin: 3
                 text: qsTr("集中管理所有网络配置")
                 font.pixelSize: 12
-                color: BinetTheme.mutedForeground
+                color: BinTheme.mutedForeground
             }
 
             Item { Layout.fillWidth: true }
 
-            BinetButton {
+            BinButton {
                 variant: "outline"
                 text: qsTr("导入")
                 onClicked: root.importRequested()
             }
 
-            BinetButton {
+            BinButton {
                 text: qsTr("新建配置")
                 onClicked: root.createRequested()
             }
@@ -133,29 +133,29 @@ Item {
         // ==================== 统计概览 ====================
         RowLayout {
             Layout.fillWidth: true
-            spacing: BinetTheme.spaceMd
+            spacing: BinTheme.spaceMd
 
             /* 运行中 */
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 82
-                radius: BinetTheme.radius
-                color: BinetTheme.popover
+                radius: BinTheme.radius
+                color: BinTheme.popover
                 border.width: 1
-                border.color: BinetTheme.border
+                border.color: BinTheme.border
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: BinetTheme.spaceLg
-                    anchors.rightMargin: BinetTheme.spaceLg
-                    spacing: BinetTheme.spaceMd
+                    anchors.leftMargin: BinTheme.spaceLg
+                    anchors.rightMargin: BinTheme.spaceLg
+                    spacing: BinTheme.spaceMd
 
                     Rectangle {
                         Layout.alignment: Qt.AlignVCenter
                         width: 38
                         height: 38
                         radius: 12
-                        color: BinetTheme.withAlpha(appTheme.statusGreen, 0.14)
+                        color: BinTheme.withAlpha(appTheme.statusGreen, 0.14)
 
                         IconImage {
                             anchors.centerIn: parent
@@ -175,23 +175,23 @@ Item {
                         Layout.alignment: Qt.AlignVCenter
                         spacing: 2
 
-                        BinetLabel {
+                        BinLabel {
                             Layout.fillWidth: false
                             Layout.alignment: Qt.AlignLeft
                             horizontalAlignment: Text.AlignLeft
                             text: ConfigListModel.runningCount
                             font.pixelSize: 24
                             font.bold: true
-                            color: BinetTheme.foreground
+                            color: BinTheme.foreground
                         }
 
-                        BinetLabel {
+                        BinLabel {
                             Layout.fillWidth: false
                             Layout.alignment: Qt.AlignLeft
                             horizontalAlignment: Text.AlignLeft
                             text: qsTr("运行中")
                             font.pixelSize: 11
-                            color: BinetTheme.mutedForeground
+                            color: BinTheme.mutedForeground
                         }
                     }
                 }
@@ -201,28 +201,28 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 82
-                radius: BinetTheme.radius
-                color: BinetTheme.popover
+                radius: BinTheme.radius
+                color: BinTheme.popover
                 border.width: 1
-                border.color: BinetTheme.border
+                border.color: BinTheme.border
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: BinetTheme.spaceLg
-                    anchors.rightMargin: BinetTheme.spaceLg
-                    spacing: BinetTheme.spaceMd
+                    anchors.leftMargin: BinTheme.spaceLg
+                    anchors.rightMargin: BinTheme.spaceLg
+                    spacing: BinTheme.spaceMd
 
                     Rectangle {
                         Layout.alignment: Qt.AlignVCenter
                         width: 38
                         height: 38
                         radius: 12
-                        color: BinetTheme.withAlpha(BinetTheme.mutedForeground, 0.12)
+                        color: BinTheme.withAlpha(BinTheme.mutedForeground, 0.12)
 
                         IconImage {
                             anchors.centerIn: parent
                             source: "qrc:/icons/stop.svg"
-                            color: BinetTheme.mutedForeground
+                            color: BinTheme.mutedForeground
                             sourceSize.width: 18
                             sourceSize.height: 18
                             width: 18
@@ -237,23 +237,23 @@ Item {
                         Layout.alignment: Qt.AlignVCenter
                         spacing: 2
 
-                        BinetLabel {
+                        BinLabel {
                             Layout.fillWidth: false
                             Layout.alignment: Qt.AlignLeft
                             horizontalAlignment: Text.AlignLeft
                             text: Math.max(0, ConfigListModel.count - ConfigListModel.runningCount)
                             font.pixelSize: 24
                             font.bold: true
-                            color: BinetTheme.foreground
+                            color: BinTheme.foreground
                         }
 
-                        BinetLabel {
+                        BinLabel {
                             Layout.fillWidth: false
                             Layout.alignment: Qt.AlignLeft
                             horizontalAlignment: Text.AlignLeft
                             text: qsTr("已停止")
                             font.pixelSize: 11
-                            color: BinetTheme.mutedForeground
+                            color: BinTheme.mutedForeground
                         }
                     }
                 }
@@ -263,23 +263,23 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 82
-                radius: BinetTheme.radius
-                color: BinetTheme.popover
+                radius: BinTheme.radius
+                color: BinTheme.popover
                 border.width: 1
-                border.color: BinetTheme.border
+                border.color: BinTheme.border
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: BinetTheme.spaceLg
-                    anchors.rightMargin: BinetTheme.spaceLg
-                    spacing: BinetTheme.spaceMd
+                    anchors.leftMargin: BinTheme.spaceLg
+                    anchors.rightMargin: BinTheme.spaceLg
+                    spacing: BinTheme.spaceMd
 
                     Rectangle {
                         Layout.alignment: Qt.AlignVCenter
                         width: 38
                         height: 38
                         radius: 12
-                        color: BinetTheme.withAlpha(appTheme.statusBlue, 0.14)
+                        color: BinTheme.withAlpha(appTheme.statusBlue, 0.14)
 
                         IconImage {
                             anchors.centerIn: parent
@@ -299,23 +299,23 @@ Item {
                         Layout.alignment: Qt.AlignVCenter
                         spacing: 2
 
-                        BinetLabel {
+                        BinLabel {
                             Layout.fillWidth: false
                             Layout.alignment: Qt.AlignLeft
                             horizontalAlignment: Text.AlignLeft
                             text: ConfigListModel.count
                             font.pixelSize: 24
                             font.bold: true
-                            color: BinetTheme.foreground
+                            color: BinTheme.foreground
                         }
 
-                        BinetLabel {
+                        BinLabel {
                             Layout.fillWidth: false
                             Layout.alignment: Qt.AlignLeft
                             horizontalAlignment: Text.AlignLeft
                             text: qsTr("配置总数")
                             font.pixelSize: 11
-                            color: BinetTheme.mutedForeground
+                            color: BinTheme.mutedForeground
                         }
                     }
                 }
@@ -330,36 +330,36 @@ Item {
 
             ColumnLayout {
                 anchors.fill: parent
-                spacing: BinetTheme.spaceMd
+                spacing: BinTheme.spaceMd
 
                 // 分组头部：数量 + 新建入口
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.leftMargin: 4
                     Layout.rightMargin: 4
-                    spacing: BinetTheme.spaceSm
+                    spacing: BinTheme.spaceSm
 
-                    BinetLabel {
+                    BinLabel {
                         text: qsTr("我的网络")
                         font.pixelSize: 14
                         font.bold: true
-                        color: BinetTheme.foreground
+                        color: BinTheme.foreground
                     }
 
-                    BinetLabel {
+                    BinLabel {
                         // 有筛选时给出「筛出 X / 共 Y」，避免用户误以为配置丢失
                         text: ConfigFilterProxyModel.hasActiveFilter
                               ? qsTr("筛出 %1 个 / 共 %2 个").arg(ConfigFilterProxyModel.count).arg(ConfigListModel.count)
                               : qsTr("共 %1 个配置").arg(ConfigListModel.count)
                         font.pixelSize: 11
                         color: ConfigFilterProxyModel.hasActiveFilter
-                               ? BinetTheme.primary
-                               : BinetTheme.mutedForeground
+                               ? BinTheme.primary
+                               : BinTheme.mutedForeground
                     }
 
                     Item { Layout.fillWidth: true }
 
-                    BinetButton {
+                    BinButton {
                         variant: "ghost"
                         text: qsTr("+ 新建配置")
                         onClicked: root.createRequested()
@@ -372,10 +372,10 @@ Item {
                     Layout.fillWidth: true
                     Layout.leftMargin: 4
                     Layout.rightMargin: 4
-                    spacing: BinetTheme.spaceSm
+                    spacing: BinTheme.spaceSm
                     visible: ConfigListModel.count > 0
 
-                    BinetSearchField {
+                    BinSearchField {
                         id: searchField
 
                         Layout.preferredWidth: 250
@@ -388,7 +388,7 @@ Item {
                     // 运行状态芯片组（与日志页筛选条同一套视觉）
                     Row {
                         Layout.alignment: Qt.AlignVCenter
-                        spacing: BinetTheme.spaceXs
+                        spacing: BinTheme.spaceXs
 
                         Repeater {
                             model: [
@@ -397,7 +397,7 @@ Item {
                                 { label: qsTr("已停止"), value: "stopped" }
                             ]
 
-                            delegate: BinetFilterChip {
+                            delegate: BinFilterChip {
                                 required property var modelData
 
                                 text: modelData.label
@@ -411,7 +411,7 @@ Item {
 
 
                     // 一键清除：只有存在筛选条件时出现
-                    BinetButton {
+                    BinButton {
                         Layout.alignment: Qt.AlignVCenter
                         visible: ConfigFilterProxyModel.hasActiveFilter
                         variant: "ghost"
@@ -434,12 +434,12 @@ Item {
                     Layout.leftMargin: 4
                     Layout.rightMargin: 4
                     Layout.preferredHeight: 28
-                    spacing: BinetTheme.spaceXs
+                    spacing: BinTheme.spaceXs
                     clip: true
                     visible: ConfigListModel.count > 0 && ConfigFilterProxyModel.tagFacets.length > 0
 
                     // 「全部标签」承接取消标签筛选的语义
-                    BinetFilterChip {
+                    BinFilterChip {
                         id: allTagChip
 
                         chipHeight: 28
@@ -451,7 +451,7 @@ Item {
                     Repeater {
                         model: ConfigFilterProxyModel.tagFacets
 
-                        delegate: BinetFilterChip {
+                        delegate: BinFilterChip {
                             required property var modelData
 
                             chipHeight: 28
@@ -470,15 +470,15 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
 
-                    BinetEmptyState {
+                    BinEmptyState {
                         anchors.centerIn: parent
                         icon: "qrc:/icons/net-page.svg"
                         title: qsTr("还没有网络配置")
                         hint: qsTr("新建配置或从文件 / URL 导入，即可开始组网")
 
-                        extraContent: BinetButton {
+                        extraContent: BinButton {
                             Layout.alignment: Qt.AlignHCenter
-                            Layout.topMargin: BinetTheme.spaceXs
+                            Layout.topMargin: BinTheme.spaceXs
                             text: qsTr("新建配置")
                             onClicked: root.createRequested()
                         }
@@ -491,14 +491,14 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
 
-                    BinetEmptyState {
+                    BinEmptyState {
                         anchors.centerIn: parent
                         title: qsTr("没有匹配的配置")
                         hint: qsTr("换个关键字，或清除筛选条件")
 
-                        extraContent: BinetButton {
+                        extraContent: BinButton {
                             Layout.alignment: Qt.AlignHCenter
-                            Layout.topMargin: BinetTheme.spaceXs
+                            Layout.topMargin: BinTheme.spaceXs
                             variant: "outline"
                             text: qsTr("清除筛选")
                             onClicked: {
@@ -523,7 +523,7 @@ Item {
                     cellWidth: Math.floor(width / root.columnCount)
                     cellHeight: root.cardHeight + root.gridSpacing
 
-                    ScrollBar.vertical: BinetScrollBar {}
+                    ScrollBar.vertical: BinScrollBar {}
 
                     delegate: Rectangle {
                         id: configCard
@@ -547,20 +547,20 @@ Item {
 
                         width: configGrid.cellWidth - root.gridSpacing
                         height: configGrid.cellHeight - root.gridSpacing
-                        radius: BinetTheme.radiusSm
+                        radius: BinTheme.radiusSm
                         // 运行中卡片铺一层极浅的状态色，和静止卡片拉开层次
                         color: highlighted
-                               ? BinetTheme.withAlpha(accentColor, running ? 0.07 : 0.05)
-                               : BinetTheme.popover
+                               ? BinTheme.withAlpha(accentColor, running ? 0.07 : 0.05)
+                               : BinTheme.popover
                         border.width: 1
-                        border.color: highlighted ? BinetTheme.withAlpha(accentColor, 0.45)
-                                                  : (cardHover.hovered ? BinetTheme.ring : BinetTheme.border)
+                        border.color: highlighted ? BinTheme.withAlpha(accentColor, 0.45)
+                                                  : (cardHover.hovered ? BinTheme.ring : BinTheme.border)
 
                         Behavior on border.color {
-                            ColorAnimation { duration: BinetTheme.animationDuration }
+                            ColorAnimation { duration: BinTheme.animationDuration }
                         }
                         Behavior on color {
-                            ColorAnimation { duration: BinetTheme.animationDuration }
+                            ColorAnimation { duration: BinTheme.animationDuration }
                         }
 
                         HoverHandler {
@@ -581,18 +581,18 @@ Item {
                             }
                         }
 
-                        BinetMenu {
+                        BinMenu {
                             id: contextMenu
 
-                            BinetMenuItem {
+                            BinMenuItem {
                                 text: qsTr("查看详情")
                                 onTriggered: root.openConfigRequested(configCard.instanceName)
                             }
-                            BinetMenuItem {
+                            BinMenuItem {
                                 text: qsTr("重命名")
                                 onTriggered: root.renameRequested(configCard.instanceName, configCard.labelText)
                             }
-                            BinetMenuItem {
+                            BinMenuItem {
                                 text: qsTr("删除")
                                 variant: "destructive"
                                 onTriggered: root.deleteRequested(configCard.instanceName, configCard.labelText)
@@ -601,19 +601,19 @@ Item {
 
                         ColumnLayout {
                             anchors.fill: parent
-                            anchors.margins: BinetTheme.spaceMd
+                            anchors.margins: BinTheme.spaceMd
                             spacing: 0
 
                             // 第一行：状态胶囊 + 节点/延迟
                             RowLayout {
                                 Layout.fillWidth: true
-                                spacing: BinetTheme.spaceSm
+                                spacing: BinTheme.spaceSm
 
                                 Rectangle {
                                     radius: height / 2
                                     height: 20
                                     width: statePillRow.implicitWidth + 14
-                                    color: BinetTheme.withAlpha(configCard.accentColor, 0.14)
+                                    color: BinTheme.withAlpha(configCard.accentColor, 0.14)
 
                                     Row {
                                         id: statePillRow
@@ -628,7 +628,7 @@ Item {
                                             color: configCard.accentColor
                                         }
 
-                                        BinetLabel {
+                                        BinLabel {
                                             anchors.verticalCenter: parent.verticalCenter
                                             text: root.stateText(configCard.runState, configCard.running,
                                                                  configCard.isExternal)
@@ -641,7 +641,7 @@ Item {
                                 Item { Layout.fillWidth: true }
 
                                 // 运行中展示节点数与最快延迟
-                                BinetLabel {
+                                BinLabel {
                                     visible: configCard.running
                                     text: {
                                         let parts = []
@@ -652,23 +652,23 @@ Item {
                                         return parts.join(" · ")
                                     }
                                     font.pixelSize: 11
-                                    color: BinetTheme.mutedForeground
+                                    color: BinTheme.mutedForeground
                                 }
                             }
 
                             // 第二行：配置名称
-                            BinetLabel {
+                            BinLabel {
                                 Layout.fillWidth: true
-                                Layout.topMargin: BinetTheme.spaceSm
+                                Layout.topMargin: BinTheme.spaceSm
                                 text: configCard.labelText
                                 font.pixelSize: 16
                                 font.bold: true
-                                color: BinetTheme.foreground
+                                color: BinTheme.foreground
                                 elide: Text.ElideRight
                             }
 
                             // 第三行：虚拟 IP / 状态说明 + 运行中实时收发速率
-                            BinetLabel {
+                            BinLabel {
                                 Layout.fillWidth: true
                                 Layout.topMargin: 2
                                 text: {
@@ -686,13 +686,13 @@ Item {
                                     return base
                                 }
                                 font.pixelSize: 11
-                                color: BinetTheme.mutedForeground
+                                color: BinTheme.mutedForeground
                                 elide: Text.ElideRight
                             }
 
                             // 第四行：配置特征标签（私有 / 低延迟 / KCP…），超出折成 +N
                             Row {
-                                Layout.topMargin: BinetTheme.spaceSm
+                                Layout.topMargin: BinTheme.spaceSm
                                 Layout.fillWidth: true
                                 spacing: 6
                                 visible: configCard.tags && configCard.tags.length > 0
@@ -708,25 +708,25 @@ Item {
                                         height: 18
                                         width: tagText.implicitWidth + 14
                                         radius: 5
-                                        color: BinetTheme.withAlpha(BinetTheme.mutedForeground, 0.10)
+                                        color: BinTheme.withAlpha(BinTheme.mutedForeground, 0.10)
 
-                                        BinetLabel {
+                                        BinLabel {
                                             id: tagText
                                             anchors.centerIn: parent
                                             text: root.tagLabel(modelData)
                                             font.pixelSize: 10
-                                            color: BinetTheme.mutedForeground
+                                            color: BinTheme.mutedForeground
                                         }
                                     }
                                 }
 
                                 // 超出部分折叠提示
-                                BinetLabel {
+                                BinLabel {
                                     anchors.verticalCenter: parent.verticalCenter
                                     visible: configCard.tags && configCard.tags.length > root.maxTags
                                     text: "+" + (configCard.tags ? configCard.tags.length - root.maxTags : 0)
                                     font.pixelSize: 10
-                                    color: BinetTheme.mutedForeground
+                                    color: BinTheme.mutedForeground
                                 }
                             }
 
@@ -735,9 +735,9 @@ Item {
                             // 第四行：启停主操作 + 查看详情
                             RowLayout {
                                 Layout.fillWidth: true
-                                spacing: BinetTheme.spaceSm
+                                spacing: BinTheme.spaceSm
 
-                                BinetButton {
+                                BinButton {
                                     // 外部实例由 daemon 直接管理，前端不提供启停
                                     visible: !configCard.isExternal
                                     enabled: !configCard.busy
@@ -753,7 +753,7 @@ Item {
                                     }
                                 }
 
-                                BinetButton {
+                                BinButton {
                                     variant: "outline"
                                     text: qsTr("查看详情")
                                     onClicked: root.openConfigRequested(configCard.instanceName)

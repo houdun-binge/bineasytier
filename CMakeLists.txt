@@ -71,7 +71,7 @@ if (EXISTS "${CMAKE_CURRENT_LIST_DIR}/importedcontent/CMakeLists.txt")
     add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/importedcontent)
 endif()
 
-# SWB-QML-UI 已从共享前端移除：BinetUI v2 全量接管（src/qml/ui/theme|controls|shell）。
+# SWB-QML-UI 已从共享前端移除：BinUI v2 全量接管（src/qml/ui/theme|controls|shell）。
 # ThirdParty/SWB-QML-UI 目录保留仅作历史参考；DDE 前端(dde/components)仍 import SwbControls，
 # 若重建 DDE 需恢复 add_subdirectory(ThirdParty/SWB-QML-UI)。
 
@@ -109,7 +109,7 @@ if(WIN32)
     set_source_files_properties("${BINET_WINDOWS_RC}" PROPERTIES GENERATED TRUE)
 endif()
 
-# BinetUI v2 主题切换图标（月/太阳），共享前端嵌入；DDE 前端不需要
+# BinUI v2 主题切换图标（月/太阳），共享前端嵌入；DDE 前端不需要
 set(BINET_APP_EXTRA_SOURCES "")
 if(NOT BUILD_WITH_DDE)
     list(APPEND BINET_APP_EXTRA_SOURCES assets/theme.qrc)
@@ -134,7 +134,7 @@ set_target_properties(BinEasyTier PROPERTIES
 binet_configure_daemon()
 binet_attach_daemon_to_app(BinEasyTier)
 
-# BinetUI v2 后无需链接 SwbControls 静态库（DDE 前端若重建需另行恢复）
+# BinUI v2 后无需链接 SwbControls 静态库（DDE 前端若重建需另行恢复）
 
 target_link_libraries(BinEasyTier PRIVATE
     Qt6::Core
@@ -178,7 +178,7 @@ set(BINET_QML_UI_FILES "")
 add_subdirectory(src/qml/components)
 add_subdirectory(src/qml/pages)
 add_subdirectory(src/qml/dde)
-# 自研 UI 层（Binet 前缀组件），与 src/qml/components、src/qml/pages 并行，逐块替换
+# 自研 UI 层（Bin 前缀组件），与 src/qml/components、src/qml/pages 并行，逐块替换
 add_subdirectory(src/qml/ui)
 list(APPEND BINET_QML_SHARED_FILES ${BINET_QML_UI_FILES})
 

@@ -9,7 +9,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
 
-BinetDialog {
+BinDialog {
     id: dialog
 
     title: dialog.editMode ? qsTr("编辑节点") : qsTr("添加节点")
@@ -32,27 +32,27 @@ BinetDialog {
 
     ColumnLayout {
         width: parent ? parent.width : 360
-        spacing: BinetTheme.spaceSm
+        spacing: BinTheme.spaceSm
 
-        BinetLabel { text: qsTr("节点名称（必填）") }
+        BinLabel { text: qsTr("节点名称（必填）") }
 
-        BinetTextField {
+        BinTextField {
             id: nameField
             Layout.fillWidth: true
             placeholderText: qsTr("请输入节点名称")
         }
 
-        BinetLabel { text: qsTr("节点地址（必填）") }
+        BinLabel { text: qsTr("节点地址（必填）") }
 
-        BinetTextField {
+        BinTextField {
             id: uriField
             Layout.fillWidth: true
             placeholderText: qsTr("例如：tcp://example.com:27773")
         }
 
-        BinetLabel { text: qsTr("节点公钥（选填）") }
+        BinLabel { text: qsTr("节点公钥（选填）") }
 
-        BinetTextField {
+        BinTextField {
             id: publicKeyField
             Layout.fillWidth: true
             placeholderText: qsTr("留空表示不使用公钥验证")

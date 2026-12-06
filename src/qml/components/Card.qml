@@ -1,12 +1,12 @@
-/* @brief 卡片容器组件：基于 BinetFrame 提供 shadcn 风格圆角面板、统一内边距与可选加粗标题 */
+/* @brief 卡片容器组件：基于 BinFrame 提供 shadcn 风格圆角面板、统一内边距与可选加粗标题 */
 import QtQuick
 import QtQuick.Layouts
 import BinEasyTier
 
-// 卡片容器：基于 BinetFrame（Frame），提供圆角边框、统一内边距与可选加粗标题
+// 卡片容器：基于 BinFrame（Frame），提供圆角边框、统一内边距与可选加粗标题
 // contentSpacing 属性名避免与 Qt 6.7+ Frame.spacing (FINAL) 冲突
 /* @brief 卡片面板，标题（可选）与内容按 ColumnLayout 垂直排列 */
-BinetFrame {
+BinFrame {
     id: root
 
     /* 卡片标题：非空时在内容区顶部以粗体显示 */
@@ -16,33 +16,33 @@ BinetFrame {
     property string density: "base"
 
     /* 档位对应的内边距 */
-    readonly property int tierPadding: density === "tight" ? BinetTheme.cardPaddingTight
-                                      : density === "roomy" ? BinetTheme.cardPaddingRoomy
-                                      : BinetTheme.cardPadding
+    readonly property int tierPadding: density === "tight" ? BinTheme.cardPaddingTight
+                                      : density === "roomy" ? BinTheme.cardPaddingRoomy
+                                      : BinTheme.cardPadding
 
     /* 内容间距：-1 表示跟随档位（tight 8 / base 12 / roomy 16），显式赋值优先 */
     property int contentSpacing: -1
 
     /* 实际生效的内容间距 */
     readonly property int effectiveSpacing: contentSpacing >= 0 ? contentSpacing
-                                          : density === "tight" ? BinetTheme.spaceSm
-                                          : density === "roomy" ? BinetTheme.spaceLg
-                                          : BinetTheme.spaceMd
+                                          : density === "tight" ? BinTheme.spaceSm
+                                          : density === "roomy" ? BinTheme.spaceLg
+                                          : BinTheme.spaceMd
 
     // 边框颜色，可由外部覆盖（如危险操作卡片使用红色边框）
-    property color borderColor: BinetTheme.border
+    property color borderColor: BinTheme.border
 
     padding: root.tierPadding
 
     contentItem: ColumnLayout {
         spacing: root.effectiveSpacing
 
-        // 加粗标题（显式 Font.Bold 覆盖 BinetLabel 的 Medium weight 默认绑定）
-        BinetLabel {
+        // 加粗标题（显式 Font.Bold 覆盖 BinLabel 的 Medium weight 默认绑定）
+        BinLabel {
             text: root.title
             visible: root.title !== ""
             font.weight: Font.Bold
-            Layout.bottomMargin: BinetTheme.spaceXs
+            Layout.bottomMargin: BinTheme.spaceXs
         }
     }
 
@@ -53,23 +53,23 @@ BinetFrame {
             anchors.fill: parent
             anchors.margins: -1
             anchors.topMargin: 3
-            radius: BinetTheme.radius + 1
-            color: BinetTheme.withAlpha(BinetTheme.shadow, BinetTheme.darkMode ? 0.5 : 0.055)
+            radius: BinTheme.radius + 1
+            color: BinTheme.withAlpha(BinTheme.shadow, BinTheme.darkMode ? 0.5 : 0.055)
         }
 
         Rectangle {
             anchors.fill: parent
             anchors.margins: -3
             anchors.topMargin: 5
-            radius: BinetTheme.radius + 3
-            color: BinetTheme.withAlpha(BinetTheme.shadow, BinetTheme.darkMode ? 0.35 : 0.03)
+            radius: BinTheme.radius + 3
+            color: BinTheme.withAlpha(BinTheme.shadow, BinTheme.darkMode ? 0.35 : 0.03)
         }
 
         // 卡片主体
         Rectangle {
             anchors.fill: parent
-            radius: BinetTheme.radius
-            color: BinetTheme.popover
+            radius: BinTheme.radius
+            color: BinTheme.popover
             border.color: root.borderColor
             border.width: 1
         }

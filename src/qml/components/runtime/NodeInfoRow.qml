@@ -39,18 +39,18 @@ Rectangle {
             return theme.statusRed
         if (level === "blue")
             return theme.statusBlue
-        return BinetTheme.withAlpha(BinetTheme.foreground, 0.15)
+        return BinTheme.withAlpha(BinTheme.foreground, 0.15)
     }
 
     width: ListView.view ? ListView.view.width : implicitWidth
     height: 56
-    radius: BinetTheme.radiusSm
+    radius: BinTheme.radiusSm
     color: hover.hovered
-           ? BinetTheme.withAlpha(BinetTheme.foreground, 0.05)
-           : BinetTheme.withAlpha(BinetTheme.foreground, 0.022)
+           ? BinTheme.withAlpha(BinTheme.foreground, 0.05)
+           : BinTheme.withAlpha(BinTheme.foreground, 0.022)
 
     Behavior on color {
-        ColorAnimation { duration: BinetTheme.animationDuration }
+        ColorAnimation { duration: BinTheme.animationDuration }
     }
 
     Theme { id: theme }
@@ -65,7 +65,7 @@ Rectangle {
         anchors.rightMargin: 12
         anchors.topMargin: 9
         anchors.bottomMargin: 9
-        spacing: BinetTheme.spaceSm
+        spacing: BinTheme.spaceSm
 
         Rectangle {
             Layout.alignment: Qt.AlignTop
@@ -73,7 +73,7 @@ Rectangle {
             width: 7
             height: 7
             radius: 4
-            color: row.isLocalNode ? BinetTheme.withAlpha(BinetTheme.foreground, 0.35) : row.typeColor
+            color: row.isLocalNode ? BinTheme.withAlpha(BinTheme.foreground, 0.35) : row.typeColor
         }
 
         ColumnLayout {
@@ -86,23 +86,23 @@ Rectangle {
                 spacing: 6
 
                 // 虚拟 IP：等宽字体定宽，各行列对齐
-                BinetLabel {
+                BinLabel {
                     Layout.alignment: Qt.AlignVCenter
                     Layout.preferredWidth: 96
                     text: row.virtualIp
                     font.pixelSize: 12
                     font.weight: Font.DemiBold
                     font.family: "monospace"
-                    color: BinetTheme.foreground
+                    color: BinTheme.foreground
                     elide: Text.ElideRight
                 }
 
-                BinetLabel {
+                BinLabel {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
                     text: row.hostname
                     font.pixelSize: 12
-                    color: BinetTheme.mutedForeground
+                    color: BinTheme.mutedForeground
                     elide: Text.ElideRight
                 }
 
@@ -113,28 +113,28 @@ Rectangle {
                     width: typeLabel.implicitWidth + 12
                     radius: 4
                     color: row.isLocalNode
-                           ? BinetTheme.withAlpha(BinetTheme.foreground, 0.10)
-                           : BinetTheme.withAlpha(row.typeColor, 0.16)
+                           ? BinTheme.withAlpha(BinTheme.foreground, 0.10)
+                           : BinTheme.withAlpha(row.typeColor, 0.16)
 
-                    BinetLabel {
+                    BinLabel {
                         id: typeLabel
 
                         anchors.centerIn: parent
                         text: row.isLocalNode ? qsTr("本机") : row.connectionTypeText
                         font.pixelSize: 10
-                        color: row.isLocalNode ? BinetTheme.mutedForeground : row.typeColor
+                        color: row.isLocalNode ? BinTheme.mutedForeground : row.typeColor
                     }
                 }
 
                 // 延迟：绿(<60ms) / 橙(<200ms) / 红(>=200ms)，未知弱化
-                BinetLabel {
+                BinLabel {
                     Layout.alignment: Qt.AlignVCenter
                     Layout.preferredWidth: 54
                     visible: row.showLatency
                     text: row.latencyText
                     font.pixelSize: 11
                     color: row.latencyLevel === "unknown"
-                           ? BinetTheme.mutedForeground
+                           ? BinTheme.mutedForeground
                            : row.levelColor(row.latencyLevel)
                     horizontalAlignment: Text.AlignRight
                 }
@@ -144,22 +144,22 @@ Rectangle {
                 Layout.fillWidth: true
                 spacing: 6
 
-                BinetLabel {
+                BinLabel {
                     visible: row.protocol !== ""
                     text: row.protocol
                     font.pixelSize: 10
-                    color: BinetTheme.mutedForeground
+                    color: BinTheme.mutedForeground
                 }
 
                 Item { Layout.fillWidth: true }
 
-                BinetLabel {
+                BinLabel {
                     visible: row.hasTraffic
                     text: qsTr("↓%1 ↑%2")
-                          .arg(BinetFormat.bytes(row.rxBytes))
-                          .arg(BinetFormat.bytes(row.txBytes))
+                          .arg(BinFormat.bytes(row.rxBytes))
+                          .arg(BinFormat.bytes(row.txBytes))
                     font.pixelSize: 11
-                    color: BinetTheme.mutedForeground
+                    color: BinTheme.mutedForeground
                 }
             }
         }

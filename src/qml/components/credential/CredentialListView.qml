@@ -36,23 +36,23 @@ ColumnLayout {
     readonly property bool idle: !root.listing && !root.busy
     readonly property bool hasRows: root.count > 0
 
-    spacing: BinetTheme.spaceSm
+    spacing: BinTheme.spaceSm
 
-    BinetLabel {
+    BinLabel {
         Layout.fillWidth: true
         visible: root.instanceName !== ""
         text: qsTr("当前实例「%1」已签发的临时凭证。").arg(root.instanceName)
         font: FontHelper.smallFont
-        color: BinetTheme.mutedForeground
+        color: BinTheme.mutedForeground
         wrapMode: Text.WordWrap
     }
 
-    BinetLabel {
+    BinLabel {
         Layout.fillWidth: true
         visible: root.listing
         text: qsTr("加载中…")
         font: FontHelper.smallFont
-        color: BinetTheme.mutedForeground
+        color: BinTheme.mutedForeground
     }
 
     // 空态：用统一占位而不是一条居中的大字标签
@@ -61,7 +61,7 @@ ColumnLayout {
         Layout.preferredHeight: root.listHeight
         visible: !root.listing && !root.hasRows
 
-        BinetEmptyState {
+        BinEmptyState {
             anchors.centerIn: parent
             width: Math.min(parent.width, 360)
             icon: "qrc:/icons/test.svg"
@@ -70,7 +70,7 @@ ColumnLayout {
         }
     }
 
-    BinetScrollView {
+    BinScrollView {
         Layout.fillWidth: true
         Layout.preferredHeight: root.listHeight
         visible: !root.listing && root.hasRows
@@ -93,22 +93,22 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: BinetTheme.spaceSm
+        spacing: BinTheme.spaceSm
 
         Item { Layout.fillWidth: true }
 
-        BinetButton {
+        BinButton {
             text: qsTr("新增临时节点密钥")
             enabled: root.idle
             onClicked: root.createRequested()
         }
-        BinetButton {
+        BinButton {
             variant: "outline"
             text: qsTr("刷新")
             enabled: root.idle
             onClicked: root.refreshRequested()
         }
-        BinetButton {
+        BinButton {
             variant: "outline"
             text: qsTr("关闭")
             enabled: !root.busy

@@ -34,7 +34,7 @@ ColumnLayout {
     readonly property bool canSubmit: !root.busy && (root.creating || root.secretReady)
                                        && (root.creating || draft.credentialId !== "")
 
-    spacing: BinetTheme.spaceSm
+    spacing: BinTheme.spaceSm
 
     QtObject {
         id: draft
@@ -114,19 +114,19 @@ ColumnLayout {
         secretField.text = draft.secret
     }
 
-    BinetLabel {
+    BinLabel {
         Layout.fillWidth: true
         text: root.creating ? qsTr("新增临时节点密钥") : qsTr("编辑凭证")
         font.bold: true
-        color: BinetTheme.foreground
+        color: BinTheme.foreground
     }
 
     // 凭证 ID：新增可填（留空由服务端生成），编辑只读
-    BinetFormRow {
+    BinFormRow {
         Layout.fillWidth: true
         label: qsTr("凭证 ID")
 
-        BinetTextField {
+        BinTextField {
             id: idField
 
             Layout.fillWidth: true
@@ -138,7 +138,7 @@ ColumnLayout {
     }
 
     // 密钥内容：仅编辑模式。已自动取回原密钥，留空即沿用
-    BinetFormRow {
+    BinFormRow {
         Layout.fillWidth: true
         visible: !root.creating
         label: qsTr("密钥")
@@ -147,11 +147,11 @@ ColumnLayout {
             Layout.fillWidth: true
             implicitHeight: secretField.implicitHeight
 
-            BinetTextField {
+            BinTextField {
                 id: secretField
 
                 anchors.fill: parent
-                rightPadding: secretToggle.width + BinetTheme.spaceSm
+                rightPadding: secretToggle.width + BinTheme.spaceSm
                 placeholderText: root.secretReady
                                  ? qsTr("留空使用原密钥")
                                  : qsTr("正在获取原密钥…")
@@ -161,13 +161,13 @@ ColumnLayout {
                 onTextEdited: draft.secret = text
             }
 
-            BinetIconButton {
+            BinIconButton {
                 id: secretToggle
 
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 source: draft.secretVisible ? "qrc:/icons/eye-slash.svg" : "qrc:/icons/eye.svg"
-                tint: BinetTheme.mutedForeground
+                tint: BinTheme.mutedForeground
                 dimension: 30
                 onClicked: draft.secretVisible = !draft.secretVisible
             }
@@ -175,11 +175,11 @@ ColumnLayout {
     }
 
     // 有效期（秒）：提交时 expiry = 当前时刻 + 该值
-    BinetFormRow {
+    BinFormRow {
         Layout.fillWidth: true
         label: qsTr("有效期（秒）")
 
-        BinetSpinBox {
+        BinSpinBox {
             id: ttlSpin
 
             Layout.fillWidth: true
@@ -189,11 +189,11 @@ ColumnLayout {
         }
     }
 
-    BinetFormRow {
+    BinFormRow {
         Layout.fillWidth: true
         label: qsTr("ACL 组")
 
-        BinetTextField {
+        BinTextField {
             id: groupsField
 
             Layout.fillWidth: true
@@ -203,11 +203,11 @@ ColumnLayout {
         }
     }
 
-    BinetFormRow {
+    BinFormRow {
         Layout.fillWidth: true
         label: qsTr("允许代理 CIDR")
 
-        BinetTextField {
+        BinTextField {
             id: cidrsField
 
             Layout.fillWidth: true
@@ -218,14 +218,14 @@ ColumnLayout {
     }
 
     // 两个勾选框分行：文案较长，横排会溢出
-    BinetCheckBox {
+    BinCheckBox {
         id: allowRelayCheck
 
         text: qsTr("允许通过该凭证节点中继数据")
         onToggled: draft.allowRelay = checked
     }
 
-    BinetCheckBox {
+    BinCheckBox {
         id: reusableCheck
 
         text: qsTr("允许多个节点并发复用该凭证")
@@ -234,18 +234,18 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: BinetTheme.spaceSm
+        spacing: BinTheme.spaceSm
 
         Item { Layout.fillWidth: true }
 
-        BinetButton {
+        BinButton {
             variant: "outline"
             text: qsTr("返回")
             enabled: !root.busy
             onClicked: root.backRequested()
         }
 
-        BinetButton {
+        BinButton {
             text: root.creating ? (root.busy ? qsTr("生成中…") : qsTr("生成"))
                                 : (root.busy ? qsTr("保存中…") : qsTr("保存"))
             enabled: root.canSubmit

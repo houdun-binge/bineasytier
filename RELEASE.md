@@ -1,9 +1,9 @@
 ## 版本发行说明 —— BinEasyTier 1.1.0
 
-1.1.0 为 BinetUI v2 界面换代版本，功能行为与 1.0.2 完全一致（37 项自动化测试全绿）：
+1.1.0 为 BinUI v2 界面换代版本，功能行为与 1.0.2 完全一致（37 项自动化测试全绿）：
 
-1. **BinetUI v2 设计系统**：自研 token 单例 `BinetTheme`（明/暗/跟随系统三态、语义色板、状态三态色、圆角/字阶/间距/动效时长全套），全部 QML 控件换代（Button/TextField/ComboBox/Switch/Menu/Dialog/TabBar 等 20+ 组件）
-2. **无边框窗口壳** `BinetWindow`：自绘标题栏（拖拽/双击最大化/最小化关闭钮）、Windows 11 圆角检测、v2 可折叠侧边栏（选中指示条 + hover 浮起 + 折叠气泡提示）
+1. **BinUI v2 设计系统**：自研 token 单例 `BinTheme`（明/暗/跟随系统三态、语义色板、状态三态色、圆角/字阶/间距/动效时长全套），全部 QML 控件换代（Button/TextField/ComboBox/Switch/Menu/Dialog/TabBar 等 20+ 组件）
+2. **无边框窗口壳** `BinWindow`：自绘标题栏（拖拽/双击最大化/最小化关闭钮）、Windows 11 圆角检测、v2 可折叠侧边栏（选中指示条 + hover 浮起 + 折叠气泡提示）
 3. **移除第三方 UI 依赖**：不再链接 SWB-QML-UI（SwbControls），主题切换图标迁入自有资源，界面渲染完全自主
 4. **旧壳保留兼容**：`BINET_UI_V2=1` 环境变量可体验新版无边框壳；旧 `Main.qml` 同步获得 v2 视觉，过渡期双壳并存
 5. 工程质量：`QQmlEngine::warnings` 统一转进应用日志通道（QML 报错可查）；翻译 en / zh_TW 零未完成条目
@@ -17,7 +17,7 @@
 1. 运行时拆分：`HeartbeatPoller`（心跳轮询两段异步链）、`StopAllCoordinator`（批量停止编排 + 30s 安全超时）下沉，`VpnRuntimeService` 收敛为纯编排
 2. 语言子系统拆分：`LanguageCatalog`（语言表/locale 推导纯函数）+ `TranslatorInstaller`（翻译器装卸），新增语言只补一行表
 3. 危险操作拆分：`DataWiper`（逐项清库 + 失败清单）、`DaemonRegisterHelper::toggleService`（后端安装/卸载归一进平台层）
-4. QML 组件化：ImportNodeRow、FavoriteNodeEditDialog、FavoriteUrlImportDialog、BinetInputDialog、BinetBackButton、ProxyNetworkEditDialog、LogEntryRow、ConfigUrlImportDialog、ConfigUrlExportDialog、SidebarFooter 十个新组件，页面收敛为编排
+4. QML 组件化：ImportNodeRow、FavoriteNodeEditDialog、FavoriteUrlImportDialog、BinInputDialog、BinBackButton、ProxyNetworkEditDialog、LogEntryRow、ConfigUrlImportDialog、ConfigUrlExportDialog、SidebarFooter 十个新组件，页面收敛为编排
 5. 翻译全量补齐：en / zh_TW 零未完成条目；更新检查服务三拆（UpdateTypes / SemanticVersion / UpdatePromptDialog）
 
 打包命令与 1.0.1 一致，版本号传入 1.0.2 即可。

@@ -69,29 +69,29 @@ Card {
             Layout.fillWidth: true
             spacing: 6
 
-            BinetLabel {
+            BinLabel {
                 Layout.fillWidth: true
                 text: row.credentialId
                 font.bold: true
                 font.family: "monospace"
-                color: BinetTheme.foreground
+                color: BinTheme.foreground
                 elide: Text.ElideMiddle
             }
 
-            BinetLabel {
-                text: qsTr("过期：%1").arg(BinetFormat.dateTime(row.expiryUnix))
+            BinLabel {
+                text: qsTr("过期：%1").arg(BinFormat.dateTime(row.expiryUnix))
                 font: FontHelper.smallFont
-                color: BinetTheme.mutedForeground
+                color: BinTheme.mutedForeground
             }
         }
 
-        BinetLabel {
+        BinLabel {
             Layout.fillWidth: true
             visible: row.fingerprint !== ""
             text: qsTr("指纹：%1").arg(row.fingerprint)
             font.family: "monospace"
             font.pixelSize: 11
-            color: BinetTheme.mutedForeground
+            color: BinTheme.mutedForeground
             elide: Text.ElideMiddle
         }
 
@@ -99,15 +99,15 @@ Card {
             Layout.fillWidth: true
             spacing: 6
 
-            BinetLabel {
+            BinLabel {
                 Layout.fillWidth: true
                 text: row.constraintText
                 font: FontHelper.smallFont
-                color: BinetTheme.mutedForeground
+                color: BinTheme.mutedForeground
                 elide: Text.ElideRight
             }
 
-            BinetButton {
+            BinButton {
                 size: "sm"
                 variant: "outline"
                 text: qsTr("编辑")
@@ -115,7 +115,7 @@ Card {
                 onClicked: row.editRequested(row.toFormData())
             }
 
-            BinetButton {
+            BinButton {
                 size: "sm"
                 variant: "destructive"
                 text: qsTr("撤销")
