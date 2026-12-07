@@ -10,14 +10,14 @@
       "kind": "setup",
       "name": "bineasytier_v1.2.1_windows_amd64_setup.exe",
       "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.2.1/bineasytier_v1.2.1_windows_amd64_setup.exe",
-      "size": 46983391
+      "size": 44579658
     },
     {
       "platform": "windows-x64",
       "kind": "portable",
       "name": "BinEasyTier-1.2.1.exe",
       "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.2.1/BinEasyTier-1.2.1.exe",
-      "size": 46281808
+      "size": 41001744
     }
   ]
 }
