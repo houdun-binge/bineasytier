@@ -29,6 +29,10 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.topMargin: BinEasytierTheme.spaceXs
+        // 右侧与行体内容同一基线：NodeInfoRow 的 body 右内边距是 spaceMd，
+        // 段头若贴到委托右边缘，说明文字会比行内延迟/流量多出 12px，
+        // 并顶到悬浮滚动条上，读起来像「超出范围」
+        anchors.rightMargin: BinEasytierTheme.spaceMd
         spacing: BinEasytierTheme.spaceSm
 
         IconImage {
@@ -67,13 +71,17 @@ Item {
             }
         }
 
-        Item { Layout.fillWidth: true }
-
+        // 说明文字自己吃掉剩余宽度并右对齐：早先用「空 Item 占位 + 自适应文字」，
+        // 窄窗口下文字挤不进去时会越过委托右边缘被 ListView.clip 切掉；
+        // 改成可收缩 + 右对齐后，空间不足只会省略号，永远不会溢出
         BinEasytierLabel {
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
             Layout.alignment: Qt.AlignVCenter
             text: BinEasytierNodeKind.description(header.nodeKind)
             font.pixelSize: 10
             color: BinEasytierTheme.faintForeground
+            horizontalAlignment: Text.AlignRight
             elide: Text.ElideRight
             visible: text !== ""
         }

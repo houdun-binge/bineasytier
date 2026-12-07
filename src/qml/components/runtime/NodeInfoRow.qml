@@ -108,8 +108,11 @@ Item {
 
         RowLayout {
             anchors.fill: parent
+            // 内容左右基线：左侧让开 3px 类别色条（5 + 3 + 6），右侧与段头说明文字、
+            // 标题行排序开关共用同一条右基线（spaceMd），三者必须一致，
+            // 否则右端会依次错开 4~6px，看起来像文字超出卡片
             anchors.leftMargin: 14
-            anchors.rightMargin: 12
+            anchors.rightMargin: BinEasytierTheme.spaceMd
             anchors.topMargin: 9
             anchors.bottomMargin: 9
             spacing: BinEasytierTheme.spaceSm

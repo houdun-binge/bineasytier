@@ -132,8 +132,14 @@ ColumnLayout {
                     }
 
                     BinEasytierSwitch {
+                        id: sortLatencySwitch
+
                         checked: VpnRuntimeService.nodeInfoModel.sortByLatency
                         onToggled: VpnRuntimeService.nodeInfoModel.sortByLatency = checked
+                        // 轨道对齐内容右基线：开关控件盒自带 rightPadding（6px），
+                        // 直接给 spaceMd 会让轨道比行内延迟/流量再右移 6px，
+                        // 于是标题行与列表看起来各排各的
+                        Layout.rightMargin: BinEasytierTheme.spaceMd - sortLatencySwitch.rightPadding
                     }
                 }
 
