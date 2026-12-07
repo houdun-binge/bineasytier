@@ -10,11 +10,6 @@ endif()
 
 file(MAKE_DIRECTORY "${BINEASYTIER_OUTPUT_DIR}")
 
-set(daemon_binary "${BINEASYTIER_DAEMON_OUTPUT_DIR}/${BINEASYTIER_DAEMON_BIN_NAME}")
-if(NOT EXISTS "${daemon_binary}")
-    message(WARNING "bineasytier-daemon binary not found: ${daemon_binary}")
-endif()
-
 file(GLOB daemon_outputs "${BINEASYTIER_DAEMON_OUTPUT_DIR}/*")
 
 foreach(daemon_output IN LISTS daemon_outputs)
@@ -78,5 +73,15 @@ foreach(upstream_bin IN LISTS bineasytier_daemon_upstream_bins)
             "(`bineasytier-daemon.exe --stop`, needs admin) and reconfigure to replace it.")
     endif()
 endforeach()
+
+# 存在性检查放在重命名之后：上游子工程仍以旧名产出可执行文件，
+# 收集完成后目标名是否存在才是「收集成功」的判据。放在重命名之前检查，
+# 每次 configure 都会因「目标名还没有」而告警，看起来像 daemon 丢了。
+if(NOT EXISTS "${bineasytier_daemon_target}")
+    message(WARNING
+        "bineasytier-daemon runtime is missing: neither ${BINEASYTIER_DAEMON_BIN_NAME} nor a legacy "
+        "daemon binary was found in ${BINEASYTIER_OUTPUT_DIR} (collected from "
+        "${BINEASYTIER_DAEMON_OUTPUT_DIR}). The app cannot start a VPN instance without it.")
+endif()
 
 message(STATUS "bineasytier-daemon runtime collection completed")
