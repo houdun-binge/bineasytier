@@ -22,7 +22,7 @@
 | 未使用 Controls 样式（Imagine 4.3 / FluentWinUI3 3.9 / Material 3.1 / Basic 3.0 / Universal 2.7 / Fusion 2.5 + StyleImpl） | 17.7 MB | 9.1% | 项目仅用 `QtQuick.Controls.Basic` |
 | BinEasyTier.exe | 22.7 MB | 11.6% | 无调试符号，含 qmlcache 与静态链入 appcore |
 | easytier_ffi.dll（Rust） | 16.5 MB | 8.5% | 无 `.debug_info`，保留符号表 |
-| 静态库 × 24（binet_ / qtet_ / bineasytier_ 三代） | 12.5 MB | 6.4% | 运行时完全无用 |
+| 静态库 × 24（三代命名：binet_ / 旧前缀 / bineasytier_） | 12.5 MB | 6.4% | 运行时完全无用 |
 | share/qt6/qml | 4.9 MB | 2.5% | QML 模块磁盘副本，与 qrc 存在重叠 |
 | QuickDialogs2 系列 | 5.0 MB | 2.6% | 目录选择对话框 |
 | libstdc++-6.dll | 2.5 MB | 1.3% | MinGW 运行时 |

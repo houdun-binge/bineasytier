@@ -12,7 +12,7 @@
     $version = $line.Line -replace '^project\(BinEasyTier VERSION ([0-9]+\.[0-9]+\.[0-9]+).*', '$1'
     Write-Output "##[set-output VERSION=$version]"
   exports:
-    VERSION: QTET_VERSION
+    VERSION: BINEASYTIER_VERSION
 
 # v* 分支专用：校验分支名版本与 CMakeLists.txt 一致
 .st-win-extract-version-release: &st-win-extract-version-release
@@ -26,7 +26,7 @@
     if (-not $line) { throw "CMakeLists.txt 中的版本与分支 $branch 不一致" }
     Write-Output "##[set-output VERSION=$version]"
   exports:
-    VERSION: QTET_VERSION
+    VERSION: BINEASYTIER_VERSION
 
 # MSYS2 构建：configure + build + test
 # 进入 clang64 bash 环境执行（MSYSTEM=CLANG64），完整加载 MSYS2/Qt6 环境变量
@@ -49,7 +49,7 @@
     which windeployqt
     test -f /clang64/share/qt6/bin/qmlimportscanner.exe
 
-    # 1. Configure（默认会克隆并构建 qtet-daemon，需要网络；后端从 CNB 克隆）
+    # 1. Configure（默认会克隆并构建 daemon，需要网络；后端从 CNB 克隆）
     #    编译器由 CMake 自动探测，无需指定
     cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
       -DCLONE_DAEMON_FROM=CNB
@@ -62,7 +62,7 @@
     ctest --test-dir build --output-on-failure
     '@
     # 写入临时脚本文件再执行，避免 PowerShell 向 bash.exe 传多行引号参数被破坏
-    $tmp = Join-Path $env:TEMP 'qtet_msys2_build.sh'
+    $tmp = Join-Path $env:TEMP 'bineasytier_msys2_build.sh'
     [System.IO.File]::WriteAllText($tmp, $script.Replace("`r`n", "`n"))
     & $bash $tmp
     if ($LASTEXITCODE -ne 0) { throw "MSYS2 构建失败，退出码 $LASTEXITCODE" }
@@ -107,7 +107,7 @@
       done < <(find . -type f \( -name '*.exe' -o -name '*.dll' \) -print0)
     done
     '@
-    $tmp = Join-Path $env:TEMP 'qtet_windeployqt.sh'
+    $tmp = Join-Path $env:TEMP 'bineasytier_windeployqt.sh'
     [System.IO.File]::WriteAllText($tmp, $script.Replace("`r`n", "`n"))
     & $bash $tmp
     if ($LASTEXITCODE -ne 0) { throw "windeployqt 失败，退出码 $LASTEXITCODE" }
@@ -117,9 +117,9 @@
 .st-win-zip: &st-win-zip
   name: create-zip
   env:
-    QTET_VERSION: $QTET_VERSION
+    BINEASYTIER_VERSION: $BINEASYTIER_VERSION
   script: |
-    $version = $env:QTET_VERSION
+    $version = $env:BINEASYTIER_VERSION
     $zipPath = "build\Output\bineasytier_v${version}_windows_amd64.zip"
     if (Test-Path $zipPath) { Remove-Item $zipPath }
     Compress-Archive -Path "build\Output\*" -DestinationPath $zipPath -Force
@@ -130,9 +130,9 @@
 .st-win-installer: &st-win-installer
   name: build-installer
   env:
-    QTET_VERSION: $QTET_VERSION
+    BINEASYTIER_VERSION: $BINEASYTIER_VERSION
   script: |
-    $version = $env:QTET_VERSION
+    $version = $env:BINEASYTIER_VERSION
     $root = $env:CNB_BUILD_WORKSPACE
 
     $buildOut = Join-Path $root 'build\Output'
@@ -152,13 +152,13 @@
 .st-win-upload-attachments: &st-win-upload-attachments
   name: upload-attachments
   env:
-    QTET_VERSION: $QTET_VERSION
+    BINEASYTIER_VERSION: $BINEASYTIER_VERSION
   script: |
     $ErrorActionPreference = 'Stop'
     $repo = $env:CNB_REPO_SLUG
     $sha1 = $env:CNB_COMMIT
     $token = $env:CNB_TOKEN
-    $version = $env:QTET_VERSION
+    $version = $env:BINEASYTIER_VERSION
     $api = "https://api.cnb.cool"
     $headers = @{ Authorization = "Bearer $token"; Accept = "application/vnd.cnb.api+json" }
 
@@ -193,12 +193,12 @@
 .st-win-upload-release-attachments: &st-win-upload-release-attachments
   name: upload-release-attachments
   env:
-    QTET_VERSION: $QTET_VERSION
+    BINEASYTIER_VERSION: $BINEASYTIER_VERSION
   script: |
     $ErrorActionPreference = 'Stop'
     $repo = $env:CNB_REPO_SLUG
     $token = $env:CNB_TOKEN
-    $version = $env:QTET_VERSION
+    $version = $env:BINEASYTIER_VERSION
     $api = "https://api.cnb.cool"
     $headers = @{ Authorization = "Bearer $token"; Accept = "application/vnd.cnb.api+json" }
 

@@ -15,7 +15,7 @@
 # 构建选项：
 #   - BUILD_WITH_DDE=ON：构建基于 DDE（Deepin v25）DTK QML 前端页面
 #   - BUILD_WITH_DDE_TRAY_PLUGIN=ON：构建 DDE 托盘网络状态插件
-#   - CLONE_DAEMON_FROM=CNB：后端 qtet-daemon 从 CNB 克隆
+#   - CLONE_DAEMON_FROM=CNB：后端 daemon 从 CNB 克隆
 #
 # =====================================================================
 
@@ -35,7 +35,7 @@
     fi
     echo "##[set-output VERSION=$VERSION]"
   exports:
-    VERSION: QTET_VERSION
+    VERSION: BINEASYTIER_VERSION
 
 .dde-configure: &dde-configure
   name: configure
@@ -60,7 +60,7 @@
   name: package-deb
   script: |
     cd build/Output
-    bash ../../package/deepin/build_deepin_deb.sh -v "$QTET_VERSION" -a "$QTET_BUILD_ARCH"
+    bash ../../package/deepin/build_deepin_deb.sh -v "$BINEASYTIER_VERSION" -a "$BINEASYTIER_BUILD_ARCH"
 
 # 上传 commit 附件（master / PR）：不指定 tag/commit，插件默认取 $CNB_COMMIT 挂到
 # 当前提交，构建页面即可"附件签出"下载 .deb 安装包。
@@ -97,7 +97,7 @@
       buildArgs:
         BASE_IMAGE: linuxdeepin/deepin:crimson
   env:
-    QTET_BUILD_ARCH: amd64
+    BINEASYTIER_BUILD_ARCH: amd64
 
 # Deepin arm64：官方节点 + 动态构建环境镜像（docker/deepin-build.Dockerfile，缓存复用）
 # arm64 基础镜像使用 crimson-arm64 标签
@@ -110,7 +110,7 @@
       buildArgs:
         BASE_IMAGE: linuxdeepin/deepin:crimson-arm64
   env:
-    QTET_BUILD_ARCH: arm64
+    BINEASYTIER_BUILD_ARCH: arm64
 
 # =====================================================================
 # 事件编排（Deepin 部分）

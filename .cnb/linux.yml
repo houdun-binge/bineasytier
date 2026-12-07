@@ -28,7 +28,7 @@
     fi
     echo "##[set-output VERSION=$VERSION]"
   exports:
-    VERSION: QTET_VERSION
+    VERSION: BINEASYTIER_VERSION
 
 .st-configure: &st-configure
   name: configure
@@ -36,12 +36,12 @@
     # Qt6_DIR 由环境镜像 ENV 固化提供；此处为兜底：若镜像内变量未生效，
     # 按构建架构推导 aqt 实际安装目录（无 linux_ 前缀）
     if [ -z "${Qt6_DIR:-}" ]; then
-      if [ "$QTET_BUILD_ARCH" = "arm64" ]; then
+      if [ "$BINEASYTIER_BUILD_ARCH" = "arm64" ]; then
         Qt6_DIR="/opt/qt/${QT_VERSION:-6.8.3}/gcc_arm64"
       else
         Qt6_DIR="/opt/qt/${QT_VERSION:-6.8.3}/gcc_64"
       fi
-      echo "Qt6_DIR 为空，已按 QTET_BUILD_ARCH=$QTET_BUILD_ARCH 推导为 $Qt6_DIR"
+      echo "Qt6_DIR 为空，已按 BINEASYTIER_BUILD_ARCH=$BINEASYTIER_BUILD_ARCH 推导为 $Qt6_DIR"
     fi
     # 目录校验：失败时打印实际内容，便于快速定位模块目录名
     if [ ! -d "$Qt6_DIR" ]; then
@@ -50,7 +50,7 @@
       ls -R /opt/qt 2>/dev/null || true
       exit 1
     fi
-    # 后端从 CNB 克隆（qtet-daemon 仓库托管于 cnb.cool）
+    # 后端从 CNB 克隆（daemon 仓库托管于 cnb.cool）
     cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$Qt6_DIR" -DCLONE_DAEMON_FROM=CNB
 
 .st-build: &st-build
@@ -70,7 +70,7 @@
   name: package-deb
   script: |
     cd build/Output
-    bash ../../package/linux/build_deb.sh -v "$QTET_VERSION" -a "$QTET_BUILD_ARCH"
+    bash ../../package/linux/build_deb.sh -v "$BINEASYTIER_VERSION" -a "$BINEASYTIER_BUILD_ARCH"
 
 # 上传 commit 附件（master / PR）：不指定 tag/commit，插件默认取 $CNB_COMMIT 挂到
 # 当前提交，构建页面即可"附件签出"下载 .deb 安装包。
@@ -109,7 +109,7 @@
         QT_ARCH: linux_gcc_64
         QT_DIR_NAME: gcc_64
   env:
-    QTET_BUILD_ARCH: amd64
+    BINEASYTIER_BUILD_ARCH: amd64
     QT_VERSION: 6.8.3
     # aqt 下载参数（供 Qt6_DIR fallback 兜底）：QT_ARCH 为 aqt 模块标识，QT_DIR_NAME 为安装目录名
     QT_HOST: linux
@@ -132,7 +132,7 @@
         QT_ARCH: linux_gcc_arm64
         QT_DIR_NAME: gcc_arm64
   env:
-    QTET_BUILD_ARCH: arm64
+    BINEASYTIER_BUILD_ARCH: arm64
     QT_VERSION: 6.8.3
     # aqt 下载参数（供 Qt6_DIR fallback 兜底）：QT_ARCH 为 aqt 模块标识，QT_DIR_NAME 为安装目录名
     QT_HOST: linux_arm64

@@ -43,13 +43,19 @@ foreach(daemon_output IN LISTS daemon_outputs)
     message(STATUS "Copied ${daemon_output_name}")
 endforeach()
 
-# 将上游产物 qtet-daemon 统一重命名为 BINEASYTIER_DAEMON_BIN_NAME（品牌统一）
-foreach(legacy_name qtet-daemon.exe qtet-daemon)
-    set(legacy_path "${BINEASYTIER_OUTPUT_DIR}/${legacy_name}")
-    if(EXISTS "${legacy_path}")
-        file(RENAME "${legacy_path}" "${BINEASYTIER_OUTPUT_DIR}/${BINEASYTIER_DAEMON_BIN_NAME}")
-        message(STATUS "Renamed ${legacy_name} -> ${BINEASYTIER_DAEMON_BIN_NAME}")
+# 将上游产物的旧二进制名统一重命名为 BINEASYTIER_DAEMON_BIN_NAME（品牌统一）。
+# 不写死上游旧名：只匹配输出目录中「以 daemon 结尾」的可执行文件，跳过目标名自身。
+file(GLOB bineasytier_daemon_upstream_bins
+    "${BINEASYTIER_OUTPUT_DIR}/*daemon.exe"
+    "${BINEASYTIER_OUTPUT_DIR}/*daemon"
+)
+foreach(upstream_bin IN LISTS bineasytier_daemon_upstream_bins)
+    get_filename_component(upstream_name "${upstream_bin}" NAME)
+    if(upstream_name STREQUAL BINEASYTIER_DAEMON_BIN_NAME)
+        continue()
     endif()
+    file(RENAME "${upstream_bin}" "${BINEASYTIER_OUTPUT_DIR}/${BINEASYTIER_DAEMON_BIN_NAME}")
+    message(STATUS "Renamed ${upstream_name} -> ${BINEASYTIER_DAEMON_BIN_NAME}")
 endforeach()
 
 message(STATUS "bineasytier-daemon runtime collection completed")
