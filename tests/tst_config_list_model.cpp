@@ -178,6 +178,11 @@ private slots:
         QVERIFY(nodeRoles.contains("virtualIp"));
         QVERIFY(nodeRoles.contains("connectionTypeText"));
         QVERIFY(nodeRoles.contains("latencyText"));
+        // 节点类别分段依赖的 role：QML 靠它们渲染段头与类别标签
+        QVERIFY(nodeRoles.contains("nodeKind"));
+        QVERIFY(nodeRoles.contains("nodeKindText"));
+        QVERIFY(nodeRoles.contains("sectionCount"));
+        QVERIFY(nodeRoles.contains("startsSection"));
 
         DaemonLogModel logModel;
         const auto logRoles = logModel.roleNames().values();
@@ -245,9 +250,96 @@ private slots:
         QCOMPARE(model.index(2, 0).data(NodeInfoModel::HostnameRole).toString(), QStringLiteral("server"));
     }
 
+    /// 目标：节点按类别分段——本机 → 用户 → 服务器，延迟排序只在段内生效
+    void nodeInfoModelSegmentsByNodeKind() {
+        NodeInfoModel model;
+        QSignalSpy countsSpy(&model, SIGNAL(countsChanged()));
+
+        // 交错注入：daemon 给的顺序与类别无关，段头不能依赖它
+        QVariantMap serverA;
+        serverA[QStringLiteral("hostname")] = QStringLiteral("serverA");
+        serverA[QStringLiteral("connType")] = QStringLiteral("Server");
+        serverA[QStringLiteral("latencyMs")] = 76;
+
+        QVariantMap slowPeer;
+        slowPeer[QStringLiteral("hostname")] = QStringLiteral("slowPeer");
+        slowPeer[QStringLiteral("connType")] = QStringLiteral("P2P");
+        slowPeer[QStringLiteral("latencyMs")] = 120;
+
+        QVariantMap local;
+        local[QStringLiteral("hostname")] = QStringLiteral("local");
+        local[QStringLiteral("isLocalNode")] = true;
+        local[QStringLiteral("connType")] = QStringLiteral("Local");
+        local[QStringLiteral("latencyMs")] = 0;
+
+        QVariantMap serverB;
+        serverB[QStringLiteral("hostname")] = QStringLiteral("serverB");
+        serverB[QStringLiteral("connType")] = QStringLiteral("Server");
+        serverB[QStringLiteral("latencyMs")] = 126;
+
+        QVariantMap fastPeer;
+        fastPeer[QStringLiteral("hostname")] = QStringLiteral("fastPeer");
+        fastPeer[QStringLiteral("connType")] = QStringLiteral("Relay");
+        fastPeer[QStringLiteral("latencyMs")] = 30;
+
+        model.setFromVariantList({serverA, slowPeer, local, serverB, fastPeer});
+
+        const auto hostnameAt = [&model](int row) {
+            return model.index(row, 0).data(NodeInfoModel::HostnameRole).toString();
+        };
+        const auto kindAt = [&model](int row) {
+            return model.index(row, 0).data(NodeInfoModel::NodeKindRole).toString();
+        };
+        const auto startsAt = [&model](int row) {
+            return model.index(row, 0).data(NodeInfoModel::StartsSectionRole).toBool();
+        };
+        const auto sectionSizeAt = [&model](int row) {
+            return model.index(row, 0).data(NodeInfoModel::SectionCountRole).toInt();
+        };
+
+        // 顺序：本机 → 用户（延迟升序）→ 服务器
+        QCOMPARE(model.property("count").toInt(), 5);
+        QCOMPARE(hostnameAt(0), QStringLiteral("local"));
+        QCOMPARE(hostnameAt(1), QStringLiteral("fastPeer"));
+        QCOMPARE(hostnameAt(2), QStringLiteral("slowPeer"));
+        QCOMPARE(hostnameAt(3), QStringLiteral("serverA"));
+        QCOMPARE(hostnameAt(4), QStringLiteral("serverB"));
+
+        QCOMPARE(kindAt(0), QStringLiteral("local"));
+        QCOMPARE(kindAt(1), QStringLiteral("user"));
+        QCOMPARE(kindAt(3), QStringLiteral("server"));
+
+        // 段首标记与段内行数：段头只由首行渲染
+        QVERIFY(startsAt(0));
+        QVERIFY(startsAt(1));
+        QVERIFY(!startsAt(2));
+        QVERIFY(startsAt(3));
+        QVERIFY(!startsAt(4));
+        QCOMPARE(sectionSizeAt(0), 1);
+        QCOMPARE(sectionSizeAt(1), 2);
+        QCOMPARE(sectionSizeAt(3), 2);
+
+        QCOMPARE(model.property("localNodesCount").toInt(), 1);
+        QCOMPARE(model.property("userNodesCount").toInt(), 2);
+        QCOMPARE(model.property("serverNodesCount").toInt(), 2);
+        QVERIFY(countsSpy.count() >= 1);
+
+        // 关掉延迟排序：仍按类别分段，段内保持 daemon 给的相对顺序
+        model.setProperty("sortByLatency", false);
+        QCOMPARE(hostnameAt(0), QStringLiteral("local"));
+        QCOMPARE(hostnameAt(1), QStringLiteral("slowPeer"));
+        QCOMPARE(hostnameAt(2), QStringLiteral("fastPeer"));
+        QCOMPARE(kindAt(3), QStringLiteral("server"));
+
+        // 隐藏服务器后段与计数同步收缩
+        model.setProperty("hideServerNodes", true);
+        QCOMPARE(model.property("count").toInt(), 3);
+        QCOMPARE(model.property("serverNodesCount").toInt(), 0);
+        QCOMPARE(model.property("userNodesCount").toInt(), 2);
+    }
+
     /// 目标：运行日志模型暴露可绑定 count，QML 显隐绑定可随 model reset 更新
-    void daemonLogModelCountNotifiesWhenItemsChange() {
-        DaemonLogModel model;
+    void daemonLogModelCountNotifiesWhenItemsChange() {        DaemonLogModel model;
         QVERIFY(model.metaObject()->indexOfProperty("count") >= 0);
         QSignalSpy countSpy(&model, SIGNAL(countChanged()));
 

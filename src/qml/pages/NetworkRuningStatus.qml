@@ -28,6 +28,9 @@ ColumnLayout {
 
     /// 是否有节点信息：空态与内容区互斥
     readonly property bool hasNodes: VpnRuntimeService.nodeInfoModel.count > 0
+    /// 用户节点数 / 服务器节点数：标题行的分类摘要，来自模型的分段计数
+    readonly property int userNodes: VpnRuntimeService.nodeInfoModel.userNodesCount
+    readonly property int serverNodes: VpnRuntimeService.nodeInfoModel.serverNodesCount
     /// 是否有运行日志
     readonly property bool hasLogs: VpnRuntimeService.daemonLogModel.count > 0
 
@@ -82,7 +85,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                 }
 
-                // 节点列表标题行：数量 + 延迟排序开关
+                // 节点列表标题行：数量 + 分类摘要 + 段内延迟排序开关
                 // 计数标签弹性收缩（elide），窄窗口时优先省略文字，
                 // 保证行尾的排序开关永远留在卡片边框内
                 RowLayout {
@@ -100,8 +103,30 @@ ColumnLayout {
                         elide: Text.ElideRight
                     }
 
+                    // 分类摘要：与列表分段一一对应，列表滚离段头时这里仍是全貌
                     BinEasytierLabel {
-                        text: qsTr("按延迟排序")
+                        visible: userNodes > 0
+                        text: qsTr("用户 %1").arg(userNodes)
+                        font.pixelSize: 11
+                        color: BinEasytierNodeKind.tint(BinEasytierNodeKind.user)
+                    }
+
+                    BinEasytierLabel {
+                        visible: userNodes > 0 && serverNodes > 0
+                        text: "·"
+                        font.pixelSize: 11
+                        color: BinEasytierTheme.faintForeground
+                    }
+
+                    BinEasytierLabel {
+                        visible: serverNodes > 0
+                        text: qsTr("服务器 %1").arg(serverNodes)
+                        font.pixelSize: 11
+                        color: BinEasytierNodeKind.tint(BinEasytierNodeKind.server)
+                    }
+
+                    BinEasytierLabel {
+                        text: qsTr("段内按延迟")
                         font.pixelSize: 11
                         color: BinEasytierTheme.mutedForeground
                     }

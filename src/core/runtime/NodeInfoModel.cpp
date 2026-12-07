@@ -26,6 +26,48 @@ constexpr char kTypeP2P[] = "P2P";
 constexpr char kTypeRelay[] = "Relay";
 constexpr char kTypeServer[] = "Server";
 
+// 节点类别键：QML 侧按此分段（ListView section.property），与单例 BinEasytierNodeKind 的取值一致
+constexpr char kKindLocal[] = "local";
+constexpr char kKindUser[] = "user";
+constexpr char kKindServer[] = "server";
+
+/**
+ * 节点类别判定：本机 > 服务器 > 用户
+ *
+ * 只看「这台节点是什么角色」，不看链路怎么走：直连/中转都是用户自己的设备，
+ * 只有 daemon 标记为 Server 的才是公共服务器节点（含中继服务的入口）。
+ * 顺序不能反：服务器节点自身的 isLocalNode 恒为 false，但若 daemon 未来把
+ * 本机也标成 Server，本机语义必须优先，否则「复制虚拟 IP」会指向错的段。
+ */
+QString nodeKindOf(bool isLocalNode, const QString &type)
+{
+    if (isLocalNode)
+        return QString::fromLatin1(kKindLocal);
+    if (type == QLatin1String(kTypeServer))
+        return QString::fromLatin1(kKindServer);
+    return QString::fromLatin1(kKindUser);
+}
+
+/// 节点类别文本：分段标题与行内标签共用同一套措辞
+QString nodeKindText(const QString &kind)
+{
+    if (kind == QLatin1String(kKindLocal))
+        return QStringLiteral("本机");
+    if (kind == QLatin1String(kKindServer))
+        return QStringLiteral("服务器");
+    return QStringLiteral("用户");
+}
+
+/// 分段顺序：本机 → 用户节点 → 服务器节点。服务器是基础设施，排在真实设备之后
+int nodeKindRank(const QString &kind)
+{
+    if (kind == QLatin1String(kKindLocal))
+        return 0;
+    if (kind == QLatin1String(kKindServer))
+        return 2;
+    return 1;
+}
+
 /// 连接类型 → 中文文本
 QString connectionTypeText(const QString &type, const QString &method)
 {
@@ -95,6 +137,10 @@ QVariant NodeInfoModel::data(const QModelIndex &index, int role) const
     case ProtocolRole: return item.protocol;
     case RxBytesRole: return item.rxBytes;
     case TxBytesRole: return item.txBytes;
+    case NodeKindRole: return item.nodeKind;
+    case NodeKindTextRole: return item.nodeKindText;
+    case SectionCountRole: return item.sectionCount;
+    case StartsSectionRole: return item.startsSection;
     default: return {};
     }
 }
@@ -114,6 +160,10 @@ QHash<int, QByteArray> NodeInfoModel::roleNames() const
         {ProtocolRole, "protocol"},
         {RxBytesRole, "rxBytes"},
         {TxBytesRole, "txBytes"},
+        {NodeKindRole, "nodeKind"},
+        {NodeKindTextRole, "nodeKindText"},
+        {SectionCountRole, "sectionCount"},
+        {StartsSectionRole, "startsSection"},
     };
 }
 
@@ -154,9 +204,30 @@ QString NodeInfoModel::localVirtualIp() const
     return QString();
 }
 
+int NodeInfoModel::localNodesCount() const
+{
+    return m_localNodesCount;
+}
+
+int NodeInfoModel::userNodesCount() const
+{
+    return m_userNodesCount;
+}
+
+int NodeInfoModel::serverNodesCount() const
+{
+    return m_serverNodesCount;
+}
+
 void NodeInfoModel::setItems(const QList<NodeInfoItem> &items)
 {
     m_sourceItems = items;
+    // 类别在此统一推导：调用方只需给出 isLocalNode / connectionType，
+    // 分段所需字段就不会出现装配遗漏（setFromVariantList 与直接注入结构体两条入口共用）
+    for (NodeInfoItem &item : m_sourceItems) {
+        item.nodeKind = nodeKindOf(item.isLocalNode, item.connectionType);
+        item.nodeKindText = nodeKindText(item.nodeKind);
+    }
     rebuildVisibleItems();
 }
 
@@ -166,20 +237,60 @@ void NodeInfoModel::rebuildVisibleItems()
     visible.reserve(m_sourceItems.size());
     for (const NodeInfoItem &item : m_sourceItems) {
         // 只在展示层过滤，原始缓存保留，关掉开关即可恢复
-        if (m_hideServerNodes && item.connectionType == QLatin1String(kTypeServer))
+        if (m_hideServerNodes && item.nodeKind == QLatin1String(kKindServer))
             continue;
         visible.append(item);
     }
 
-    if (m_sortByLatency) {
-        // stable_sort 保证同延迟节点维持 daemon 给出的相对顺序
-        std::stable_sort(visible.begin(), visible.end(),
-                         [](const NodeInfoItem &lhs, const NodeInfoItem &rhs) {
-                             return sortKey(lhs) < sortKey(rhs);
-                         });
+    // 分段先于延迟排序：ListView 的 section 只合并「相邻且同值」的行，
+    // 若仍按全局延迟排序，同一类别会被其他类别切碎成多个段头。
+    // 因此类别序是主键（本机 → 用户 → 服务器），延迟只在段内生效。
+    // stable_sort 保证同段同延迟的节点维持 daemon 给出的相对顺序。
+    const bool sortWithinSection = m_sortByLatency;
+    std::stable_sort(visible.begin(), visible.end(),
+                     [sortWithinSection](const NodeInfoItem &lhs, const NodeInfoItem &rhs) {
+                         const int lhsRank = nodeKindRank(lhs.nodeKind);
+                         const int rhsRank = nodeKindRank(rhs.nodeKind);
+                         if (lhsRank != rhsRank)
+                             return lhsRank < rhsRank;
+                         // 关掉排序开关时只分段不动段内顺序
+                         return sortWithinSection && sortKey(lhs) < sortKey(rhs);
+                     });
+
+    int localCount = 0;
+    int userCount = 0;
+    int serverCount = 0;
+    for (const NodeInfoItem &item : visible) {
+        if (item.nodeKind == QLatin1String(kKindLocal))
+            ++localCount;
+        else if (item.nodeKind == QLatin1String(kKindServer))
+            ++serverCount;
+        else
+            ++userCount;
+    }
+
+    // 段内行数写进每一行：段头由首行渲染，它只需要知道自己所在段有多长
+    for (int i = 0; i < visible.size(); ++i) {
+        NodeInfoItem &item = visible[i];
+        if (item.nodeKind == QLatin1String(kKindLocal))
+            item.sectionCount = localCount;
+        else if (item.nodeKind == QLatin1String(kKindServer))
+            item.sectionCount = serverCount;
+        else
+            item.sectionCount = userCount;
+        // 首行 = 排序后的第一个，或与上一行类别不同
+        item.startsSection = i == 0 || visible.at(i - 1).nodeKind != item.nodeKind;
     }
 
     replaceAll(std::move(visible));
+
+    if (m_localNodesCount != localCount || m_userNodesCount != userCount
+        || m_serverNodesCount != serverCount) {
+        m_localNodesCount = localCount;
+        m_userNodesCount = userCount;
+        m_serverNodesCount = serverCount;
+        emit countsChanged();
+    }
 }
 
 void NodeInfoModel::itemsReplaced(int previousCount)

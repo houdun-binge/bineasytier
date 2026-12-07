@@ -12,6 +12,7 @@
 #include <QApplication>
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
+#include <QQuickWindow>
 #include <QTest>
 #include <QUrl>
 
@@ -33,13 +34,14 @@ QString harnessPath()
     return QStringLiteral(BINEASYTIER_TEST_SOURCE_DIR "/data/runtime_status_harness.qml");
 }
 
-/// 一条本机节点 + 一条对端节点：本机没有延迟，对端有延迟与流量
+/// 一条本机 + 一条用户节点 + 一条服务器节点：覆盖三个类别分段
 QList<NodeInfoItem> sampleNodes()
 {
     NodeInfoItem local;
     local.virtualIp = QStringLiteral("10.126.126.1");
     local.hostname = QStringLiteral("self-host");
     local.isLocalNode = true;
+    local.connectionType = QStringLiteral("Local");
     local.connectionTypeText = QStringLiteral("本机");
     local.connectionTypeLevel = QStringLiteral("green");
     local.showLatency = false;
@@ -51,6 +53,7 @@ QList<NodeInfoItem> sampleNodes()
     peer.virtualIp = QStringLiteral("10.126.126.2");
     peer.hostname = QStringLiteral("peer-host");
     peer.isLocalNode = false;
+    peer.connectionType = QStringLiteral("P2P");
     peer.connectionTypeText = QStringLiteral("直连");
     peer.connectionTypeLevel = QStringLiteral("green");
     peer.latencyText = QStringLiteral("35 ms");
@@ -61,7 +64,22 @@ QList<NodeInfoItem> sampleNodes()
     peer.rxBytes = 8 * 1024 * 1024;
     peer.txBytes = 2 * 1024 * 1024;
 
-    return { local, peer };
+    NodeInfoItem server;
+    server.virtualIp = QStringLiteral("0.0.0.0");
+    server.hostname = QStringLiteral("public-server");
+    server.isLocalNode = false;
+    server.connectionType = QStringLiteral("Server");
+    server.connectionTypeText = QStringLiteral("服务器");
+    server.connectionTypeLevel = QStringLiteral("blue");
+    server.latencyText = QStringLiteral("76 ms");
+    server.latencyLevel = QStringLiteral("orange");
+    server.latencyMsValue = 76;
+    server.showLatency = true;
+    server.protocol = QStringLiteral("tcp");
+    server.rxBytes = 179 * 1024;
+    server.txBytes = 1209 * 1024;
+
+    return { local, peer, server };
 }
 
 } // namespace
@@ -101,7 +119,7 @@ private slots:
         NodeInfoModel *model = services.vpnRuntimeService()->nodeInfoModel();
         QVERIFY(model != nullptr);
         model->setItems(sampleNodes());
-        QCOMPARE(model->rowCount(), 2);
+        QCOMPARE(model->rowCount(), 3);
 
         bineasytier_test::MessageCapture capture;
         engine.load(QUrl::fromLocalFile(harnessPath()));
@@ -112,6 +130,14 @@ private slots:
         }
 
         QObject *window = engine.rootObjects().first();
+        // 窗口必须真正显示：ListView 只给视口内的行建 delegate，窗口不可见时
+        // 只会预建两行，第三行（服务器段）永远不实例化，断言就会假失败
+        if (auto *quickWindow = qobject_cast<QQuickWindow *>(window)) {
+            quickWindow->setVisible(true);
+            QVERIFY(QTest::qWaitForWindowExposed(quickWindow, 3000));
+            QTest::qWait(100);
+        }
+
         QObject *page = window->findChild<QObject *>(QStringLiteral("runtimeStatus"));
         QObject *list = window->findChild<QObject *>(QStringLiteral("nodeListView"));
         QObject *panel = window->findChild<QObject *>(QStringLiteral("trafficPanel"));
@@ -122,7 +148,7 @@ private slots:
 
         // 有节点时页面应显示内容、隐藏空态
         QCOMPARE(page->property("hasNodes").toBool(), true);
-        QCOMPARE(list->property("count").toInt(), 2);
+        QCOMPARE(list->property("count").toInt(), 3);
         QCOMPARE(panel->property("visible").toBool(), true);
 
         // delegate 实例化：contentItem 的子项就是行实例。数量为 0 说明
@@ -130,7 +156,28 @@ private slots:
         QTest::qWait(100);
         QQuickItem *content = list->property("contentItem").value<QQuickItem *>();
         QVERIFY(content != nullptr);
-        QCOMPARE(content->childItems().size(), 2);
+        // 三个类别各一行，因此三行都是段首；ListView 可能预建额外 delegate，故用 >=
+        QVERIFY(content->childItems().size() >= 3);
+
+        // 分段标题由段首行渲染：三个段首行都应带段头，行高大于行体 56
+        const auto childHeight = [content](int index) {
+            const auto items = content->childItems();
+            return index < items.size() ? items.at(index)->height() : 0.0;
+        };
+        QVERIFY2(childHeight(0) > 56, "本机段首行未渲染段头");
+        QVERIFY2(childHeight(1) > 56, "用户段首行未渲染段头");
+        QVERIFY2(childHeight(2) > 56, "服务器段首行未渲染段头");
+
+        // 可选抓帧：BINEASYTIER_SMOKE_SNAPSHOT=<png 路径> 时把带数据的页面存成图片，
+        // 供人工核对分段/标签/配色（本测试不依赖图片比对，未设变量时不产生文件）。
+        // 必须在切到日志页之前抓，否则截到的是日志空态
+        const QString shotPath = qEnvironmentVariable("BINEASYTIER_SMOKE_SNAPSHOT");
+        if (!shotPath.isEmpty()) {
+            auto *shotWindow = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+            QVERIFY(shotWindow != nullptr);
+            QTest::qWait(100);
+            QVERIFY2(shotWindow->grabWindow().save(shotPath), qPrintable(shotPath));
+        }
 
         // 切到日志页：日志为空，应显示空态且不报错。
         // 这一页的日志面板（ScrollView + TextArea）只在切换后才有意义地求值

@@ -6,6 +6,7 @@
 
 set(_ui_qml_files
     ui/BinEasytierFormat.qml
+    ui/BinEasytierNodeKind.qml
 
     ui/theme/BinEasytierTheme.qml
 
@@ -68,4 +69,8 @@ set(BINEASYTIER_QML_UI_FILES ${_ui_qml_files} PARENT_SCOPE)
 # 不会自动识别，需在根目录（qt_add_qml_module 所在作用域）显式设置
 # QT_QML_SINGLETON_TYPE，否则 qmldir 里只生成普通类型条目，
 # 使用者拿到的是类型对象而不是实例（调用其函数会报 not a function）
-set(BINEASYTIER_QML_SINGLETON_FILES ui/BinEasytierFormat.qml ui/theme/BinEasytierTheme.qml PARENT_SCOPE)
+set(BINEASYTIER_QML_SINGLETON_FILES
+    ui/BinEasytierFormat.qml
+    ui/BinEasytierNodeKind.qml
+    ui/theme/BinEasytierTheme.qml
+    PARENT_SCOPE)

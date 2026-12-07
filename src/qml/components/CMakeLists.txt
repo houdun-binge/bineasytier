@@ -14,6 +14,7 @@ set(_components_shared_qml
     components/NewNetworkWizard.qml
     components/runtime/TrafficPanel.qml
     components/runtime/NodeInfoRow.qml
+    components/runtime/NodeSectionHeader.qml
 )
 list(APPEND BINEASYTIER_QML_SHARED_FILES ${_components_shared_qml})
 
