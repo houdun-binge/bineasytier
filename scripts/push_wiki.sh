@@ -62,6 +62,19 @@ fi
 echo "== 2) 同步页面"
 cp -f "$WIKI_SRC"/*.md "$TMP_DIR/wiki/"
 
+# PRUNE=1 时删除远端存在、但源目录里已没有的页面（下划线开头的
+# _Sidebar / _Footer 之类模板文件保留）。默认不删，避免误删网页端手写的页。
+if [[ "${PRUNE:-0}" == "1" ]]; then
+    echo "   清理远端多余页面"
+    for f in "$TMP_DIR"/wiki/*.md; do
+        base="$(basename "$f")"
+        case "$base" in
+            _*) continue ;;
+        esac
+        [[ -f "$WIKI_SRC/$base" ]] || { echo "   - 删除 $base"; rm -f "$f"; }
+    done
+fi
+
 cd "$TMP_DIR/wiki"
 git add -A
 if git diff --cached --quiet; then
