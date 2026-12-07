@@ -7,8 +7,6 @@
  * bineasytier::runtime::ItemListModel，本类只写字段映射与 CRUD 语义。
  */
 #pragma once
-#include <QAbstractListModel>
-
 #include "core/runtime/ItemListModel.h"
 #include "sqlite_repository/FavoriteNode.h"
 

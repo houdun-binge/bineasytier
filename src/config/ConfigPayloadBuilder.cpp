@@ -6,8 +6,6 @@
 #include "config/NetworkConf.h"
 #include "config/NetworkConfToml.h"
 
-#include <QByteArray>
-
 QString ConfigPayloadBuilder::toBase64Toml(const NetworkConf &conf)
 {
     // 先产出带 instance_name 的运行时 TOML，再整体 UTF-8 + Base64

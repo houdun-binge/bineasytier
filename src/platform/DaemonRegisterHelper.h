@@ -11,8 +11,6 @@
 #pragma once
 
 #include <QString>
-#include <QtGlobal>
-
 class DaemonRegisterHelper {
 public:
     /// ensureDaemonService() 的最终结果

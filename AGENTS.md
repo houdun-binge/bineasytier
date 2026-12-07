@@ -103,7 +103,7 @@ ctest --test-dir build --output-on-failure
 
 ## Repo Hygiene
 
-- `.gitignore` excludes `/build*/`, `/.qtcreator/`, `/.idea/`, `/.opencode/`, `/.worktrees/`, `/example/`, `docs/`, `*.a`, `*.exe`, and runtime `configs*` database files; do not treat these as source. `docs/OPTIMIZATION_PLAN.md` and `docs/REWRITE_PARITY.md` are already tracked despite the `docs/` rule — new files there need `git add -f`.
+- `.gitignore` excludes `/build*/`, `/.qtcreator/`, `/.idea/`, `/.opencode/`, `/.codebuddy/`, `/.worktrees/`, `/example/`, `/assets/favicon/backup-original/`, `**/configs`, `*.a`, `*.exe`; do not treat these as source. `docs/` and `assets/icons/*.svg` are **not** ignored — the two `docs/` notes and every icon named in `assets/resources.qrc` are tracked, so a clean clone compiles without extra `git add -f`.
 - `README.md` and `CONTRIBUTING.md` are broader prose docs. If they conflict with CMake or source, trust executable config and update this file only with verified gotchas.
 
 ## Output Language Requirements

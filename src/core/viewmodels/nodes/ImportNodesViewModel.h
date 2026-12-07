@@ -8,7 +8,6 @@
  */
 #pragma once
 
-#include <QAbstractListModel>
 #include <QPointer>
 #include <QVariantList>
 

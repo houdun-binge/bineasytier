@@ -44,8 +44,6 @@
 
 #include <QCoreApplication>
 #include <QQmlApplicationEngine>
-#include <QUrl>
-
 AppServices::AppServices(const QSqlDatabase &database,
                          QQmlApplicationEngine *engine,
                          DaemonConnectionMode daemonConnectionMode,

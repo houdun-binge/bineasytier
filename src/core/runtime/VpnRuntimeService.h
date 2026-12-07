@@ -21,7 +21,6 @@
 #include "daemon_service/DaemonClient.h"
 #include "core/runtime/VpnController.h"
 
-#include <QHash>
 #include <QObject>
 #include <QVariantList>
 

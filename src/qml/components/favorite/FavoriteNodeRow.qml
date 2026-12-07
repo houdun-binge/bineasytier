@@ -124,7 +124,7 @@ Rectangle {
         }
 
         BinEasytierRowAction {
-            source: "qrc:/icons/test.svg"
+            source: "qrc:/icons/bolt.svg"
             tooltip: qsTr("测试连通性")
             rowHovered: rowHover.hovered
             activeTint: BinEasytierTheme.foreground

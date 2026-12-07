@@ -64,7 +64,7 @@ ColumnLayout {
         BinEasytierEmptyState {
             anchors.centerIn: parent
             width: Math.min(parent.width, 360)
-            icon: "qrc:/icons/test.svg"
+            icon: "qrc:/icons/bolt.svg"
             title: qsTr("暂无已签发的临时凭证")
             hint: qsTr("签发后把密钥分发给其他节点，即可让它们临时加入当前网络。")
         }

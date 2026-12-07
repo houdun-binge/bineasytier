@@ -28,23 +28,6 @@ namespace {
 //  字段字典
 // ============================================================
 
-/**
- * @brief `field_mapping.json` 的内存形式。
- *
- * 四个容器同时维护，看似冗余，但编码只需要 nameToId、解码只需要
- * idToName、判断布尔只需要 booleanIds。合并成一个 map<name, {id,isBool}>
- * 会让解码多一次反向查找，而解码发生在用户粘贴链接的交互路径上。
- */
-struct FieldDictionary
-{
-    QMap<QString, int> nameToId;
-    QMap<int, QString> idToName;
-    QSet<int> booleanIds;
-    QString sourcePath;
-    bool loaded = false;
-    int version = 0; ///< 每次重置自增，供外部调试时判断缓存是否换代
-};
-
 /** @brief 需要按布尔写出的字段名。取值 0/1 的普通整数不在此列。 */
 const QSet<QString> &booleanFieldNames()
 {

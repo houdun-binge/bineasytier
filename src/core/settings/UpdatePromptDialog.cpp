@@ -8,13 +8,11 @@
 #include "UpdatePromptDialog.h"
 
 #include <QCoreApplication>
-#include <QDesktopServices>
 #include <QDialogButtonBox>
 #include <QFont>
 #include <QLabel>
 #include <QPushButton>
 #include <QTextBrowser>
-#include <QUrl>
 #include <QVBoxLayout>
 
 namespace {

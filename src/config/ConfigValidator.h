@@ -10,7 +10,6 @@
  */
 #pragma once
 
-#include <QString>
 #include <QStringList>
 
 class NetworkConf;

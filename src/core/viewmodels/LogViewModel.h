@@ -7,8 +7,6 @@
  * 三件事由 bineasytier::runtime::ItemListModel 承担，本类只写字段映射。
  */
 #pragma once
-#include <QAbstractListModel>
-
 #include "core/runtime/ItemListModel.h"
 #include "sqlite_repository/LogEntry.h"
 

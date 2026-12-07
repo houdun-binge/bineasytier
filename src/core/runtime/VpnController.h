@@ -10,7 +10,7 @@
  *        |<----- IPC 失败 -----|                    |
  *        |                    stop()                |
  *        |<----- IPC ok ------- Stopping <----------+
- *        |<-- reset()（daemon 断线等异常）    
+ *        |<-- reset()（daemon 断线等异常）   
  * @endcode
  *
  * setState() 是公开的：心跳同步会直接用它把状态纠偏为 daemon 的事实，

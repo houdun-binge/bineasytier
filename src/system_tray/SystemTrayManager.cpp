@@ -7,7 +7,6 @@
 #include "log/LogBus.h"
 #include "system_tray/TrayMessageBus.h"
 
-#include <QAction>
 #include <QCoreApplication>
 #include <QEvent>
 #include <QIcon>

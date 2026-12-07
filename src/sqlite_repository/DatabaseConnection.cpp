@@ -15,7 +15,6 @@
 #include "SqlSupport.h"
 #include "log/LogBus.h"
 
-#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>

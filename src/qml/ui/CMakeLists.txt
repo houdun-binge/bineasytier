@@ -23,7 +23,6 @@ set(_ui_qml_files
     ui/controls/BinEasytierScrollView.qml
     ui/controls/BinEasytierMenu.qml
     ui/controls/BinEasytierMenuItem.qml
-    ui/controls/BinEasytierMenuSeparator.qml
     ui/controls/BinEasytierToolTip.qml
     ui/controls/BinEasytierSearchField.qml
     ui/controls/BinEasytierTabBar.qml

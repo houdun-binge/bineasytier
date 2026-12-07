@@ -11,8 +11,6 @@
 #pragma once
 
 #include <QString>
-#include <QtGlobal>
-
 class AutoStartHelper {
 public:
     /**

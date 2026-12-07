@@ -81,13 +81,9 @@ endif()
 
 qt_standard_project_setup(REQUIRES 6.8)
 
-if (EXISTS "${CMAKE_CURRENT_LIST_DIR}/importedcontent/CMakeLists.txt")
-    add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/importedcontent)
-endif()
-
 # SWB-QML-UI 已从共享前端移除：BinEasytierUI v2 全量接管（src/qml/ui/theme|controls|shell）。
-# ThirdParty/SWB-QML-UI 目录保留仅作历史参考；DDE 前端(dde/components)仍 import SwbControls，
-# 若重建 DDE 需恢复 add_subdirectory(ThirdParty/SWB-QML-UI)。
+# ThirdParty/SWB-QML-UI 目录保留仅作历史参考，从不 add_subdirectory；DDE 前端只 import
+# BinEasyTier 与 org.deepin.dtk，不再依赖 SwbControls（若有残留 import 需先修复再启用 DDE）。
 
 function(add_bineasytier_library name)
     qt_add_library(${name} STATIC ${ARGN})
@@ -174,7 +170,8 @@ endif()
 # 前端整树条件选择(不再使用同名蒙版替换):
 #   - BUILD_WITH_DDE=ON  编入 dde/ 完整 DTK 前端树(DdeMain + 自有 pages/
 #     components/config_form,全部 org.deepin.dtk 控件实现)
-#   - BUILD_WITH_DDE=OFF 编入 Main.qml + 共享 components/pages 树(SwbControls)
+#   - BUILD_WITH_DDE=OFF 编入 Main.qml/MainV2.qml + 共享 components/pages/ui 树
+#     （控件层由 BinEasytierUI v2 提供：ui/theme|controls|primitives|form|shell）
 # 两棵树存在同名类型(NetworkPage/Card/Sidebar 等),同一模块内重名类型会
 # 冲突,绝不混编,只能整树二选一。
 # Theme.qml(纯 QtObject 状态色)与 PageContainer.qml(纯 QtQuick 页面容器)
