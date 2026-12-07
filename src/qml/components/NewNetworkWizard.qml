@@ -11,7 +11,7 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import BinEasyTier
 
-BinDialog {
+BinEasytierDialog {
     id: wizard
 
     signal importChosen()
@@ -129,7 +129,7 @@ BinDialog {
         RowLayout {
             Layout.fillWidth: true
             Layout.topMargin: 4
-            Layout.bottomMargin: BinTheme.spaceLg
+            Layout.bottomMargin: BinEasytierTheme.spaceLg
             spacing: 0
 
             Repeater {
@@ -144,21 +144,21 @@ BinDialog {
                         Layout.preferredWidth: 22
                         Layout.preferredHeight: 22
                         radius: 11
-                        color: wizard.step >= stepDot.index ? BinTheme.primary : BinTheme.border
+                        color: wizard.step >= stepDot.index ? BinEasytierTheme.primary : BinEasytierTheme.border
                         opacity: wizard.step === stepDot.index ? 1.0 : (wizard.step > stepDot.index ? 0.75 : 0.5)
 
-                        BinLabel {
+                        BinEasytierLabel {
                             anchors.centerIn: parent
                             text: stepDot.index + 1
                             font.pixelSize: 11
-                            color: BinTheme.primaryForeground
+                            color: BinEasytierTheme.primaryForeground
                         }
                     }
 
-                    BinLabel {
+                    BinEasytierLabel {
                         text: [qsTr("模式"), qsTr("参数"), qsTr("节点"), qsTr("确认")][stepDot.index]
                         font.pixelSize: 12
-                        color: wizard.step === stepDot.index ? BinTheme.foreground : BinTheme.mutedForeground
+                        color: wizard.step === stepDot.index ? BinEasytierTheme.foreground : BinEasytierTheme.mutedForeground
                     }
 
                     Item {
@@ -170,7 +170,7 @@ BinDialog {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 14
                             height: 1
-                            color: wizard.step > stepDot.index ? BinTheme.primary : BinTheme.border
+                            color: wizard.step > stepDot.index ? BinEasytierTheme.primary : BinEasytierTheme.border
                         }
                     }
                 }
@@ -184,7 +184,7 @@ BinDialog {
 
             // ---- Step 0：模式选择 ----
             ColumnLayout {
-                spacing: BinTheme.spaceSm
+                spacing: BinEasytierTheme.spaceSm
 
                 WizardModeCard {
                     iconText: "⚡"
@@ -217,12 +217,12 @@ BinDialog {
 
             // ---- Step 1：基本参数 ----
             ColumnLayout {
-                spacing: BinTheme.spaceSm
+                spacing: BinEasytierTheme.spaceSm
 
                 ColumnLayout {
                     spacing: 4
-                    BinLabel { text: qsTr("配置名称"); font.pixelSize: 13 }
-                    BinTextField {
+                    BinEasytierLabel { text: qsTr("配置名称"); font.pixelSize: 13 }
+                    BinEasytierTextField {
                         Layout.fillWidth: true
                         placeholderText: qsTr("在本应用中显示的名字，如\"我的局域网\"")
                         text: wizard.displayName
@@ -232,8 +232,8 @@ BinDialog {
 
                 ColumnLayout {
                     spacing: 4
-                    BinLabel { text: qsTr("网络名称"); font.pixelSize: 13 }
-                    BinTextField {
+                    BinEasytierLabel { text: qsTr("网络名称"); font.pixelSize: 13 }
+                    BinEasytierTextField {
                         Layout.fillWidth: true
                         placeholderText: qsTr("EasyTier 网络标识，加入方须一致")
                         text: wizard.networkName
@@ -244,8 +244,8 @@ BinDialog {
 
                 ColumnLayout {
                     spacing: 4
-                    BinLabel { text: qsTr("网络密钥"); font.pixelSize: 13 }
-                    BinTextField {
+                    BinEasytierLabel { text: qsTr("网络密钥"); font.pixelSize: 13 }
+                    BinEasytierTextField {
                         Layout.fillWidth: true
                         placeholderText: qsTr("同网络名 + 密钥的设备才能加入")
                         text: wizard.networkSecret
@@ -256,8 +256,8 @@ BinDialog {
 
                 ColumnLayout {
                     spacing: 4
-                    BinLabel { text: qsTr("主机名"); font.pixelSize: 13 }
-                    BinTextField {
+                    BinEasytierLabel { text: qsTr("主机名"); font.pixelSize: 13 }
+                    BinEasytierTextField {
                         Layout.fillWidth: true
                         placeholderText: qsTr("选填，留空自动生成")
                         text: wizard.hostname
@@ -266,14 +266,14 @@ BinDialog {
                 }
 
                 RowLayout {
-                    Layout.topMargin: BinTheme.spaceXs
+                    Layout.topMargin: BinEasytierTheme.spaceXs
 
-                    BinLabel {
+                    BinEasytierLabel {
                         text: qsTr("自动分配 IP (DHCP)")
                         font.pixelSize: 13
                     }
                     Item { Layout.fillWidth: true }
-                    BinSwitch {
+                    BinEasytierSwitch {
                         checked: wizard.useDhcp
                         onToggled: wizard.useDhcp = checked
                         Accessible.name: qsTr("自动分配 IP")
@@ -282,8 +282,8 @@ BinDialog {
 
                 ColumnLayout {
                     spacing: 4
-                    BinLabel { text: qsTr("本机虚拟 IP"); font.pixelSize: 13 }
-                    BinTextField {
+                    BinEasytierLabel { text: qsTr("本机虚拟 IP"); font.pixelSize: 13 }
+                    BinEasytierTextField {
                         Layout.fillWidth: true
                         placeholderText: qsTr("如 10.144.144.1/24")
                         text: wizard.virtualIp
@@ -298,22 +298,22 @@ BinDialog {
 
             // ---- Step 2：节点选择 ----
             ColumnLayout {
-                spacing: BinTheme.spaceSm
+                spacing: BinEasytierTheme.spaceSm
 
-                BinLabel {
+                BinEasytierLabel {
                     text: qsTr("对等节点")
-                    font.pixelSize: BinTheme.fontH3
+                    font.pixelSize: BinEasytierTheme.fontH3
                 }
 
-                BinLabel {
+                BinEasytierLabel {
                     text: qsTr("可跳过：之后在配置页随时添加。每行一条 peer URI，可空格分隔公钥，# 开头为注释。")
                     font.pixelSize: 12
-                    color: BinTheme.mutedForeground
+                    color: BinEasytierTheme.mutedForeground
                     wrapMode: Text.WordWrap
                     Layout.fillWidth: true
                 }
 
-                BinTextArea {
+                BinEasytierTextArea {
                     id: peersInput
                     objectName: "peersInput"
 
@@ -327,7 +327,7 @@ BinDialog {
 
             // ---- Step 3：确认汇总 ----
             ColumnLayout {
-                spacing: BinTheme.spaceSm
+                spacing: BinEasytierTheme.spaceSm
 
                 WizardSummaryRow { rowLabel: qsTr("模式"); rowValue: wizard.mode === "quick" ? qsTr("快速加入") : qsTr("自建网络") }
                 WizardSummaryRow { rowLabel: qsTr("配置名称"); rowValue: wizard.displayName || "—" }
@@ -337,11 +337,11 @@ BinDialog {
                 WizardSummaryRow { rowLabel: qsTr("对等节点"); rowValue: wizard.peers.length === 0 ? qsTr("无") : qsTr("%1 条").arg(wizard.peers.length) }
 
                 RowLayout {
-                    Layout.topMargin: BinTheme.spaceSm
+                    Layout.topMargin: BinEasytierTheme.spaceSm
 
-                    BinLabel { text: qsTr("创建后立即启动"); font.pixelSize: 13 }
+                    BinEasytierLabel { text: qsTr("创建后立即启动"); font.pixelSize: 13 }
                     Item { Layout.fillWidth: true }
-                    BinSwitch {
+                    BinEasytierSwitch {
                         checked: wizard.autoStart
                         onToggled: wizard.autoStart = checked
                         Accessible.name: qsTr("创建后立即启动")
@@ -352,20 +352,20 @@ BinDialog {
     }
 
     footer: DialogButtonBox {
-        BinButton {
+        BinEasytierButton {
             text: qsTr("取消")
             variant: "ghost"
             onClicked: wizard.reject()
         }
 
-        BinButton {
+        BinEasytierButton {
             text: qsTr("上一步")
             variant: "outline"
             visible: wizard.step > 0 && wizard.step < wizard.stepCount
             onClicked: wizard.step -= 1
         }
 
-        BinButton {
+        BinEasytierButton {
             text: wizard.step === wizard.stepCount - 1 ? qsTr("创建网络") : qsTr("下一步")
             enabled: wizard.stepValid()
             onClicked: {
@@ -402,30 +402,30 @@ BinDialog {
         signal chosen()
 
         background: Rectangle {
-            radius: BinTheme.radius
-            color: modeCard.selected ? BinTheme.withAlpha(BinTheme.primary, 0.1)
-                  : modeCard.hovered ? BinTheme.surfaceHover : BinTheme.popover
+            radius: BinEasytierTheme.radius
+            color: modeCard.selected ? BinEasytierTheme.withAlpha(BinEasytierTheme.primary, 0.1)
+                  : modeCard.hovered ? BinEasytierTheme.surfaceHover : BinEasytierTheme.popover
             border.width: modeCard.selected ? 1 : 0
-            border.color: BinTheme.primary
+            border.color: BinEasytierTheme.primary
         }
 
         contentItem: RowLayout {
-            spacing: BinTheme.spaceSm
+            spacing: BinEasytierTheme.spaceSm
 
-            BinLabel { text: modeCard.iconText; font.pixelSize: 20 }
+            BinEasytierLabel { text: modeCard.iconText; font.pixelSize: 20 }
 
             ColumnLayout {
                 spacing: 2
 
-                BinLabel {
+                BinEasytierLabel {
                     text: modeCard.title
                     font.pixelSize: 14
-                    color: modeCard.selected ? BinTheme.primary : BinTheme.foreground
+                    color: modeCard.selected ? BinEasytierTheme.primary : BinEasytierTheme.foreground
                 }
-                BinLabel {
+                BinEasytierLabel {
                     text: modeCard.subtitle
                     font.pixelSize: 12
-                    color: BinTheme.mutedForeground
+                    color: BinEasytierTheme.mutedForeground
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                 }
@@ -436,8 +436,8 @@ BinDialog {
             Rectangle {
                 visible: modeCard.selected
                 width: 16; height: 16; radius: 8
-                color: BinTheme.primary
-                BinLabel { anchors.centerIn: parent; text: "✓"; font.pixelSize: 10; color: BinTheme.primaryForeground }
+                color: BinEasytierTheme.primary
+                BinEasytierLabel { anchors.centerIn: parent; text: "✓"; font.pixelSize: 10; color: BinEasytierTheme.primaryForeground }
             }
         }
 
@@ -451,13 +451,13 @@ BinDialog {
         property string rowLabel: ""
         property string rowValue: ""
 
-        BinLabel {
+        BinEasytierLabel {
             text: summaryRow.rowLabel
             font.pixelSize: 13
-            color: BinTheme.mutedForeground
+            color: BinEasytierTheme.mutedForeground
             Layout.preferredWidth: 88
         }
-        BinLabel {
+        BinEasytierLabel {
             text: summaryRow.rowValue
             font.pixelSize: 13
             elide: Text.ElideRight

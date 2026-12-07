@@ -2,14 +2,14 @@
  * @file TrayMessageTap.h
  * @brief 托盘通知的消费端接口
  *
- * 与日志子系统的 binet::log::Tap 保持同一形态：接口只有回调，挂接与摘除由
+ * 与日志子系统的 bineasytier::log::Tap 保持同一形态：接口只有回调，挂接与摘除由
  * Scope 以 RAII 完成，订阅方析构时自动退出，不必手工配对。
  */
 #pragma once
 
 #include "system_tray/TrayMessageTypes.h"
 
-namespace binet::tray {
+namespace bineasytier::tray {
 
 /** @brief 托盘通知消费者 */
 class Tap {
@@ -43,4 +43,4 @@ private:
     Tap *m_tap = nullptr;
 };
 
-} // namespace binet::tray
+} // namespace bineasytier::tray

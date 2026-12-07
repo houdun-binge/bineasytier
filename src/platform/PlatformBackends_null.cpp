@@ -8,7 +8,7 @@
 #include "platform/AutoStartBackend.h"
 #include "platform/DaemonBackend.h"
 
-namespace binet::platform {
+namespace bineasytier::platform {
 
 std::unique_ptr<AutoStartBackend> createAutoStartBackend()
 {
@@ -20,4 +20,4 @@ std::unique_ptr<DaemonBackend> createDaemonBackend()
     return nullptr;
 }
 
-} // namespace binet::platform
+} // namespace bineasytier::platform

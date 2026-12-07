@@ -1,16 +1,16 @@
 /**
  * @file tst_dialog_snapshot.cpp
- * @brief BinDialog footer 主题化复核：标准按钮走 BinButton 且文案已本地化
+ * @brief BinEasytierDialog footer 主题化复核：标准按钮走 BinEasytierButton 且文案已本地化
  *
- * 历史 bug：BinDialog 的 footer 是裸 DialogButtonBox（Basic 样式默认
+ * 历史 bug：BinEasytierDialog 的 footer 是裸 DialogButtonBox（Basic 样式默认
  * palette.window 底色 + palette.button 深灰按钮），在浅色卡片上方出现一条
- * 深色底条，OK/Cancel 还是英文。修复后 footer 的 delegate 统一为 BinButton
+ * 深色底条，OK/Cancel 还是英文。修复后 footer 的 delegate 统一为 BinEasytierButton
  * （肯定类 solid / 否定类 outline），标准按钮文案按当前语言映射。
  *
  * 本测试断言：
- *   1. 输入对话框确认按钮为 BinButton（solid）且文案「确定」；
- *   2. 确认对话框为 是/否 两个 BinButton；
- *   3. BINET_SNAPSHOT_DIR 设置时抓帧落盘供人工复核。
+ *   1. 输入对话框确认按钮为 BinEasytierButton（solid）且文案「确定」；
+ *   2. 确认对话框为 是/否 两个 BinEasytierButton；
+ *   3. BINEASYTIER_SNAPSHOT_DIR 设置时抓帧落盘供人工复核。
  */
 #include <QApplication>
 #include <QQmlApplicationEngine>
@@ -34,7 +34,7 @@ namespace {
 
 QString harnessPath()
 {
-    return QStringLiteral(BINET_TEST_SOURCE_DIR "/data/dialog_probe_harness.qml");
+    return QStringLiteral(BINEASYTIER_TEST_SOURCE_DIR "/data/dialog_probe_harness.qml");
 }
 
 /* 按 objectName 在 QObject 树递归查找（QML 声明的 Dialog 是 Window 的 QObject 子级，
@@ -85,7 +85,7 @@ QString dumpQmlTree(QObject *root, int depth = 0)
     return line;
 }
 
-/* 在子树里找带 variant 属性的 BinButton，按 text 匹配。
+/* 在子树里找带 variant 属性的 BinEasytierButton，按 text 匹配。
  * 双通道遍历：footer 是 Dialog 的 QObject 子级（其 item 父级未必在 popupItem
  * 的 childItems 里），因此 QObject children() 与 item childItems() 都要走。 */
 QQuickItem *findButtonByText(QObject *root, const QString &text)
@@ -118,7 +118,7 @@ QString dumpButtonRoles(QObject *dialog)
     std::function<void(QObject *)> walk = [&](QObject *obj) {
         if (obj != nullptr
             && QString::fromLatin1(obj->metaObject()->className())
-                   .contains(QStringLiteral("BinButton"))) {
+                   .contains(QStringLiteral("BinEasytierButton"))) {
             for (QObject *child : obj->children()) {
                 if (QString::fromLatin1(child->metaObject()->className())
                         .contains(QStringLiteral("DialogButtonBoxAttached"))) {
@@ -193,8 +193,8 @@ private slots:
 
     void footerButtonsAreThemed()
     {
-        const QString buildDir = QStringLiteral(BINET_TEST_QML_DIR);
-        const QString outDir = qEnvironmentVariable("BINET_SNAPSHOT_DIR");
+        const QString buildDir = QStringLiteral(BINEASYTIER_TEST_QML_DIR);
+        const QString outDir = qEnvironmentVariable("BINEASYTIER_SNAPSHOT_DIR");
 
         QQmlApplicationEngine engine;
         engine.addImportPath(buildDir);
@@ -202,11 +202,11 @@ private slots:
         AppServices services(m_db->database(), &engine, AppServices::SkipDaemonConnection);
         registerQmlSingletons(engine, services);
 
-        // 抓帧主题（BINET_SNAPSHOT_THEME=light/dark，缺省跟随系统）
-        const QString theme = qEnvironmentVariable("BINET_SNAPSHOT_THEME");
+        // 抓帧主题（BINEASYTIER_SNAPSHOT_THEME=light/dark，缺省跟随系统）
+        const QString theme = qEnvironmentVariable("BINEASYTIER_SNAPSHOT_THEME");
         engine.rootContext()->setContextProperty(QStringLiteral("snapshotTheme"), theme);
 
-        binet_test::MessageCapture capture;
+        bineasytier_test::MessageCapture capture;
         engine.load(QUrl::fromLocalFile(harnessPath()));
         if (engine.rootObjects().isEmpty()) {
             capture.stop();
@@ -221,8 +221,8 @@ private slots:
 
         QObject *inputDialog = findByName(window, QStringLiteral("inputDialog"));
         QObject *confirmDialog = findByName(window, QStringLiteral("confirmDialog"));
-        QVERIFY2(inputDialog != nullptr, "BinInputDialog 未实例化");
-        QVERIFY2(confirmDialog != nullptr, "BinConfirmDialog 未实例化");
+        QVERIFY2(inputDialog != nullptr, "BinEasytierInputDialog 未实例化");
+        QVERIFY2(confirmDialog != nullptr, "BinEasytierConfirmDialog 未实例化");
 
         // 输入对话框：openWith 预填文本
         const QString prefill = QStringLiteral("URL导入配置");

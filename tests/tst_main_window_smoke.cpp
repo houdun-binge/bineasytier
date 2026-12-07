@@ -30,7 +30,7 @@ namespace {
 /// 构建树里的 Main.qml（由根 CMake 复制/注册到 BinEasyTier 模块下）
 QString mainQmlPath()
 {
-    return QStringLiteral(BINET_TEST_QML_DIR "/BinEasyTier/Main.qml");
+    return QStringLiteral(BINEASYTIER_TEST_QML_DIR "/BinEasyTier/Main.qml");
 }
 
 } // namespace
@@ -58,7 +58,7 @@ private slots:
 
     void windowLoadsWithSkeleton()
     {
-        const QString buildDir = QStringLiteral(BINET_TEST_QML_DIR);
+        const QString buildDir = QStringLiteral(BINEASYTIER_TEST_QML_DIR);
 
         QQmlApplicationEngine engine;
         engine.addImportPath(buildDir);
@@ -66,7 +66,7 @@ private slots:
         AppServices services(m_db->database(), &engine, AppServices::SkipDaemonConnection);
         registerQmlSingletons(engine, services);
 
-        binet_test::MessageCapture capture;
+        bineasytier_test::MessageCapture capture;
         engine.load(QUrl::fromLocalFile(mainQmlPath()));
 
         if (engine.rootObjects().isEmpty()) {
@@ -101,7 +101,7 @@ private slots:
 
     void sidebarClickSwitchesPage()
     {
-        const QString buildDir = QStringLiteral(BINET_TEST_QML_DIR);
+        const QString buildDir = QStringLiteral(BINEASYTIER_TEST_QML_DIR);
 
         QQmlApplicationEngine engine;
         engine.addImportPath(buildDir);
@@ -109,7 +109,7 @@ private slots:
         AppServices services(m_db->database(), &engine, AppServices::SkipDaemonConnection);
         registerQmlSingletons(engine, services);
 
-        binet_test::MessageCapture capture;
+        bineasytier_test::MessageCapture capture;
         engine.load(QUrl::fromLocalFile(mainQmlPath()));
         if (engine.rootObjects().isEmpty()) {
             capture.stop();

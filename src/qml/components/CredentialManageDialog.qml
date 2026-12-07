@@ -17,7 +17,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
 
-BinDialog {
+BinEasytierDialog {
     id: root
 
     title: qsTr("管理临时节点密钥")
@@ -95,7 +95,7 @@ BinDialog {
         root.clearResult()
         result.credentialId = credentialId
         result.secret = secret
-        result.expiryText = BinFormat.dateTime(expiryUnix)
+        result.expiryText = BinEasytierFormat.dateTime(expiryUnix)
         root.viewState = "success"
     }
 
@@ -208,7 +208,7 @@ BinDialog {
 
     /* ================= 撤销确认 ================= */
 
-    BinConfirmDialog {
+    BinEasytierConfirmDialog {
         id: revokeConfirmDialog
 
         title: qsTr("撤销凭证")
@@ -220,7 +220,7 @@ BinDialog {
     /* ================= 视图 ================= */
 
     contentItem: ColumnLayout {
-        spacing: BinTheme.spaceMd
+        spacing: BinEasytierTheme.spaceMd
 
         CredentialListView {
             Layout.fillWidth: true
@@ -236,12 +236,12 @@ BinDialog {
             onCloseRequested: root.close()
         }
 
-        BinLabel {
+        BinEasytierLabel {
             Layout.fillWidth: true
             Layout.preferredHeight: 160
             visible: root.fetching
             text: qsTr("正在获取原密钥…")
-            color: BinTheme.mutedForeground
+            color: BinEasytierTheme.mutedForeground
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }

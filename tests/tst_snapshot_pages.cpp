@@ -2,16 +2,16 @@
  * @file tst_snapshot_pages.cpp
  * @brief 视觉验收抓帧工具（手动运行，不作为常规回归）
  *
- * 加载真实 Main.qml（BINET_SNAPSHOT_QML=v2 时加载 MainV2.qml 无边框壳），
+ * 加载真实 Main.qml（BINEASYTIER_SNAPSHOT_QML=v2 时加载 MainV2.qml 无边框壳），
  * 逐个导航页 grabWindow 落 PNG，供人工/视觉检查。
- * 仅当环境变量 BINET_SNAPSHOT_DIR 指向可写目录时执行，否则 QSKIP，
+ * 仅当环境变量 BINEASYTIER_SNAPSHOT_DIR 指向可写目录时执行，否则 QSKIP，
  * 保证常规 ctest 不受影响。
  *
  * 用法：
- *   BINET_SNAPSHOT_DIR=D:/work/.../snapshots ./Output/tst_snapshot_pages.exe
- *   BINET_SNAPSHOT_MATERIAL=frost BINET_SNAPSHOT_THEME=light
- *   BINET_SNAPSHOT_QML=v2                    加载 MainV2.qml（无边框壳）
- *   BINET_SNAPSHOT_DETAIL=1                  追加抓配置详情页
+ *   BINEASYTIER_SNAPSHOT_DIR=D:/work/.../snapshots ./Output/tst_snapshot_pages.exe
+ *   BINEASYTIER_SNAPSHOT_MATERIAL=frost BINEASYTIER_SNAPSHOT_THEME=light
+ *   BINEASYTIER_SNAPSHOT_QML=v2                    加载 MainV2.qml（无边框壳）
+ *   BINEASYTIER_SNAPSHOT_DETAIL=1                  追加抓配置详情页
  */
 #include <QApplication>
 #include <QQmlApplicationEngine>
@@ -38,9 +38,9 @@ namespace {
 
 QString mainQmlPath()
 {
-    if (qEnvironmentVariable("BINET_SNAPSHOT_QML") == QStringLiteral("v2"))
-        return QStringLiteral(BINET_TEST_QML_DIR "/BinEasyTier/MainV2.qml");
-    return QStringLiteral(BINET_TEST_QML_DIR "/BinEasyTier/Main.qml");
+    if (qEnvironmentVariable("BINEASYTIER_SNAPSHOT_QML") == QStringLiteral("v2"))
+        return QStringLiteral(BINEASYTIER_TEST_QML_DIR "/BinEasyTier/MainV2.qml");
+    return QStringLiteral(BINEASYTIER_TEST_QML_DIR "/BinEasyTier/Main.qml");
 }
 
 /* 递归查找拥有指定动态属性的对象（如 NetworkPage 内持有 overviewMode 的容器） */
@@ -88,13 +88,13 @@ private slots:
 
     void snapshotAllPages()
     {
-        const QString outDir = qEnvironmentVariable("BINET_SNAPSHOT_DIR");
+        const QString outDir = qEnvironmentVariable("BINEASYTIER_SNAPSHOT_DIR");
         if (outDir.isEmpty())
-            QSKIP("BINET_SNAPSHOT_DIR 未设置，跳过抓帧");
+            QSKIP("BINEASYTIER_SNAPSHOT_DIR 未设置，跳过抓帧");
 
         QDir().mkpath(outDir);
 
-        const QString buildDir = QStringLiteral(BINET_TEST_QML_DIR);
+        const QString buildDir = QStringLiteral(BINEASYTIER_TEST_QML_DIR);
 
         QQmlApplicationEngine engine;
         engine.addImportPath(buildDir);
@@ -104,7 +104,7 @@ private slots:
                              m_tempDir.filePath(QStringLiteral("settings3.json")));
         registerQmlSingletons(engine, services);
 
-        binet_test::MessageCapture capture;
+        bineasytier_test::MessageCapture capture;
         engine.load(QUrl::fromLocalFile(mainQmlPath()));
         if (engine.rootObjects().isEmpty()) {
             capture.stop();
@@ -114,13 +114,13 @@ private slots:
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
         QVERIFY(window != nullptr);
 
-        // 主题参数：BINET_SNAPSHOT_THEME=dark/light 显式指定，缺省跟随系统
-        const QString theme = qEnvironmentVariable("BINET_SNAPSHOT_THEME");
+        // 主题参数：BINEASYTIER_SNAPSHOT_THEME=dark/light 显式指定，缺省跟随系统
+        const QString theme = qEnvironmentVariable("BINEASYTIER_SNAPSHOT_THEME");
         if (theme == QStringLiteral("dark") || theme == QStringLiteral("light"))
             services.settingsViewModel()->setThemeMode(theme);
 
-        // 材质参数：BINET_SNAPSHOT_MATERIAL=classic/frost 抓对应材质，默认柔光玻璃
-        const QString material = qEnvironmentVariable("BINET_SNAPSHOT_MATERIAL");
+        // 材质参数：BINEASYTIER_SNAPSHOT_MATERIAL=classic/frost 抓对应材质，默认柔光玻璃
+        const QString material = qEnvironmentVariable("BINEASYTIER_SNAPSHOT_MATERIAL");
         if (material == QStringLiteral("classic") || material == QStringLiteral("frost"))
             services.settingsViewModel()->setUiMaterial(material);
 
@@ -142,7 +142,7 @@ private slots:
 
         QStringList warnings;
         for (const PageSpec &page : pages) {
-            binet_test::MessageCapture capture;
+            bineasytier_test::MessageCapture capture;
             QVERIFY(QMetaObject::invokeMethod(sidebar, "itemClicked", Q_ARG(int, page.index)));
             QTest::qWait(500);
 
@@ -157,10 +157,10 @@ private slots:
             capture.stop();
         }
 
-        // 配置详情页：BINET_SNAPSHOT_DETAIL=1 时进入第一条配置的详情并抓帧。
+        // 配置详情页：BINEASYTIER_SNAPSHOT_DETAIL=1 时进入第一条配置的详情并抓帧。
         // 页面经 Loader 惰性加载，须先切回网络页再找视图容器
-        if (qEnvironmentVariable("BINET_SNAPSHOT_DETAIL") == QStringLiteral("1")) {
-            binet_test::MessageCapture capture;
+        if (qEnvironmentVariable("BINEASYTIER_SNAPSHOT_DETAIL") == QStringLiteral("1")) {
+            bineasytier_test::MessageCapture capture;
             QVERIFY(QMetaObject::invokeMethod(sidebar, "itemClicked", Q_ARG(int, 0)));
             QTest::qWait(500);
 

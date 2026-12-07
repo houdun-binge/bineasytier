@@ -70,13 +70,13 @@ NetworkConfigRepository::NetworkConfigRepository(QSqlDatabase db, QObject *paren
 bool NetworkConfigRepository::save(const NetworkConf &config)
 {
     if (config.instanceName().isEmpty()) {
-        binet::log::warning(binet::log::Channel::Storage,
+        bineasytier::log::warning(bineasytier::log::Channel::Storage,
                             QStringLiteral("save 被调用但 instanceName 为空"),
                             QStringLiteral("NetworkConfig"));
         return false;
     }
 
-    binet::sql::Transaction transaction(m_db, "NetworkConfigRepository::save");
+    bineasytier::sql::Transaction transaction(m_db, "NetworkConfigRepository::save");
     if (!transaction.isActive()) {
         return false;
     }
@@ -87,7 +87,7 @@ bool NetworkConfigRepository::save(const NetworkConf &config)
 
     // 元数据：存在则更新显示名与时间，不存在则插入完整行。
     // created_at 在冲突分支里刻意不覆盖，保留首次创建时间。
-    binet::sql::Statement meta(
+    bineasytier::sql::Statement meta(
         m_db,
         QStringLiteral(
             "INSERT INTO network_configs (instance_name, display_name, created_at, updated_at) "
@@ -102,7 +102,7 @@ bool NetworkConfigRepository::save(const NetworkConf &config)
     }
 
     // 字段：一条语句循环使用，避免重复编译
-    binet::sql::Statement field(
+    bineasytier::sql::Statement field(
         m_db,
         QStringLiteral(
             "INSERT INTO network_config_fields "
@@ -129,7 +129,7 @@ bool NetworkConfigRepository::save(const NetworkConf &config)
 bool NetworkConfigRepository::saveField(const QString &instanceName, const QString &fieldName,
                                         const QVariant &value)
 {
-    binet::sql::Statement statement(
+    bineasytier::sql::Statement statement(
         m_db,
         QStringLiteral(
             "INSERT INTO network_config_fields "
@@ -150,7 +150,7 @@ std::optional<NetworkConf> NetworkConfigRepository::load(const QString &instance
     // 先读元数据：它的存在与否就是"配置是否存在"的判定，省掉一次 SELECT 1
     QString displayName;
     {
-        binet::sql::Statement meta(
+        bineasytier::sql::Statement meta(
             m_db,
             QStringLiteral("SELECT display_name FROM network_configs WHERE instance_name = ?"),
             "NetworkConfigRepository::load/meta");
@@ -163,7 +163,7 @@ std::optional<NetworkConf> NetworkConfigRepository::load(const QString &instance
 
     QVariantMap fields;
     {
-        binet::sql::Statement statement(
+        bineasytier::sql::Statement statement(
             m_db,
             QStringLiteral(
                 "SELECT field_name, field_json FROM network_config_fields WHERE instance_name = ?"),
@@ -191,7 +191,7 @@ QList<NetworkConf> NetworkConfigRepository::loadAll() const
     // 第一遍：拿到顺序与显示名（顺序以 updated_at 为准，界面按它排列）
     QList<QPair<QString, QString>> order;
     {
-        binet::sql::Statement meta(
+        bineasytier::sql::Statement meta(
             m_db,
             QStringLiteral(
                 "SELECT instance_name, display_name FROM network_configs "
@@ -211,7 +211,7 @@ QList<NetworkConf> NetworkConfigRepository::loadAll() const
     // 第二遍：一次取回所有字段，在内存里按实例归组，避免 N+1
     QHash<QString, QVariantMap> fieldsByInstance;
     {
-        binet::sql::Statement statement(
+        bineasytier::sql::Statement statement(
             m_db,
             QStringLiteral("SELECT instance_name, field_name, field_json FROM network_config_fields"),
             "NetworkConfigRepository::loadAll/fields");
@@ -237,7 +237,7 @@ QList<NetworkConf> NetworkConfigRepository::loadAll() const
 
 bool NetworkConfigRepository::remove(const QString &instanceName)
 {
-    binet::sql::Statement statement(
+    bineasytier::sql::Statement statement(
         m_db,
         QStringLiteral("DELETE FROM network_configs WHERE instance_name = ?"),
         "NetworkConfigRepository::remove");
@@ -247,7 +247,7 @@ bool NetworkConfigRepository::remove(const QString &instanceName)
 
 bool NetworkConfigRepository::exists(const QString &instanceName) const
 {
-    binet::sql::Statement statement(
+    bineasytier::sql::Statement statement(
         m_db,
         QStringLiteral("SELECT 1 FROM network_configs WHERE instance_name = ?"),
         "NetworkConfigRepository::exists");
@@ -260,32 +260,32 @@ QString NetworkConfigRepository::generateUniqueInstanceName() const
     // UUID 撞名的概率可以忽略，但 exists 检查很便宜，留着更稳
     for (int attempt = 0; attempt < 8; ++attempt) {
         const QString candidate =
-            QStringLiteral("BinET-") + QUuid::createUuid().toString(QUuid::WithoutBraces);
+            QStringLiteral("BinEasytier-") + QUuid::createUuid().toString(QUuid::WithoutBraces);
         if (!exists(candidate)) {
             return candidate;
         }
     }
     // 极端情况下退化为带时间戳的名字，保证一定能返回
-    return QStringLiteral("BinET-%1").arg(QDateTime::currentMSecsSinceEpoch());
+    return QStringLiteral("BinEasytier-%1").arg(QDateTime::currentMSecsSinceEpoch());
 }
 
 bool NetworkConfigRepository::clearAll()
 {
-    binet::sql::Transaction transaction(m_db, "NetworkConfigRepository::clearAll");
+    bineasytier::sql::Transaction transaction(m_db, "NetworkConfigRepository::clearAll");
     if (!transaction.isActive()) {
         return false;
     }
 
     // 有外键级联，删主表即可；字段表再显式清一次，防止旧库没开外键时留下孤儿行
-    if (!binet::sql::exec(m_db, QStringLiteral("DELETE FROM network_configs"),
+    if (!bineasytier::sql::exec(m_db, QStringLiteral("DELETE FROM network_configs"),
                           "NetworkConfigRepository::clearAll/configs")) {
         return false;
     }
-    if (!binet::sql::exec(m_db, QStringLiteral("DELETE FROM network_config_fields"),
+    if (!bineasytier::sql::exec(m_db, QStringLiteral("DELETE FROM network_config_fields"),
                           "NetworkConfigRepository::clearAll/fields")) {
         return false;
     }
-    if (!binet::sql::exec(m_db, QStringLiteral("DELETE FROM runtime_instances"),
+    if (!bineasytier::sql::exec(m_db, QStringLiteral("DELETE FROM runtime_instances"),
                           "NetworkConfigRepository::clearAll/runtime")) {
         return false;
     }

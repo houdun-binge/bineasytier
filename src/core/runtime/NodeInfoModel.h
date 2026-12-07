@@ -34,7 +34,7 @@ struct NodeInfoItem {
 };
 
 /** @brief 在线节点列表模型 */
-class NodeInfoModel : public binet::runtime::ItemListModel<NodeInfoItem> {
+class NodeInfoModel : public bineasytier::runtime::ItemListModel<NodeInfoItem> {
     Q_OBJECT
 
     Q_PROPERTY(int count READ count NOTIFY countChanged FINAL)

@@ -37,11 +37,11 @@ Rectangle {
 
     width: parent ? parent.width : 200
     height: root.rowHeight
-    color: rowHover.hovered ? BinTheme.withAlpha(BinTheme.foreground, 0.04) : "transparent"
-    radius: BinTheme.radiusSm
+    color: rowHover.hovered ? BinEasytierTheme.withAlpha(BinEasytierTheme.foreground, 0.04) : "transparent"
+    radius: BinEasytierTheme.radiusSm
 
     Behavior on color {
-        ColorAnimation { duration: BinTheme.animationDuration }
+        ColorAnimation { duration: BinEasytierTheme.animationDuration }
     }
 
     HoverHandler {
@@ -54,21 +54,21 @@ Rectangle {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: 1
-        color: BinTheme.border
+        color: BinEasytierTheme.border
         visible: root.itemIndex < (parent.ListView.view ? parent.ListView.view.count - 1 : 0)
     }
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: BinTheme.spaceSm
-        anchors.rightMargin: BinTheme.spaceXs
-        spacing: BinTheme.spaceXs
+        anchors.leftMargin: BinEasytierTheme.spaceSm
+        anchors.rightMargin: BinEasytierTheme.spaceXs
+        spacing: BinEasytierTheme.spaceXs
 
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 0
 
-            BinLabel {
+            BinEasytierLabel {
                 Layout.fillWidth: true
                 text: root.itemText
                 font.bold: root.emphasized
@@ -76,22 +76,22 @@ Rectangle {
                 verticalAlignment: Text.AlignVCenter
             }
 
-            BinLabel {
+            BinEasytierLabel {
                 Layout.fillWidth: true
                 visible: root.itemSubtitle !== ""
                 text: root.itemSubtitle
-                color: BinTheme.mutedForeground
+                color: BinEasytierTheme.mutedForeground
                 font.pixelSize: 11
                 elide: Text.ElideRight
             }
         }
 
-        BinIconButton {
+        BinEasytierIconButton {
             source: "qrc:/icons/edit.svg"
             onClicked: root.editRequested(root.itemIndex)
         }
 
-        BinIconButton {
+        BinEasytierIconButton {
             source: "qrc:/icons/delete.svg"
             onClicked: root.removeRequested(root.itemIndex)
         }

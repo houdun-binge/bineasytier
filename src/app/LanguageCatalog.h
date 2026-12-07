@@ -14,7 +14,7 @@
 
 #include <QString>
 
-namespace binet::lang {
+namespace bineasytier::lang {
 
 /** @brief 一条语言选项：设置值 / 显示名（QT_TRANSLATE_NOOP 上下文固定为 LanguageController）/ 对应 locale */
 struct LanguageOption {
@@ -41,4 +41,4 @@ QString localeFor(const LanguageOption &option);
 /** @brief 翻译资源路径，与 qt_add_translations（Qt 6.8）生成的 qrc alias 对齐 */
 QString translatorResource(const QString &locale);
 
-} // namespace binet::lang
+} // namespace bineasytier::lang

@@ -42,7 +42,7 @@ class FavoriteNodeViewModel;
 class FontHelper;
 class ImportNodesViewModel;
 class LanguageController;
-namespace binet::log {
+namespace bineasytier::log {
 class SqliteLogTap;
 }
 
@@ -126,8 +126,8 @@ public:
     /// 获取语言控制器（界面语言装卸翻译器与即时重翻译）
     LanguageController *languageController() const;
 
-    /** @brief 注入退出提示函数（替换平台弹窗，测试用）；见 binet::app::ExitPromptPolicy */
-    void setExitPromptHandler(binet::app::ExitPromptHandler handler);
+    /** @brief 注入退出提示函数（替换平台弹窗，测试用）；见 bineasytier::app::ExitPromptPolicy */
+    void setExitPromptHandler(bineasytier::app::ExitPromptHandler handler);
 
 private:
     /// 返回服务对象的父级（优先使用 QML 引擎，确保生命周期由引擎管理）
@@ -181,7 +181,7 @@ private:
     ImportNodesViewModel *m_importNodesViewModel = nullptr;
     NodeLatencyTester *m_nodeLatencyTester = nullptr;
     LogViewModel *m_logViewModel = nullptr;
-    binet::log::SqliteLogTap *m_logTap = nullptr;
+    bineasytier::log::SqliteLogTap *m_logTap = nullptr;
     bool m_logWired = false;
     StatusMonitor *m_statusMonitor = nullptr;
     VpnRuntimeService *m_vpnRuntimeService = nullptr;
@@ -200,6 +200,6 @@ private:
     SystemTrayManager *m_systemTrayManager = nullptr;
     bool m_daemonServiceEnsureAttempted = false;
     /// 退出提示与后端服务引导下沉后的策略对象
-    binet::app::ExitPromptPolicy m_exitPromptPolicy;
-    binet::platform::DaemonServiceBootstrapper m_serviceBootstrapper;
+    bineasytier::app::ExitPromptPolicy m_exitPromptPolicy;
+    bineasytier::platform::DaemonServiceBootstrapper m_serviceBootstrapper;
 };

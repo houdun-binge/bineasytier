@@ -2,7 +2,7 @@
 set -e
 
 systemctl daemon-reload
-systemctl enable binet-daemon.service
-systemctl start binet-daemon.service
+systemctl enable bineasytier-daemon.service
+systemctl start bineasytier-daemon.service
 
 exit 0

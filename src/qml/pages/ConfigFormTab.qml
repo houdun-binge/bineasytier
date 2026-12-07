@@ -8,7 +8,7 @@
  * 元数据全部来自 ConfigEditorViewModel.formSections（CONSTANT）：
  *   section.tab        归属页签（basic / advanced）
  *   section.cardTitle  卡片标题（可缺省）
- *   section.fields     字段清单，交给 BinFormEntry 按 type 分发
+ *   section.fields     字段清单，交给 BinEasytierFormEntry 按 type 分发
  *
  * 标题文案由调用方以参数传入而非在此写 qsTr：QML 的翻译上下文是文件名，
  * 把文案留在原页面里才不会让既有 .ts 条目失配。
@@ -17,7 +17,7 @@ import QtQuick
 import QtQuick.Layouts
 import BinEasyTier
 
-BinScrollView {
+BinEasytierScrollView {
     id: root
 
     /* 归属页签：basic / advanced */
@@ -58,16 +58,16 @@ BinScrollView {
 
     ColumnLayout {
         width: root.availableWidth
-        spacing: BinTheme.spaceMd
+        spacing: BinEasytierTheme.spaceMd
 
-        BinLabel {
-            Layout.topMargin: BinTheme.spaceLg
-            Layout.leftMargin: BinTheme.spaceLg
-            Layout.bottomMargin: BinTheme.spaceMd
+        BinEasytierLabel {
+            Layout.topMargin: BinEasytierTheme.spaceLg
+            Layout.leftMargin: BinEasytierTheme.spaceLg
+            Layout.bottomMargin: BinEasytierTheme.spaceMd
             text: root.heading
             font.pixelSize: 14
             font.bold: true
-            color: BinTheme.foreground
+            color: BinEasytierTheme.foreground
         }
 
         Repeater {
@@ -79,16 +79,16 @@ BinScrollView {
                 required property var modelData
 
                 Layout.fillWidth: true
-                Layout.leftMargin: BinTheme.spaceMd
-                Layout.rightMargin: BinTheme.spaceMd
-                contentSpacing: BinTheme.spaceSm
+                Layout.leftMargin: BinEasytierTheme.spaceMd
+                Layout.rightMargin: BinEasytierTheme.spaceMd
+                contentSpacing: BinEasytierTheme.spaceSm
                 // 加粗标题由 Card 内置渲染（元数据未提供时不显示）
                 title: formCard.modelData.cardTitle
 
                 Repeater {
                     model: formCard.modelData.fields
 
-                    delegate: BinFormEntry {
+                    delegate: BinEasytierFormEntry {
                         required property var modelData
 
                         field: modelData
@@ -101,14 +101,14 @@ BinScrollView {
         // 底部占位：内容不满时把卡片留在顶部，不随容器拉伸
         Item { Layout.fillHeight: true }
 
-        BinLabel {
-            Layout.leftMargin: BinTheme.spaceLg
+        BinEasytierLabel {
+            Layout.leftMargin: BinEasytierTheme.spaceLg
             visible: root.showInstanceName
             text: ConfigEditorViewModel.currentInstanceName
             font: FontHelper.smallFont
-            color: BinTheme.mutedForeground
+            color: BinEasytierTheme.mutedForeground
         }
 
-        Item { Layout.preferredHeight: BinTheme.spaceLg }
+        Item { Layout.preferredHeight: BinEasytierTheme.spaceLg }
     }
 }

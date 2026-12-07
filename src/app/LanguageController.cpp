@@ -8,10 +8,10 @@
 #include <QCoreApplication>
 #include <QQmlApplicationEngine>
 
-using binet::lang::fallbackOption;
-using binet::lang::findOption;
-using binet::lang::localeFor;
-using binet::lang::optionTable;
+using bineasytier::lang::fallbackOption;
+using bineasytier::lang::findOption;
+using bineasytier::lang::localeFor;
+using bineasytier::lang::optionTable;
 
 LanguageController::LanguageController(QQmlApplicationEngine *engine,
                                        SettingsViewModel *settingsViewModel,
@@ -19,7 +19,7 @@ LanguageController::LanguageController(QQmlApplicationEngine *engine,
     : QObject(parent)
     , m_engine(engine)
     , m_settingsViewModel(settingsViewModel)
-    , m_installer(new binet::lang::TranslatorInstaller(this))
+    , m_installer(new bineasytier::lang::TranslatorInstaller(this))
 {
     // 构造时按持久化的语言安装翻译器（发生在 engine.load 之前，首帧即正确语言）
     adoptSetting(m_settingsViewModel ? m_settingsViewModel->language()
@@ -62,8 +62,8 @@ void LanguageController::setLanguage(const QString &value)
 
 void LanguageController::adoptSetting(const QString &value)
 {
-    const binet::lang::LanguageOption *matched = findOption(value);
-    const binet::lang::LanguageOption &option = matched ? *matched : fallbackOption();
+    const bineasytier::lang::LanguageOption *matched = findOption(value);
+    const bineasytier::lang::LanguageOption &option = matched ? *matched : fallbackOption();
     const QString setting = QString::fromLatin1(option.value);
     const QString locale = localeFor(option);
 

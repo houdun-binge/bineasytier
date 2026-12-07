@@ -2,7 +2,7 @@
  * NetworkOptions.qml - 网络配置编辑器（数据驱动薄壳）
  *
  * 分工：本页只保留页面骨架（页签、底部动作、各类对话框）与页面级流程，
- * 页签内容由 ConfigFormTab 按 tabKey 渲染，字段控件由 BinFormEntry 按 type 分发。
+ * 页签内容由 ConfigFormTab 按 tabKey 渲染，字段控件由 BinEasytierFormEntry 按 type 分发。
  *
  * 数据全部来自 ConfigEditorViewModel：
  * - formSections（CONSTANT）给出字段清单 / 类型 / 选项 / 分组；
@@ -61,13 +61,13 @@ ColumnLayout {
 
     /* ================= 页签 ================= */
 
-    BinTabBar {
+    BinEasytierTabBar {
         id: tabBar
 
         Layout.fillWidth: true
-        Layout.topMargin: BinTheme.spaceSm
-        Layout.leftMargin: BinTheme.spaceLg
-        Layout.rightMargin: BinTheme.spaceLg
+        Layout.topMargin: BinEasytierTheme.spaceSm
+        Layout.leftMargin: BinEasytierTheme.spaceLg
+        Layout.rightMargin: BinEasytierTheme.spaceLg
         variant: "line"
 
         onCurrentIndexChanged: {
@@ -75,19 +75,19 @@ ColumnLayout {
                 root.advancedTabCreated = true
         }
 
-        BinTabButton {
+        BinEasytierTabButton {
             text: qsTr("基础设置")
             // 绑定页面根宽而非 tabBar.width：后者经 implicitWidth 依赖子项宽度，会形成绑定循环
             width: root.width / 2
         }
-        BinTabButton {
+        BinEasytierTabButton {
             text: qsTr("高级设置")
             width: root.width / 2
         }
     }
 
-    BinDivider {
-        Layout.topMargin: BinTheme.spaceSm
+    BinEasytierDivider {
+        Layout.topMargin: BinEasytierTheme.spaceSm
     }
     /*
      * 内容区：两张表单合计上千个 QML 对象，打开编辑器就全部实例化会明显抬高内存占用，
@@ -137,18 +137,18 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        Layout.margins: BinTheme.spaceMd
-        spacing: BinTheme.spaceSm
+        Layout.margins: BinEasytierTheme.spaceMd
+        spacing: BinEasytierTheme.spaceSm
 
         Item { Layout.fillWidth: true }
 
-        BinButton {
+        BinEasytierButton {
             text: qsTr("导出配置")
             enabled: root.hasInstance
             onClicked: exportChoiceDialog.open()
         }
 
-        BinButton {
+        BinEasytierButton {
             variant: "outline"
             text: qsTr("清空配置")
             enabled: root.hasInstance
@@ -173,7 +173,7 @@ ColumnLayout {
     /* ================= 对话框 ================= */
 
     /* 清空配置：把当前实例的全部网络设置恢复为默认值（不可恢复） */
-    BinConfirmDialog {
+    BinEasytierConfirmDialog {
         id: resetConfirmDialog
 
         title: qsTr("清空配置")
@@ -185,7 +185,7 @@ ColumnLayout {
     }
 
     /* 导出方式选择：文件 / URL 二选一 */
-    BinChoiceDialog {
+    BinEasytierChoiceDialog {
         id: exportChoiceDialog
 
         title: qsTr("导出配置")

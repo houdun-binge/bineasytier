@@ -17,6 +17,6 @@ set(_config_form_qml
     components/config_form/ConfigUrlImportDialog.qml
     components/config_form/ConfigUrlExportDialog.qml
 )
-list(APPEND BINET_QML_SHARED_FILES ${_config_form_qml})
+list(APPEND BINEASYTIER_QML_SHARED_FILES ${_config_form_qml})
 
-set(BINET_QML_SHARED_FILES ${BINET_QML_SHARED_FILES} PARENT_SCOPE)
+set(BINEASYTIER_QML_SHARED_FILES ${BINEASYTIER_QML_SHARED_FILES} PARENT_SCOPE)

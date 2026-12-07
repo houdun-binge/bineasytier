@@ -7,7 +7,7 @@
 #include <QDebug>
 #include <QTranslator>
 
-namespace binet::lang {
+namespace bineasytier::lang {
 
 TranslatorInstaller::TranslatorInstaller(QObject *translatorParent)
     : m_parent(translatorParent)
@@ -51,4 +51,4 @@ void TranslatorInstaller::unload()
     m_translator = nullptr;
 }
 
-} // namespace binet::lang
+} // namespace bineasytier::lang

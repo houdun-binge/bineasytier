@@ -17,13 +17,13 @@ private slots:
     {
 #if defined(Q_OS_LINUX)
         QVERIFY(m_tempDir.isValid());
-        m_servicePath = QDir(m_tempDir.path()).filePath(QStringLiteral("binet-daemon.service"));
-        m_daemonPath = QDir(m_tempDir.path()).filePath(QStringLiteral("binet-daemon"));
+        m_servicePath = QDir(m_tempDir.path()).filePath(QStringLiteral("bineasytier-daemon.service"));
+        m_daemonPath = QDir(m_tempDir.path()).filePath(QStringLiteral("bineasytier-daemon"));
         DaemonRegisterHelper::setSystemdServicePathOverrideForTesting(m_servicePath);
         DaemonRegisterHelper::setDaemonBinaryPathOverrideForTesting(m_daemonPath);
 #elif defined(Q_OS_WIN)
         QVERIFY(m_tempDir.isValid());
-        m_daemonPath = QDir(m_tempDir.path()).filePath(QStringLiteral("binet-daemon.exe"));
+        m_daemonPath = QDir(m_tempDir.path()).filePath(QStringLiteral("bineasytier-daemon.exe"));
         DaemonRegisterHelper::setDaemonBinaryPathOverrideForTesting(m_daemonPath);
 #else
         QSKIP("DaemonRegisterHelper service tests require Linux or Windows");

@@ -16,7 +16,7 @@
 
 class LogRepository;
 
-namespace binet::log {
+namespace bineasytier::log {
 
 /** @brief 将记录持久化到 LogRepository，并按上限裁剪旧记录。 */
 class SqliteLogTap final : public Tap
@@ -34,4 +34,4 @@ private:
     std::atomic<int> m_maxEntries{100};
 };
 
-} // namespace binet::log
+} // namespace bineasytier::log

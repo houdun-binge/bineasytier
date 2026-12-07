@@ -9,7 +9,7 @@
 #include <shared_mutex>
 #include <vector>
 
-namespace binet::tray {
+namespace bineasytier::tray {
 namespace {
 
 /// 订阅表；以函数内静态对象持有，规避静态初始化顺序问题
@@ -93,4 +93,4 @@ Scope::~Scope()
     detach(m_tap);
 }
 
-} // namespace binet::tray
+} // namespace bineasytier::tray

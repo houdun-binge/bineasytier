@@ -1,8 +1,8 @@
 <RCC>
     <qresource prefix="/icons">
-        <file alias="binet.png">favicon/binet.png</file>
-        <file alias="binet-green.png">favicon/binet-green.png</file>
-        <file alias="binet-red.png">favicon/binet-red.png</file>
+        <file alias="bineasytier.png">favicon/bineasytier.png</file>
+        <file alias="bineasytier-green.png">favicon/bineasytier-green.png</file>
+        <file alias="bineasytier-red.png">favicon/bineasytier-red.png</file>
         <file alias="net-page.svg">icons/net-page.svg</file>
         <file alias="eye.svg">icons/eye.svg</file>
         <file alias="eye-slash.svg">icons/eye-slash.svg</file>

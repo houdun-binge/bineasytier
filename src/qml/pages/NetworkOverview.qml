@@ -30,7 +30,7 @@ Item {
     readonly property int columnCount: width > 1000 ? 3 : 2
     /* 卡片高度与网格间距 */
     readonly property int cardHeight: 178
-    readonly property int gridSpacing: BinTheme.spaceMd
+    readonly property int gridSpacing: BinEasytierTheme.spaceMd
 
     /* 状态色：运行=绿，过渡=橙，错误=红，停止=灰 */
     function stateColor(runState, running) {
@@ -40,7 +40,7 @@ Item {
             return appTheme.statusOrange
         if (running)
             return appTheme.statusGreen
-        return BinTheme.mutedForeground
+        return BinEasytierTheme.mutedForeground
     }
 
     /* 状态文案 */
@@ -93,38 +93,38 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: BinTheme.spaceXl
-        spacing: BinTheme.spaceLg
+        anchors.margins: BinEasytierTheme.spaceXl
+        spacing: BinEasytierTheme.spaceLg
 
         // ==================== 标题行 ====================
         RowLayout {
             Layout.fillWidth: true
-            spacing: BinTheme.spaceSm
+            spacing: BinEasytierTheme.spaceSm
 
-            BinLabel {
+            BinEasytierLabel {
                 text: qsTr("总览")
                 font.pixelSize: 22
                 font.bold: true
-                color: BinTheme.foreground
+                color: BinEasytierTheme.foreground
             }
 
-            BinLabel {
+            BinEasytierLabel {
                 Layout.alignment: Qt.AlignBottom
                 Layout.bottomMargin: 3
                 text: qsTr("集中管理所有网络配置")
                 font.pixelSize: 12
-                color: BinTheme.mutedForeground
+                color: BinEasytierTheme.mutedForeground
             }
 
             Item { Layout.fillWidth: true }
 
-            BinButton {
+            BinEasytierButton {
                 variant: "outline"
                 text: qsTr("导入")
                 onClicked: root.importRequested()
             }
 
-            BinButton {
+            BinEasytierButton {
                 text: qsTr("新建配置")
                 onClicked: root.createRequested()
             }
@@ -133,29 +133,29 @@ Item {
         // ==================== 统计概览 ====================
         RowLayout {
             Layout.fillWidth: true
-            spacing: BinTheme.spaceMd
+            spacing: BinEasytierTheme.spaceMd
 
             /* 运行中 */
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 82
-                radius: BinTheme.radius
-                color: BinTheme.popover
+                radius: BinEasytierTheme.radius
+                color: BinEasytierTheme.popover
                 border.width: 1
-                border.color: BinTheme.border
+                border.color: BinEasytierTheme.border
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: BinTheme.spaceLg
-                    anchors.rightMargin: BinTheme.spaceLg
-                    spacing: BinTheme.spaceMd
+                    anchors.leftMargin: BinEasytierTheme.spaceLg
+                    anchors.rightMargin: BinEasytierTheme.spaceLg
+                    spacing: BinEasytierTheme.spaceMd
 
                     Rectangle {
                         Layout.alignment: Qt.AlignVCenter
                         width: 38
                         height: 38
                         radius: 12
-                        color: BinTheme.withAlpha(appTheme.statusGreen, 0.14)
+                        color: BinEasytierTheme.withAlpha(appTheme.statusGreen, 0.14)
 
                         IconImage {
                             anchors.centerIn: parent
@@ -175,23 +175,23 @@ Item {
                         Layout.alignment: Qt.AlignVCenter
                         spacing: 2
 
-                        BinLabel {
+                        BinEasytierLabel {
                             Layout.fillWidth: false
                             Layout.alignment: Qt.AlignLeft
                             horizontalAlignment: Text.AlignLeft
                             text: ConfigListModel.runningCount
                             font.pixelSize: 24
                             font.bold: true
-                            color: BinTheme.foreground
+                            color: BinEasytierTheme.foreground
                         }
 
-                        BinLabel {
+                        BinEasytierLabel {
                             Layout.fillWidth: false
                             Layout.alignment: Qt.AlignLeft
                             horizontalAlignment: Text.AlignLeft
                             text: qsTr("运行中")
                             font.pixelSize: 11
-                            color: BinTheme.mutedForeground
+                            color: BinEasytierTheme.mutedForeground
                         }
                     }
                 }
@@ -201,28 +201,28 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 82
-                radius: BinTheme.radius
-                color: BinTheme.popover
+                radius: BinEasytierTheme.radius
+                color: BinEasytierTheme.popover
                 border.width: 1
-                border.color: BinTheme.border
+                border.color: BinEasytierTheme.border
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: BinTheme.spaceLg
-                    anchors.rightMargin: BinTheme.spaceLg
-                    spacing: BinTheme.spaceMd
+                    anchors.leftMargin: BinEasytierTheme.spaceLg
+                    anchors.rightMargin: BinEasytierTheme.spaceLg
+                    spacing: BinEasytierTheme.spaceMd
 
                     Rectangle {
                         Layout.alignment: Qt.AlignVCenter
                         width: 38
                         height: 38
                         radius: 12
-                        color: BinTheme.withAlpha(BinTheme.mutedForeground, 0.12)
+                        color: BinEasytierTheme.withAlpha(BinEasytierTheme.mutedForeground, 0.12)
 
                         IconImage {
                             anchors.centerIn: parent
                             source: "qrc:/icons/stop.svg"
-                            color: BinTheme.mutedForeground
+                            color: BinEasytierTheme.mutedForeground
                             sourceSize.width: 18
                             sourceSize.height: 18
                             width: 18
@@ -237,23 +237,23 @@ Item {
                         Layout.alignment: Qt.AlignVCenter
                         spacing: 2
 
-                        BinLabel {
+                        BinEasytierLabel {
                             Layout.fillWidth: false
                             Layout.alignment: Qt.AlignLeft
                             horizontalAlignment: Text.AlignLeft
                             text: Math.max(0, ConfigListModel.count - ConfigListModel.runningCount)
                             font.pixelSize: 24
                             font.bold: true
-                            color: BinTheme.foreground
+                            color: BinEasytierTheme.foreground
                         }
 
-                        BinLabel {
+                        BinEasytierLabel {
                             Layout.fillWidth: false
                             Layout.alignment: Qt.AlignLeft
                             horizontalAlignment: Text.AlignLeft
                             text: qsTr("已停止")
                             font.pixelSize: 11
-                            color: BinTheme.mutedForeground
+                            color: BinEasytierTheme.mutedForeground
                         }
                     }
                 }
@@ -263,23 +263,23 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 82
-                radius: BinTheme.radius
-                color: BinTheme.popover
+                radius: BinEasytierTheme.radius
+                color: BinEasytierTheme.popover
                 border.width: 1
-                border.color: BinTheme.border
+                border.color: BinEasytierTheme.border
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: BinTheme.spaceLg
-                    anchors.rightMargin: BinTheme.spaceLg
-                    spacing: BinTheme.spaceMd
+                    anchors.leftMargin: BinEasytierTheme.spaceLg
+                    anchors.rightMargin: BinEasytierTheme.spaceLg
+                    spacing: BinEasytierTheme.spaceMd
 
                     Rectangle {
                         Layout.alignment: Qt.AlignVCenter
                         width: 38
                         height: 38
                         radius: 12
-                        color: BinTheme.withAlpha(appTheme.statusBlue, 0.14)
+                        color: BinEasytierTheme.withAlpha(appTheme.statusBlue, 0.14)
 
                         IconImage {
                             anchors.centerIn: parent
@@ -299,23 +299,23 @@ Item {
                         Layout.alignment: Qt.AlignVCenter
                         spacing: 2
 
-                        BinLabel {
+                        BinEasytierLabel {
                             Layout.fillWidth: false
                             Layout.alignment: Qt.AlignLeft
                             horizontalAlignment: Text.AlignLeft
                             text: ConfigListModel.count
                             font.pixelSize: 24
                             font.bold: true
-                            color: BinTheme.foreground
+                            color: BinEasytierTheme.foreground
                         }
 
-                        BinLabel {
+                        BinEasytierLabel {
                             Layout.fillWidth: false
                             Layout.alignment: Qt.AlignLeft
                             horizontalAlignment: Text.AlignLeft
                             text: qsTr("配置总数")
                             font.pixelSize: 11
-                            color: BinTheme.mutedForeground
+                            color: BinEasytierTheme.mutedForeground
                         }
                     }
                 }
@@ -330,36 +330,36 @@ Item {
 
             ColumnLayout {
                 anchors.fill: parent
-                spacing: BinTheme.spaceMd
+                spacing: BinEasytierTheme.spaceMd
 
                 // 分组头部：数量 + 新建入口
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.leftMargin: 4
                     Layout.rightMargin: 4
-                    spacing: BinTheme.spaceSm
+                    spacing: BinEasytierTheme.spaceSm
 
-                    BinLabel {
+                    BinEasytierLabel {
                         text: qsTr("我的网络")
                         font.pixelSize: 14
                         font.bold: true
-                        color: BinTheme.foreground
+                        color: BinEasytierTheme.foreground
                     }
 
-                    BinLabel {
+                    BinEasytierLabel {
                         // 有筛选时给出「筛出 X / 共 Y」，避免用户误以为配置丢失
                         text: ConfigFilterProxyModel.hasActiveFilter
                               ? qsTr("筛出 %1 个 / 共 %2 个").arg(ConfigFilterProxyModel.count).arg(ConfigListModel.count)
                               : qsTr("共 %1 个配置").arg(ConfigListModel.count)
                         font.pixelSize: 11
                         color: ConfigFilterProxyModel.hasActiveFilter
-                               ? BinTheme.primary
-                               : BinTheme.mutedForeground
+                               ? BinEasytierTheme.primary
+                               : BinEasytierTheme.mutedForeground
                     }
 
                     Item { Layout.fillWidth: true }
 
-                    BinButton {
+                    BinEasytierButton {
                         variant: "ghost"
                         text: qsTr("+ 新建配置")
                         onClicked: root.createRequested()
@@ -372,10 +372,10 @@ Item {
                     Layout.fillWidth: true
                     Layout.leftMargin: 4
                     Layout.rightMargin: 4
-                    spacing: BinTheme.spaceSm
+                    spacing: BinEasytierTheme.spaceSm
                     visible: ConfigListModel.count > 0
 
-                    BinSearchField {
+                    BinEasytierSearchField {
                         id: searchField
 
                         Layout.preferredWidth: 250
@@ -388,7 +388,7 @@ Item {
                     // 运行状态芯片组（与日志页筛选条同一套视觉）
                     Row {
                         Layout.alignment: Qt.AlignVCenter
-                        spacing: BinTheme.spaceXs
+                        spacing: BinEasytierTheme.spaceXs
 
                         Repeater {
                             model: [
@@ -397,7 +397,7 @@ Item {
                                 { label: qsTr("已停止"), value: "stopped" }
                             ]
 
-                            delegate: BinFilterChip {
+                            delegate: BinEasytierFilterChip {
                                 required property var modelData
 
                                 text: modelData.label
@@ -411,7 +411,7 @@ Item {
 
 
                     // 一键清除：只有存在筛选条件时出现
-                    BinButton {
+                    BinEasytierButton {
                         Layout.alignment: Qt.AlignVCenter
                         visible: ConfigFilterProxyModel.hasActiveFilter
                         variant: "ghost"
@@ -434,12 +434,12 @@ Item {
                     Layout.leftMargin: 4
                     Layout.rightMargin: 4
                     Layout.preferredHeight: 28
-                    spacing: BinTheme.spaceXs
+                    spacing: BinEasytierTheme.spaceXs
                     clip: true
                     visible: ConfigListModel.count > 0 && ConfigFilterProxyModel.tagFacets.length > 0
 
                     // 「全部标签」承接取消标签筛选的语义
-                    BinFilterChip {
+                    BinEasytierFilterChip {
                         id: allTagChip
 
                         chipHeight: 28
@@ -451,7 +451,7 @@ Item {
                     Repeater {
                         model: ConfigFilterProxyModel.tagFacets
 
-                        delegate: BinFilterChip {
+                        delegate: BinEasytierFilterChip {
                             required property var modelData
 
                             chipHeight: 28
@@ -470,15 +470,15 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
 
-                    BinEmptyState {
+                    BinEasytierEmptyState {
                         anchors.centerIn: parent
                         icon: "qrc:/icons/net-page.svg"
                         title: qsTr("还没有网络配置")
                         hint: qsTr("新建配置或从文件 / URL 导入，即可开始组网")
 
-                        extraContent: BinButton {
+                        extraContent: BinEasytierButton {
                             Layout.alignment: Qt.AlignHCenter
-                            Layout.topMargin: BinTheme.spaceXs
+                            Layout.topMargin: BinEasytierTheme.spaceXs
                             text: qsTr("新建配置")
                             onClicked: root.createRequested()
                         }
@@ -491,14 +491,14 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
 
-                    BinEmptyState {
+                    BinEasytierEmptyState {
                         anchors.centerIn: parent
                         title: qsTr("没有匹配的配置")
                         hint: qsTr("换个关键字，或清除筛选条件")
 
-                        extraContent: BinButton {
+                        extraContent: BinEasytierButton {
                             Layout.alignment: Qt.AlignHCenter
-                            Layout.topMargin: BinTheme.spaceXs
+                            Layout.topMargin: BinEasytierTheme.spaceXs
                             variant: "outline"
                             text: qsTr("清除筛选")
                             onClicked: {
@@ -523,7 +523,7 @@ Item {
                     cellWidth: Math.floor(width / root.columnCount)
                     cellHeight: root.cardHeight + root.gridSpacing
 
-                    ScrollBar.vertical: BinScrollBar {}
+                    ScrollBar.vertical: BinEasytierScrollBar {}
 
                     delegate: Rectangle {
                         id: configCard
@@ -547,20 +547,20 @@ Item {
 
                         width: configGrid.cellWidth - root.gridSpacing
                         height: configGrid.cellHeight - root.gridSpacing
-                        radius: BinTheme.radiusSm
+                        radius: BinEasytierTheme.radiusSm
                         // 运行中卡片铺一层极浅的状态色，和静止卡片拉开层次
                         color: highlighted
-                               ? BinTheme.withAlpha(accentColor, running ? 0.07 : 0.05)
-                               : BinTheme.popover
+                               ? BinEasytierTheme.withAlpha(accentColor, running ? 0.07 : 0.05)
+                               : BinEasytierTheme.popover
                         border.width: 1
-                        border.color: highlighted ? BinTheme.withAlpha(accentColor, 0.45)
-                                                  : (cardHover.hovered ? BinTheme.ring : BinTheme.border)
+                        border.color: highlighted ? BinEasytierTheme.withAlpha(accentColor, 0.45)
+                                                  : (cardHover.hovered ? BinEasytierTheme.ring : BinEasytierTheme.border)
 
                         Behavior on border.color {
-                            ColorAnimation { duration: BinTheme.animationDuration }
+                            ColorAnimation { duration: BinEasytierTheme.animationDuration }
                         }
                         Behavior on color {
-                            ColorAnimation { duration: BinTheme.animationDuration }
+                            ColorAnimation { duration: BinEasytierTheme.animationDuration }
                         }
 
                         HoverHandler {
@@ -581,18 +581,18 @@ Item {
                             }
                         }
 
-                        BinMenu {
+                        BinEasytierMenu {
                             id: contextMenu
 
-                            BinMenuItem {
+                            BinEasytierMenuItem {
                                 text: qsTr("查看详情")
                                 onTriggered: root.openConfigRequested(configCard.instanceName)
                             }
-                            BinMenuItem {
+                            BinEasytierMenuItem {
                                 text: qsTr("重命名")
                                 onTriggered: root.renameRequested(configCard.instanceName, configCard.labelText)
                             }
-                            BinMenuItem {
+                            BinEasytierMenuItem {
                                 text: qsTr("删除")
                                 variant: "destructive"
                                 onTriggered: root.deleteRequested(configCard.instanceName, configCard.labelText)
@@ -601,19 +601,19 @@ Item {
 
                         ColumnLayout {
                             anchors.fill: parent
-                            anchors.margins: BinTheme.spaceMd
+                            anchors.margins: BinEasytierTheme.spaceMd
                             spacing: 0
 
                             // 第一行：状态胶囊 + 节点/延迟
                             RowLayout {
                                 Layout.fillWidth: true
-                                spacing: BinTheme.spaceSm
+                                spacing: BinEasytierTheme.spaceSm
 
                                 Rectangle {
                                     radius: height / 2
                                     height: 20
                                     width: statePillRow.implicitWidth + 14
-                                    color: BinTheme.withAlpha(configCard.accentColor, 0.14)
+                                    color: BinEasytierTheme.withAlpha(configCard.accentColor, 0.14)
 
                                     Row {
                                         id: statePillRow
@@ -628,7 +628,7 @@ Item {
                                             color: configCard.accentColor
                                         }
 
-                                        BinLabel {
+                                        BinEasytierLabel {
                                             anchors.verticalCenter: parent.verticalCenter
                                             text: root.stateText(configCard.runState, configCard.running,
                                                                  configCard.isExternal)
@@ -641,7 +641,7 @@ Item {
                                 Item { Layout.fillWidth: true }
 
                                 // 运行中展示节点数与最快延迟
-                                BinLabel {
+                                BinEasytierLabel {
                                     visible: configCard.running
                                     text: {
                                         let parts = []
@@ -652,23 +652,23 @@ Item {
                                         return parts.join(" · ")
                                     }
                                     font.pixelSize: 11
-                                    color: BinTheme.mutedForeground
+                                    color: BinEasytierTheme.mutedForeground
                                 }
                             }
 
                             // 第二行：配置名称
-                            BinLabel {
+                            BinEasytierLabel {
                                 Layout.fillWidth: true
-                                Layout.topMargin: BinTheme.spaceSm
+                                Layout.topMargin: BinEasytierTheme.spaceSm
                                 text: configCard.labelText
                                 font.pixelSize: 16
                                 font.bold: true
-                                color: BinTheme.foreground
+                                color: BinEasytierTheme.foreground
                                 elide: Text.ElideRight
                             }
 
                             // 第三行：虚拟 IP / 状态说明 + 运行中实时收发速率
-                            BinLabel {
+                            BinEasytierLabel {
                                 Layout.fillWidth: true
                                 Layout.topMargin: 2
                                 text: {
@@ -686,13 +686,13 @@ Item {
                                     return base
                                 }
                                 font.pixelSize: 11
-                                color: BinTheme.mutedForeground
+                                color: BinEasytierTheme.mutedForeground
                                 elide: Text.ElideRight
                             }
 
                             // 第四行：配置特征标签（私有 / 低延迟 / KCP…），超出折成 +N
                             Row {
-                                Layout.topMargin: BinTheme.spaceSm
+                                Layout.topMargin: BinEasytierTheme.spaceSm
                                 Layout.fillWidth: true
                                 spacing: 6
                                 visible: configCard.tags && configCard.tags.length > 0
@@ -708,25 +708,25 @@ Item {
                                         height: 18
                                         width: tagText.implicitWidth + 14
                                         radius: 5
-                                        color: BinTheme.withAlpha(BinTheme.mutedForeground, 0.10)
+                                        color: BinEasytierTheme.withAlpha(BinEasytierTheme.mutedForeground, 0.10)
 
-                                        BinLabel {
+                                        BinEasytierLabel {
                                             id: tagText
                                             anchors.centerIn: parent
                                             text: root.tagLabel(modelData)
                                             font.pixelSize: 10
-                                            color: BinTheme.mutedForeground
+                                            color: BinEasytierTheme.mutedForeground
                                         }
                                     }
                                 }
 
                                 // 超出部分折叠提示
-                                BinLabel {
+                                BinEasytierLabel {
                                     anchors.verticalCenter: parent.verticalCenter
                                     visible: configCard.tags && configCard.tags.length > root.maxTags
                                     text: "+" + (configCard.tags ? configCard.tags.length - root.maxTags : 0)
                                     font.pixelSize: 10
-                                    color: BinTheme.mutedForeground
+                                    color: BinEasytierTheme.mutedForeground
                                 }
                             }
 
@@ -735,9 +735,9 @@ Item {
                             // 第四行：启停主操作 + 查看详情
                             RowLayout {
                                 Layout.fillWidth: true
-                                spacing: BinTheme.spaceSm
+                                spacing: BinEasytierTheme.spaceSm
 
-                                BinButton {
+                                BinEasytierButton {
                                     // 外部实例由 daemon 直接管理，前端不提供启停
                                     visible: !configCard.isExternal
                                     enabled: !configCard.busy
@@ -753,7 +753,7 @@ Item {
                                     }
                                 }
 
-                                BinButton {
+                                BinEasytierButton {
                                     variant: "outline"
                                     text: qsTr("查看详情")
                                     onClicked: root.openConfigRequested(configCard.instanceName)

@@ -71,7 +71,7 @@ void AppServices::buildDaemonLayer(DaemonConnectionMode daemonConnectionMode)
 
     m_daemonClient = new DaemonClient(parentObject);
     if (daemonConnectionMode == ConnectToDaemon)
-        m_daemonClient->connectToDaemon(QStringLiteral("binet-daemon.sock"));
+        m_daemonClient->connectToDaemon(QStringLiteral("bineasytier-daemon.sock"));
     m_daemonApi = new DaemonApi(m_daemonClient, parentObject);
     m_backendStatusViewModel = new BackendStatusViewModel(m_daemonClient, parentObject);
 }
@@ -126,7 +126,7 @@ void AppServices::buildDataLayer(const QSqlDatabase &database)
     m_logViewModel = new LogViewModel(m_logRepository, parentObject);
     // 日志消费端不挂在对象树上：生命周期由 AppServices 独占，
     // 挂在 parent 下反而会与总线挂接状态产生竞态。
-    m_logTap = new binet::log::SqliteLogTap(m_logRepository);
+    m_logTap = new bineasytier::log::SqliteLogTap(m_logRepository);
 
     // ---- 运行时：状态监视与 VPN 运行服务 ----
     m_statusMonitor = new StatusMonitor(parentObject);
@@ -218,21 +218,21 @@ void AppServices::wireLogging()
     if (m_logViewModel)
         m_logViewModel->setMaxEntries(limit);
 
-    binet::log::bus::setThreshold(binet::log::severityFromLegacy(m_settingsViewModel->logLevel()));
+    bineasytier::log::bus::setThreshold(bineasytier::log::severityFromLegacy(m_settingsViewModel->logLevel()));
 
     // 挂接之前总线已接收过启动阶段（main 与装配期）的记录，这些还没落库。
     // 先取快照、再挂接、最后补写，既不会漏也不会与后续实时写入重复。
-    const QVector<binet::log::Record> early = binet::log::bus::recent(64);
-    binet::log::bus::detach(m_logTap);
-    binet::log::bus::attach(m_logTap);
-    for (const binet::log::Record &record : early)
+    const QVector<bineasytier::log::Record> early = bineasytier::log::bus::recent(64);
+    bineasytier::log::bus::detach(m_logTap);
+    bineasytier::log::bus::attach(m_logTap);
+    for (const bineasytier::log::Record &record : early)
         m_logTap->onRecord(record);
 
     // 设置变更时同步到总线与消费端
     QObject::connect(m_settingsViewModel, &SettingsViewModel::logLevelChanged,
                      this, [this]() {
-                         binet::log::bus::setThreshold(
-                             binet::log::severityFromLegacy(m_settingsViewModel->logLevel()));
+                         bineasytier::log::bus::setThreshold(
+                             bineasytier::log::severityFromLegacy(m_settingsViewModel->logLevel()));
                      });
     QObject::connect(m_settingsViewModel, &SettingsViewModel::maxLogEntriesChanged,
                      this, [this]() {
@@ -250,7 +250,7 @@ void AppServices::wireNotifications()
 
     QObject::connect(m_appState, &AppState::errorOccurred,
                      this, [](const QString &message) {
-                         binet::tray::error(QStringLiteral("错误"), message);
+                         bineasytier::tray::error(QStringLiteral("错误"), message);
                      });
 }
 
@@ -261,13 +261,13 @@ void AppServices::wireFavoriteNodeNotifications()
 
     QObject::connect(m_favoriteNodeViewModel, &FavoriteNodeViewModel::importCompleted,
                      this, [](int importedCount, int skippedCount) {
-                         binet::tray::info(
+                         bineasytier::tray::info(
                              QStringLiteral("节点导入完成"),
                              QStringLiteral("已导入 %1 个节点，跳过 %2 个节点").arg(importedCount).arg(skippedCount));
                      });
     QObject::connect(m_favoriteNodeViewModel, &FavoriteNodeViewModel::exportCompleted,
                      this, []() {
-                         binet::tray::info(QStringLiteral("节点导出完成"),
+                         bineasytier::tray::info(QStringLiteral("节点导出完成"),
                                            QStringLiteral("收藏节点已导出"));
                      });
 }
@@ -393,11 +393,11 @@ void AppServices::wireConfigCoordination()
 void AppServices::ensureDaemonServiceOnce()
 {
     if (m_serviceBootstrapper.ensureOnce(m_daemonServiceEnsureAttempted)
-        == binet::platform::BootstrapOutcome::QuitRequired)
+        == bineasytier::platform::BootstrapOutcome::QuitRequired)
         QCoreApplication::quit();
 }
 
-void AppServices::setExitPromptHandler(binet::app::ExitPromptHandler handler)
+void AppServices::setExitPromptHandler(bineasytier::app::ExitPromptHandler handler)
 {
     m_exitPromptPolicy.setHandler(std::move(handler));
 }

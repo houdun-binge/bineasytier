@@ -5,7 +5,7 @@
 ;    1. 图形化安装向导（欢迎 / 许可协议 / 组件 / 安装目录 / 进度 / 完成）
 ;    2. 写入注册表（应用信息、App Paths、控制面板"程序和功能"卸载项）
 ;    3. 创建桌面快捷方式 + 开始菜单项
-;    4. 注册并启动 binet-daemon 后台服务；卸载时先停服务再删文件
+;    4. 注册并启动 bineasytier-daemon 后台服务；卸载时先停服务再删文件
 ;
 ;  编译（makensis 需在 PATH 中）：
 ;    makensis /DAPP_VERSION=1.0.0 package.nsi
@@ -17,9 +17,9 @@ Unicode true
 ; ---------------------------------------------------------------- 基本信息 ---
 !define APP_NAME      "BinEasyTier"
 !define APP_PUBLISHER "Myqfeng"
-!define APP_URL       "https://binet.cn"
+!define APP_URL       "https://bineasytier.cn"
 !define APP_EXE       "BinEasyTier.exe"
-!define DAEMON_EXE    "binet-daemon.exe"
+!define DAEMON_EXE    "bineasytier-daemon.exe"
 !define UNINST_EXE    "Uninstall.exe"
 !define APP_REGKEY    "Software\${APP_NAME}"
 !define UNINST_REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
@@ -36,7 +36,7 @@ Unicode true
   !define OUT_DIR "${__FILEDIR__}\..\..\..\dist"
 !endif
 
-!define APP_ICON     "${__FILEDIR__}\..\..\assets\favicon\binet.ico"
+!define APP_ICON     "${__FILEDIR__}\..\..\assets\favicon\bineasytier.ico"
 !define LICENSE_FILE "${__FILEDIR__}\..\..\LICENSE"
 
 Name "${APP_NAME} ${APP_VERSION}"
@@ -182,7 +182,7 @@ Section "$(SEC_MAIN)" SEC_MAIN
   Pop $0
   Sleep 500
 
-  ; 升级场景：先停止并移除旧服务，释放 binet-daemon.exe 占用
+  ; 升级场景：先停止并移除旧服务，释放 bineasytier-daemon.exe 占用
   ${If} ${FileExists} "$INSTDIR\${DAEMON_EXE}"
     DetailPrint "$(MSG_STOP_OLD)"
     nsExec::ExecToLog '"$INSTDIR\${DAEMON_EXE}" --stop'
@@ -268,7 +268,7 @@ Section "Uninstall"
   Pop $0
   Sleep 500
 
-  ; 停服务必须在删除文件之前，否则 binet-daemon.exe 被占用
+  ; 停服务必须在删除文件之前，否则 bineasytier-daemon.exe 被占用
   DetailPrint "$(MSG_UNINST_SVC)"
   ${If} ${FileExists} "$INSTDIR\${DAEMON_EXE}"
     nsExec::ExecToLog '"$INSTDIR\${DAEMON_EXE}" --stop'

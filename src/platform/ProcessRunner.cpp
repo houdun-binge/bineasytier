@@ -6,7 +6,7 @@
 
 #include <QProcess>
 
-namespace binet::platform {
+namespace bineasytier::platform {
 
 ProcessOutcome runProcess(const QString &program,
                           const QStringList &arguments,
@@ -40,4 +40,4 @@ ProcessOutcome runProcess(const QString &program,
     return outcome;
 }
 
-} // namespace binet::platform
+} // namespace bineasytier::platform

@@ -57,7 +57,7 @@ struct Facts {
     bool running = false;      ///< 进程/服务是否在运行
 };
 
-QString resolveBinaryPath(const binet::platform::DaemonBackend &backend)
+QString resolveBinaryPath(const bineasytier::platform::DaemonBackend &backend)
 {
     const ProbeOverrides overrides = snapshotOverrides();
     if (!overrides.binaryPath.isEmpty())
@@ -66,7 +66,7 @@ QString resolveBinaryPath(const binet::platform::DaemonBackend &backend)
 }
 
 /// 采集当前环境事实；遇到第一个不满足的环节就停下，避免无意义的子进程调用
-Facts collectFacts(const binet::platform::DaemonBackend &backend)
+Facts collectFacts(const bineasytier::platform::DaemonBackend &backend)
 {
     Facts facts;
     const ProbeOverrides overrides = snapshotOverrides();
@@ -75,7 +75,7 @@ Facts collectFacts(const binet::platform::DaemonBackend &backend)
     const QFileInfo binaryInfo(facts.binaryPath);
     facts.binaryUsable = binaryInfo.exists() && binaryInfo.isFile() && binaryInfo.isExecutable();
     if (!facts.binaryUsable) {
-        binet::log::warning(binet::log::Channel::Daemon,
+        bineasytier::log::warning(bineasytier::log::Channel::Daemon,
                             QStringLiteral("daemon 不可用：exists=%1 isFile=%2 executable=%3 path=%4")
                                 .arg(binaryInfo.exists())
                                 .arg(binaryInfo.isFile())
@@ -124,9 +124,9 @@ QString describe(const Facts &facts)
 
 DaemonRegisterHelper::RequiredAction DaemonRegisterHelper::requiredAction()
 {
-    const auto backend = binet::platform::createDaemonBackend();
+    const auto backend = bineasytier::platform::createDaemonBackend();
     if (!backend) {
-        binet::log::info(binet::log::Channel::Daemon,
+        bineasytier::log::info(bineasytier::log::Channel::Daemon,
                          QStringLiteral("检测结果：当前平台不支持服务化后端"),
                          kLogTag);
         return RequiredAction::UnsupportedPlatform;
@@ -134,7 +134,7 @@ DaemonRegisterHelper::RequiredAction DaemonRegisterHelper::requiredAction()
 
     const Facts facts = collectFacts(*backend);
     const RequiredAction action = decide(facts);
-    binet::log::info(binet::log::Channel::Daemon,
+    bineasytier::log::info(bineasytier::log::Channel::Daemon,
                      QStringLiteral("检测结果：%1").arg(describe(facts)),
                      kLogTag);
     return action;
@@ -142,7 +142,7 @@ DaemonRegisterHelper::RequiredAction DaemonRegisterHelper::requiredAction()
 
 DaemonRegisterHelper::EnsureResult DaemonRegisterHelper::ensureDaemonService()
 {
-    const auto backend = binet::platform::createDaemonBackend();
+    const auto backend = bineasytier::platform::createDaemonBackend();
     if (!backend)
         return EnsureResult::UnsupportedPlatform;
 
@@ -154,32 +154,32 @@ DaemonRegisterHelper::EnsureResult DaemonRegisterHelper::ensureDaemonService()
         return EnsureResult::AlreadyRunning;
 
     case RequiredAction::DaemonBinaryMissing:
-        binet::log::warning(binet::log::Channel::Daemon,
-                            QStringLiteral("binet-daemon 不存在或不可执行：%1").arg(facts.binaryPath),
+        bineasytier::log::warning(bineasytier::log::Channel::Daemon,
+                            QStringLiteral("bineasytier-daemon 不存在或不可执行：%1").arg(facts.binaryPath),
                             kLogTag);
         return EnsureResult::DaemonBinaryMissing;
 
     case RequiredAction::RegisterService:
         if (!backend->installAndStart(facts.binaryPath)) {
-            binet::log::warning(binet::log::Channel::Daemon,
-                                QStringLiteral("注册并启动 binet-daemon %1失败").arg(kind),
+            bineasytier::log::warning(bineasytier::log::Channel::Daemon,
+                                QStringLiteral("注册并启动 bineasytier-daemon %1失败").arg(kind),
                                 kLogTag);
             return EnsureResult::RegisterFailed;
         }
-        binet::log::info(binet::log::Channel::Daemon,
-                         QStringLiteral("已请求注册并启动 binet-daemon %1").arg(kind),
+        bineasytier::log::info(bineasytier::log::Channel::Daemon,
+                         QStringLiteral("已请求注册并启动 bineasytier-daemon %1").arg(kind),
                          kLogTag);
         return EnsureResult::RegisteredAndStartRequested;
 
     case RequiredAction::StartService:
         if (!backend->start(facts.binaryPath)) {
-            binet::log::warning(binet::log::Channel::Daemon,
-                                QStringLiteral("启动 binet-daemon %1失败").arg(kind),
+            bineasytier::log::warning(bineasytier::log::Channel::Daemon,
+                                QStringLiteral("启动 bineasytier-daemon %1失败").arg(kind),
                                 kLogTag);
             return EnsureResult::StartFailed;
         }
-        binet::log::info(binet::log::Channel::Daemon,
-                         QStringLiteral("已请求启动 binet-daemon %1").arg(kind),
+        bineasytier::log::info(bineasytier::log::Channel::Daemon,
+                         QStringLiteral("已请求启动 bineasytier-daemon %1").arg(kind),
                          kLogTag);
         return EnsureResult::StartRequested;
 
@@ -211,16 +211,16 @@ DaemonRegisterHelper::ToggleResult DaemonRegisterHelper::toggleService(bool wasI
 
 bool DaemonRegisterHelper::uninstallDaemonService()
 {
-    const auto backend = binet::platform::createDaemonBackend();
+    const auto backend = bineasytier::platform::createDaemonBackend();
     if (!backend) {
-        binet::log::info(binet::log::Channel::Daemon,
+        bineasytier::log::info(bineasytier::log::Channel::Daemon,
                          QStringLiteral("当前平台不支持卸载后端服务"),
                          kLogTag);
         return false;
     }
 
     if (!isServiceRegistered()) {
-        binet::log::warning(binet::log::Channel::Daemon,
+        bineasytier::log::warning(bineasytier::log::Channel::Daemon,
                             QStringLiteral("卸载忽略：后端服务尚未注册"),
                             kLogTag);
         return false;
@@ -228,21 +228,21 @@ bool DaemonRegisterHelper::uninstallDaemonService()
 
     const QString kind = backend->serviceKind();
     if (!backend->stopAndUninstall(daemonBinaryPath())) {
-        binet::log::warning(binet::log::Channel::Daemon,
-                            QStringLiteral("停止并卸载 binet-daemon %1失败").arg(kind),
+        bineasytier::log::warning(bineasytier::log::Channel::Daemon,
+                            QStringLiteral("停止并卸载 bineasytier-daemon %1失败").arg(kind),
                             kLogTag);
         return false;
     }
 
-    binet::log::info(binet::log::Channel::Daemon,
-                     QStringLiteral("已请求停止并卸载 binet-daemon %1").arg(kind),
+    bineasytier::log::info(bineasytier::log::Channel::Daemon,
+                     QStringLiteral("已请求停止并卸载 bineasytier-daemon %1").arg(kind),
                      kLogTag);
     return true;
 }
 
 bool DaemonRegisterHelper::isServiceRegistered()
 {
-    const auto backend = binet::platform::createDaemonBackend();
+    const auto backend = bineasytier::platform::createDaemonBackend();
     if (!backend)
         return false;
 
@@ -257,7 +257,7 @@ bool DaemonRegisterHelper::isServiceRegistered()
 
 bool DaemonRegisterHelper::isDaemonProcessRunning()
 {
-    const auto backend = binet::platform::createDaemonBackend();
+    const auto backend = bineasytier::platform::createDaemonBackend();
     if (!backend)
         return false;
 
@@ -269,7 +269,7 @@ bool DaemonRegisterHelper::isDaemonProcessRunning()
 
 QString DaemonRegisterHelper::daemonBinaryPath()
 {
-    const auto backend = binet::platform::createDaemonBackend();
+    const auto backend = bineasytier::platform::createDaemonBackend();
     if (!backend)
         return QString();
     return resolveBinaryPath(*backend);
@@ -278,7 +278,7 @@ QString DaemonRegisterHelper::daemonBinaryPath()
 #if defined(Q_OS_LINUX)
 void DaemonRegisterHelper::setSystemdServicePathOverrideForTesting(const QString &path)
 {
-    binet::platform::setSystemdUnitPathForTesting(path);
+    bineasytier::platform::setSystemdUnitPathForTesting(path);
     mutateOverrides([&path](ProbeOverrides &overrides) { overrides.artifactPath = path; });
 }
 
@@ -296,7 +296,7 @@ void DaemonRegisterHelper::setDaemonProcessRunningOverrideForTesting(bool enable
 
 QString DaemonRegisterHelper::systemdServiceContentForTesting(const QString &daemonPath)
 {
-    return binet::platform::renderSystemdUnit(daemonPath);
+    return bineasytier::platform::renderSystemdUnit(daemonPath);
 }
 #endif
 

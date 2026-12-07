@@ -24,7 +24,7 @@ ColumnLayout {
     SidebarRow {
         Layout.topMargin: 2
         iconSource: footer.themeMode === "auto" ? ""
-                  : BinTheme.darkMode ? "qrc:/swb/theme/moon.svg"
+                  : BinEasytierTheme.darkMode ? "qrc:/swb/theme/moon.svg"
                   : "qrc:/swb/theme/sun.svg"
         letterText: "A"
         label: footer.themeMode === "auto" ? qsTr("主题：自动")
@@ -41,7 +41,7 @@ ColumnLayout {
     }
 
     // 界面材质行：三态循环（简洁 → 柔光玻璃 → 清透磨砂 → 简洁），
-    // 写 ViewModel 持久化，主壳监听 uiMaterialChanged 同步到 BinTheme.materialMode
+    // 写 ViewModel 持久化，主壳监听 uiMaterialChanged 同步到 BinEasytierTheme.materialMode
     SidebarRow {
         iconSource: ""
         letterText: "M"
@@ -70,14 +70,14 @@ ColumnLayout {
 
     // 语言选择菜单：条目来自 LanguageController.availableLanguages（label 随翻译更新），
     // 不用 MenuItem 的 checkable（交互会打断 checked 绑定），改以文本 ✓ 后缀标记当前项
-    BinMenu {
+    BinEasytierMenu {
         id: languageMenu
         width: 170
 
         Repeater {
             model: LanguageController.availableLanguages
 
-            delegate: BinMenuItem {
+            delegate: BinEasytierMenuItem {
                 id: langItem
 
                 required property var modelData

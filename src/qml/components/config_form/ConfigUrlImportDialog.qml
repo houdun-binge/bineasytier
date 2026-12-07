@@ -9,7 +9,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
 
-BinDialog {
+BinEasytierDialog {
     id: dialog
 
     title: qsTr("从 URL 导入")
@@ -18,15 +18,15 @@ BinDialog {
 
     ColumnLayout {
         width: parent ? parent.width : 480
-        spacing: BinTheme.spaceSm
+        spacing: BinEasytierTheme.spaceSm
 
-        BinLabel { text: qsTr("粘贴 bin:// 开头的配置 URL：") }
+        BinEasytierLabel { text: qsTr("粘贴 bin:// 开头的配置 URL：") }
 
-        BinScrollView {
+        BinEasytierScrollView {
             Layout.fillWidth: true
             Layout.preferredHeight: 80
 
-            BinTextArea {
+            BinEasytierTextArea {
                 id: importUrlField
                 placeholderText: "bin://..."
                 wrapMode: TextEdit.WrapAnywhere

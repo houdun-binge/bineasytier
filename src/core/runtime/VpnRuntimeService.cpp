@@ -23,12 +23,12 @@ constexpr char kLogTag[] = "VpnRuntimeService";
 /// 本类的日志通道与标签固定，调用点只关心消息本身
 void logInfo(const QString &message)
 {
-    binet::log::info(binet::log::Channel::Runtime, message, kLogTag);
+    bineasytier::log::info(bineasytier::log::Channel::Runtime, message, kLogTag);
 }
 
 void logWarning(const QString &message)
 {
-    binet::log::warning(binet::log::Channel::Runtime, message, kLogTag);
+    bineasytier::log::warning(bineasytier::log::Channel::Runtime, message, kLogTag);
 }
 
 } // namespace
@@ -43,13 +43,13 @@ VpnRuntimeService::VpnRuntimeService(DaemonClient *client,
     , m_daemonApi(daemonApi)
     , m_repo(repo)
     , m_statusMonitor(statusMonitor)
-    , m_heartbeatPoller(new binet::runtime::HeartbeatPoller(daemonApi, this))
-    , m_stopAllCoordinator(new binet::runtime::StopAllCoordinator(m_localControllers,
+    , m_heartbeatPoller(new bineasytier::runtime::HeartbeatPoller(daemonApi, this))
+    , m_stopAllCoordinator(new bineasytier::runtime::StopAllCoordinator(m_localControllers,
                                                                   m_externalControllers,
                                                                   this))
     , m_reconciler(m_localControllers,
                    m_externalControllers,
-                   binet::runtime::ReconcileHooks{
+                   bineasytier::runtime::ReconcileHooks{
                        [this](const QString &name) {
                            return ensureController(name, m_externalControllers,
                                                    QStringLiteral("外部"));
@@ -64,18 +64,18 @@ VpnRuntimeService::VpnRuntimeService(DaemonClient *client,
     m_nodeInfoModel = new NodeInfoModel(this);
     m_daemonLogModel = new DaemonLogModel(this);
 
-    connect(m_heartbeatPoller, &binet::runtime::HeartbeatPoller::instancesArrived,
+    connect(m_heartbeatPoller, &bineasytier::runtime::HeartbeatPoller::instancesArrived,
             this, &VpnRuntimeService::syncStatesFromDaemon);
-    connect(m_heartbeatPoller, &binet::runtime::HeartbeatPoller::networkInfosArrived, this,
+    connect(m_heartbeatPoller, &bineasytier::runtime::HeartbeatPoller::networkInfosArrived, this,
             [this](const QJsonObject &result) {
                 // 解码与结构化交给 StatusMonitor，本类只等 instanceInfoParsed 回来
                 m_statusMonitor->processNetworkInfos(result);
             });
-    connect(m_heartbeatPoller, &binet::runtime::HeartbeatPoller::pollFailed, this,
+    connect(m_heartbeatPoller, &bineasytier::runtime::HeartbeatPoller::pollFailed, this,
             [](const QString &stage) {
                 logWarning(QStringLiteral("心跳轮询 %1 阶段失败").arg(stage));
             });
-    connect(m_stopAllCoordinator, &binet::runtime::StopAllCoordinator::finished,
+    connect(m_stopAllCoordinator, &bineasytier::runtime::StopAllCoordinator::finished,
             this, &VpnRuntimeService::allStopped);
 
     connect(m_client, &DaemonClient::connectionStateChanged,
@@ -260,8 +260,8 @@ void VpnRuntimeService::onInstanceInfoParsed(const QString &instName,
 void VpnRuntimeService::publishInstanceStats(const QString &instanceName,
                                              const QVariantList &nodeInfos)
 {
-    const binet::runtime::InstanceStats stats =
-        binet::runtime::aggregateInstanceStats(nodeInfos);
+    const bineasytier::runtime::InstanceStats stats =
+        bineasytier::runtime::aggregateInstanceStats(nodeInfos);
     emit instanceStatsChanged(instanceName, stats.localIp, stats.nodeCount,
                               stats.fastestLatencyMs);
 }
@@ -269,8 +269,8 @@ void VpnRuntimeService::publishInstanceStats(const QString &instanceName,
 void VpnRuntimeService::publishInstanceTraffic(const QString &instanceName,
                                                const QVariantList &nodeInfos)
 {
-    const binet::runtime::TrafficTotals totals =
-        binet::runtime::aggregateTrafficTotals(nodeInfos);
+    const bineasytier::runtime::TrafficTotals totals =
+        bineasytier::runtime::aggregateTrafficTotals(nodeInfos);
     const auto reading = m_traffic.sample(instanceName, totals.rxTotal, totals.txTotal,
                                           QDateTime::currentMSecsSinceEpoch());
     emit instanceTrafficChanged(instanceName, reading.rxRate, reading.txRate,
@@ -336,7 +336,7 @@ VpnController *VpnRuntimeService::findController(const QString &instanceName) co
 }
 
 VpnController *VpnRuntimeService::ensureController(const QString &instanceName,
-                                                   binet::runtime::ControllerTable &table,
+                                                   bineasytier::runtime::ControllerTable &table,
                                                    const QString &kind)
 {
     const auto it = table.find(instanceName);
@@ -352,7 +352,7 @@ VpnController *VpnRuntimeService::ensureController(const QString &instanceName,
 }
 
 void VpnRuntimeService::dropController(const QString &instanceName,
-                                       binet::runtime::ControllerTable &table)
+                                       bineasytier::runtime::ControllerTable &table)
 {
     const auto it = table.find(instanceName);
     if (it == table.end())
@@ -392,5 +392,5 @@ void VpnRuntimeService::wireController(VpnController *ctrl)
 
 void VpnRuntimeService::syncStatesFromDaemon(const QJsonArray &instances)
 {
-    m_reconciler.reconcile(binet::runtime::DaemonInstanceReconciler::instanceNamesOf(instances));
+    m_reconciler.reconcile(bineasytier::runtime::DaemonInstanceReconciler::instanceNamesOf(instances));
 }

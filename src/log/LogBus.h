@@ -9,7 +9,7 @@
  *    真正回调在锁外进行 —— 允许 Tap 内部再次写日志而不死锁。
  * 3. 保留最近若干条记录的环形缓冲区，界面打开日志页时可以先回放，
  *    解决"启动早期日志在页面创建前就丢了"的老问题。
- * 4. 编译期裁剪：BINET_LOG_MIN_SEVERITY 宏可在 release 包里把 Debug/Info
+ * 4. 编译期裁剪：BINEASYTIER_LOG_MIN_SEVERITY 宏可在 release 包里把 Debug/Info
  *    整段消掉，参数表达式不会被求值。
  */
 #pragma once
@@ -19,7 +19,7 @@
 
 #include <QVector>
 
-namespace binet::log {
+namespace bineasytier::log {
 
 namespace bus {
 
@@ -98,32 +98,32 @@ inline void debug(Channel channel, const QString &text, const QString &tag = {})
     bus::publish(Severity::Debug, channel, text, tag);
 }
 
-} // namespace binet::log
+} // namespace bineasytier::log
 
 // ---- 编译期裁剪宏 -------------------------------------------------------
 //
-// 用法：BINET_LOG_INFO(Channel::Runtime, QStringLiteral("...") % arg)
+// 用法：BINEASYTIER_LOG_INFO(Channel::Runtime, QStringLiteral("...") % arg)
 // 未达编译期下限时整条语句被消除，消息表达式不求值。
 
-#ifndef BINET_LOG_MIN_SEVERITY
-#define BINET_LOG_MIN_SEVERITY (-1)
+#ifndef BINEASYTIER_LOG_MIN_SEVERITY
+#define BINEASYTIER_LOG_MIN_SEVERITY (-1)
 #endif
 
-#define BINET_LOG_AT(minSev, sevValue, channel, textExpr, ...)                                    \
+#define BINEASYTIER_LOG_AT(minSev, sevValue, channel, textExpr, ...)                                    \
     do {                                                                                          \
         if constexpr ((sevValue) >= (minSev)) {                                                    \
-            if (::binet::log::bus::accepts(static_cast<::binet::log::Severity>(sevValue))) {        \
-                ::binet::log::bus::publish(static_cast<::binet::log::Severity>(sevValue), (channel), \
+            if (::bineasytier::log::bus::accepts(static_cast<::bineasytier::log::Severity>(sevValue))) {        \
+                ::bineasytier::log::bus::publish(static_cast<::bineasytier::log::Severity>(sevValue), (channel), \
                                            (textExpr), ##__VA_ARGS__);                             \
             }                                                                                      \
         }                                                                                          \
     } while (false)
 
-#define BINET_LOG_DEBUG(channel, textExpr, ...) \
-    BINET_LOG_AT(BINET_LOG_MIN_SEVERITY, -1, channel, textExpr, ##__VA_ARGS__)
-#define BINET_LOG_INFO(channel, textExpr, ...) \
-    BINET_LOG_AT(BINET_LOG_MIN_SEVERITY, 0, channel, textExpr, ##__VA_ARGS__)
-#define BINET_LOG_WARN(channel, textExpr, ...) \
-    BINET_LOG_AT(BINET_LOG_MIN_SEVERITY, 1, channel, textExpr, ##__VA_ARGS__)
-#define BINET_LOG_ERROR(channel, textExpr, ...) \
-    BINET_LOG_AT(BINET_LOG_MIN_SEVERITY, 2, channel, textExpr, ##__VA_ARGS__)
+#define BINEASYTIER_LOG_DEBUG(channel, textExpr, ...) \
+    BINEASYTIER_LOG_AT(BINEASYTIER_LOG_MIN_SEVERITY, -1, channel, textExpr, ##__VA_ARGS__)
+#define BINEASYTIER_LOG_INFO(channel, textExpr, ...) \
+    BINEASYTIER_LOG_AT(BINEASYTIER_LOG_MIN_SEVERITY, 0, channel, textExpr, ##__VA_ARGS__)
+#define BINEASYTIER_LOG_WARN(channel, textExpr, ...) \
+    BINEASYTIER_LOG_AT(BINEASYTIER_LOG_MIN_SEVERITY, 1, channel, textExpr, ##__VA_ARGS__)
+#define BINEASYTIER_LOG_ERROR(channel, textExpr, ...) \
+    BINEASYTIER_LOG_AT(BINEASYTIER_LOG_MIN_SEVERITY, 2, channel, textExpr, ##__VA_ARGS__)

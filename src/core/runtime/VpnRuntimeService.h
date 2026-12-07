@@ -105,10 +105,10 @@ private:
     VpnController *findController(const QString &instanceName) const;
     /// 取表中已有 controller，没有则新建并接线（kind 只用于日志，如「本地」「外部」）
     VpnController *ensureController(const QString &instanceName,
-                                    binet::runtime::ControllerTable &table,
+                                    bineasytier::runtime::ControllerTable &table,
                                     const QString &kind);
     /// 从表中摘除并销毁 controller；外部表移除后通知列表
-    void dropController(const QString &instanceName, binet::runtime::ControllerTable &table);
+    void dropController(const QString &instanceName, bineasytier::runtime::ControllerTable &table);
     /// 连接 controller 的状态与失败信号到本服务
     void wireController(VpnController *ctrl);
 
@@ -119,8 +119,8 @@ private:
     void publishInstanceTraffic(const QString &instanceName, const QVariantList &nodeInfos);
 
     /// 表声明在前，对账器/停止协调器持其引用，必须后初始化
-    binet::runtime::ControllerTable m_localControllers;
-    binet::runtime::ControllerTable m_externalControllers;
+    bineasytier::runtime::ControllerTable m_localControllers;
+    bineasytier::runtime::ControllerTable m_externalControllers;
 
     DaemonClient *m_client;
     DaemonApi *m_daemonApi;
@@ -132,13 +132,13 @@ private:
 
     QString m_activeInstanceName;
 
-    binet::runtime::TrafficRateTracker m_traffic;
+    bineasytier::runtime::TrafficRateTracker m_traffic;
 
     /// 心跳轮询（定时器 + 两段异步链）
-    binet::runtime::HeartbeatPoller *m_heartbeatPoller = nullptr;
+    bineasytier::runtime::HeartbeatPoller *m_heartbeatPoller = nullptr;
     /// stopAll 收敛编排（含安全超时定时器）
-    binet::runtime::StopAllCoordinator *m_stopAllCoordinator = nullptr;
+    bineasytier::runtime::StopAllCoordinator *m_stopAllCoordinator = nullptr;
 
     /// 心跳纠偏：两张表的引用在此声明位置之后绑定
-    binet::runtime::DaemonInstanceReconciler m_reconciler;
+    bineasytier::runtime::DaemonInstanceReconciler m_reconciler;
 };

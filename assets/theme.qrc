@@ -1,5 +1,5 @@
 <RCC>
-    <!-- BinUI v2 主题切换图标（源自 SWB-QML-UI assets，MIT License），
+    <!-- BinEasytierUI v2 主题切换图标（源自 SWB-QML-UI assets，MIT License），
          qrc 前缀 /swb/theme 保持不变以兼容既有 QML 引用 -->
     <qresource prefix="/swb/theme">
         <file alias="sun.svg">theme/sun.svg</file>

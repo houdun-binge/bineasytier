@@ -17,7 +17,7 @@
 
 #include <utility>
 
-namespace binet::runtime {
+namespace bineasytier::runtime {
 
 template <typename Item>
 class ItemListModel : public QAbstractListModel {
@@ -118,4 +118,4 @@ private:
     QList<Item> m_items;
 };
 
-} // namespace binet::runtime
+} // namespace bineasytier::runtime

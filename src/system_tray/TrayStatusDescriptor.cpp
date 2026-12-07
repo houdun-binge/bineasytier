@@ -10,7 +10,7 @@
 
 #include <QCoreApplication>
 
-namespace binet::tray {
+namespace bineasytier::tray {
 namespace {
 
 QString text(const char *source)
@@ -18,9 +18,9 @@ QString text(const char *source)
     return QCoreApplication::translate("SystemTrayManager", source);
 }
 
-constexpr char kIconRed[] = ":/icons/binet-red.png";     ///< 后端未连接
-constexpr char kIconGreen[] = ":/icons/binet-green.png"; ///< 有网络在运行
-constexpr char kIconDefault[] = ":/icons/binet.png";     ///< 后端正常但无运行网络
+constexpr char kIconRed[] = ":/icons/bineasytier-red.png";     ///< 后端未连接
+constexpr char kIconGreen[] = ":/icons/bineasytier-green.png"; ///< 有网络在运行
+constexpr char kIconDefault[] = ":/icons/bineasytier.png";     ///< 后端正常但无运行网络
 
 /// 后端状态纯文本
 QString daemonStateText(DaemonClient::ConnectionState state)
@@ -81,4 +81,4 @@ StatusDescriptor describeStatus(DaemonClient::ConnectionState state, int running
     return descriptor;
 }
 
-} // namespace binet::tray
+} // namespace bineasytier::tray

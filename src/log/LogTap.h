@@ -9,7 +9,7 @@
 
 #include "log/LogRecord.h"
 
-namespace binet::log {
+namespace bineasytier::log {
 
 /**
  * @brief 日志消费者。
@@ -54,4 +54,4 @@ private:
     Tap *m_tap = nullptr;
 };
 
-} // namespace binet::log
+} // namespace bineasytier::log

@@ -21,7 +21,7 @@ ColumnLayout {
     property string levelFilter: "all"
     /* 等级显示名与配色，由页面按等级表解析后注入 */
     property string levelName: ""
-    property color levelTone: BinTheme.mutedForeground
+    property color levelTone: BinEasytierTheme.mutedForeground
 
     readonly property bool matchesFilter: entry.levelFilter === "all" || entry.levelFilter === level
 
@@ -42,34 +42,34 @@ ColumnLayout {
             color: entry.levelTone
         }
 
-        BinLabel {
+        BinEasytierLabel {
             text: entry.levelName
             font.pixelSize: 11
             font.weight: Font.DemiBold
             color: entry.levelTone
         }
 
-        BinLabel {
+        BinEasytierLabel {
             Layout.fillWidth: true
             text: entry.timestamp
             font.pixelSize: 11
-            color: BinTheme.mutedForeground
+            color: BinEasytierTheme.mutedForeground
             elide: Text.ElideRight
         }
     }
 
-    BinLabel {
+    BinEasytierLabel {
         Layout.fillWidth: true
         Layout.leftMargin: 12
         text: entry.message
         font.pixelSize: 12
-        color: BinTheme.foreground
+        color: BinEasytierTheme.foreground
         horizontalAlignment: Text.AlignLeft
         wrapMode: Text.WrapAnywhere
     }
 
-    BinDivider {
-        Layout.topMargin: BinTheme.spaceSm
-        Layout.bottomMargin: BinTheme.spaceSm
+    BinEasytierDivider {
+        Layout.topMargin: BinEasytierTheme.spaceSm
+        Layout.bottomMargin: BinEasytierTheme.spaceSm
     }
 }

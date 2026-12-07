@@ -5,7 +5,7 @@ Wants=network.target network-online.target
 
 [Service]
 Type=simple
-ExecStart=/opt/bineasytier/binet-daemon
+ExecStart=/opt/bineasytier/bineasytier-daemon
 WorkingDirectory=/opt/bineasytier
 Restart=always
 RestartSec=3s

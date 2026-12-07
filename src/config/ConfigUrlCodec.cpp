@@ -156,7 +156,7 @@ private:
         const QString path = m_path.isEmpty() ? QStringLiteral(":/field_mapping.json") : m_path;
         QFile file(path);
         if (!file.open(QIODevice::ReadOnly)) {
-            binet::log::warning(binet::log::Channel::Config,
+            bineasytier::log::warning(bineasytier::log::Channel::Config,
                                 QStringLiteral("字段映射表无法打开：%1").arg(path),
                                 QStringLiteral("ConfigUrlCodec"));
             return;
@@ -166,7 +166,7 @@ private:
         const QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &error);
         file.close();
         if (error.error != QJsonParseError::NoError) {
-            binet::log::warning(binet::log::Channel::Config,
+            bineasytier::log::warning(bineasytier::log::Channel::Config,
                                 QStringLiteral("字段映射表解析失败：%1").arg(error.errorString()),
                                 QStringLiteral("ConfigUrlCodec"));
             return;
@@ -187,7 +187,7 @@ private:
         }
 
         if (m_nameToId.isEmpty()) {
-            binet::log::warning(binet::log::Channel::Config,
+            bineasytier::log::warning(bineasytier::log::Channel::Config,
                                 QStringLiteral("字段映射表为空：%1").arg(path),
                                 QStringLiteral("ConfigUrlCodec"));
         }
@@ -422,7 +422,7 @@ ConfigTextResult ConfigUrlCodec::decodeUrl(const QString &url)
             QStringLiteral("这是官方 EasyTier 链接，编码格式与本应用不同；"
                            "请在原工具中导出 TOML 文件后使用文件导入"));
     }
-    if (!lower.startsWith(QStringLiteral("bin://")) && !lower.startsWith(QStringLiteral("binet://"))) {
+    if (!lower.startsWith(QStringLiteral("bin://")) && !lower.startsWith(QStringLiteral("bineasytier://"))) {
         return ConfigTextResult::fail(QStringLiteral("无效的配置 URL，需要以 bin:// 开头"));
     }
 

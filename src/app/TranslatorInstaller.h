@@ -12,7 +12,7 @@
 
 class QTranslator;
 
-namespace binet::lang {
+namespace bineasytier::lang {
 
 class TranslatorInstaller {
 public:
@@ -36,4 +36,4 @@ private:
     QTranslator *m_translator = nullptr;
 };
 
-} // namespace binet::lang
+} // namespace bineasytier::lang

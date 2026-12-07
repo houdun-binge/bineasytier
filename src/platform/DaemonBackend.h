@@ -14,7 +14,7 @@
 
 #include <memory>
 
-namespace binet::platform {
+namespace bineasytier::platform {
 
 /** @brief daemon 后端服务的平台动作集合 */
 class DaemonBackend {
@@ -50,9 +50,9 @@ std::unique_ptr<DaemonBackend> createDaemonBackend();
 #if defined(Q_OS_LINUX)
 /**
  * @brief 测试专用：覆盖 systemd unit 文件路径
- * @param path 为空则恢复 /etc/systemd/system/binet-daemon.service
+ * @param path 为空则恢复 /etc/systemd/system/bineasytier-daemon.service
  */
 void setSystemdUnitPathForTesting(const QString &path);
 #endif
 
-} // namespace binet::platform
+} // namespace bineasytier::platform

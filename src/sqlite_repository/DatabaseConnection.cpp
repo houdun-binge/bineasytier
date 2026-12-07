@@ -17,6 +17,8 @@
 
 #include <QDateTime>
 #include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QStandardPaths>
@@ -112,7 +114,18 @@ QString DatabaseConnection::defaultDatabasePath()
     if (!configDir.isEmpty()) {
         QDir().mkpath(configDir);
     }
-    return configDir + QStringLiteral("/bineasytier.db");
+    const QString path = configDir + QStringLiteral("/bineasytier.db");
+    // 品牌更名一次性迁移：bineasytier.db 不存在而旧版 binet.db 存在时，
+    // 原地改名承接全部历史数据（数据库单文件、无外部引用，rename 即完成）。
+    if (!QFileInfo::exists(path)) {
+        const QString legacy = configDir + QStringLiteral("/binet.db");
+        if (QFileInfo::exists(legacy)) {
+            QFile::rename(legacy, path);
+            bineasytier::log::info(bineasytier::log::Channel::Storage,
+                                   QStringLiteral("已将旧数据库 %1 迁移为 %2").arg(legacy, path));
+        }
+    }
+    return path;
 }
 
 int DatabaseConnection::schemaVersion()
@@ -125,7 +138,7 @@ bool DatabaseConnection::open()
     QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), m_connectionName);
     db.setDatabaseName(m_dbPath);
     if (!db.open()) {
-        binet::log::error(binet::log::Channel::Storage,
+        bineasytier::log::error(bineasytier::log::Channel::Storage,
                           QStringLiteral("数据库打开失败：%1（路径 %2）")
                               .arg(db.lastError().text(), m_dbPath),
                           QStringLiteral("Database"));
@@ -136,13 +149,13 @@ bool DatabaseConnection::open()
     QSqlQuery pragma(db);
     if (!pragma.exec(QStringLiteral("PRAGMA journal_mode=WAL"))) {
         // 不是致命错误：某些只读挂载或网络盘会拒绝切换日志模式，仍可继续
-        binet::log::warning(binet::log::Channel::Storage,
+        bineasytier::log::warning(bineasytier::log::Channel::Storage,
                             QStringLiteral("WAL 模式启用失败，继续使用默认日志模式：%1")
                                 .arg(pragma.lastError().text()),
                             QStringLiteral("Database"));
     }
     if (!pragma.exec(QStringLiteral("PRAGMA foreign_keys=ON"))) {
-        binet::log::error(binet::log::Channel::Storage,
+        bineasytier::log::error(bineasytier::log::Channel::Storage,
                           QStringLiteral("外键约束启用失败，级联删除将不会生效：%1")
                               .arg(pragma.lastError().text()),
                           QStringLiteral("Database"));
@@ -161,13 +174,13 @@ bool DatabaseConnection::runMigrations()
 {
     QSqlDatabase db = database();
 
-    binet::sql::Transaction transaction(db, "DatabaseConnection::runMigrations");
+    bineasytier::sql::Transaction transaction(db, "DatabaseConnection::runMigrations");
     if (!transaction.isActive()) {
         return false;
     }
 
     for (const QString &sql : schemaScripts()) {
-        if (!binet::sql::exec(db, sql, "DatabaseConnection::migrate")) {
+        if (!bineasytier::sql::exec(db, sql, "DatabaseConnection::migrate")) {
             // 事务守卫会在析构时回滚，这里直接返回即可
             return false;
         }
@@ -180,7 +193,7 @@ bool DatabaseConnection::runMigrations()
     // 版本号写在表结构就绪之后，作为"这个库可以被当前版本使用"的标记
     QSqlQuery version(db);
     if (!version.exec(QStringLiteral("PRAGMA user_version = %1").arg(kSchemaVersion))) {
-        binet::log::warning(binet::log::Channel::Storage,
+        bineasytier::log::warning(bineasytier::log::Channel::Storage,
                             QStringLiteral("写入 schema 版本失败：%1").arg(version.lastError().text()),
                             QStringLiteral("Database"));
     }

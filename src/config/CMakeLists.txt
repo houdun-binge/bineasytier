@@ -1,4 +1,4 @@
-add_binet_library(binet_config
+add_bineasytier_library(bineasytier_config
     NetworkConf.cpp
     NetworkConfToml.cpp
     ConfigValidator.cpp
@@ -9,4 +9,4 @@ add_binet_library(binet_config
     X25519KeyHelper.cpp
     X25519KeyHelper.h
 )
-target_link_libraries(binet_config PUBLIC Qt6::Core binet_log OpenSSL::Crypto)
+target_link_libraries(bineasytier_config PUBLIC Qt6::Core bineasytier_log OpenSSL::Crypto)

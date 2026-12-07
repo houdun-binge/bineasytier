@@ -23,7 +23,7 @@ LogRepository::LogRepository(QSqlDatabase db, QObject *parent)
 bool LogRepository::insertLog(LogLevel level, const QString &message, const QString &context,
                               int maxEntries)
 {
-    binet::sql::Statement insert(
+    bineasytier::sql::Statement insert(
         m_db,
         QStringLiteral("INSERT INTO app_logs (timestamp, level, context, message) VALUES (?, ?, ?, ?)"),
         "LogRepository::insertLog");
@@ -46,7 +46,7 @@ bool LogRepository::insertLog(LogLevel level, const QString &message, const QStr
 
 bool LogRepository::clearAll()
 {
-    if (!binet::sql::exec(m_db, QStringLiteral("DELETE FROM app_logs"), "LogRepository::clearAll")) {
+    if (!bineasytier::sql::exec(m_db, QStringLiteral("DELETE FROM app_logs"), "LogRepository::clearAll")) {
         return false;
     }
     emit logsCleared();
@@ -55,7 +55,7 @@ bool LogRepository::clearAll()
 
 int LogRepository::count() const
 {
-    binet::sql::Statement statement(m_db, QStringLiteral("SELECT COUNT(*) FROM app_logs"),
+    bineasytier::sql::Statement statement(m_db, QStringLiteral("SELECT COUNT(*) FROM app_logs"),
                                     "LogRepository::count");
     if (!statement.exec() || !statement.query().next()) {
         return 0;
@@ -71,7 +71,7 @@ bool LogRepository::trimToMax(int maxEntries)
 
     // LIMIT -1 OFFSET n 表示"跳过最新 n 条，其余全部匹配"，
     // SQLite 会按索引顺序扫描，比 NOT IN 子查询快一个量级
-    binet::sql::Statement statement(
+    bineasytier::sql::Statement statement(
         m_db,
         QStringLiteral(
             "DELETE FROM app_logs WHERE id IN ("
@@ -89,7 +89,7 @@ QList<LogEntry> LogRepository::loadRecent(int limit) const
         return result;
     }
 
-    binet::sql::Statement statement(
+    bineasytier::sql::Statement statement(
         m_db,
         QStringLiteral(
             "SELECT id, timestamp, level, context, message FROM app_logs "

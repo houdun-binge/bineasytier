@@ -181,11 +181,11 @@ bool parseToml(const QString &text, toml::table *out)
         *out = toml::parse(text.toStdString());
         return true;
     } catch (const toml::parse_error &error) {
-        binet::log::warning(binet::log::Channel::Config,
+        bineasytier::log::warning(bineasytier::log::Channel::Config,
                             QStringLiteral("TOML 语法错误：%1").arg(QString::fromUtf8(error.what())),
                             QStringLiteral("NetworkConfToml"));
     } catch (const std::exception &error) {
-        binet::log::warning(binet::log::Channel::Config,
+        bineasytier::log::warning(bineasytier::log::Channel::Config,
                             QStringLiteral("TOML 解析异常：%1").arg(QString::fromUtf8(error.what())),
                             QStringLiteral("NetworkConfToml"));
     }
@@ -258,7 +258,7 @@ void writeSecureMode(QStringList &lines, const NetworkConf &conf)
     if (X25519KeyHelper::derivePublicKeyBase64(privateKey, &publicKey)) {
         lines << QStringLiteral("local_public_key = %1").arg(quoted(publicKey));
     } else {
-        binet::log::warning(binet::log::Channel::Config,
+        bineasytier::log::warning(bineasytier::log::Channel::Config,
                             QStringLiteral("安全模式私钥无效，已跳过 local_public_key"),
                             QStringLiteral("NetworkConfToml"));
     }

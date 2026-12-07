@@ -33,32 +33,32 @@ ColumnLayout {
 
     // ==================== 标签栏 ====================
     // 与配置编辑页同一套边距：顶部 8、左右 16，指示条只覆盖文字宽度
-    BinTabBar {
+    BinEasytierTabBar {
         id: tabBar
 
         objectName: "tabBar"
         Layout.fillWidth: true
-        Layout.topMargin: BinTheme.spaceSm
-        Layout.leftMargin: BinTheme.spaceLg
-        Layout.rightMargin: BinTheme.spaceLg
+        Layout.topMargin: BinEasytierTheme.spaceSm
+        Layout.leftMargin: BinEasytierTheme.spaceLg
+        Layout.rightMargin: BinEasytierTheme.spaceLg
         variant: "line"
 
         // 两个标签等分内容区宽度。绑定页面根宽而非 tabBar.width：
         // 后者经 implicitWidth 依赖子项宽度，会形成绑定循环
-        readonly property int tabWidth: (root.width - BinTheme.spaceLg * 2) / 2
+        readonly property int tabWidth: (root.width - BinEasytierTheme.spaceLg * 2) / 2
 
-        BinTabButton {
+        BinEasytierTabButton {
             text: qsTr("运行状态")
             width: tabBar.tabWidth
         }
 
-        BinTabButton {
+        BinEasytierTabButton {
             text: qsTr("运行日志")
             width: tabBar.tabWidth
         }
     }
 
-    BinDivider {}
+    BinEasytierDivider {}
 
     // ==================== 标签内容 ====================
     StackLayout {
@@ -73,8 +73,8 @@ ColumnLayout {
             ColumnLayout {
                 visible: root.hasNodes
                 anchors.fill: parent
-                anchors.margins: BinTheme.spaceLg
-                spacing: BinTheme.spaceMd
+                anchors.margins: BinEasytierTheme.spaceLg
+                spacing: BinEasytierTheme.spaceMd
 
                 // 内嵌浅表面：详情页本身已是白色卡片，不再套第二层描边卡
                 TrafficPanel {
@@ -88,25 +88,25 @@ ColumnLayout {
                 RowLayout {
                     visible: root.hasNodes
                     Layout.fillWidth: true
-                    spacing: BinTheme.spaceSm
+                    spacing: BinEasytierTheme.spaceSm
 
-                    BinLabel {
+                    BinEasytierLabel {
                         text: qsTr("在线节点（%1）").arg(VpnRuntimeService.nodeInfoModel.count)
                         font.pixelSize: 13
                         font.weight: Font.DemiBold
-                        color: BinTheme.foreground
+                        color: BinEasytierTheme.foreground
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
                         elide: Text.ElideRight
                     }
 
-                    BinLabel {
+                    BinEasytierLabel {
                         text: qsTr("按延迟排序")
                         font.pixelSize: 11
-                        color: BinTheme.mutedForeground
+                        color: BinEasytierTheme.mutedForeground
                     }
 
-                    BinSwitch {
+                    BinEasytierSwitch {
                         checked: VpnRuntimeService.nodeInfoModel.sortByLatency
                         onToggled: VpnRuntimeService.nodeInfoModel.sortByLatency = checked
                     }
@@ -120,16 +120,16 @@ ColumnLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     model: VpnRuntimeService.nodeInfoModel
-                    spacing: BinTheme.spaceXs
+                    spacing: BinEasytierTheme.spaceXs
                     clip: true
 
-                    ScrollBar.vertical: BinScrollBar {}
+                    ScrollBar.vertical: BinEasytierScrollBar {}
 
                     delegate: NodeInfoRow {}
                 }
             }
 
-            BinEmptyState {
+            BinEasytierEmptyState {
                 anchors.centerIn: parent
                 visible: !root.hasNodes
                 icon: "qrc:/icons/network-running.svg"
@@ -143,23 +143,23 @@ ColumnLayout {
             ColumnLayout {
                 visible: root.hasLogs
                 anchors.fill: parent
-                anchors.margins: BinTheme.spaceLg
-                spacing: BinTheme.spaceMd
+                anchors.margins: BinEasytierTheme.spaceLg
+                spacing: BinEasytierTheme.spaceMd
 
                 // 与流量面板同款内嵌浅表面，文本避开滚动条边界
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    radius: BinTheme.radiusSm
-                    color: BinTheme.withAlpha(BinTheme.foreground, 0.028)
+                    radius: BinEasytierTheme.radiusSm
+                    color: BinEasytierTheme.withAlpha(BinEasytierTheme.foreground, 0.028)
                     clip: true
 
-                    BinScrollView {
+                    BinEasytierScrollView {
                         anchors.fill: parent
                         anchors.margins: 12
                         clip: true
 
-                        BinTextArea {
+                        BinEasytierTextArea {
                             id: runtimeLogTextArea
 
                             text: VpnRuntimeService.daemonLogModel.plainText
@@ -177,7 +177,7 @@ ColumnLayout {
                 }
             }
 
-            BinEmptyState {
+            BinEasytierEmptyState {
                 anchors.centerIn: parent
                 visible: !root.hasLogs
                 icon: "qrc:/icons/log.svg"
@@ -188,21 +188,21 @@ ColumnLayout {
     }
 
     // ==================== 底部工具栏 ====================
-    BinDivider {
-        Layout.leftMargin: BinTheme.spaceLg
-        Layout.rightMargin: BinTheme.spaceLg
+    BinEasytierDivider {
+        Layout.leftMargin: BinEasytierTheme.spaceLg
+        Layout.rightMargin: BinEasytierTheme.spaceLg
     }
 
     RowLayout {
         Layout.fillWidth: true
-        Layout.leftMargin: BinTheme.spaceLg
-        Layout.rightMargin: BinTheme.spaceLg
-        Layout.topMargin: BinTheme.spaceMd
-        Layout.bottomMargin: BinTheme.spaceMd
-        spacing: BinTheme.spaceSm
+        Layout.leftMargin: BinEasytierTheme.spaceLg
+        Layout.rightMargin: BinEasytierTheme.spaceLg
+        Layout.topMargin: BinEasytierTheme.spaceMd
+        Layout.bottomMargin: BinEasytierTheme.spaceMd
+        spacing: BinEasytierTheme.spaceSm
 
         // 本机虚拟 IP 快捷复制：按钮文字短暂切到「已复制」作反馈
-        BinButton {
+        BinEasytierButton {
             id: copyIpButton
 
             visible: root.localIp !== ""
@@ -222,7 +222,7 @@ ColumnLayout {
 
         Item { Layout.fillWidth: true }
 
-        BinButton {
+        BinEasytierButton {
             variant: "outline"
             text: qsTr("管理临时节点密钥")
             enabled: NetworkPageViewModel.currentInstanceSecureMode
@@ -234,14 +234,14 @@ ColumnLayout {
             }
         }
 
-        BinButton {
+        BinEasytierButton {
             text: qsTr("导出日志")
             onClicked: exportLogDialog.open()
         }
     }
 
     // 隐藏的剪贴板写入器：本机虚拟 IP 复制走它
-    BinClipboard { id: clipboard }
+    BinEasytierClipboard { id: clipboard }
 
     // 临时密钥对话框：用到时创建，关闭即卸载
     Component {

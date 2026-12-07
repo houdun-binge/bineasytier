@@ -23,7 +23,7 @@ ColumnLayout {
     property var values: ConfigEditorViewModel[root.field.key]
     onValuesChanged: editList.loadRows(root.values || [])
 
-    BinLabel {
+    BinEasytierLabel {
         text: root.field.title
         font.bold: true
         visible: root.field.title !== ""

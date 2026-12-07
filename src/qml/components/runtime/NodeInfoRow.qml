@@ -39,18 +39,18 @@ Rectangle {
             return theme.statusRed
         if (level === "blue")
             return theme.statusBlue
-        return BinTheme.withAlpha(BinTheme.foreground, 0.15)
+        return BinEasytierTheme.withAlpha(BinEasytierTheme.foreground, 0.15)
     }
 
     width: ListView.view ? ListView.view.width : implicitWidth
     height: 56
-    radius: BinTheme.radiusSm
+    radius: BinEasytierTheme.radiusSm
     color: hover.hovered
-           ? BinTheme.withAlpha(BinTheme.foreground, 0.05)
-           : BinTheme.withAlpha(BinTheme.foreground, 0.022)
+           ? BinEasytierTheme.withAlpha(BinEasytierTheme.foreground, 0.05)
+           : BinEasytierTheme.withAlpha(BinEasytierTheme.foreground, 0.022)
 
     Behavior on color {
-        ColorAnimation { duration: BinTheme.animationDuration }
+        ColorAnimation { duration: BinEasytierTheme.animationDuration }
     }
 
     Theme { id: theme }
@@ -65,7 +65,7 @@ Rectangle {
         anchors.rightMargin: 12
         anchors.topMargin: 9
         anchors.bottomMargin: 9
-        spacing: BinTheme.spaceSm
+        spacing: BinEasytierTheme.spaceSm
 
         Rectangle {
             Layout.alignment: Qt.AlignTop
@@ -73,7 +73,7 @@ Rectangle {
             width: 7
             height: 7
             radius: 4
-            color: row.isLocalNode ? BinTheme.withAlpha(BinTheme.foreground, 0.35) : row.typeColor
+            color: row.isLocalNode ? BinEasytierTheme.withAlpha(BinEasytierTheme.foreground, 0.35) : row.typeColor
         }
 
         ColumnLayout {
@@ -86,23 +86,23 @@ Rectangle {
                 spacing: 6
 
                 // 虚拟 IP：等宽字体定宽，各行列对齐
-                BinLabel {
+                BinEasytierLabel {
                     Layout.alignment: Qt.AlignVCenter
                     Layout.preferredWidth: 96
                     text: row.virtualIp
                     font.pixelSize: 12
                     font.weight: Font.DemiBold
                     font.family: "monospace"
-                    color: BinTheme.foreground
+                    color: BinEasytierTheme.foreground
                     elide: Text.ElideRight
                 }
 
-                BinLabel {
+                BinEasytierLabel {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
                     text: row.hostname
                     font.pixelSize: 12
-                    color: BinTheme.mutedForeground
+                    color: BinEasytierTheme.mutedForeground
                     elide: Text.ElideRight
                 }
 
@@ -113,28 +113,28 @@ Rectangle {
                     width: typeLabel.implicitWidth + 12
                     radius: 4
                     color: row.isLocalNode
-                           ? BinTheme.withAlpha(BinTheme.foreground, 0.10)
-                           : BinTheme.withAlpha(row.typeColor, 0.16)
+                           ? BinEasytierTheme.withAlpha(BinEasytierTheme.foreground, 0.10)
+                           : BinEasytierTheme.withAlpha(row.typeColor, 0.16)
 
-                    BinLabel {
+                    BinEasytierLabel {
                         id: typeLabel
 
                         anchors.centerIn: parent
                         text: row.isLocalNode ? qsTr("本机") : row.connectionTypeText
                         font.pixelSize: 10
-                        color: row.isLocalNode ? BinTheme.mutedForeground : row.typeColor
+                        color: row.isLocalNode ? BinEasytierTheme.mutedForeground : row.typeColor
                     }
                 }
 
                 // 延迟：绿(<60ms) / 橙(<200ms) / 红(>=200ms)，未知弱化
-                BinLabel {
+                BinEasytierLabel {
                     Layout.alignment: Qt.AlignVCenter
                     Layout.preferredWidth: 54
                     visible: row.showLatency
                     text: row.latencyText
                     font.pixelSize: 11
                     color: row.latencyLevel === "unknown"
-                           ? BinTheme.mutedForeground
+                           ? BinEasytierTheme.mutedForeground
                            : row.levelColor(row.latencyLevel)
                     horizontalAlignment: Text.AlignRight
                 }
@@ -144,22 +144,22 @@ Rectangle {
                 Layout.fillWidth: true
                 spacing: 6
 
-                BinLabel {
+                BinEasytierLabel {
                     visible: row.protocol !== ""
                     text: row.protocol
                     font.pixelSize: 10
-                    color: BinTheme.mutedForeground
+                    color: BinEasytierTheme.mutedForeground
                 }
 
                 Item { Layout.fillWidth: true }
 
-                BinLabel {
+                BinEasytierLabel {
                     visible: row.hasTraffic
                     text: qsTr("↓%1 ↑%2")
-                          .arg(BinFormat.bytes(row.rxBytes))
-                          .arg(BinFormat.bytes(row.txBytes))
+                          .arg(BinEasytierFormat.bytes(row.rxBytes))
+                          .arg(BinEasytierFormat.bytes(row.txBytes))
                     font.pixelSize: 11
-                    color: BinTheme.mutedForeground
+                    color: BinEasytierTheme.mutedForeground
                 }
             }
         }

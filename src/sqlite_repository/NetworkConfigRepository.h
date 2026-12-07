@@ -44,7 +44,7 @@ public:
 
     bool exists(const QString &instanceName) const;
 
-    /** @brief 生成 `BinET-<uuid>` 形式的实例名，保证与现有配置不冲突。 */
+    /** @brief 生成 `BinEasytier-<uuid>` 形式的实例名，保证与现有配置不冲突。 */
     QString generateUniqueInstanceName() const;
 
     /** @brief 清空配置、字段与运行时缓存三张表。 */

@@ -3,7 +3,7 @@
 
 #include <QLocale>
 
-namespace binet::lang {
+namespace bineasytier::lang {
 
 namespace {
 
@@ -84,4 +84,4 @@ QString translatorResource(const QString &locale)
     return QStringLiteral(":/i18n/BinEasyTier_%1.qm").arg(locale);
 }
 
-} // namespace binet::lang
+} // namespace bineasytier::lang

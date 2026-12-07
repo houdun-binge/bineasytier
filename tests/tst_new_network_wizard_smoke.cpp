@@ -92,7 +92,7 @@ private slots:
     /// 目标：向导在真实装配环境实例化，默认 step0 且未选模式时不可推进
     void wizardLoadsWithDefaultState()
     {
-        const QString buildDir = QStringLiteral(BINET_TEST_QML_DIR);
+        const QString buildDir = QStringLiteral(BINEASYTIER_TEST_QML_DIR);
 
         QQmlApplicationEngine engine;
         engine.addImportPath(buildDir);
@@ -100,7 +100,7 @@ private slots:
         AppServices services(m_db->database(), &engine, AppServices::SkipDaemonConnection);
         registerQmlSingletons(engine, services);
 
-        binet_test::MessageCapture capture;
+        bineasytier_test::MessageCapture capture;
         engine.loadData(QByteArray(kHarness));
 
         if (engine.rootObjects().isEmpty()) {
@@ -132,7 +132,7 @@ private slots:
     /// 目标：step1 的校验门覆盖 空网络名 / 空密钥 / 静态 IP 缺失与格式 四个分支
     void validationGatesOnStep1()
     {
-        const QString buildDir = QStringLiteral(BINET_TEST_QML_DIR);
+        const QString buildDir = QStringLiteral(BINEASYTIER_TEST_QML_DIR);
 
         QQmlApplicationEngine engine;
         engine.addImportPath(buildDir);
@@ -140,7 +140,7 @@ private slots:
         AppServices services(m_db->database(), &engine, AppServices::SkipDaemonConnection);
         registerQmlSingletons(engine, services);
 
-        binet_test::MessageCapture capture;
+        bineasytier_test::MessageCapture capture;
         engine.loadData(QByteArray(kHarness));
         if (engine.rootObjects().isEmpty()) {
             capture.stop();
@@ -183,7 +183,7 @@ private slots:
     /// 目标：peers 文本框按行解析，# 注释忽略，空格分隔公钥
     void collectPeersParsesLines()
     {
-        const QString buildDir = QStringLiteral(BINET_TEST_QML_DIR);
+        const QString buildDir = QStringLiteral(BINEASYTIER_TEST_QML_DIR);
 
         QQmlApplicationEngine engine;
         engine.addImportPath(buildDir);
@@ -191,7 +191,7 @@ private slots:
         AppServices services(m_db->database(), &engine, AppServices::SkipDaemonConnection);
         registerQmlSingletons(engine, services);
 
-        binet_test::MessageCapture capture;
+        bineasytier_test::MessageCapture capture;
         engine.loadData(QByteArray(kHarness));
         if (engine.rootObjects().isEmpty()) {
             capture.stop();
@@ -233,7 +233,7 @@ private slots:
     /// 目标：finish 全链路建实例、写字段、落库，发出 created 且状态复位
     void finishCreatesConfigAndWritesFields()
     {
-        const QString buildDir = QStringLiteral(BINET_TEST_QML_DIR);
+        const QString buildDir = QStringLiteral(BINEASYTIER_TEST_QML_DIR);
 
         QQmlApplicationEngine engine;
         engine.addImportPath(buildDir);
@@ -245,7 +245,7 @@ private slots:
         auto *configList = services.configListModel();
         QVERIFY2(configList != nullptr, "ConfigListModel 未创建");
 
-        binet_test::MessageCapture capture;
+        bineasytier_test::MessageCapture capture;
         engine.loadData(QByteArray(kHarness));
         if (engine.rootObjects().isEmpty()) {
             capture.stop();

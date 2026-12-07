@@ -1,12 +1,12 @@
 /**
  * @file SystemdUnit.cpp
- * @brief binet-daemon 的 systemd unit 文本渲染实现
+ * @brief bineasytier-daemon 的 systemd unit 文本渲染实现
  */
 #include "platform/SystemdUnit.h"
 
 #include <QFileInfo>
 
-namespace binet::platform {
+namespace bineasytier::platform {
 
 QString escapeSystemdValue(QString value)
 {
@@ -41,4 +41,4 @@ QString renderSystemdUnit(const QString &daemonBinaryPath)
              escapeSystemdValue(daemonInfo.absolutePath()));
 }
 
-} // namespace binet::platform
+} // namespace bineasytier::platform

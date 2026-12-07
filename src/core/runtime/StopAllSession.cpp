@@ -4,7 +4,7 @@
  */
 #include "core/runtime/StopAllSession.h"
 
-namespace binet::runtime {
+namespace bineasytier::runtime {
 
 void StopAllSession::begin(const QStringList &pending)
 {
@@ -45,4 +45,4 @@ bool StopAllSession::finish()
     return success;
 }
 
-} // namespace binet::runtime
+} // namespace bineasytier::runtime

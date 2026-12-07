@@ -12,7 +12,7 @@
 
 class SettingsViewModel;
 
-namespace binet::app {
+namespace bineasytier::app {
 
 /** @brief 退出提示弹窗返回结果 */
 struct ExitPromptResult {
@@ -43,4 +43,4 @@ private:
     ExitPromptHandler m_handler;
 };
 
-} // namespace binet::app
+} // namespace bineasytier::app

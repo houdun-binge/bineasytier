@@ -14,7 +14,7 @@
 
 #include <memory>
 
-namespace binet::platform {
+namespace bineasytier::platform {
 
 /// 一次自启动写入/擦除的结果
 struct AutoStartOutcome {
@@ -54,4 +54,4 @@ std::unique_ptr<AutoStartBackend> createAutoStartBackend();
 void setAutostartEntryPathForTesting(const QString &path);
 #endif
 
-} // namespace binet::platform
+} // namespace bineasytier::platform

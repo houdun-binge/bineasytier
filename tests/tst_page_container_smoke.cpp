@@ -31,7 +31,7 @@ namespace {
 /// 载体 QML：一个 PageContainer 覆盖四个页面（见 tests/data/page_container_harness.qml）
 QString harnessPath()
 {
-    return QStringLiteral(BINET_TEST_SOURCE_DIR "/data/page_container_harness.qml");
+    return QStringLiteral(BINEASYTIER_TEST_SOURCE_DIR "/data/page_container_harness.qml");
 }
 
 /// 进场动画最长 270ms，留足余量再检查姿态
@@ -81,7 +81,7 @@ private slots:
     /// 目标：四页都能加载并完成进场，切页不留残影、不报 QML 错误
     void allPagesLoadAndSettle()
     {
-        const QString buildDir = QStringLiteral(BINET_TEST_QML_DIR);
+        const QString buildDir = QStringLiteral(BINEASYTIER_TEST_QML_DIR);
 
         QQmlApplicationEngine engine;
         engine.addImportPath(buildDir);
@@ -89,7 +89,7 @@ private slots:
         AppServices services(m_db->database(), &engine, AppServices::SkipDaemonConnection);
         registerQmlSingletons(engine, services);
 
-        binet_test::MessageCapture capture;
+        bineasytier_test::MessageCapture capture;
         engine.load(QUrl::fromLocalFile(harnessPath()));
 
         if (engine.rootObjects().isEmpty()) {
@@ -121,7 +121,7 @@ private slots:
      */
     void overviewRendersCardsAndTagChips()
     {
-        const QString buildDir = QStringLiteral(BINET_TEST_QML_DIR);
+        const QString buildDir = QStringLiteral(BINEASYTIER_TEST_QML_DIR);
 
         QQmlApplicationEngine engine;
         engine.addImportPath(buildDir);
@@ -136,7 +136,7 @@ private slots:
         services.configListModel()->refresh();
         QCOMPARE(services.configFilterProxyModel()->rowCount(), 1);
 
-        binet_test::MessageCapture capture;
+        bineasytier_test::MessageCapture capture;
         engine.load(QUrl::fromLocalFile(harnessPath()));
 
         if (engine.rootObjects().isEmpty()) {

@@ -33,7 +33,7 @@ QList<int> versionParts(const QString &raw)
 
 } // namespace
 
-namespace binet::update {
+namespace bineasytier::update {
 
 int compareVersions(const QString &a, const QString &b)
 {
@@ -49,4 +49,4 @@ int compareVersions(const QString &a, const QString &b)
     return 0;
 }
 
-} // namespace binet::update
+} // namespace bineasytier::update

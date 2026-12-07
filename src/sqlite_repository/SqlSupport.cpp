@@ -7,13 +7,13 @@
 
 #include <QSqlError>
 
-namespace binet::sql {
+namespace bineasytier::sql {
 
 namespace {
 
 void logFailure(const char *tag, const QString &sql, const QSqlError &error)
 {
-    binet::log::error(binet::log::Channel::Storage,
+    bineasytier::log::error(bineasytier::log::Channel::Storage,
                       QStringLiteral("%1 失败：%2｜SQL: %3")
                           .arg(QLatin1String(tag), error.text(), sql.simplified()),
                       QStringLiteral("sql"));
@@ -113,4 +113,4 @@ bool exec(QSqlDatabase db, const QString &sql, const char *tag)
     return true;
 }
 
-} // namespace binet::sql
+} // namespace bineasytier::sql

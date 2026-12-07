@@ -19,7 +19,7 @@
 
 namespace {
 
-using namespace binet::update;
+using namespace bineasytier::update;
 
 /// 翻译辅助：上下文固定，避免随命名空间变化
 QString trText(const char *source)
@@ -38,7 +38,7 @@ QString humanSize(qint64 bytes)
 
 } // namespace
 
-namespace binet::update {
+namespace bineasytier::update {
 
 UpdatePromptDialog::Choice UpdatePromptDialog::prompt(QWidget *parent, const UpdateInfo &info)
 {
@@ -118,4 +118,4 @@ UpdatePromptDialog::Choice UpdatePromptDialog::prompt(QWidget *parent, const Upd
     return choice;
 }
 
-} // namespace binet::update
+} // namespace bineasytier::update

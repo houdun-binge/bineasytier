@@ -6,6 +6,6 @@ set(_credential_qml
     components/credential/CredentialFormView.qml
     components/credential/CredentialOutcomeView.qml
 )
-list(APPEND BINET_QML_SHARED_FILES ${_credential_qml})
+list(APPEND BINEASYTIER_QML_SHARED_FILES ${_credential_qml})
 
-set(BINET_QML_SHARED_FILES ${BINET_QML_SHARED_FILES} PARENT_SCOPE)
+set(BINEASYTIER_QML_SHARED_FILES ${BINEASYTIER_QML_SHARED_FILES} PARENT_SCOPE)

@@ -16,7 +16,7 @@
 #include "core/viewmodels/AppState.h"
 #include "core/viewmodels/FavoriteNodeViewModel.h"
 
-class RecordingTrayMessageTap final : public binet::tray::Tap {
+class RecordingTrayMessageTap final : public bineasytier::tray::Tap {
 public:
     void onTrayMessage(const TrayMessage &message) override
     {
@@ -32,7 +32,7 @@ class TestAppServices : public QObject {
 private slots:
     void cleanup()
     {
-        binet::tray::clearTaps();
+        bineasytier::tray::clearTaps();
     }
 
     /// 测试目标：验证 AppServices 构造后有必需的 singleton 可用
@@ -56,7 +56,7 @@ private slots:
     void appStateErrorDispatchesTrayErrorMessage()
     {
         RecordingTrayMessageTap tap;
-        binet::tray::attach(&tap);
+        bineasytier::tray::attach(&tap);
         AppServices services(QSqlDatabase(), nullptr, AppServices::SkipDaemonConnection);
 
         services.appState()->showError(QStringLiteral("保存失败"));
@@ -82,7 +82,7 @@ private slots:
         file.close();
 
         RecordingTrayMessageTap tap;
-        binet::tray::attach(&tap);
+        bineasytier::tray::attach(&tap);
         AppServices services(db.database(), nullptr, AppServices::SkipDaemonConnection);
 
         QVERIFY(services.favoriteNodeViewModel());

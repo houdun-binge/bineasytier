@@ -11,7 +11,7 @@
 #include <QDir>
 #include <QSettings>
 
-namespace binet::platform {
+namespace bineasytier::platform {
 namespace {
 
 /// 当前用户自启动注册表路径
@@ -84,4 +84,4 @@ std::unique_ptr<AutoStartBackend> createAutoStartBackend()
     return std::make_unique<WindowsRunKeyBackend>();
 }
 
-} // namespace binet::platform
+} // namespace bineasytier::platform

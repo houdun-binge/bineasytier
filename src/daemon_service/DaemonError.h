@@ -11,7 +11,7 @@
 #include <QException>
 #include <QString>
 
-namespace binet::daemon {
+namespace bineasytier::daemon {
 
 /** @brief 一次 daemon 调用失败的原因 */
 class Error : public QException {
@@ -32,4 +32,4 @@ private:
     mutable QByteArray m_utf8; ///< what() 的 UTF-8 缓存
 };
 
-} // namespace binet::daemon
+} // namespace bineasytier::daemon

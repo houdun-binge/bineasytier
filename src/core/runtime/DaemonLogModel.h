@@ -22,7 +22,7 @@ struct DaemonLogItem {
 };
 
 /** @brief daemon 事件日志列表模型 */
-class DaemonLogModel : public binet::runtime::ItemListModel<DaemonLogItem> {
+class DaemonLogModel : public bineasytier::runtime::ItemListModel<DaemonLogItem> {
     Q_OBJECT
 
     Q_PROPERTY(int count READ count NOTIFY countChanged FINAL)

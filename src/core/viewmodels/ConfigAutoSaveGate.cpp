@@ -6,7 +6,7 @@
 
 #include <utility>
 
-namespace binet::config_edit {
+namespace bineasytier::config_edit {
 
 AutoSaveGate::AutoSaveGate(Saver saver, int delayMs, QObject *parent)
     : QObject(parent)
@@ -61,4 +61,4 @@ void AutoSaveGate::resetDirty()
     emit dirtyChanged(false);
 }
 
-}  // namespace binet::config_edit
+}  // namespace bineasytier::config_edit

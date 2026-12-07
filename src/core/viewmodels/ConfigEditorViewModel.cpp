@@ -138,11 +138,11 @@ ConfigEditorViewModel::ConfigEditorViewModel(ConfigCommandService *commandServic
     // 构造时不从仓库加载任何数据，需由外部调用 loadConfig 或 clear 初始化编辑器状态
 
     // 脏标记翻转直接映射到 QML 的"未保存"状态，这里不需要再判重
-    connect(&m_autoSave, &binet::config_edit::AutoSaveGate::dirtyChanged,
+    connect(&m_autoSave, &bineasytier::config_edit::AutoSaveGate::dirtyChanged,
             this, &ConfigEditorViewModel::hasUnsavedChangesChanged);
 
     // 表单结构元数据构造时构建一次；语言切换后由 refreshFormSections() 重建
-    m_formSections = binet::config_form::buildSections();
+    m_formSections = bineasytier::config_form::buildSections();
 }
 
 // ==================== 字段写入的唯一实现 ====================
@@ -174,7 +174,7 @@ QVariantList ConfigEditorViewModel::formSections() const
 void ConfigEditorViewModel::refreshFormSections()
 {
     // 语言切换后按新翻译重建元数据（文案在构建时求值，缓存需整体重算）
-    m_formSections = binet::config_form::buildSections();
+    m_formSections = bineasytier::config_form::buildSections();
     emit formSectionsChanged();
 }
 

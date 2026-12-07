@@ -1,4 +1,4 @@
-add_binet_library(binet_sqlite_repository
+add_bineasytier_library(bineasytier_sqlite_repository
     SqlSupport.cpp
     SqlSupport.h
     DatabaseConnection.cpp
@@ -7,4 +7,4 @@ add_binet_library(binet_sqlite_repository
     LogRepository.cpp
     FavoriteNode.h
 )
-target_link_libraries(binet_sqlite_repository PUBLIC Qt6::Core Qt6::Sql binet_config binet_log)
+target_link_libraries(bineasytier_sqlite_repository PUBLIC Qt6::Core Qt6::Sql bineasytier_config bineasytier_log)

@@ -8,7 +8,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 
-namespace binet::runtime {
+namespace bineasytier::runtime {
 
 namespace {
 
@@ -17,7 +17,7 @@ constexpr char kFieldInstances[] = "instances";
 
 void logInfo(const QString &message)
 {
-    binet::log::info(binet::log::Channel::Runtime, message, kLogTag);
+    bineasytier::log::info(bineasytier::log::Channel::Runtime, message, kLogTag);
 }
 
 } // namespace
@@ -90,4 +90,4 @@ void HeartbeatPoller::requestNetworkInfos(const QJsonArray &instances)
     watcher->setFuture(m_api->collectNetworkInfos(instances.size()));
 }
 
-} // namespace binet::runtime
+} // namespace bineasytier::runtime

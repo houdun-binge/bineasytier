@@ -6,7 +6,7 @@
 
 #include <utility>
 
-namespace binet::runtime {
+namespace bineasytier::runtime {
 
 TrafficReading TrafficRateTracker::sample(const QString &instanceName,
                                           qint64 rxTotal,
@@ -45,4 +45,4 @@ void TrafficRateTracker::clear()
     m_lastSamples.clear();
 }
 
-} // namespace binet::runtime
+} // namespace bineasytier::runtime

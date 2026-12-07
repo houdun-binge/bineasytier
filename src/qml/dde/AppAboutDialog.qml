@@ -36,7 +36,7 @@ DialogWindow {
             spacing: 10
 
             Image {
-                source: "qrc:/icons/binet.png"
+                source: "qrc:/icons/bineasytier.png"
                 sourceSize: Qt.size(96, 96)
                 Layout.preferredWidth: 96
                 Layout.preferredHeight: 96
@@ -78,7 +78,7 @@ DialogWindow {
                     font: D.DTK.fontManager.t10
                 }
                 Label {
-                    text: "<a href='https://binet.cn' style='text-decoration: none; color: #004EE5;'>binet.cn</a>"
+                    text: "<a href='https://bineasytier.cn' style='text-decoration: none; color: #004EE5;'>bineasytier.cn</a>"
                     textFormat: Text.RichText
                     font: D.DTK.fontManager.t8
                     onLinkActivated: function (link) {

@@ -9,9 +9,9 @@
 
 #include <QString>
 
-namespace binet::update {
+namespace bineasytier::update {
 
 /// 返回 1 表示 a > b，-1 表示 a < b，0 表示相等
 int compareVersions(const QString &a, const QString &b);
 
-} // namespace binet::update
+} // namespace bineasytier::update

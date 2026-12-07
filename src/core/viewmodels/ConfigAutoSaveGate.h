@@ -17,7 +17,7 @@
 
 #include <functional>
 
-namespace binet::config_edit {
+namespace bineasytier::config_edit {
 
 /**
  * @brief 防抖自动保存闸门。
@@ -74,4 +74,4 @@ private:
     bool m_dirty = false;
 };
 
-}  // namespace binet::config_edit
+}  // namespace bineasytier::config_edit

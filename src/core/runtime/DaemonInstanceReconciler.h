@@ -22,7 +22,7 @@
 
 #include <functional>
 
-namespace binet::runtime {
+namespace bineasytier::runtime {
 
 /** @brief controller 表：本地配置与 daemon 外部实例各一张，操作方式完全相同 */
 using ControllerTable = QHash<QString, VpnController *>;
@@ -70,4 +70,4 @@ private:
     ReconcileHooks m_hooks;
 };
 
-} // namespace binet::runtime
+} // namespace bineasytier::runtime

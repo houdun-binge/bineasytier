@@ -1,4 +1,4 @@
-add_binet_library(binet_appsupport
+add_bineasytier_library(bineasytier_appsupport
     AppLaunchManager.cpp
     AppLaunchManager.h
     AppServices.cpp
@@ -14,5 +14,5 @@ add_binet_library(binet_appsupport
     QmlSingletonRegistrar.cpp
     QmlSingletonRegistrar.h
 )
-target_link_libraries(binet_appsupport PRIVATE Qt6::Core Qt6::Quick binet_appcore)
-target_link_libraries(binet_appsupport PRIVATE binet_system_tray)
+target_link_libraries(bineasytier_appsupport PRIVATE Qt6::Core Qt6::Quick bineasytier_appcore)
+target_link_libraries(bineasytier_appsupport PRIVATE bineasytier_system_tray)

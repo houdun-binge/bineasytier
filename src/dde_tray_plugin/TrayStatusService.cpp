@@ -31,7 +31,7 @@ TrayStatusService::TrayStatusService(const QString &databasePath, QObject *paren
     m_timer->setInterval(3000);
     connect(m_timer, &QTimer::timeout, this, &TrayStatusService::onHeartbeat);
     setDaemonState(m_client->connectionState());
-    m_client->connectToDaemon(QStringLiteral("binet-daemon.sock"));
+    m_client->connectToDaemon(QStringLiteral("bineasytier-daemon.sock"));
 }
 
 TrayStatusService::~TrayStatusService()

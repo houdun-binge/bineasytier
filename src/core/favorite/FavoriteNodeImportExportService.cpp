@@ -19,7 +19,7 @@
 namespace {
 
 /** @brief 标记「这次 abort 是超时导致」，避免与服务器主动断开的错误混淆。 */
-constexpr char kTimedOutProperty[] = "binetImportTimedOut";
+constexpr char kTimedOutProperty[] = "bineasytierImportTimedOut";
 
 /** @brief 导入地址只接受带主机名的 http/https。 */
 bool isHttpUrl(const QUrl &url)

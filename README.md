@@ -29,7 +29,7 @@ BinEasyTier 在 EasyTier 之上重新设计了整个客户端界面与交互，�
   - **柔光玻璃**：表面半透明 + 底层主题色斑经高斯模糊铺满窗口，卡片加玻璃描边与顶部高光线，色块感柔和
   - **清透磨砂**：更清透的雾面质感——表面透明度更高，色斑更淡更匀（掺中性白雾斑），模糊更重，整体呈均匀磨砂雾面
 - **明暗主题三态**：跟随系统 / 亮色 / 暗色，半透明材质在两种色系下分别调参保证文字对比度
-- **BinUI v2 设计系统**：自研 token 化主题引擎（`BinTheme`：色板 / 间距 / 圆角 / 字阶 / 动效）+ 全套 Bin* 控件（按钮、开关、下拉、菜单、对话框、滚动条等 18 个），无边框窗口壳支持自绘标题栏、双击最大化与 Windows 11 圆角
+- **BinEasytierUI v2 设计系统**：自研 token 化主题引擎（`BinEasytierTheme`：色板 / 间距 / 圆角 / 字阶 / 动效）+ 全套 Bin* 控件（按钮、开关、下拉、菜单、对话框、滚动条等 18 个），无边框窗口壳支持自绘标题栏、双击最大化与 Windows 11 圆角
 - **奶油暖调配色**：奶油底 + 暖黑文字 + 低饱和青绿强调，卡片柔和投影与 14px 圆角，明暗两套色板同步，长时间挂机不刺眼
 
 ### 体验与工程
@@ -37,7 +37,7 @@ BinEasyTier 在 EasyTier 之上重新设计了整个客户端界面与交互，�
 - **完整三语支持**：简体中文 / 繁體中文 / English 翻译全覆盖（531 条，零缺失），切换即时生效
 - **自动检查更新**：应用内检测新版本并引导下载（更新源指向 Gitee Release）
 - **系统托盘**：托盘图标 + 消息分发，支持开机自启与 `--autostart` 静默启动
-- **独立品牌标识**：全新应用图标与命名，全局组件（含后台 daemon 服务名 `binet-daemon.sock`）全部独立命名，可与其它 EasyTier 客户端共存不冲突
+- **独立品牌标识**：全新应用图标与命名，全局组件（含后台 daemon 服务名 `bineasytier-daemon.sock`）全部独立命名，可与其它 EasyTier 客户端共存不冲突
 - **质量保障**：41 项自动化测试（单元 / ViewModel / QML 冒烟 / 布局探针 / 快照抓帧），深浅主题 × 三材质六组快照验收
 
 ## 功能一览
@@ -62,7 +62,7 @@ BinEasyTier 在 EasyTier 之上重新设计了整个客户端界面与交互，�
 
 - CMake 3.16+
 - Qt 6.8+（QML / Qt Quick）
-- BinUI v2：自研 token 化 QML 设计系统与控件库（`src/qml/ui/`）
+- BinEasytierUI v2：自研 token 化 QML 设计系统与控件库（`src/qml/ui/`）
 - C++ 20
 - SQLite
 - OpenSSL
@@ -85,10 +85,10 @@ src/
 ├── log/                             日志基础设施
 ├── platform/                        平台相关实现（自启动、daemon 注册、字体）
 └── qml/                             QML UI
-    ├── Main.qml / MainV2.qml        主窗口（v2 为无边框壳，BINET_UI_V2=1 启用）
+    ├── Main.qml / MainV2.qml        主窗口（v2 为无边框壳，BINEASYTIER_UI_V2=1 启用）
     ├── components/                  页面级共用组件（侧边栏、卡片、向导等）
     ├── pages/                       业务页面
-    └── ui/                          BinUI v2（theme 主题 token / controls 控件 / shell 窗口壳 / primitives 基元）
+    └── ui/                          BinEasytierUI v2（theme 主题 token / controls 控件 / shell 窗口壳 / primitives 基元）
 translations/                        三语翻译源（.ts），经 lupdate/lrelease 内嵌进可执行文件
 tests/                               41 项自动化测试（含页面快照工具 tst_snapshot_pages）
 tools/                               开发脚本（翻译回填、继承审计等）
@@ -106,9 +106,9 @@ scripts/                             Linux 服务器一键部署脚本等
 - 支持 C++20 的 C++ 编译器
 - Qt 6.8 或更新版本，包含 `Core`、`Sql`、`Network`、`Test`、`Quick`、`Widgets`、`Concurrent`、`Svg`、`QuickDialogs2`、`QuickEffects`
 - OpenSSL 库
-- `git`，用于默认构建 `binet-daemon`
+- `git`，用于默认构建 `bineasytier-daemon`
 
-默认构建会克隆并编译 `binet-daemon`（基于 EasyTier daemon，服务名已独立为 `binet-daemon.sock`），因此需要可用网络。如果只想构建前端或进行离线验证，可以关闭后端构建。
+默认构建会克隆并编译 `bineasytier-daemon`（基于 EasyTier daemon，服务名已独立为 `bineasytier-daemon.sock`），因此需要可用网络。如果只想构建前端或进行离线验证，可以关闭后端构建。
 
 Windows 当前仅适配 MinGW64(UCRT) 构建，不面向 MSVC / Visual Studio 生成器做兼容。
 
@@ -152,7 +152,7 @@ cd build && ctest --output-on-failure
 页面快照工具支持显式指定材质与主题，便于视觉回归：
 
 ```bash
-BINET_SNAPSHOT_DIR=/tmp/snap BINET_SNAPSHOT_MATERIAL=frost BINET_SNAPSHOT_THEME=dark \
+BINEASYTIER_SNAPSHOT_DIR=/tmp/snap BINEASYTIER_SNAPSHOT_MATERIAL=frost BINEASYTIER_SNAPSHOT_THEME=dark \
     ./build/Output/tst_snapshot_pages.exe
 ```
 
@@ -171,7 +171,7 @@ windeployqt BinEasyTier.exe
 在 Linux 服务器上执行一条命令即可完成 EasyTier 节点部署（把 `网络名` / `密钥` 换成自己的）：
 
 ```bash
-wget -O et-deploy.sh "https://gitee.com/Ru_Liu/binet/raw/master/scripts/easytier-server-deploy.sh" && sudo bash et-deploy.sh -n 网络名 -s 密钥
+wget -O et-deploy.sh "https://gitee.com/Ru_Liu/bineasytier/raw/master/scripts/easytier-server-deploy.sh" && sudo bash et-deploy.sh -n 网络名 -s 密钥
 ```
 
 也支持交互式部署、GitHub 加速、指定内核版本与卸载（自动探测架构、下载内核、生成 TOML 配置、注册 systemd 服务）：

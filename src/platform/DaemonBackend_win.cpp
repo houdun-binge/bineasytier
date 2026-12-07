@@ -2,7 +2,7 @@
  * @file DaemonBackend_win.cpp
  * @brief Windows daemon 后端：SCM 服务 + UAC 提权
  *
- * 服务注册与启停都由 binet-daemon.exe 自身的开关完成（--install/--start/
+ * 服务注册与启停都由 bineasytier-daemon.exe 自身的开关完成（--install/--start/
  * --stop/--uninstall），本后端只负责以管理员身份把它们拉起来并等结果。
  */
 #include "platform/DaemonBackend.h"
@@ -22,13 +22,13 @@
 #undef StartService
 #endif
 
-namespace binet::platform {
+namespace bineasytier::platform {
 namespace {
 
 constexpr char kLogTag[] = "DaemonRegister";
-/// SCM 中注册的服务名，必须与 binet-daemon 注册时使用的名字一致
-constexpr char kServiceName[] = "binet-daemon.sock";
-constexpr char kDaemonFileName[] = "binet-daemon.exe";
+/// SCM 中注册的服务名，必须与 bineasytier-daemon 注册时使用的名字一致
+constexpr char kServiceName[] = "bineasytier-daemon.sock";
+constexpr char kDaemonFileName[] = "bineasytier-daemon.exe";
 
 /// UAC 弹窗需要用户确认，超时给足
 constexpr int kElevatedTimeoutMs = 120000;
@@ -50,7 +50,7 @@ bool runElevated(const QString &program, const QString &parameters)
     info.lpParameters = parametersWide.c_str();
 
     if (!ShellExecuteExW(&info)) {
-        binet::log::warning(binet::log::Channel::Daemon,
+        bineasytier::log::warning(bineasytier::log::Channel::Daemon,
                             QStringLiteral("提权启动失败（可能被用户取消 UAC）：%1").arg(program),
                             kLogTag);
         return false;
@@ -62,14 +62,14 @@ bool runElevated(const QString &program, const QString &parameters)
 
     bool ok = false;
     if (WaitForSingleObject(info.hProcess, static_cast<DWORD>(kElevatedTimeoutMs)) != WAIT_OBJECT_0) {
-        binet::log::warning(binet::log::Channel::Daemon,
+        bineasytier::log::warning(bineasytier::log::Channel::Daemon,
                             QStringLiteral("提权进程等待超时：%1").arg(program),
                             kLogTag);
     } else {
         DWORD exitCode = 1;
         ok = GetExitCodeProcess(info.hProcess, &exitCode) && exitCode == 0;
         if (!ok)
-            binet::log::warning(binet::log::Channel::Daemon,
+            bineasytier::log::warning(bineasytier::log::Channel::Daemon,
                                 QStringLiteral("提权进程退出码非 0：%1 %2").arg(program, parameters),
                                 kLogTag);
     }
@@ -137,4 +137,4 @@ std::unique_ptr<DaemonBackend> createDaemonBackend()
     return std::make_unique<WindowsServiceBackend>();
 }
 
-} // namespace binet::platform
+} // namespace bineasytier::platform

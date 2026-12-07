@@ -13,7 +13,7 @@
 #include <QString>
 #include <QVariantList>
 
-namespace binet::runtime {
+namespace bineasytier::runtime {
 
 /** @brief 单实例的概要统计 */
 struct InstanceStats {
@@ -34,4 +34,4 @@ InstanceStats aggregateInstanceStats(const QVariantList &nodeInfos);
 /// 汇总收发字节量：本机节点的数值已是全部 peer 合计；无本机节点时退化为远端求和
 TrafficTotals aggregateTrafficTotals(const QVariantList &nodeInfos);
 
-} // namespace binet::runtime
+} // namespace bineasytier::runtime

@@ -14,7 +14,7 @@
 #include <QString>
 #include <QtGlobal>
 
-namespace binet::log {
+namespace bineasytier::log {
 
 /**
  * @brief 日志严重级别。
@@ -78,4 +78,4 @@ struct Record {
     QString toConsoleLine() const;
 };
 
-} // namespace binet::log
+} // namespace bineasytier::log

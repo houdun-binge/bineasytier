@@ -1,8 +1,8 @@
 # 共享前端页面:仅非 DDE 构建编入(DDE 构建使用 dde/pages/ 下的 DTK 版页面)。
 # 列表元素为相对 src/qml/ 的路径,由根 CMake 统一设置 QT_RESOURCE_ALIAS。
 
-set(BINET_QML_SHARED_FILES
-    ${BINET_QML_SHARED_FILES}
+set(BINEASYTIER_QML_SHARED_FILES
+    ${BINEASYTIER_QML_SHARED_FILES}
     pages/InstanceList.qml
     pages/NetworkOverview.qml
     pages/NetworkPage.qml

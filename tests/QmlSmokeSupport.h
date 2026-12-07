@@ -6,7 +6,7 @@
  * 安装消息处理器、过滤已知噪声、最后断言缓冲为空。这段逻辑原本在每个测试里各写一遍。
  *
  * 用法：
- *     binet_test::MessageCapture capture;   // 构造即开始捕获
+ *     bineasytier_test::MessageCapture capture;   // 构造即开始捕获
  *     engine.load(...);
  *     capture.stop();                       // 析构前停止，之后的消息不算
  *     QVERIFY2(capture.isEmpty(), qPrintable(capture.report()));
@@ -17,7 +17,7 @@
 #include <QStringList>
 #include <QtMessageHandler>
 
-namespace binet_test {
+namespace bineasytier_test {
 
 namespace detail {
 inline QStringList g_messages;
@@ -70,4 +70,4 @@ private:
     QtMessageHandler m_previous = nullptr;
 };
 
-} // namespace binet_test
+} // namespace bineasytier_test

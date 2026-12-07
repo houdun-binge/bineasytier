@@ -6,7 +6,7 @@
 
 #include <utility>
 
-namespace binet::runtime {
+namespace bineasytier::runtime {
 namespace {
 
 constexpr char kFieldRawTimestamp[] = "rawTimestamp";
@@ -64,4 +64,4 @@ void RunningStatusCache::trim()
     m_logs = m_logs.mid(m_logs.size() - kMaxLogEntries);
 }
 
-} // namespace binet::runtime
+} // namespace bineasytier::runtime

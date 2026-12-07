@@ -53,7 +53,7 @@ QJsonObject decodeEnvelope(const QJsonObject &envelope)
     QJsonParseError parseError{};
     const QJsonDocument document = QJsonDocument::fromJson(raw, &parseError);
     if (parseError.error != QJsonParseError::NoError || !document.isObject())
-        throw binet::daemon::Error(QStringLiteral("解析 daemon 响应失败"));
+        throw bineasytier::daemon::Error(QStringLiteral("解析 daemon 响应失败"));
 
     return document.object();
 }
@@ -160,9 +160,9 @@ QFuture<QJsonObject> DaemonApi::callBridge(const QString &serviceName,
         try {
             promise->addResult(decodeEnvelope(watcher->result()));
         } catch (const std::exception &e) {
-            promise->setException(binet::daemon::Error(QString::fromUtf8(e.what())));
+            promise->setException(bineasytier::daemon::Error(QString::fromUtf8(e.what())));
         } catch (...) {
-            promise->setException(binet::daemon::Error(QStringLiteral("daemon 调用失败")));
+            promise->setException(bineasytier::daemon::Error(QStringLiteral("daemon 调用失败")));
         }
         promise->finish();
     });

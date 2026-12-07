@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 
 project(BinEasyTier VERSION 1.2.1 LANGUAGES CXX)
 set(EASYTIER_FFI_VER 2.6.4)
-set(BINET_DAEMON_VER 0.1.1)
+set(BINEASYTIER_DAEMON_VER 0.1.1)
 
 # 向 C++ 侧暴露版本号
 configure_file(
@@ -11,10 +11,10 @@ configure_file(
     @ONLY
 )
 
-set(BINET_OUTPUT_DIR "${CMAKE_BINARY_DIR}/Output")
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${BINET_OUTPUT_DIR}")
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${BINET_OUTPUT_DIR}")
-set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${BINET_OUTPUT_DIR}")
+set(BINEASYTIER_OUTPUT_DIR "${CMAKE_BINARY_DIR}/Output")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${BINEASYTIER_OUTPUT_DIR}")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${BINEASYTIER_OUTPUT_DIR}")
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${BINEASYTIER_OUTPUT_DIR}")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,9 +22,9 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
 # 构建后端的可选参数
-option(BUILD_WITH_DAEMON "Build and collect binet-daemon runtime" ON)
-# binet-daemon 克隆来源：可选GITHUB和CNB，默认 GITHUB
-set(CLONE_DAEMON_FROM "CNB" CACHE STRING "Clone binet-daemon from GITHUB or CNB")
+option(BUILD_WITH_DAEMON "Build and collect bineasytier-daemon runtime" ON)
+# bineasytier-daemon 克隆来源：可选GITHUB和CNB，默认 GITHUB
+set(CLONE_DAEMON_FROM "CNB" CACHE STRING "Clone bineasytier-daemon from GITHUB or CNB")
 set_property(CACHE CLONE_DAEMON_FROM PROPERTY STRINGS GITHUB CNB)
 
 # DDE 桌面适配开关：开启后构建基于 DDE（Deepin v25）的前端页面
@@ -71,13 +71,13 @@ if (EXISTS "${CMAKE_CURRENT_LIST_DIR}/importedcontent/CMakeLists.txt")
     add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/importedcontent)
 endif()
 
-# SWB-QML-UI 已从共享前端移除：BinUI v2 全量接管（src/qml/ui/theme|controls|shell）。
+# SWB-QML-UI 已从共享前端移除：BinEasytierUI v2 全量接管（src/qml/ui/theme|controls|shell）。
 # ThirdParty/SWB-QML-UI 目录保留仅作历史参考；DDE 前端(dde/components)仍 import SwbControls，
 # 若重建 DDE 需恢复 add_subdirectory(ThirdParty/SWB-QML-UI)。
 
-function(add_binet_library name)
+function(add_bineasytier_library name)
     qt_add_library(${name} STATIC ${ARGN})
-    # 静态库可能被链入共享模块（如 DDE 托盘插件 libbinetDdeTrayPlugin.so），
+    # 静态库可能被链入共享模块（如 DDE 托盘插件 libbineasytierDdeTrayPlugin.so），
     # 需以位置无关代码（-fPIC）编译，否则 arm64 链接共享库时报 relocation 错误
     set_target_properties(${name} PROPERTIES POSITION_INDEPENDENT_CODE ON)
     target_include_directories(${name} PUBLIC ${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/generated ${CMAKE_SOURCE_DIR}/ThirdParty/toml++)
@@ -96,30 +96,30 @@ if(BUILD_WITH_DDE_TRAY_PLUGIN)
 endif()
 
 if(WIN32)
-    set(BINET_WINDOWS_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/favicon/binet.ico")
-    set(BINET_WINDOWS_RC "${CMAKE_CURRENT_BINARY_DIR}/BinEasyTier.rc")
+    set(BINEASYTIER_WINDOWS_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/favicon/bineasytier.ico")
+    set(BINEASYTIER_WINDOWS_RC "${CMAKE_CURRENT_BINARY_DIR}/BinEasyTier.rc")
 
-    if(NOT EXISTS "${BINET_WINDOWS_ICON}")
-        message(FATAL_ERROR "Windows icon file not found: ${BINET_WINDOWS_ICON}")
+    if(NOT EXISTS "${BINEASYTIER_WINDOWS_ICON}")
+        message(FATAL_ERROR "Windows icon file not found: ${BINEASYTIER_WINDOWS_ICON}")
     endif()
 
-    file(WRITE "${BINET_WINDOWS_RC}"
-        "IDI_ICON1 ICON \"${BINET_WINDOWS_ICON}\"\n"
+    file(WRITE "${BINEASYTIER_WINDOWS_RC}"
+        "IDI_ICON1 ICON \"${BINEASYTIER_WINDOWS_ICON}\"\n"
     )
-    set_source_files_properties("${BINET_WINDOWS_RC}" PROPERTIES GENERATED TRUE)
+    set_source_files_properties("${BINEASYTIER_WINDOWS_RC}" PROPERTIES GENERATED TRUE)
 endif()
 
-# BinUI v2 主题切换图标（月/太阳），共享前端嵌入；DDE 前端不需要
-set(BINET_APP_EXTRA_SOURCES "")
+# BinEasytierUI v2 主题切换图标（月/太阳），共享前端嵌入；DDE 前端不需要
+set(BINEASYTIER_APP_EXTRA_SOURCES "")
 if(NOT BUILD_WITH_DDE)
-    list(APPEND BINET_APP_EXTRA_SOURCES assets/theme.qrc)
+    list(APPEND BINEASYTIER_APP_EXTRA_SOURCES assets/theme.qrc)
 endif()
 
 qt_add_executable(BinEasyTier
     src/main.cpp
     assets/resources.qrc
-    ${BINET_APP_EXTRA_SOURCES}
-    ${BINET_WINDOWS_RC}
+    ${BINEASYTIER_APP_EXTRA_SOURCES}
+    ${BINEASYTIER_WINDOWS_RC}
 )
 
 target_include_directories(BinEasyTier PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/generated ${CMAKE_SOURCE_DIR}/ThirdParty/toml++)
@@ -131,10 +131,10 @@ set_target_properties(BinEasyTier PROPERTIES
     WIN32_EXECUTABLE TRUE
 )
 
-binet_configure_daemon()
-binet_attach_daemon_to_app(BinEasyTier)
+bineasytier_configure_daemon()
+bineasytier_attach_daemon_to_app(BinEasyTier)
 
-# BinUI v2 后无需链接 SwbControls 静态库（DDE 前端若重建需另行恢复）
+# BinEasytierUI v2 后无需链接 SwbControls 静态库（DDE 前端若重建需另行恢复）
 
 target_link_libraries(BinEasyTier PRIVATE
     Qt6::Core
@@ -146,11 +146,11 @@ target_link_libraries(BinEasyTier PRIVATE
     Qt6::Concurrent
     Qt6::Svg
     Qt6::QuickDialogs2
-    binet_appsupport
+    bineasytier_appsupport
 )
 
 if(BUILD_WITH_DDE)
-    target_compile_definitions(BinEasyTier PRIVATE BINET_WITH_DDE)
+    target_compile_definitions(BinEasyTier PRIVATE BINEASYTIER_WITH_DDE)
 endif()
 
 # ============================================
@@ -167,36 +167,36 @@ endif()
 # 不依赖任何控件库,由两种前端共用,无条件编入;PageContainer 按类型名引用
 # 页面,DDE 构建下自动解析到 dde/pages/ 同名页面。
 # ============================================
-set(BINET_QML_FILES
+set(BINEASYTIER_QML_FILES
     components/Theme.qml
     components/PageContainer.qml
 )
-set(BINET_QML_FILES_ABS "")
-set(BINET_QML_SHARED_FILES "")
-set(BINET_QML_DDE_FILES "")
-set(BINET_QML_UI_FILES "")
+set(BINEASYTIER_QML_FILES_ABS "")
+set(BINEASYTIER_QML_SHARED_FILES "")
+set(BINEASYTIER_QML_DDE_FILES "")
+set(BINEASYTIER_QML_UI_FILES "")
 add_subdirectory(src/qml/components)
 add_subdirectory(src/qml/pages)
 add_subdirectory(src/qml/dde)
 # 自研 UI 层（Bin 前缀组件），与 src/qml/components、src/qml/pages 并行，逐块替换
 add_subdirectory(src/qml/ui)
-list(APPEND BINET_QML_SHARED_FILES ${BINET_QML_UI_FILES})
+list(APPEND BINEASYTIER_QML_SHARED_FILES ${BINEASYTIER_QML_UI_FILES})
 
 if(BUILD_WITH_DDE)
-    list(APPEND BINET_QML_FILES ${BINET_QML_DDE_FILES})
+    list(APPEND BINEASYTIER_QML_FILES ${BINEASYTIER_QML_DDE_FILES})
 else()
-    list(APPEND BINET_QML_FILES Main.qml MainV2.qml ${BINET_QML_SHARED_FILES})
+    list(APPEND BINEASYTIER_QML_FILES Main.qml MainV2.qml ${BINEASYTIER_QML_SHARED_FILES})
 endif()
 
-foreach(qml_rel IN LISTS BINET_QML_FILES)
+foreach(qml_rel IN LISTS BINEASYTIER_QML_FILES)
     set_source_files_properties("${CMAKE_SOURCE_DIR}/src/qml/${qml_rel}"
         PROPERTIES QT_RESOURCE_ALIAS "${qml_rel}")
-    list(APPEND BINET_QML_FILES_ABS "${CMAKE_SOURCE_DIR}/src/qml/${qml_rel}")
+    list(APPEND BINEASYTIER_QML_FILES_ABS "${CMAKE_SOURCE_DIR}/src/qml/${qml_rel}")
 endforeach()
 
 # 单例类型：必须在本作用域设置（set_source_files_properties 是目录级的，
 # 子目录里设置不会传到这里的 qt_add_qml_module）
-foreach(qml_rel IN LISTS BINET_QML_SINGLETON_FILES)
+foreach(qml_rel IN LISTS BINEASYTIER_QML_SINGLETON_FILES)
     set_source_files_properties("${CMAKE_SOURCE_DIR}/src/qml/${qml_rel}"
         PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 endforeach()
@@ -205,7 +205,7 @@ qt_add_qml_module(BinEasyTier
     URI BinEasyTier
     VERSION 1.0
     RESOURCE_PREFIX "/"
-    QML_FILES ${BINET_QML_FILES_ABS}
+    QML_FILES ${BINEASYTIER_QML_FILES_ABS}
 )
 
 # ============================================
@@ -220,11 +220,11 @@ qt_add_translations(BinEasyTier
 )
 
 # lupdate 覆盖扫描：qt_add_translations 只扫描 app target 源（QML + main.cpp），
-# binet_appcore / binet_system_tray 中的 tr() 不在其中，这里显式补扫。
+# bineasytier_appcore / bineasytier_system_tray 中的 tr() 不在其中，这里显式补扫。
 # QML 侧同时覆盖共享树与 DDE 树（.ts 服务两种前端）；不用按构建模式的
-# BINET_QML_FILES（单树扫描会把另一棵树的同源条目标记为 vanished）。
+# BINEASYTIER_QML_FILES（单树扫描会把另一棵树的同源条目标记为 vanished）。
 # 注意不扫描 ThirdParty/（vendored 外部库的 qsTr 文案不纳入宿主翻译体系）。
-file(GLOB_RECURSE BINET_LUPDATE_QML "${CMAKE_SOURCE_DIR}/src/qml/*.qml")
+file(GLOB_RECURSE BINEASYTIER_LUPDATE_QML "${CMAKE_SOURCE_DIR}/src/qml/*.qml")
 add_custom_target(update-translations
     COMMAND Qt6::lupdate
             "${CMAKE_SOURCE_DIR}/src/main.cpp"
@@ -234,7 +234,7 @@ add_custom_target(update-translations
             "${CMAKE_SOURCE_DIR}/src/app"
             "${CMAKE_SOURCE_DIR}/src/platform"
             "${CMAKE_SOURCE_DIR}/src/system_tray"
-            ${BINET_LUPDATE_QML}
+            ${BINEASYTIER_LUPDATE_QML}
             -no-obsolete
             -ts
             "${CMAKE_SOURCE_DIR}/translations/BinEasyTier_zh_TW.ts"

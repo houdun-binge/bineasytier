@@ -16,7 +16,7 @@
 #include <shared_mutex>
 #include <vector>
 
-namespace binet::log {
+namespace bineasytier::log {
 namespace {
 
 constexpr int kDefaultHistoryCapacity = 512;
@@ -390,4 +390,4 @@ void clearHistory()
 }
 
 } // namespace bus
-} // namespace binet::log
+} // namespace bineasytier::log

@@ -22,7 +22,7 @@
 class QQmlApplicationEngine;
 class SettingsViewModel;
 
-namespace binet::lang {
+namespace bineasytier::lang {
 class TranslatorInstaller;
 }
 
@@ -65,7 +65,7 @@ private:
     QQmlApplicationEngine *m_engine = nullptr;
     SettingsViewModel *m_settingsViewModel = nullptr;
     /// 翻译器装卸独立成单元，控制器只决定何时应用哪个 locale
-    binet::lang::TranslatorInstaller *m_installer = nullptr;
+    bineasytier::lang::TranslatorInstaller *m_installer = nullptr;
     /// 当前生效的设置值（规范化后），用于识别设置未变时的空转
     QString m_setting;
     /// 当前实际生效的翻译 locale，用于避免重复装卸

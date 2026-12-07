@@ -173,7 +173,7 @@ bool SystemTrayManager::eventFilter(QObject *watched, QEvent *event)
 
     event->ignore();
     hideMainWindow();
-    binet::tray::info(QStringLiteral("BinEasyTier"),
+    bineasytier::tray::info(QStringLiteral("BinEasyTier"),
                       tr("程序已隐藏到系统托盘，右键托盘图标可退出程序。"));
     return true;
 }
@@ -181,7 +181,7 @@ bool SystemTrayManager::eventFilter(QObject *watched, QEvent *event)
 void SystemTrayManager::buildTray()
 {
     if (!QSystemTrayIcon::isSystemTrayAvailable()) {
-        binet::log::warning(binet::log::Channel::Core,
+        bineasytier::log::warning(bineasytier::log::Channel::Core,
                             QStringLiteral("当前系统托盘不可用，托盘功能将被禁用"),
                             kLogTag);
         // 状态快照仍要填一次：daemonStatusText() 等对外接口与托盘可用性无关
@@ -212,7 +212,7 @@ void SystemTrayManager::buildTray()
 void SystemTrayManager::refreshTray()
 {
     // 快照先算：菜单文案与四个对外 getter 读同一份，语言切换时也只需重算一次
-    m_status = binet::tray::describeStatus(m_daemonState, runningConfigCount());
+    m_status = bineasytier::tray::describeStatus(m_daemonState, runningConfigCount());
 
     // 托盘不可用时菜单不存在（buildTray 已提前返回），快照仍要保留，
     // 故仅在应用文案阶段早退

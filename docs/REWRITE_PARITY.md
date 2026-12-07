@@ -1,4 +1,4 @@
-# BinUI v2 重写：功能 Parity 清单与接口冻结基线
+# BinEasytierUI v2 重写：功能 Parity 清单与接口冻结基线
 
 > 基线：tag `v1.0.2-base`（8e574d4），备份分支 `legacy-ui`。
 > 规则：UI 重写期间 **不改任何 ViewModel 的属性名 / 方法签名 / 信号名**；
@@ -107,13 +107,13 @@
 - [ ] Schema 驱动表单渲染（formSections 分组）
 - [ ] 未保存变更标记（hasUnsavedChanges）+ 自动保存（flushAutoSave）
 - [ ] 校验错误展示（errorMessages）
-- [ ] 私钥生成 / 公钥派生（BinKeyActions）
+- [ ] 私钥生成 / 公钥派生（BinEasytierKeyActions）
 - [ ] 服务器列表 / 代理网络列表 / 自定义路由 / 监听地址可编辑列表
 - [ ] 导出配置到 URL / 文件（NetworkOptions.exportToUrl/exportToFile）
 
 ### 5. 运行状态 NetworkRuningStatus
 - [ ] 节点信息列表（nodeInfoModel，隐藏服务节点开关生效）
-- [ ] 流量面板（TrafficPanel，BinFormat.bytes/rate）
+- [ ] 流量面板（TrafficPanel，BinEasytierFormat.bytes/rate）
 - [ ] 启停控制 + 过渡态 + 安全模式标识
 - [ ] 运行日志（daemonLogModel）
 
@@ -147,10 +147,10 @@
 现状：第三方 `ThirdParty/SWB-QML-UI`（URI=SwbControls，shadcn 风格，SwbTheme token 单例，
 本地修改记录 PATCHES.md）+ 自研 Bin 前缀组件（src/qml/ui，24 个文件）。
 
-目标：**自研 BinUI v2 全面替换 SwbControls，最终移除 ThirdParty/SWB-QML-UI 依赖**
+目标：**自研 BinEasytierUI v2 全面替换 SwbControls，最终移除 ThirdParty/SWB-QML-UI 依赖**
 （与仓库既有约定一致：「新组件一律 Bin 前缀命名，替换完成后删除对应旧组件」）。
 
-- BinTheme v2：token 单例（色彩/间距/圆角/字号/动效时长/阴影层级），深浅色 + 跟随系统
+- BinEasytierTheme v2：token 单例（色彩/间距/圆角/字号/动效时长/阴影层级），深浅色 + 跟随系统
 - 组件换代顺序：primitives（Button/IconButton/Dialog/Toast/Input/ComboBox/Switch/Slider/Tooltip）→ form → 布局壳（Sidebar/Navigation）
 - SwbControls 在全部引用清零后从 CMakeLists.txt 移除（含 theme.qrc 图标资源）
 - 每步闭环：改 → 编译 → ctest（QT_QPA_PLATFORM=windows）→ 审计 → 提交 → 推送 gitee

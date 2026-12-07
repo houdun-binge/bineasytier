@@ -39,7 +39,7 @@ QList<QByteArray> FrameProtocol::decode(QByteArray &buffer)
 
         if (length > kMaxPayloadSize) {
             // 长度头不可信时后续字节没有对齐基准，只能整体丢弃
-            binet::log::warning(binet::log::Channel::Daemon,
+            bineasytier::log::warning(bineasytier::log::Channel::Daemon,
                                 QStringLiteral("帧长度 %1 超上限 %2，丢弃接收缓冲区")
                                     .arg(length)
                                     .arg(kMaxPayloadSize),

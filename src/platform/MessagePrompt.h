@@ -13,7 +13,7 @@
 
 #include <QString>
 
-namespace binet::platform {
+namespace bineasytier::platform {
 
 /// 阻断式错误提示：标题 + 正文，只有一个「关闭」
 void showCritical(const QString &title, const QString &text);
@@ -38,4 +38,4 @@ struct ExitChoice {
  */
 ExitChoice askExitConfirmation();
 
-}  // namespace binet::platform
+}  // namespace bineasytier::platform

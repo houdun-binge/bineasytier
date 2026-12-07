@@ -172,7 +172,7 @@ private slots:
     /// 目标：对话框在真实装配环境下实例化、五种视图依次渲染，全程无 QML 错误
     void dialogRendersEveryViewWithoutQmlErrors()
     {
-        const QString buildDir = QStringLiteral(BINET_TEST_QML_DIR);
+        const QString buildDir = QStringLiteral(BINEASYTIER_TEST_QML_DIR);
 
         QQmlApplicationEngine engine;
         // 构建树根下有 BinEasyTier/ 与 SwbControls/ 两个模块目录（由 copy_qml 目标生成）
@@ -181,7 +181,7 @@ private slots:
         AppServices services(m_db->database(), &engine, AppServices::SkipDaemonConnection);
         registerQmlSingletons(engine, services);
 
-        binet_test::MessageCapture capture;
+        bineasytier_test::MessageCapture capture;
         engine.loadData(QByteArray(kHarness));
 
         if (engine.rootObjects().isEmpty()) {
@@ -203,7 +203,7 @@ private slots:
     /// 目标：列表行与结果视图脱离模型也能渲染，派生文案按字段正确成句
     void rowRendersDerivedTextWithoutModel()
     {
-        const QString buildDir = QStringLiteral(BINET_TEST_QML_DIR);
+        const QString buildDir = QStringLiteral(BINEASYTIER_TEST_QML_DIR);
 
         QQmlApplicationEngine engine;
         engine.addImportPath(buildDir);
@@ -211,7 +211,7 @@ private slots:
         AppServices services(m_db->database(), &engine, AppServices::SkipDaemonConnection);
         registerQmlSingletons(engine, services);
 
-        binet_test::MessageCapture capture;
+        bineasytier_test::MessageCapture capture;
         engine.loadData(QByteArray(kRowHarness));
 
         if (engine.rootObjects().isEmpty()) {

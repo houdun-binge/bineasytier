@@ -2,8 +2,8 @@
 
 post_install() {
   systemctl daemon-reload >/dev/null 2>&1 || true
-  systemctl enable binet-daemon.service >/dev/null 2>&1 || true
-  systemctl start binet-daemon.service >/dev/null 2>&1 || true
+  systemctl enable bineasytier-daemon.service >/dev/null 2>&1 || true
+  systemctl start bineasytier-daemon.service >/dev/null 2>&1 || true
 }
 
 post_upgrade() {
@@ -11,8 +11,8 @@ post_upgrade() {
 }
 
 pre_remove() {
-  systemctl stop binet-daemon.service >/dev/null 2>&1 || true
-  systemctl disable binet-daemon.service >/dev/null 2>&1 || true
+  systemctl stop bineasytier-daemon.service >/dev/null 2>&1 || true
+  systemctl disable bineasytier-daemon.service >/dev/null 2>&1 || true
 }
 
 post_remove() {

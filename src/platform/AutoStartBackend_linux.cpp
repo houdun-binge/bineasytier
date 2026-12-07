@@ -16,7 +16,7 @@
 
 #include <optional>
 
-namespace binet::platform {
+namespace bineasytier::platform {
 namespace {
 
 constexpr char kEntryFileName[] = "BinEasyTier.desktop";
@@ -117,4 +117,4 @@ std::unique_ptr<AutoStartBackend> createAutoStartBackend()
     return std::make_unique<XdgAutostartBackend>();
 }
 
-} // namespace binet::platform
+} // namespace bineasytier::platform

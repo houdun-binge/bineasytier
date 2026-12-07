@@ -40,8 +40,8 @@ void StatusMonitor::decodeAsync(const QString &instName, const QString &base64Pa
 {
     // watcher 以本对象为父，生命周期跟随；lambda 只捕获实例名与 payload 副本，
     // 不引用 this，因此解析期间本对象被销毁也不会悬空。
-    auto *watcher = new QFutureWatcher<binet::runtime::DecodedInstance>(this);
-    connect(watcher, &QFutureWatcher<binet::runtime::DecodedInstance>::finished, this,
+    auto *watcher = new QFutureWatcher<bineasytier::runtime::DecodedInstance>(this);
+    connect(watcher, &QFutureWatcher<bineasytier::runtime::DecodedInstance>::finished, this,
             [this, watcher, instName]() {
                 watcher->deleteLater();
                 const auto decoded = watcher->result();
@@ -52,6 +52,6 @@ void StatusMonitor::decodeAsync(const QString &instName, const QString &base64Pa
             });
 
     watcher->setFuture(QtConcurrent::run([base64Payload]() {
-        return binet::runtime::decodeInstancePayload(base64Payload);
+        return bineasytier::runtime::decodeInstancePayload(base64Payload);
     }));
 }

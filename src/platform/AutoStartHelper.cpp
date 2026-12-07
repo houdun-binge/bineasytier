@@ -12,14 +12,14 @@ namespace {
 constexpr char kLogTag[] = "AutoStart";
 
 /// 取后端；返回空表示当前平台不支持
-std::unique_ptr<binet::platform::AutoStartBackend> backend()
+std::unique_ptr<bineasytier::platform::AutoStartBackend> backend()
 {
-    return binet::platform::createAutoStartBackend();
+    return bineasytier::platform::createAutoStartBackend();
 }
 
 void logUnsupported()
 {
-    binet::log::warning(binet::log::Channel::Platform,
+    bineasytier::log::warning(bineasytier::log::Channel::Platform,
                         QStringLiteral("当前平台不支持开机自启动"),
                         kLogTag);
 }
@@ -38,14 +38,14 @@ bool AutoStartHelper::setAutoStart(bool enabled)
     const QString action = enabled ? QStringLiteral("设置") : QStringLiteral("取消");
 
     if (!outcome.ok) {
-        binet::log::warning(binet::log::Channel::Platform,
+        bineasytier::log::warning(bineasytier::log::Channel::Platform,
                             QStringLiteral("开机自启动%1失败（%2：%3）：%4")
                                 .arg(action, target->artifactKind(), target->artifactLocation(), outcome.detail),
                             kLogTag);
         return false;
     }
 
-    binet::log::info(binet::log::Channel::Platform,
+    bineasytier::log::info(bineasytier::log::Channel::Platform,
                      QStringLiteral("开机自启动%1成功（%2：%3）")
                          .arg(action, target->artifactKind(), target->artifactLocation()),
                      kLogTag);
@@ -61,6 +61,6 @@ bool AutoStartHelper::isAutoStartEnabled()
 #if defined(Q_OS_LINUX)
 void AutoStartHelper::setDesktopFilePathOverrideForTesting(const QString &path)
 {
-    binet::platform::setAutostartEntryPathForTesting(path);
+    bineasytier::platform::setAutostartEntryPathForTesting(path);
 }
 #endif

@@ -5,7 +5,7 @@
  * 职责范围：托盘图标与通知气泡输出、窗口显隐切换、关闭拦截、退出流程。
  *
  * 设计约束：
- * - 业务层不应直接依赖本类，发送通知统一走 binet::tray::info/warning/error；
+ * - 业务层不应直接依赖本类，发送通知统一走 bineasytier::tray::info/warning/error；
  * - 菜单结构与文案刷新由 TrayMenuController 承担，状态文案与图标由
  *   tray::describeStatus 纯函数推导，本类只负责搬运；
  * - 窗口用 QPointer 弱引用，QML 根窗口可能早于托盘管理器销毁。
@@ -26,7 +26,7 @@
 class QWindow;
 
 /** @brief 应用系统托盘控制器 */
-class SystemTrayManager : public QObject, public binet::tray::Tap {
+class SystemTrayManager : public QObject, public bineasytier::tray::Tap {
     Q_OBJECT
 
 public:
@@ -99,8 +99,8 @@ private:
 
     /// 当前状态的展示数据快照：菜单文案与对外的四个 getter 读同一份，
     /// 避免各自调用 describeStatus 得出不一致的文案
-    binet::tray::StatusDescriptor m_status;
+    bineasytier::tray::StatusDescriptor m_status;
 
     /// 订阅作用域：声明在最后，析构时最先执行，保证先退订再拆托盘对象
-    binet::tray::Scope m_tapScope;
+    bineasytier::tray::Scope m_tapScope;
 };

@@ -2,7 +2,7 @@
  * 应用主窗口
  *
  * 布局只有三块：左侧导航 + 右侧页面容器 + 底部状态栏。
- * 状态栏的指示、重连与版本号都在 BinStatusBar 里，本文件只负责把
+ * 状态栏的指示、重连与版本号都在 BinEasytierStatusBar 里，本文件只负责把
  * ViewModel 的状态喂给它。若改布局，请同步 dde/DdeMain.qml（DDE 模式窗口壳）。
  */
 import QtQuick
@@ -32,10 +32,10 @@ Window {
 
     // 与页面底色一致，避免暗色模式下前后景割裂；
     // 玻璃材质下窗口底色取不透明原值（其上由氛围模糊层铺背景）
-    color: BinTheme.glass ? BinTheme.palette.background : BinTheme.background
+    color: BinEasytierTheme.glass ? BinEasytierTheme.palette.background : BinEasytierTheme.background
 
     // ============ 半透明材质氛围层（glass/frost 时可见） ============
-    BinGlassAmbient {
+    BinEasytierGlassAmbient {
         id: glassAmbient
 
         // 源外扩 128px：防止窗口边缘模糊衰减透出真实桌面
@@ -49,8 +49,8 @@ Window {
         source: glassAmbient
         blurEnabled: true
         blur: 1.0
-        blurMax: BinTheme.frost ? 96 : 64
-        visible: BinTheme.glass
+        blurMax: BinEasytierTheme.frost ? 96 : 64
+        visible: BinEasytierTheme.glass
     }
 
     ColumnLayout {
@@ -87,9 +87,9 @@ Window {
             }
         }
 
-        BinDivider {}
+        BinEasytierDivider {}
 
-        BinStatusBar {
+        BinEasytierStatusBar {
             id: statusBar
 
             objectName: "statusBar"
@@ -104,7 +104,7 @@ Window {
     }
 
     // 全局错误弹窗：由 AppState 的 errorOccurred 信号驱动
-    BinMessageDialog {
+    BinEasytierMessageDialog {
         id: errorDialog
     }
 

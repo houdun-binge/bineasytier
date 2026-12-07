@@ -69,29 +69,29 @@ Card {
             Layout.fillWidth: true
             spacing: 6
 
-            BinLabel {
+            BinEasytierLabel {
                 Layout.fillWidth: true
                 text: row.credentialId
                 font.bold: true
                 font.family: "monospace"
-                color: BinTheme.foreground
+                color: BinEasytierTheme.foreground
                 elide: Text.ElideMiddle
             }
 
-            BinLabel {
-                text: qsTr("过期：%1").arg(BinFormat.dateTime(row.expiryUnix))
+            BinEasytierLabel {
+                text: qsTr("过期：%1").arg(BinEasytierFormat.dateTime(row.expiryUnix))
                 font: FontHelper.smallFont
-                color: BinTheme.mutedForeground
+                color: BinEasytierTheme.mutedForeground
             }
         }
 
-        BinLabel {
+        BinEasytierLabel {
             Layout.fillWidth: true
             visible: row.fingerprint !== ""
             text: qsTr("指纹：%1").arg(row.fingerprint)
             font.family: "monospace"
             font.pixelSize: 11
-            color: BinTheme.mutedForeground
+            color: BinEasytierTheme.mutedForeground
             elide: Text.ElideMiddle
         }
 
@@ -99,15 +99,15 @@ Card {
             Layout.fillWidth: true
             spacing: 6
 
-            BinLabel {
+            BinEasytierLabel {
                 Layout.fillWidth: true
                 text: row.constraintText
                 font: FontHelper.smallFont
-                color: BinTheme.mutedForeground
+                color: BinEasytierTheme.mutedForeground
                 elide: Text.ElideRight
             }
 
-            BinButton {
+            BinEasytierButton {
                 size: "sm"
                 variant: "outline"
                 text: qsTr("编辑")
@@ -115,7 +115,7 @@ Card {
                 onClicked: row.editRequested(row.toFormData())
             }
 
-            BinButton {
+            BinEasytierButton {
                 size: "sm"
                 variant: "destructive"
                 text: qsTr("撤销")

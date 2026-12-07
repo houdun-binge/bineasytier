@@ -90,40 +90,40 @@ private slots:
     /// IPv4 整数 → 点分十进制
     void ipv4TextFormatsDottedQuad()
     {
-        QCOMPARE(binet::runtime::ipv4Text(0xC0A80101u), QStringLiteral("192.168.1.1"));
-        QCOMPARE(binet::runtime::ipv4Text(0u), QStringLiteral("0.0.0.0"));
+        QCOMPARE(bineasytier::runtime::ipv4Text(0xC0A80101u), QStringLiteral("192.168.1.1"));
+        QCOMPARE(bineasytier::runtime::ipv4Text(0u), QStringLiteral("0.0.0.0"));
     }
 
     /// ISO 时间戳裁剪为 MM-dd HH:mm:ss；无 T 时原样返回
     void formatEventTimeTrimsDateAndZone()
     {
-        QCOMPARE(binet::runtime::formatEventTime(QStringLiteral("2026-04-05T08:52:59")),
+        QCOMPARE(bineasytier::runtime::formatEventTime(QStringLiteral("2026-04-05T08:52:59")),
                  QStringLiteral("04-05 08:52:59"));
-        QCOMPARE(binet::runtime::formatEventTime(QStringLiteral("2026-04-05T08:52:59.123Z")),
+        QCOMPARE(bineasytier::runtime::formatEventTime(QStringLiteral("2026-04-05T08:52:59.123Z")),
                  QStringLiteral("04-05 08:52:59"));
-        QCOMPARE(binet::runtime::formatEventTime(QStringLiteral("nonsense")),
+        QCOMPARE(bineasytier::runtime::formatEventTime(QStringLiteral("nonsense")),
                  QStringLiteral("nonsense"));
     }
 
     /// 已识别事件转中文描述，未识别事件带上原始数据
     void describeEventHandlesKnownAndUnknown()
     {
-        QCOMPARE(binet::runtime::describeEvent(QStringLiteral("PeerAdded"), QJsonValue(qint64(7))),
+        QCOMPARE(bineasytier::runtime::describeEvent(QStringLiteral("PeerAdded"), QJsonValue(qint64(7))),
                  QStringLiteral("节点加入: ID=7"));
-        QCOMPARE(binet::runtime::describeEvent(QStringLiteral("ConnectError"),
+        QCOMPARE(bineasytier::runtime::describeEvent(QStringLiteral("ConnectError"),
                                                QJsonValue(QJsonArray{QStringLiteral("a"), QStringLiteral("b")})),
                  QStringLiteral("连接错误: a - b"));
         // 连接接受只有数组形态才可读，其他形态回落为通用格式
-        QCOMPARE(binet::runtime::describeEvent(QStringLiteral("ConnectionAccepted"), QJsonValue(qint64(5))),
+        QCOMPARE(bineasytier::runtime::describeEvent(QStringLiteral("ConnectionAccepted"), QJsonValue(qint64(5))),
                  QStringLiteral("ConnectionAccepted: 5"));
-        QVERIFY(binet::runtime::describeEvent(QStringLiteral("Whatever"), QJsonValue(true))
+        QVERIFY(bineasytier::runtime::describeEvent(QStringLiteral("Whatever"), QJsonValue(true))
                     .startsWith(QStringLiteral("Whatever: ")));
     }
 
     /// 节点解析：本机在首位且带汇总流量，远端按直连/服务器/中继分类
     void decodeNodesClassifiesNodes()
     {
-        const QVariantList nodes = binet::runtime::decodeNodes(sampleInstanceJson());
+        const QVariantList nodes = bineasytier::runtime::decodeNodes(sampleInstanceJson());
         // 路由表含自身，本机不得重复出现
         QCOMPARE(nodes.size(), 4);
 
@@ -160,7 +160,7 @@ private slots:
         QJsonObject json = sampleInstanceJson();
         json.insert(QStringLiteral("events"), sampleEvents());
 
-        const QVariantList logs = binet::runtime::decodeEvents(json);
+        const QVariantList logs = bineasytier::runtime::decodeEvents(json);
         QCOMPARE(logs.size(), 2);
 
         const QVariantMap first = logs.at(0).toMap();
@@ -178,19 +178,19 @@ private slots:
 
         const QString payload =
             QString::fromUtf8(QJsonDocument(json).toJson(QJsonDocument::Compact).toBase64());
-        const auto decoded = binet::runtime::decodeInstancePayload(payload);
+        const auto decoded = bineasytier::runtime::decodeInstancePayload(payload);
         QVERIFY(decoded.valid);
         QCOMPARE(decoded.nodes.size(), 4);
         QCOMPARE(decoded.logs.size(), 2);
 
-        QVERIFY(!binet::runtime::decodeInstancePayload(QStringLiteral("bm90LWpzb24=")).valid);
-        QVERIFY(!binet::runtime::decodeInstancePayload(QStringLiteral("!!!")).valid);
+        QVERIFY(!bineasytier::runtime::decodeInstancePayload(QStringLiteral("bm90LWpzb24=")).valid);
+        QVERIFY(!bineasytier::runtime::decodeInstancePayload(QStringLiteral("!!!")).valid);
     }
 
     /// 首次采样无基线，速率为 0；有基线后按时间差换算
     void trafficRateNeedsTwoSamples()
     {
-        binet::runtime::TrafficRateTracker tracker;
+        bineasytier::runtime::TrafficRateTracker tracker;
 
         auto reading = tracker.sample(QStringLiteral("a"), 1000, 2000, 1000);
         QCOMPARE(reading.rxRate, 0.0);
@@ -205,7 +205,7 @@ private slots:
     /// 计数器归零（重连）时不应算出负速率
     void trafficRateIgnoresCounterReset()
     {
-        binet::runtime::TrafficRateTracker tracker;
+        bineasytier::runtime::TrafficRateTracker tracker;
         tracker.sample(QStringLiteral("a"), 5000, 5000, 1000);
 
         const auto reading = tracker.sample(QStringLiteral("a"), 10, 20, 2000);
@@ -217,7 +217,7 @@ private slots:
     /// 忘记实例后重新采样应视为首次
     void trafficRateForgetDropsBaseline()
     {
-        binet::runtime::TrafficRateTracker tracker;
+        bineasytier::runtime::TrafficRateTracker tracker;
         tracker.sample(QStringLiteral("a"), 100, 100, 1000);
         tracker.forget(QStringLiteral("a"));
 
@@ -228,7 +228,7 @@ private slots:
     /// 日志合并只收比末尾更新的条目
     void statusCacheMergesOnlyNewerLogs()
     {
-        binet::runtime::RunningStatusCache cache;
+        bineasytier::runtime::RunningStatusCache cache;
         cache.mergeLogs({QVariantMap{{QStringLiteral("rawTimestamp"), QStringLiteral("t2")},
                                      {QStringLiteral("message"), QStringLiteral("second")}}});
         QCOMPARE(cache.logs().size(), 1);
@@ -248,18 +248,18 @@ private slots:
     /// 本地插入的启动快照留在顶部，且不超上限
     void statusCachePrependKeepsOrderAndLimit()
     {
-        binet::runtime::RunningStatusCache cache;
+        bineasytier::runtime::RunningStatusCache cache;
         QVariantList logs;
-        for (int i = 0; i < binet::runtime::RunningStatusCache::kMaxLogEntries; ++i) {
+        for (int i = 0; i < bineasytier::runtime::RunningStatusCache::kMaxLogEntries; ++i) {
             logs.append(QVariantMap{{QStringLiteral("rawTimestamp"), QString::number(i)},
                                     {QStringLiteral("message"), QString::number(i)}});
         }
         cache.mergeLogs(logs);
-        QCOMPARE(cache.logs().size(), binet::runtime::RunningStatusCache::kMaxLogEntries);
+        QCOMPARE(cache.logs().size(), bineasytier::runtime::RunningStatusCache::kMaxLogEntries);
 
         cache.prependLog(QVariantMap{{QStringLiteral("rawTimestamp"), QStringLiteral("startup")},
                                      {QStringLiteral("message"), QStringLiteral("toml")}});
-        QCOMPARE(cache.logs().size(), binet::runtime::RunningStatusCache::kMaxLogEntries);
+        QCOMPARE(cache.logs().size(), bineasytier::runtime::RunningStatusCache::kMaxLogEntries);
         QCOMPARE(cache.logs().first().toMap().value(QStringLiteral("message")).toString(),
                  QStringLiteral("toml"));
         // 最旧的一条被挤掉
@@ -270,7 +270,7 @@ private slots:
     /// 清空后缓存状态归零
     void statusCacheClearResetsEverything()
     {
-        binet::runtime::RunningStatusCache cache;
+        bineasytier::runtime::RunningStatusCache cache;
         cache.setNodes({QVariantMap{{QStringLiteral("virtualIp"), QStringLiteral("10.0.0.1")}}});
         cache.mergeLogs({QVariantMap{{QStringLiteral("message"), QStringLiteral("x")}}});
         QVERIFY(!cache.isEmpty());

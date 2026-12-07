@@ -14,17 +14,17 @@ constexpr char kLogTag[] = "InstanceReconciler";
 
 void logInfo(const QString &message)
 {
-    binet::log::info(binet::log::Channel::Runtime, message, kLogTag);
+    bineasytier::log::info(bineasytier::log::Channel::Runtime, message, kLogTag);
 }
 
 void logWarning(const QString &message)
 {
-    binet::log::warning(binet::log::Channel::Runtime, message, kLogTag);
+    bineasytier::log::warning(bineasytier::log::Channel::Runtime, message, kLogTag);
 }
 
 } // namespace
 
-namespace binet::runtime {
+namespace bineasytier::runtime {
 
 namespace {
 
@@ -125,4 +125,4 @@ void DaemonInstanceReconciler::adoptNewExternals(const QSet<QString> &daemonInst
         m_hooks.onExternalsChanged(m_external.keys());
 }
 
-} // namespace binet::runtime
+} // namespace bineasytier::runtime

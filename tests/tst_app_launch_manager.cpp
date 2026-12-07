@@ -29,7 +29,7 @@ private slots:
 
     void singleInstanceServerNameIsStable()
     {
-        QCOMPARE(AppLaunchManager::singleInstanceServerName(), QStringLiteral("cn.binet.bineasytier.sock"));
+        QCOMPARE(AppLaunchManager::singleInstanceServerName(), QStringLiteral("cn.bineasytier.bineasytier.sock"));
     }
 
     void returnsFalseWhenNoExistingInstanceIsListening()
@@ -71,7 +71,7 @@ private slots:
 private:
     static QString uniqueServerName()
     {
-        return QStringLiteral("cn.binet.bineasytier-test-%1.sock")
+        return QStringLiteral("cn.bineasytier.bineasytier-test-%1.sock")
             .arg(QUuid::createUuid().toString(QUuid::WithoutBraces));
     }
 };

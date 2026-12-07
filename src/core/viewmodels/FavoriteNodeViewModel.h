@@ -4,7 +4,7 @@
  *
  * 管理 favorite_nodes 表（经 FavoriteNodeRepository）的增删改查，作为 QML ListView
  * 的数据源。列表骨架（整表替换 / 增量插入 / 逐行改写 / 数量通知）来自
- * binet::runtime::ItemListModel，本类只写字段映射与 CRUD 语义。
+ * bineasytier::runtime::ItemListModel，本类只写字段映射与 CRUD 语义。
  */
 #pragma once
 #include <QAbstractListModel>
@@ -18,7 +18,7 @@ class FavoriteNodeRepository;
 /**
  * @brief 收藏节点列表 ViewModel，封装 FavoriteNodeRepository 的 CRUD 操作，作为 QML ListView 数据源
  */
-class FavoriteNodeViewModel : public binet::runtime::ItemListModel<FavoriteNode> {
+class FavoriteNodeViewModel : public bineasytier::runtime::ItemListModel<FavoriteNode> {
     Q_OBJECT
 
     /// 当前收藏节点数量（便于 QML 显示"共 N 个"或控制空状态视图）

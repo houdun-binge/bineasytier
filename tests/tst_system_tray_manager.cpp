@@ -15,7 +15,7 @@ private slots:
         manager.setDaemonConnectionState(DaemonClient::ConnectionState::Connected);
         manager.setConfigRunState(QStringLiteral("net-a"), ConfigRunState::Running);
         QCOMPARE(manager.runningConfigCount(), 1);
-        QCOMPARE(manager.currentIconPath(), QStringLiteral(":/icons/binet-green.png"));
+        QCOMPARE(manager.currentIconPath(), QStringLiteral(":/icons/bineasytier-green.png"));
 
         manager.setDaemonConnectionState(DaemonClient::ConnectionState::Disconnected);
 
@@ -23,7 +23,7 @@ private slots:
         QCOMPARE(manager.daemonStatusText(), QStringLiteral("未连接"));
         QCOMPARE(manager.daemonStatusMenuText(), QStringLiteral("🔴 后端状态：未连接"));
         QCOMPARE(manager.networkCountMenuText(), QStringLiteral("🟠 网络连接：0 个"));
-        QCOMPARE(manager.currentIconPath(), QStringLiteral(":/icons/binet-red.png"));
+        QCOMPARE(manager.currentIconPath(), QStringLiteral(":/icons/bineasytier-red.png"));
     }
 
     void connectedDaemonWithoutRunningConfigsUsesDefaultIcon()
@@ -35,7 +35,7 @@ private slots:
         QCOMPARE(manager.daemonStatusText(), QStringLiteral("已连接"));
         QCOMPARE(manager.daemonStatusMenuText(), QStringLiteral("🟢 后端状态：已连接"));
         QCOMPARE(manager.networkCountMenuText(), QStringLiteral("🟠 网络连接：0 个"));
-        QCOMPARE(manager.currentIconPath(), QStringLiteral(":/icons/binet.png"));
+        QCOMPARE(manager.currentIconPath(), QStringLiteral(":/icons/bineasytier.png"));
     }
 
     void onlyRunningStateIsCountedAsNetworkConnection()
@@ -49,12 +49,12 @@ private slots:
 
         QCOMPARE(manager.runningConfigCount(), 1);
         QCOMPARE(manager.networkCountMenuText(), QStringLiteral("🟢 网络连接：1 个"));
-        QCOMPARE(manager.currentIconPath(), QStringLiteral(":/icons/binet-green.png"));
+        QCOMPARE(manager.currentIconPath(), QStringLiteral(":/icons/bineasytier-green.png"));
 
         manager.setConfigRunState(QStringLiteral("running"), ConfigRunState::Stopped);
         QCOMPARE(manager.runningConfigCount(), 0);
         QCOMPARE(manager.networkCountMenuText(), QStringLiteral("🟠 网络连接：0 个"));
-        QCOMPARE(manager.currentIconPath(), QStringLiteral(":/icons/binet.png"));
+        QCOMPARE(manager.currentIconPath(), QStringLiteral(":/icons/bineasytier.png"));
     }
 
     void connectingDaemonUsesRedIconEvenWithRunningConfigs()
@@ -68,7 +68,7 @@ private slots:
         QCOMPARE(manager.daemonStatusText(), QStringLiteral("连接中"));
         QCOMPARE(manager.daemonStatusMenuText(), QStringLiteral("🟠 后端状态：连接中"));
         QCOMPARE(manager.networkCountMenuText(), QStringLiteral("🟠 网络连接：0 个"));
-        QCOMPARE(manager.currentIconPath(), QStringLiteral(":/icons/binet-red.png"));
+        QCOMPARE(manager.currentIconPath(), QStringLiteral(":/icons/bineasytier-red.png"));
     }
 
     void destroyedMainWindowDoesNotCrashTrayManagerDestruction()

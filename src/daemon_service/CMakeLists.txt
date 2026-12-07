@@ -1,4 +1,4 @@
-add_binet_library(binet_daemon_service
+add_bineasytier_library(bineasytier_daemon_service
     DaemonApi.cpp
     DaemonApi.h
     DaemonClient.cpp
@@ -10,4 +10,4 @@ add_binet_library(binet_daemon_service
     IpcMessage.cpp
     IpcMessage.h
 )
-target_link_libraries(binet_daemon_service PUBLIC Qt6::Core Qt6::Network binet_log)
+target_link_libraries(bineasytier_daemon_service PUBLIC Qt6::Core Qt6::Network bineasytier_log)

@@ -16,7 +16,7 @@ class DaemonApi;
 class QJsonArray;
 class QJsonObject;
 
-namespace binet::runtime {
+namespace bineasytier::runtime {
 
 class HeartbeatPoller : public QObject {
     Q_OBJECT
@@ -52,4 +52,4 @@ private:
     static constexpr int kIntervalMs = 3000;
 };
 
-} // namespace binet::runtime
+} // namespace bineasytier::runtime

@@ -12,8 +12,10 @@
  */
 #include <QTest>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QSqlQuery>
+#include <QStandardPaths>
 #include <QUuid>
 #include "sqlite_repository/DatabaseConnection.h"
 #include "sqlite_repository/NetworkConfigRepository.h"
@@ -32,13 +34,15 @@ private slots:
     void clearAllRemovesAllConfigs();
     /// 测试目标: 验证默认数据库路径格式正确
     void defaultDatabasePathIsNotEmpty();
+    /// 测试目标: 验证旧 binet.db 一次性迁移为 bineasytier.db
+    void legacyDatabaseMigrated();
 };
 
 /// 创建随机命名的临时 SQLite 数据库，测试完全隔离
 static DatabaseConnection makeTempDb()
 {
     const QString path = QDir::temp().filePath(
-        QStringLiteral("binet-test-%1.db")
+        QStringLiteral("bineasytier-test-%1.db")
             .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
     return DatabaseConnection(path);
 }
@@ -128,6 +132,40 @@ void TestSqliteRepository::defaultDatabasePathIsNotEmpty()
     QVERIFY(!path.isEmpty());
     // 检查默认数据库文件名
     QCOMPARE(QFileInfo(path).fileName(), QStringLiteral("bineasytier.db"));
+}
+
+/// 一次性迁移：bineasytier.db 不存在而旧 binet.db 存在时，defaultDatabasePath()
+/// 把旧库原地改名承接，数据内容不丢
+void TestSqliteRepository::legacyDatabaseMigrated()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
+    QVERIFY(!dir.isEmpty());
+    QDir().mkpath(dir);
+    // 清场：两种文件名都不存在，避免历史残留影响断言
+    QFile::remove(dir + QStringLiteral("/bineasytier.db"));
+    QFile::remove(dir + QStringLiteral("/binet.db"));
+
+    // 预置旧库文件
+    {
+        QFile legacy(dir + QStringLiteral("/binet.db"));
+        QVERIFY(legacy.open(QIODevice::WriteOnly));
+        legacy.write("legacy-data");
+    }
+
+    const QString path = DatabaseConnection::defaultDatabasePath();
+    QCOMPARE(QFileInfo(path).fileName(), QStringLiteral("bineasytier.db"));
+    QVERIFY(QFileInfo::exists(path));
+    QVERIFY(!QFileInfo::exists(dir + QStringLiteral("/binet.db")));
+
+    // 数据内容原样承接
+    QFile migrated(path);
+    QVERIFY(migrated.open(QIODevice::ReadOnly));
+    QCOMPARE(migrated.readAll(), QByteArray("legacy-data"));
+    migrated.close();
+
+    // 清理，避免影响其它用例与宿主机 .qttest 目录
+    QFile::remove(path);
 }
 
 /// 保存多条配置后调用 clearAll()，断言 loadAll() 为空且字段行被级联清理

@@ -24,11 +24,11 @@ Rectangle {
 
     width: ListView.view ? ListView.view.width : implicitWidth
     height: 48
-    color: rowHover.hovered ? BinTheme.withAlpha(BinTheme.foreground, 0.04)
+    color: rowHover.hovered ? BinEasytierTheme.withAlpha(BinEasytierTheme.foreground, 0.04)
                             : "transparent"
 
     Behavior on color {
-        ColorAnimation { duration: BinTheme.animationDuration }
+        ColorAnimation { duration: BinEasytierTheme.animationDuration }
     }
 
     HoverHandler {
@@ -42,7 +42,7 @@ Rectangle {
         spacing: 6
 
         // 勾选框：直接写回 model.checked
-        BinCheckBox {
+        BinEasytierCheckBox {
             checked: row.checked
             onCheckedChanged: ImportNodesViewModel.setChecked(row.index, checked)
         }
@@ -51,7 +51,7 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 1
 
-            BinLabel {
+            BinEasytierLabel {
                 Layout.fillWidth: true
                 text: row.name + (row.secured ? qsTr("【安全】") : "")
                 font.pixelSize: 13
@@ -59,11 +59,11 @@ Rectangle {
                 elide: Text.ElideRight
             }
 
-            BinLabel {
+            BinEasytierLabel {
                 Layout.fillWidth: true
                 text: row.uri
                 font.pixelSize: 10
-                color: BinTheme.mutedForeground
+                color: BinEasytierTheme.mutedForeground
                 font.family: "monospace"
                 elide: Text.ElideMiddle
             }

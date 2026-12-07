@@ -8,7 +8,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
 
-BinDialog {
+BinEasytierDialog {
     id: dialog
 
     title: qsTr("从 URL 导入节点")
@@ -17,11 +17,11 @@ BinDialog {
 
     ColumnLayout {
         width: parent ? parent.width : 360
-        spacing: BinTheme.spaceSm
+        spacing: BinEasytierTheme.spaceSm
 
-        BinLabel { text: qsTr("节点 JSON 地址（http/https）") }
+        BinEasytierLabel { text: qsTr("节点 JSON 地址（http/https）") }
 
-        BinTextField {
+        BinEasytierTextField {
             id: importUrlField
 
             Layout.fillWidth: true

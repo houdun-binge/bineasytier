@@ -1,13 +1,13 @@
 /**
  * @file tst_switch_layout_probe.cpp
- * @brief BinSwitch 布局回归：开关不得越过详情卡片右边框
+ * @brief BinEasytierSwitch 布局回归：开关不得越过详情卡片右边框
  *
  * 历史 bug：Qt Basic 样式 Switch 的 implicitWidth 公式不含 indicator，而
- * BinSwitch 的自定义 contentItem（空文本）内容宽仅 spacing，控件盒 20px
+ * BinEasytierSwitch 的自定义 contentItem（空文本）内容宽仅 spacing，控件盒 20px
  * 而 40px 轨道右端溢出控件盒 26px，在 NetworkRuningStatus 标题行越过卡片
  * 边框 9px（圆钮压线）。修复后本测试在多个窗口宽度下断言：
  *   开关控件右缘 <= 卡片右缘 - 16（页边距）
- * BINET_SNAPSHOT_DIR 设置时附带抓帧落盘供人工复核。
+ * BINEASYTIER_SNAPSHOT_DIR 设置时附带抓帧落盘供人工复核。
  */
 #include <QApplication>
 #include <QFile>
@@ -33,7 +33,7 @@ namespace {
 
 QString harnessPath()
 {
-    return QStringLiteral(BINET_TEST_SOURCE_DIR "/data/switch_layout_probe_harness.qml");
+    return QStringLiteral(BINEASYTIER_TEST_SOURCE_DIR "/data/switch_layout_probe_harness.qml");
 }
 
 QList<NodeInfoItem> sampleNodes()
@@ -120,8 +120,8 @@ private slots:
 
     void switchStaysInsideCard()
     {
-        const QString buildDir = QStringLiteral(BINET_TEST_QML_DIR);
-        const QString outDir = qEnvironmentVariable("BINET_SNAPSHOT_DIR");
+        const QString buildDir = QStringLiteral(BINEASYTIER_TEST_QML_DIR);
+        const QString outDir = qEnvironmentVariable("BINEASYTIER_SNAPSHOT_DIR");
 
         QQmlApplicationEngine engine;
         engine.addImportPath(buildDir);
@@ -133,7 +133,7 @@ private slots:
         QVERIFY(model != nullptr);
         model->setItems(sampleNodes());
 
-        binet_test::MessageCapture capture;
+        bineasytier_test::MessageCapture capture;
         engine.load(QUrl::fromLocalFile(harnessPath()));
         if (engine.rootObjects().isEmpty()) {
             capture.stop();

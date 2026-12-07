@@ -8,7 +8,7 @@
 #include <QString>
 #include <QVariantMap>
 
-namespace binet::config_form {
+namespace bineasytier::config_form {
 namespace {
 
 /// 翻译上下文沿用 ConfigEditorViewModel：既有多语条目不需要迁移
@@ -188,4 +188,4 @@ QVariantList buildSections()
     return sections;
 }
 
-}  // namespace binet::config_form
+}  // namespace bineasytier::config_form

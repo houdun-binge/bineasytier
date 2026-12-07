@@ -10,7 +10,7 @@
 #include <QList>
 #include <QString>
 
-namespace binet::update {
+namespace bineasytier::update {
 
 /// 清单中的单个下载产物
 struct UpdateAsset {
@@ -33,4 +33,4 @@ struct UpdateInfo {
     QString errorMessage;
 };
 
-} // namespace binet::update
+} // namespace bineasytier::update

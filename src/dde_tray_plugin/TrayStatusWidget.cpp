@@ -105,7 +105,7 @@ void TrayStatusWidget::refreshView()
     headerLayout->setContentsMargins(0, 8, 0, 12);
     headerLayout->setSpacing(8);
     auto *logo = new QLabel(header);
-    logo->setPixmap(QPixmap(QStringLiteral(":/dde-tray/binet.png"))
+    logo->setPixmap(QPixmap(QStringLiteral(":/dde-tray/bineasytier.png"))
                         .scaled(32, 32, Qt::KeepAspectRatio, Qt::SmoothTransformation));
     headerLayout->addWidget(logo);
     auto *title = new QLabel(tr("BinEasyTier 托盘插件"), header);

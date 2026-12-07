@@ -24,7 +24,7 @@ QList<FavoriteNode> FavoriteNodeRepository::loadAll() const
 {
     QList<FavoriteNode> result;
 
-    binet::sql::Statement statement(
+    bineasytier::sql::Statement statement(
         m_db,
         QStringLiteral(
             "SELECT id, name, uri, public_key, created_at FROM favorite_nodes "
@@ -53,7 +53,7 @@ std::optional<FavoriteNode> FavoriteNodeRepository::add(const QString &name, con
     const QString trimmedName = name.trimmed();
     const QString trimmedUri = uri.trimmed();
     if (trimmedName.isEmpty() || trimmedUri.isEmpty()) {
-        binet::log::warning(binet::log::Channel::Storage,
+        bineasytier::log::warning(bineasytier::log::Channel::Storage,
                             QStringLiteral("新增收藏节点被拒绝：名称或地址为空"),
                             QStringLiteral("FavoriteNode"));
         return std::nullopt;
@@ -62,7 +62,7 @@ std::optional<FavoriteNode> FavoriteNodeRepository::add(const QString &name, con
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
 
     // OR IGNORE 把"URI 已存在"变成"插入 0 行"，不必再来回查一次
-    binet::sql::Statement insert(
+    bineasytier::sql::Statement insert(
         m_db,
         QStringLiteral(
             "INSERT OR IGNORE INTO favorite_nodes (name, uri, public_key, created_at) "
@@ -73,7 +73,7 @@ std::optional<FavoriteNode> FavoriteNodeRepository::add(const QString &name, con
         return std::nullopt;
     }
     if (insert.query().numRowsAffected() == 0) {
-        binet::log::info(binet::log::Channel::Storage,
+        bineasytier::log::info(bineasytier::log::Channel::Storage,
                          QStringLiteral("收藏地址已存在，跳过：%1").arg(trimmedUri),
                          QStringLiteral("FavoriteNode"));
         return std::nullopt;
@@ -93,14 +93,14 @@ bool FavoriteNodeRepository::update(qint64 id, const QString &name, const QStrin
 {
     const QString trimmedUri = uri.trimmed();
     if (id < 0 || name.trimmed().isEmpty() || trimmedUri.isEmpty()) {
-        binet::log::warning(binet::log::Channel::Storage,
+        bineasytier::log::warning(bineasytier::log::Channel::Storage,
                             QStringLiteral("更新收藏节点被拒绝：参数不完整"),
                             QStringLiteral("FavoriteNode"));
         return false;
     }
 
     // 唯一性冲突并入 WHERE：冲突时受影响行数为 0，与 id 不存在是同一结果
-    binet::sql::Statement statement(
+    bineasytier::sql::Statement statement(
         m_db,
         QStringLiteral(
             "UPDATE favorite_nodes SET name = ?, uri = ?, public_key = ? "
@@ -118,7 +118,7 @@ bool FavoriteNodeRepository::update(qint64 id, const QString &name, const QStrin
         return false;
     }
     if (statement.query().numRowsAffected() == 0) {
-        binet::log::info(binet::log::Channel::Storage,
+        bineasytier::log::info(bineasytier::log::Channel::Storage,
                          QStringLiteral("更新未生效（地址冲突或节点不存在）：id=%1 uri=%2")
                              .arg(id)
                              .arg(trimmedUri),
@@ -131,7 +131,7 @@ bool FavoriteNodeRepository::update(qint64 id, const QString &name, const QStrin
 bool FavoriteNodeRepository::remove(qint64 id)
 {
     // 删除不存在的 id 视为成功：调用方可能连点两次删除
-    binet::sql::Statement statement(
+    bineasytier::sql::Statement statement(
         m_db, QStringLiteral("DELETE FROM favorite_nodes WHERE id = ?"),
         "FavoriteNodeRepository::remove");
     statement.bind(id);
@@ -140,13 +140,13 @@ bool FavoriteNodeRepository::remove(qint64 id)
 
 bool FavoriteNodeRepository::clear()
 {
-    return binet::sql::exec(m_db, QStringLiteral("DELETE FROM favorite_nodes"),
+    return bineasytier::sql::exec(m_db, QStringLiteral("DELETE FROM favorite_nodes"),
                             "FavoriteNodeRepository::clear");
 }
 
 bool FavoriteNodeRepository::existsByUri(const QString &uri, qint64 excludeId) const
 {
-    binet::sql::Statement statement(
+    bineasytier::sql::Statement statement(
         m_db,
         excludeId >= 0
             ? QStringLiteral("SELECT 1 FROM favorite_nodes WHERE uri = ? AND id != ?")

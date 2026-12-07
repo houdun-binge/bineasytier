@@ -13,7 +13,7 @@
 #include <QString>
 #include <QVariantList>
 
-namespace binet::runtime {
+namespace bineasytier::runtime {
 
 /// 一次实例载荷的解码结果
 struct DecodedInstance {
@@ -49,4 +49,4 @@ QString formatEventTime(const QString &isoTimestamp);
 /// 32 位地址整数 → 点分十进制 IPv4
 QString ipv4Text(quint32 address);
 
-} // namespace binet::runtime
+} // namespace bineasytier::runtime

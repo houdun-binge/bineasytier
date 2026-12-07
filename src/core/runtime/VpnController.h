@@ -99,5 +99,5 @@ private:
     State m_state = State::Unstarted;
     DaemonApi *m_daemonApi;
     NetworkConfigRepository *m_repo;
-    binet::runtime::RunningStatusCache m_status;
+    bineasytier::runtime::RunningStatusCache m_status;
 };

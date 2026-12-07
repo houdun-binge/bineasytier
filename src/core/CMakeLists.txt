@@ -1,4 +1,4 @@
-add_binet_library(binet_appcore
+add_bineasytier_library(bineasytier_appcore
     # ---- 应用核心业务服务（src/core） ----
     config/ConfigCommandService.cpp
     config/ConfigCommandService.h
@@ -85,4 +85,4 @@ add_binet_library(binet_appcore
     viewmodels/runtime/NetworkPageViewModel.cpp
     viewmodels/runtime/NetworkPageViewModel.h
 )
-target_link_libraries(binet_appcore PUBLIC Qt6::Core Qt6::Network Qt6::Sql Qt6::Concurrent binet_config binet_sqlite_repository binet_daemon_service binet_platform binet_log)
+target_link_libraries(bineasytier_appcore PUBLIC Qt6::Core Qt6::Network Qt6::Sql Qt6::Concurrent bineasytier_config bineasytier_sqlite_repository bineasytier_daemon_service bineasytier_platform bineasytier_log)

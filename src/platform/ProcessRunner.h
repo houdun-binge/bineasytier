@@ -11,7 +11,7 @@
 #include <QString>
 #include <QStringList>
 
-namespace binet::platform {
+namespace bineasytier::platform {
 
 /// 一次子进程执行的完整结果，字段均为只读事实，不作为异常路径使用
 struct ProcessOutcome {
@@ -36,4 +36,4 @@ ProcessOutcome runProcess(const QString &program,
                           const QStringList &arguments,
                           int timeoutMs);
 
-} // namespace binet::platform
+} // namespace bineasytier::platform

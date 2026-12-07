@@ -105,7 +105,7 @@ private slots:
     void concurrentRequestsMatchedById()
     {
         QLocalServer server;
-        const QString sockPath = QDir::temp().filePath(QStringLiteral("binet-test-%1.sock")
+        const QString sockPath = QDir::temp().filePath(QStringLiteral("bineasytier-test-%1.sock")
             .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
         QVERIFY(server.listen(sockPath));
 
@@ -153,7 +153,7 @@ private slots:
     {
         // 准备模拟 daemon 服务端
         QLocalServer server;
-        const QString sockPath = QDir::temp().filePath(QStringLiteral("binet-test-%1.sock")
+        const QString sockPath = QDir::temp().filePath(QStringLiteral("bineasytier-test-%1.sock")
             .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
         QVERIFY(server.listen(sockPath));
 
@@ -198,7 +198,7 @@ private slots:
     {
         // 准备模拟 daemon 服务端并记录收到的 method 和 params
         QLocalServer server;
-        const QString sockPath = QDir::temp().filePath(QStringLiteral("binet-test-%1.sock")
+        const QString sockPath = QDir::temp().filePath(QStringLiteral("bineasytier-test-%1.sock")
             .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
         QVERIFY(server.listen(sockPath));
 
@@ -288,7 +288,7 @@ private slots:
     {
         // 准备服务端：收到消息但不回复，触发超时
         QLocalServer server;
-        const QString sockPath = QDir::temp().filePath(QStringLiteral("binet-test-%1.sock")
+        const QString sockPath = QDir::temp().filePath(QStringLiteral("bineasytier-test-%1.sock")
             .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
         QVERIFY(server.listen(sockPath));
 
@@ -342,7 +342,7 @@ private slots:
     {
         // 准备服务端：写入非法帧
         QLocalServer server;
-        const QString sockPath = QDir::temp().filePath(QStringLiteral("binet-test-%1.sock")
+        const QString sockPath = QDir::temp().filePath(QStringLiteral("bineasytier-test-%1.sock")
             .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
         QVERIFY(server.listen(sockPath));
 
@@ -373,7 +373,7 @@ private slots:
     {
         // 准备服务端：回复错误消息
         QLocalServer server;
-        const QString sockPath = QDir::temp().filePath(QStringLiteral("binet-test-%1.sock")
+        const QString sockPath = QDir::temp().filePath(QStringLiteral("bineasytier-test-%1.sock")
             .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
         QVERIFY(server.listen(sockPath));
 
@@ -416,7 +416,7 @@ private slots:
     /// 故在状态切入 Connecting 的瞬间（信号槽内、connectToServer 之前）执行主动断开。
     void manualDisconnectDuringConnectingDoesNotReconnect()
     {
-        const QString sockPath = QDir::temp().filePath(QStringLiteral("binet-test-%1.sock")
+        const QString sockPath = QDir::temp().filePath(QStringLiteral("bineasytier-test-%1.sock")
             .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
 
         DaemonClient client;
@@ -454,7 +454,7 @@ private slots:
     {
         // 准备模拟 daemon 服务端
         QLocalServer server;
-        const QString sockPath = QDir::temp().filePath(QStringLiteral("binet-test-%1.sock")
+        const QString sockPath = QDir::temp().filePath(QStringLiteral("bineasytier-test-%1.sock")
             .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
         QVERIFY(server.listen(sockPath));
 

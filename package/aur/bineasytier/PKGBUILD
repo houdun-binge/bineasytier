@@ -6,12 +6,12 @@ pkgrel=1
 pkgdesc="基于 EasyTier, 一款美观实用的远程组网联机工具!"
 arch=('x86_64')
 options=('!debug')
-url="https://gitee.com/Ru_Liu/binet"
+url="https://gitee.com/Ru_Liu/bineasytier"
 license=('LGPL3')
 depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'polkit')
 makedepends=('base-devel' 'cmake' 'git' 'qt6-base' 'qt6-declarative' 'qt6-svg' 'ninja' 'openssl-static' 'boost')
 install=bineasytier.install
-source=("${pkgname}::git+https://gitee.com/Ru_Liu/binet.git#tag=${pkgver}")
+source=("${pkgname}::git+https://gitee.com/Ru_Liu/bineasytier.git#tag=${pkgver}")
 sha256sums=('SKIP')
 
 build() {
@@ -29,8 +29,8 @@ package() {
         "${pkgdir}/opt/bineasytier/bineasytier"
 
     # 后端守护进程
-    install -Dm755 "build/Output/binet-daemon" \
-        "${pkgdir}/opt/bineasytier/binet-daemon"
+    install -Dm755 "build/Output/bineasytier-daemon" \
+        "${pkgdir}/opt/bineasytier/bineasytier-daemon"
 
     # 动态库
     for lib in build/Output/*.so; do
@@ -38,12 +38,12 @@ package() {
     done
 
     # 图标
-    install -Dm644 "assets/favicon/binet.png" \
-        "${pkgdir}/opt/bineasytier/binet.png"
+    install -Dm644 "assets/favicon/bineasytier.png" \
+        "${pkgdir}/opt/bineasytier/bineasytier.png"
 
     # systemd 服务
-    install -Dm644 "package/linux/binet-daemon.service" \
-        "${pkgdir}/etc/systemd/system/binet-daemon.service"
+    install -Dm644 "package/linux/bineasytier-daemon.service" \
+        "${pkgdir}/etc/systemd/system/bineasytier-daemon.service"
 
     # 桌面文件
     install -Dm644 "package/linux/bineasytier.desktop" \

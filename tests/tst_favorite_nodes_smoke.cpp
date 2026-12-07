@@ -29,7 +29,7 @@ namespace {
 /// 载体 QML：插入两个节点后渲染收藏页（见 tests/data/favorite_nodes_harness.qml）
 QString harnessPath()
 {
-    return QStringLiteral(BINET_TEST_SOURCE_DIR "/data/favorite_nodes_harness.qml");
+    return QStringLiteral(BINEASYTIER_TEST_SOURCE_DIR "/data/favorite_nodes_harness.qml");
 }
 
 } // namespace
@@ -59,12 +59,12 @@ private slots:
     void pageRendersRowsAndRefreshesTestResult()
     {
         QQmlApplicationEngine engine;
-        engine.addImportPath(QStringLiteral(BINET_TEST_QML_DIR));
+        engine.addImportPath(QStringLiteral(BINEASYTIER_TEST_QML_DIR));
 
         AppServices services(m_db->database(), &engine, AppServices::SkipDaemonConnection);
         registerQmlSingletons(engine, services);
 
-        binet_test::MessageCapture capture;
+        bineasytier_test::MessageCapture capture;
         engine.load(QUrl::fromLocalFile(harnessPath()));
 
         if (engine.rootObjects().isEmpty()) {

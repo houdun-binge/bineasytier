@@ -11,7 +11,7 @@
 
 #include <QVariantList>
 
-namespace binet::config_form {
+namespace bineasytier::config_form {
 
 /**
  * @brief 构建两页签（基础 / 高级）的表单结构元数据。
@@ -29,4 +29,4 @@ namespace binet::config_form {
  */
 QVariantList buildSections();
 
-}  // namespace binet::config_form
+}  // namespace bineasytier::config_form

@@ -13,7 +13,7 @@
 namespace {
 
 /// 记录所有收到的通知，供断言使用
-class RecordingTap final : public binet::tray::Tap {
+class RecordingTap final : public bineasytier::tray::Tap {
 public:
     void onTrayMessage(const TrayMessage &message) override { messages.append(message); }
 
@@ -21,14 +21,14 @@ public:
 };
 
 /// 在回调里把自己挂接进总线，用于验证分发过程不会因写锁重入而卡死
-class SelfAttachingTap final : public binet::tray::Tap {
+class SelfAttachingTap final : public bineasytier::tray::Tap {
 public:
     void onTrayMessage(const TrayMessage &) override
     {
         ++callCount;
         if (!attachedSelf) {
             attachedSelf = true;
-            binet::tray::attach(this);
+            bineasytier::tray::attach(this);
         }
     }
 
@@ -44,16 +44,16 @@ class TestTrayMessageBus : public QObject {
 private slots:
     void cleanup()
     {
-        binet::tray::clearTaps();
+        bineasytier::tray::clearTaps();
     }
 
     /// 挂接后应收到完整字段
     void dispatchesMessageToAttachedTap()
     {
         RecordingTap tap;
-        binet::tray::attach(&tap);
+        bineasytier::tray::attach(&tap);
 
-        binet::tray::publish({TrayMessageLevel::Info,
+        bineasytier::tray::publish({TrayMessageLevel::Info,
                               QStringLiteral("标题"),
                               QStringLiteral("内容"),
                               1500});
@@ -69,10 +69,10 @@ private slots:
     void ignoresDuplicateAttach()
     {
         RecordingTap tap;
-        binet::tray::attach(&tap);
-        binet::tray::attach(&tap);
+        bineasytier::tray::attach(&tap);
+        bineasytier::tray::attach(&tap);
 
-        binet::tray::publish({TrayMessageLevel::Warning,
+        bineasytier::tray::publish({TrayMessageLevel::Warning,
                               QStringLiteral("重复"),
                               QStringLiteral("只应收到一次"),
                               3000});
@@ -84,10 +84,10 @@ private slots:
     void detachedTapDoesNotReceiveMessages()
     {
         RecordingTap tap;
-        binet::tray::attach(&tap);
-        binet::tray::detach(&tap);
+        bineasytier::tray::attach(&tap);
+        bineasytier::tray::detach(&tap);
 
-        binet::tray::publish({TrayMessageLevel::Error,
+        bineasytier::tray::publish({TrayMessageLevel::Error,
                               QStringLiteral("移除"),
                               QStringLiteral("不应收到"),
                               3000});
@@ -100,12 +100,12 @@ private slots:
     {
         RecordingTap tap;
         {
-            binet::tray::Scope scope(&tap);
-            binet::tray::publish({TrayMessageLevel::Info, QStringLiteral("作用域内"), QString(), 1000});
+            bineasytier::tray::Scope scope(&tap);
+            bineasytier::tray::publish({TrayMessageLevel::Info, QStringLiteral("作用域内"), QString(), 1000});
             QCOMPARE(tap.messages.size(), 1);
         }
 
-        binet::tray::publish({TrayMessageLevel::Info, QStringLiteral("作用域外"), QString(), 1000});
+        bineasytier::tray::publish({TrayMessageLevel::Info, QStringLiteral("作用域外"), QString(), 1000});
         QCOMPARE(tap.messages.size(), 1);
     }
 
@@ -113,11 +113,11 @@ private slots:
     void helperUsesBusForAllLevels()
     {
         RecordingTap tap;
-        binet::tray::attach(&tap);
+        bineasytier::tray::attach(&tap);
 
-        binet::tray::info(QStringLiteral("Info"), QStringLiteral("info message"), 1000);
-        binet::tray::warning(QStringLiteral("Warning"), QStringLiteral("warning message"), 2000);
-        binet::tray::error(QStringLiteral("Error"), QStringLiteral("error message"), 3000);
+        bineasytier::tray::info(QStringLiteral("Info"), QStringLiteral("info message"), 1000);
+        bineasytier::tray::warning(QStringLiteral("Warning"), QStringLiteral("warning message"), 2000);
+        bineasytier::tray::error(QStringLiteral("Error"), QStringLiteral("error message"), 3000);
 
         QCOMPARE(tap.messages.size(), 3);
         QCOMPARE(tap.messages.at(0).level, TrayMessageLevel::Info);
@@ -134,19 +134,19 @@ private slots:
     /// 没有订阅者时发送不应崩溃
     void publishWithoutTapsIsNoOp()
     {
-        binet::tray::publish({TrayMessageLevel::Info, QStringLiteral("静默"), QString(), 1000});
+        bineasytier::tray::publish({TrayMessageLevel::Info, QStringLiteral("静默"), QString(), 1000});
     }
 
     /// 回调内挂接自身不应死锁：分发在锁外进行，本次新增的订阅者下一条才收到
     void tapMayAttachDuringPublish()
     {
         SelfAttachingTap tap;
-        binet::tray::attach(&tap);
+        bineasytier::tray::attach(&tap);
 
-        binet::tray::publish({TrayMessageLevel::Info, QStringLiteral("首条"), QString(), 1000});
+        bineasytier::tray::publish({TrayMessageLevel::Info, QStringLiteral("首条"), QString(), 1000});
         QCOMPARE(tap.callCount, 1);
 
-        binet::tray::publish({TrayMessageLevel::Info, QStringLiteral("次条"), QString(), 1000});
+        bineasytier::tray::publish({TrayMessageLevel::Info, QStringLiteral("次条"), QString(), 1000});
         QCOMPARE(tap.callCount, 2);
     }
 };

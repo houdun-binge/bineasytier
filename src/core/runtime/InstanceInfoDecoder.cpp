@@ -14,7 +14,7 @@
 
 #include <algorithm>
 
-namespace binet::runtime {
+namespace bineasytier::runtime {
 namespace {
 
 // 实例 JSON 的字段名集中在此。daemon 侧为 protobuf JSON，命名保持 snake_case。
@@ -459,4 +459,4 @@ QString formatEventTime(const QString &isoTimestamp)
     return datePart + QLatin1Char(' ') + timePart;
 }
 
-} // namespace binet::runtime
+} // namespace bineasytier::runtime

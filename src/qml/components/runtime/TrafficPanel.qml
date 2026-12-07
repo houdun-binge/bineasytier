@@ -32,8 +32,8 @@ Rectangle {
     property string rxTotalText: ""
     property string txTotalText: ""
 
-    radius: BinTheme.radiusSm
-    color: BinTheme.withAlpha(BinTheme.foreground, 0.028)
+    radius: BinEasytierTheme.radiusSm
+    color: BinEasytierTheme.withAlpha(BinEasytierTheme.foreground, 0.028)
     implicitHeight: column.implicitHeight + 28
 
     Theme { id: theme }
@@ -67,10 +67,10 @@ Rectangle {
             nextPeak = Math.max(nextPeak, txHistory[i])
         peak = nextPeak * 1.15
 
-        rxRateText = BinFormat.rate(rxRate)
-        txRateText = BinFormat.rate(txRate)
-        rxTotalText = BinFormat.bytes(rxTotal)
-        txTotalText = BinFormat.bytes(txTotal)
+        rxRateText = BinEasytierFormat.rate(rxRate)
+        txRateText = BinEasytierFormat.rate(txRate)
+        rxTotalText = BinEasytierFormat.bytes(rxTotal)
+        txTotalText = BinEasytierFormat.bytes(txTotal)
         canvas.requestPaint()
     }
 
@@ -82,7 +82,7 @@ Rectangle {
         ctx.clearRect(0, 0, w, h)
 
         ctx.lineWidth = 1
-        ctx.strokeStyle = BinTheme.withAlpha(BinTheme.border, 0.6)
+        ctx.strokeStyle = BinEasytierTheme.withAlpha(BinEasytierTheme.border, 0.6)
         for (let g = 1; g <= 3; g++) {
             const gy = (h / 4) * g
             ctx.beginPath()
@@ -123,8 +123,8 @@ Rectangle {
         ctx.closePath()
 
         const grad = ctx.createLinearGradient(0, 0, 0, h)
-        grad.addColorStop(0, BinTheme.withAlpha(color, 0.22))
-        grad.addColorStop(1, BinTheme.withAlpha(color, 0.02))
+        grad.addColorStop(0, BinEasytierTheme.withAlpha(color, 0.22))
+        grad.addColorStop(1, BinEasytierTheme.withAlpha(color, 0.02))
         ctx.fillStyle = grad
         ctx.fill()
     }
@@ -134,18 +134,18 @@ Rectangle {
 
         anchors.fill: parent
         anchors.margins: 14
-        spacing: BinTheme.spaceSm
+        spacing: BinEasytierTheme.spaceSm
 
         // 标题行：图例 + 当前速率 + 累计量
         RowLayout {
             Layout.fillWidth: true
-            spacing: BinTheme.spaceSm
+            spacing: BinEasytierTheme.spaceSm
 
-            BinLabel {
+            BinEasytierLabel {
                 text: qsTr("实时流量")
                 font.pixelSize: 13
                 font.weight: Font.DemiBold
-                color: BinTheme.foreground
+                color: BinEasytierTheme.foreground
             }
 
             Rectangle {
@@ -155,10 +155,10 @@ Rectangle {
                 color: theme.statusBlue
             }
 
-            BinLabel {
+            BinEasytierLabel {
                 text: qsTr("下行 %1").arg(root.rxRateText)
                 font.pixelSize: 11
-                color: BinTheme.mutedForeground
+                color: BinEasytierTheme.mutedForeground
             }
 
             Rectangle {
@@ -168,19 +168,19 @@ Rectangle {
                 color: theme.statusOrange
             }
 
-            BinLabel {
+            BinEasytierLabel {
                 text: qsTr("上行 %1").arg(root.txRateText)
                 font.pixelSize: 11
-                color: BinTheme.mutedForeground
+                color: BinEasytierTheme.mutedForeground
             }
 
             Item { Layout.fillWidth: true }
 
-            BinLabel {
+            BinEasytierLabel {
                 visible: root.rxTotalText !== ""
                 text: qsTr("累计 ↓%1 ↑%2").arg(root.rxTotalText).arg(root.txTotalText)
                 font.pixelSize: 11
-                color: BinTheme.mutedForeground
+                color: BinEasytierTheme.mutedForeground
             }
         }
 

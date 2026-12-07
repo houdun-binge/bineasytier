@@ -13,7 +13,7 @@ ctest --test-dir build --output-on-failure
 ./build/Output/BinEasyTier
 ```
 
-- 默认构建会同时克隆、构建并收集 `binet-daemon`。只做前端/离线验证时加 `-DBUILD_WITH_DAEMON=OFF`；后端源码来源由 `-DCLONE_DAEMON_FROM=GITEE`（或 `CNB`，默认 `GITHUB`）指定。
+- 默认构建会同时克隆、构建并收集 `bineasytier-daemon`。只做前端/离线验证时加 `-DBUILD_WITH_DAEMON=OFF`；后端源码来源由 `-DCLONE_DAEMON_FROM=GITEE`（或 `CNB`，默认 `GITHUB`）指定。
 - Windows 仅适配 MinGW64 工具链，不面向 MSVC；且始终只构建前端（跳过 daemon）。
 - 无 formatter / linter / 预提交钩子，以 CMake 构建 + CTest 为准。
 
@@ -77,7 +77,7 @@ main.cpp → DatabaseConnection → QQmlApplicationEngine → AppServices
 
 ### UI 层：QML + ViewModel
 
-- ViewModel / Model 位于 `src/core/viewmodels/`，与应用服务一起编译进 `binet_appcore`。
+- ViewModel / Model 位于 `src/core/viewmodels/`，与应用服务一起编译进 `bineasytier_appcore`。
 - ViewModel 负责暴露 QML 可绑定属性/信号/槽、转换数据、协调页面动作、调用应用服务；不应拼 daemon payload、写持久化细节、承载平台逻辑或自建静态 singleton。
 - 运行状态展示模型 `NodeInfoModel` / `DaemonLogModel` 属于应用核心层（`src/core/runtime/`），由 `VpnRuntimeService` 持有并填充。
 - QML singleton `DangerousOperationViewModel` 是兼容注册名，实际注册对象是应用服务 `DangerousOperationService`。
@@ -123,7 +123,7 @@ src/core/
 配置目录          ~/.config/bineasytier/BinEasyTier/
 SQLite 数据库      <配置目录>/bineasytier.db
 全局设置           <配置目录>/settings3.json
-daemon socket     binet-daemon.sock
+daemon socket     bineasytier-daemon.sock
 公开服务器列表      :/publicservers.json（assets/publicservers.json）
 ```
 
@@ -132,16 +132,16 @@ daemon socket     binet-daemon.sock
 ```text
 BinEasyTier
     ↓
-binet_appsupport
+bineasytier_appsupport
     ↓
-binet_appcore（应用核心 + ViewModel，依赖全部基础服务）
+bineasytier_appcore（应用核心 + ViewModel，依赖全部基础服务）
     ↓
-binet_sqlite_repository / binet_daemon_service / binet_platform / binet_system_tray
+bineasytier_sqlite_repository / bineasytier_daemon_service / bineasytier_platform / bineasytier_system_tray
     ↓
-binet_config / binet_log
+bineasytier_config / bineasytier_log
 ```
 
-- 各模块 target 由对应源码目录的 `CMakeLists.txt` 定义；`add_binet_library` 统一设置 include 根（`src`）。
+- 各模块 target 由对应源码目录的 `CMakeLists.txt` 定义；`add_bineasytier_library` 统一设置 include 根（`src`）。
 - 新 C++ 文件加入所属模块 target，测试用 `add_core_test` 链接模块 target，不要重复编译生产 `.cpp`。
 - daemon 构建/收集逻辑在 `cmake/BinEasyTierDaemon.cmake` 与 `cmake/scripts/*.cmake`，不要堆回根 `CMakeLists.txt`。
 
@@ -149,16 +149,16 @@ binet_config / binet_log
 
 | 要新增的内容 | 推荐目录 | CMake target |
 | --- | --- | --- |
-| 配置结构、TOML、校验、URL 编解码 | `src/config/` | `binet_config` |
-| 日志基础设施 | `src/log/` | `binet_log` |
-| SQLite repository | `src/sqlite_repository/` | `binet_sqlite_repository` |
-| daemon IPC / API | `src/daemon_service/` | `binet_daemon_service` |
-| 平台相关实现 | `src/platform/` | `binet_platform` |
-| 系统托盘 / 托盘消息 | `src/system_tray/` | `binet_system_tray` |
-| DDE 托盘插件（Deepin 专用） | `src/dde_tray_plugin/` | `binetDdeTrayPlugin` / `binet_dde_tray_status` |
-| 应用核心业务 / 收藏编解码 / VPN 状态机 | `src/core/`（对应子目录） | `binet_appcore` |
-| QML ViewModel / Model | `src/core/viewmodels/` | `binet_appcore` |
-| 应用装配 / QML 注册 | `src/app/` | `binet_appsupport` |
+| 配置结构、TOML、校验、URL 编解码 | `src/config/` | `bineasytier_config` |
+| 日志基础设施 | `src/log/` | `bineasytier_log` |
+| SQLite repository | `src/sqlite_repository/` | `bineasytier_sqlite_repository` |
+| daemon IPC / API | `src/daemon_service/` | `bineasytier_daemon_service` |
+| 平台相关实现 | `src/platform/` | `bineasytier_platform` |
+| 系统托盘 / 托盘消息 | `src/system_tray/` | `bineasytier_system_tray` |
+| DDE 托盘插件（Deepin 专用） | `src/dde_tray_plugin/` | `bineasytierDdeTrayPlugin` / `bineasytier_dde_tray_status` |
+| 应用核心业务 / 收藏编解码 / VPN 状态机 | `src/core/`（对应子目录） | `bineasytier_appcore` |
+| QML ViewModel / Model | `src/core/viewmodels/` | `bineasytier_appcore` |
+| 应用装配 / QML 注册 | `src/app/` | `bineasytier_appsupport` |
 | QML 页面 / 组件 | `src/qml/`（按目录的 `CMakeLists.txt` 注册） | app 目标的 qml 模块 |
 | Qt resource | `assets/` | `assets/resources.qrc` |
 
@@ -208,14 +208,14 @@ binet_config / binet_log
 
 ```cmake
 # 根 CMakeLists.txt：无条件共用件 + 按模式选树
-set(BINET_QML_FILES components/Theme.qml components/PageContainer.qml)  # 两种前端共用
-add_subdirectory(src/qml/components)   # 收集 BINET_QML_SHARED_FILES（含 config_form/）
-add_subdirectory(src/qml/pages)        # 收集 BINET_QML_SHARED_FILES
-add_subdirectory(src/qml/dde)          # 收集 BINET_QML_DDE_FILES（含 dde/pages/、dde/config_form/）
+set(BINEASYTIER_QML_FILES components/Theme.qml components/PageContainer.qml)  # 两种前端共用
+add_subdirectory(src/qml/components)   # 收集 BINEASYTIER_QML_SHARED_FILES（含 config_form/）
+add_subdirectory(src/qml/pages)        # 收集 BINEASYTIER_QML_SHARED_FILES
+add_subdirectory(src/qml/dde)          # 收集 BINEASYTIER_QML_DDE_FILES（含 dde/pages/、dde/config_form/）
 if(BUILD_WITH_DDE)
-    list(APPEND BINET_QML_FILES ${BINET_QML_DDE_FILES})
+    list(APPEND BINEASYTIER_QML_FILES ${BINEASYTIER_QML_DDE_FILES})
 else()
-    list(APPEND BINET_QML_FILES Main.qml ${BINET_QML_SHARED_FILES})
+    list(APPEND BINEASYTIER_QML_FILES Main.qml ${BINEASYTIER_QML_SHARED_FILES})
 endif()
 ```
 
@@ -236,15 +236,15 @@ endif()
 ### 新增 DDE 组件/页面流程
 
 1. 在 `src/qml/dde/` 对应子目录（`components/` / `pages/` / `config_form/`）新建文件，逻辑与共享版对应文件保持等价（同名类型、相同信号与 `open()/close()` 接口）。
-2. 把文件登记进所在目录 `CMakeLists.txt` 的 `BINET_QML_DDE_FILES`。
+2. 把文件登记进所在目录 `CMakeLists.txt` 的 `BINEASYTIER_QML_DDE_FILES`。
 3. 跨子目录引用类型（如 `dde/pages/` 用 `dde/components/` 的 `Card`）需显式 `import BinEasyTier`；同目录类型隐式解析。
 4. 无 DTK 环境的开发机上 `BUILD_WITH_DDE=ON` 仍可完整编译验证（DDE 前端纯 QML，C++ 不链 DTK），配合 `qmllint` 做语法级检查；运行级验证在 deepin 环境或 CNB deepin 流水线进行。
 
 ## 附录：DDE 托盘插件（可选）
 
 `BUILD_WITH_DDE_TRAY_PLUGIN=ON`（默认开启）时构建 `src/dde_tray_plugin/`，产出：
-- `binet_dde_tray_status` 静态库：`TrayStatusService`（轻量状态监测）+ `TrayStatusTypes`；
-- `binetDdeTrayPlugin` MODULE 插件（`PluginsItemInterfaceV2`），由 dde-tray-loader 加载到独立的 `trayplugin-loader` 进程运行，与主程序完全隔离，不涉及 QML/ViewModel。
+- `bineasytier_dde_tray_status` 静态库：`TrayStatusService`（轻量状态监测）+ `TrayStatusTypes`；
+- `bineasytierDdeTrayPlugin` MODULE 插件（`PluginsItemInterfaceV2`），由 dde-tray-loader 加载到独立的 `trayplugin-loader` 进程运行，与主程序完全隔离，不涉及 QML/ViewModel。
 
 ### 构建与安装
 
@@ -258,12 +258,12 @@ endif()
 
 dde-tray-loader 固定按 `dcc-setting/<pluginName>.svg` 拼接图标路径（源码 `src/loader/widgetplugin.cpp` 写死 `.svg` 后缀），因此：
 - 图标必须安装为 `bineasytier-dde-tray-plugin.svg`（文件名与 `pluginName()` 严格一致，不可改成 `dcc-*.dci` 之类）；
-- 图标源文件为 `assets/favicon/binet.svg`（安装时 RENAME）；
-- `icon()` 接口按 `BINET_DDE_TRAY_HAS_DTK`（可选 `find_package(DTKGui)`）条件编译：有 DTK 时用 `DciIcon` 加载 qrc 中的 `binet.dci`，否则回退 PNG。
+- 图标源文件为 `assets/favicon/bineasytier.svg`（安装时 RENAME）；
+- `icon()` 接口按 `BINEASYTIER_DDE_TRAY_HAS_DTK`（可选 `find_package(DTKGui)`）条件编译：有 DTK 时用 `DciIcon` 加载 qrc 中的 `bineasytier.dci`，否则回退 PNG。
 
 ### 运行时注意
 
-- `TrayStatusService` 是 `VpnRuntimeService` 的轻量并行实现：自带 3s 心跳，连接同一个 `binet-daemon.sock`，并通过 `resolveDatabasePath()` 对齐主应用标识后只读打开同一个 `bineasytier.db`；修改主程序心跳/状态语义时需保持两者一致（例如节点数统计均不含本机节点）。
-- 插件不得调用 app-core 服务，直接链接 `binet_config`/`binet_sqlite_repository`/`binet_daemon_service`。
+- `TrayStatusService` 是 `VpnRuntimeService` 的轻量并行实现：自带 3s 心跳，连接同一个 `bineasytier-daemon.sock`，并通过 `resolveDatabasePath()` 对齐主应用标识后只读打开同一个 `bineasytier.db`；修改主程序心跳/状态语义时需保持两者一致（例如节点数统计均不含本机节点）。
+- 插件不得调用 app-core 服务，直接链接 `bineasytier_config`/`bineasytier_sqlite_repository`/`bineasytier_daemon_service`。
 - 返回给 loader 的控件（`m_icon`/`m_tips`/`m_popup`）会被 loader reparent，插件侧一律用 `QPointer` 持有并在析构时判空删除，禁止假设所有权。
 - `message()` 必须响应 `Dock::MSG_GET_SUPPORT_FLAG`（返回 `supportFlag: true`），否则控制中心无法正确识别插件。

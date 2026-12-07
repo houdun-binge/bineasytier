@@ -29,15 +29,15 @@
 
 namespace {
 
-using binet::update::compareVersions;
-using binet::update::UpdateAsset;
-using binet::update::UpdateInfo;
+using bineasytier::update::compareVersions;
+using bineasytier::update::UpdateAsset;
+using bineasytier::update::UpdateInfo;
 
 // Gitee 仓库作为唯一的更新数据源。清单文件放在仓库根目录，
 // 通过 raw 地址读取，便于发版时与代码一起维护。
-constexpr char kRepoUrl[] = "https://gitee.com/Ru_Liu/binet";
-constexpr char kManifestUrl[] = "https://gitee.com/Ru_Liu/binet/raw/master/update.json";
-constexpr char kReleasesApiUrl[] = "https://gitee.com/api/v5/repos/Ru_Liu/binet/releases?per_page=30";
+constexpr char kRepoUrl[] = "https://gitee.com/Ru_Liu/bineasytier";
+constexpr char kManifestUrl[] = "https://gitee.com/Ru_Liu/bineasytier/raw/master/update.json";
+constexpr char kReleasesApiUrl[] = "https://gitee.com/api/v5/repos/Ru_Liu/bineasytier/releases?per_page=30";
 constexpr char kUserAgent[] = "BinEasyTier-Updater";
 
 // 统一构造请求：带 UA、禁用缓存、允许安全重定向（Gitee 下载会跳转到 CDN）
@@ -126,9 +126,9 @@ void UpdateCheckService::handleManifestReply(QNetworkReply *reply, const QString
             finishCheck(info, currentVersion, notifyWhenUpToDate);
             return;
         }
-        binet::log::warning(binet::log::Channel::Update, QStringLiteral("更新清单解析失败，回退到 Gitee releases"), "UpdateCheck");
+        bineasytier::log::warning(bineasytier::log::Channel::Update, QStringLiteral("更新清单解析失败，回退到 Gitee releases"), "UpdateCheck");
     } else {
-        binet::log::warning(binet::log::Channel::Update, QStringLiteral("更新清单读取失败（%1），回退到 Gitee releases")
+        bineasytier::log::warning(bineasytier::log::Channel::Update, QStringLiteral("更新清单读取失败（%1），回退到 Gitee releases")
                                   .arg(error == QNetworkReply::NoError ? QStringLiteral("空内容")
                                                                        : reply->errorString()), "UpdateCheck");
     }
@@ -303,12 +303,12 @@ void UpdateCheckService::finishCheck(const UpdateInfo &info, const QString &curr
     result.available = compareVersions(result.latestVersion, currentVersion) > 0;
 
     if (result.available) {
-        binet::log::info(binet::log::Channel::Update, QStringLiteral("发现新版本：%1 -> %2").arg(currentVersion, result.latestVersion), "UpdateCheck");
+        bineasytier::log::info(bineasytier::log::Channel::Update, QStringLiteral("发现新版本：%1 -> %2").arg(currentVersion, result.latestVersion), "UpdateCheck");
         emit updateAvailable(result);
 
         // 提示弹窗只负责问一次，下载与跳页的后果由本服务承担
-        using Choice = binet::update::UpdatePromptDialog::Choice;
-        const Choice choice = binet::update::UpdatePromptDialog::prompt(nullptr, result);
+        using Choice = bineasytier::update::UpdatePromptDialog::Choice;
+        const Choice choice = bineasytier::update::UpdatePromptDialog::prompt(nullptr, result);
         // 对话框关闭后再启动下载，避免嵌套模态；result 需先拷贝
         const UpdateInfo captured = result;
         if (choice == Choice::Download) {
@@ -327,7 +327,7 @@ void UpdateCheckService::finishCheck(const UpdateInfo &info, const QString &curr
 
 void UpdateCheckService::failCheck(const QString &message, bool notifyWhenUpToDate)
 {
-    binet::log::warning(binet::log::Channel::Update, message, "UpdateCheck");
+    bineasytier::log::warning(bineasytier::log::Channel::Update, message, "UpdateCheck");
     emit updateCheckFailed(message);
     if (notifyWhenUpToDate)
         QMessageBox::warning(nullptr, tr("检查更新"), message);
@@ -407,14 +407,14 @@ void UpdateCheckService::downloadUpdate(const UpdateInfo &info, QWidget *parent)
                     const QString message = (error == QNetworkReply::OperationCanceledError)
                                                 ? tr("已取消下载")
                                                 : tr("下载失败：%1").arg(errorString);
-                    binet::log::warning(binet::log::Channel::Update, message, "UpdateCheck");
+                    bineasytier::log::warning(bineasytier::log::Channel::Update, message, "UpdateCheck");
                     emit downloadFailed(message);
                     if (error != QNetworkReply::OperationCanceledError)
                         QMessageBox::warning(parent, tr("下载更新"), message);
                     return;
                 }
 
-                binet::log::info(binet::log::Channel::Update, QStringLiteral("更新安装包已下载：%1").arg(targetPath), "UpdateCheck");
+                bineasytier::log::info(bineasytier::log::Channel::Update, QStringLiteral("更新安装包已下载：%1").arg(targetPath), "UpdateCheck");
                 emit downloadFinished(targetPath);
 
                 const auto answer =

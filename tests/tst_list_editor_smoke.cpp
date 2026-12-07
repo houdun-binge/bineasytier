@@ -32,7 +32,7 @@ namespace {
 /// 载体 QML：三个编辑器各塞两行数据（见 tests/data/list_editor_harness.qml）
 QString harnessPath()
 {
-    return QStringLiteral(BINET_TEST_SOURCE_DIR "/data/list_editor_harness.qml");
+    return QStringLiteral(BINEASYTIER_TEST_SOURCE_DIR "/data/list_editor_harness.qml");
 }
 
 } // namespace
@@ -68,7 +68,7 @@ private slots:
     /// 目标：列表编辑器在有数据时完成行渲染，字段渲染器把 ViewModel 值灌进编辑器
     void editorsRenderRowsWithoutQmlErrors()
     {
-        const QString buildDir = QStringLiteral(BINET_TEST_QML_DIR);
+        const QString buildDir = QStringLiteral(BINEASYTIER_TEST_QML_DIR);
 
         QQmlApplicationEngine engine;
         engine.addImportPath(buildDir);
@@ -76,7 +76,7 @@ private slots:
         AppServices services(m_db->database(), &engine, AppServices::SkipDaemonConnection);
         registerQmlSingletons(engine, services);
 
-        binet_test::MessageCapture capture;
+        bineasytier_test::MessageCapture capture;
         engine.load(QUrl::fromLocalFile(harnessPath()));
 
         if (engine.rootObjects().isEmpty()) {

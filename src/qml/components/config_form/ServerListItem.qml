@@ -27,7 +27,7 @@ ColumnLayout {
     /* 单行行高，与列表高度计算共用 */
     readonly property int rowHeight: 38
 
-    spacing: BinTheme.spaceXs
+    spacing: BinEasytierTheme.spaceXs
 
     Theme { id: appTheme }
 
@@ -101,7 +101,7 @@ ColumnLayout {
         }
     }
 
-    BinButton {
+    BinEasytierButton {
         Layout.fillWidth: true
         variant: "ghost"
         size: "sm"
@@ -111,7 +111,7 @@ ColumnLayout {
     }
 
     /* 添加/编辑对话框：editingIndex 区分模式（-1 添加，>=0 编辑） */
-    BinDialog {
+    BinEasytierDialog {
         id: addDialog
 
         title: editingIndex >= 0 ? qsTr("编辑服务器地址") : qsTr("添加服务器地址")
@@ -159,11 +159,11 @@ ColumnLayout {
 
         ColumnLayout {
             width: parent ? parent.width : 360
-            spacing: BinTheme.spaceSm
+            spacing: BinEasytierTheme.spaceSm
 
-            BinLabel { text: qsTr("服务器地址（必填）") }
+            BinEasytierLabel { text: qsTr("服务器地址（必填）") }
 
-            BinTextField {
+            BinEasytierTextField {
                 id: uriField
 
                 Layout.fillWidth: true
@@ -171,9 +171,9 @@ ColumnLayout {
                 onAccepted: addDialog.submit()
             }
 
-            BinLabel { text: qsTr("服务器公钥（选填）") }
+            BinEasytierLabel { text: qsTr("服务器公钥（选填）") }
 
-            BinTextField {
+            BinEasytierTextField {
                 id: publicKeyField
 
                 Layout.fillWidth: true

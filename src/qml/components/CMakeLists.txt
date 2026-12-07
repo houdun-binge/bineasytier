@@ -15,7 +15,7 @@ set(_components_shared_qml
     components/runtime/TrafficPanel.qml
     components/runtime/NodeInfoRow.qml
 )
-list(APPEND BINET_QML_SHARED_FILES ${_components_shared_qml})
+list(APPEND BINEASYTIER_QML_SHARED_FILES ${_components_shared_qml})
 
 # 配置表单渲染器(数据驱动配置表单)与列表编辑器组件
 add_subdirectory(config_form)
@@ -29,4 +29,4 @@ add_subdirectory(favorite)
 # 日志页的行组件
 add_subdirectory(log)
 
-set(BINET_QML_SHARED_FILES ${BINET_QML_SHARED_FILES} PARENT_SCOPE)
+set(BINEASYTIER_QML_SHARED_FILES ${BINEASYTIER_QML_SHARED_FILES} PARENT_SCOPE)

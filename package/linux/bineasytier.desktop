@@ -3,6 +3,6 @@ Type=Application
 Name=BinEasyTier
 Comment=BinEasyTier 是一个基于 EasyTier ，使用 Qt 框架开发的异地组网工具。
 Exec=/opt/bineasytier/bineasytier
-Icon=/opt/bineasytier/binet.png
+Icon=/opt/bineasytier/bineasytier.png
 Terminal=false
 Categories=Utility;Qt;Web;Network;Internet;

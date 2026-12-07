@@ -2,7 +2,7 @@
  * @file DaemonBackend_linux.cpp
  * @brief Linux daemon 后端：systemd unit + pkexec 提权
  *
- * 服务文件固定落在 /etc/systemd/system/binet-daemon.service，安装/卸载需要
+ * 服务文件固定落在 /etc/systemd/system/bineasytier-daemon.service，安装/卸载需要
  * root 权限，统一通过 pkexec 提权（失败即视为用户取消或策略拒绝）。
  */
 #include "platform/DaemonBackend.h"
@@ -16,12 +16,12 @@
 #include <QTemporaryFile>
 #include <QTextStream>
 
-namespace binet::platform {
+namespace bineasytier::platform {
 namespace {
 
 constexpr char kLogTag[] = "DaemonRegister";
-constexpr char kUnitName[] = "binet-daemon.service";
-constexpr char kDaemonName[] = "binet-daemon";
+constexpr char kUnitName[] = "bineasytier-daemon.service";
+constexpr char kDaemonName[] = "bineasytier-daemon";
 
 /// 提权操作要等用户输密码并等 systemctl 完成，给足余量
 constexpr int kElevatedTimeoutMs = 120000;
@@ -53,13 +53,13 @@ bool runElevated(const QStringList &arguments)
         return true;
 
     if (!outcome.started) {
-        binet::log::warning(binet::log::Channel::Daemon,
+        bineasytier::log::warning(bineasytier::log::Channel::Daemon,
                             QStringLiteral("无法启动 pkexec，请确认 polkit 已安装并可用"),
                             kLogTag);
         return false;
     }
 
-    binet::log::warning(binet::log::Channel::Daemon,
+    bineasytier::log::warning(bineasytier::log::Channel::Daemon,
                         QStringLiteral("提权命令失败：exitCode=%1 timedOut=%2 output=%3")
                             .arg(outcome.exitCode)
                             .arg(outcome.timedOut)
@@ -102,11 +102,11 @@ public:
     bool installAndStart(const QString &binaryPath) override
     {
         // 临时文件必须活到 install 执行完，故生命周期覆盖整个函数体
-        QTemporaryFile unitFile(QDir::tempPath() + QStringLiteral("/binet-daemon-XXXXXX.service"));
+        QTemporaryFile unitFile(QDir::tempPath() + QStringLiteral("/bineasytier-daemon-XXXXXX.service"));
         unitFile.setAutoRemove(true);
         if (!unitFile.open() || !writeTemporaryUnit(unitFile, binaryPath)) {
-            binet::log::warning(binet::log::Channel::Daemon,
-                                QStringLiteral("生成 binet-daemon systemd unit 临时文件失败"),
+            bineasytier::log::warning(bineasytier::log::Channel::Daemon,
+                                QStringLiteral("生成 bineasytier-daemon systemd unit 临时文件失败"),
                                 kLogTag);
             return false;
         }
@@ -158,4 +158,4 @@ std::unique_ptr<DaemonBackend> createDaemonBackend()
     return std::make_unique<SystemdBackend>();
 }
 
-} // namespace binet::platform
+} // namespace bineasytier::platform

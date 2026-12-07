@@ -13,7 +13,7 @@ constexpr char kFieldRxBytes[] = "rxBytes";
 constexpr char kFieldTxBytes[] = "txBytes";
 } // namespace
 
-namespace binet::runtime {
+namespace bineasytier::runtime {
 
 InstanceStats aggregateInstanceStats(const QVariantList &nodeInfos)
 {
@@ -52,4 +52,4 @@ TrafficTotals aggregateTrafficTotals(const QVariantList &nodeInfos)
     return totals;
 }
 
-} // namespace binet::runtime
+} // namespace bineasytier::runtime

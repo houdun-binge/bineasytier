@@ -8,7 +8,7 @@
  */
 #pragma once
 
-namespace binet::platform {
+namespace bineasytier::platform {
 
 /** @brief 引导结果 */
 enum class BootstrapOutcome {
@@ -27,4 +27,4 @@ public:
     BootstrapOutcome ensureOnce(bool &attempted);
 };
 
-} // namespace binet::platform
+} // namespace bineasytier::platform

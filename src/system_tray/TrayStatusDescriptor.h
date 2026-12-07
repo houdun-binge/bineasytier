@@ -12,7 +12,7 @@
 
 #include <QString>
 
-namespace binet::tray {
+namespace bineasytier::tray {
 
 /// 一次刷新的全部派生展示数据
 struct StatusDescriptor {
@@ -33,4 +33,4 @@ StatusDescriptor describeStatus(DaemonClient::ConnectionState state, int running
 /// 仅取图标路径；供需要频繁刷新的场景避免整体拷贝
 QString resolveIconPath(DaemonClient::ConnectionState state, int runningCount);
 
-} // namespace binet::tray
+} // namespace bineasytier::tray

@@ -2,7 +2,7 @@
  * @file TrayMessageBus.h
  * @brief 托盘通知的全局总线
  *
- * 业务层通过 binet::tray::info/warning/error 提交通知，总线再广播给当前所有
+ * 业务层通过 bineasytier::tray::info/warning/error 提交通知，总线再广播给当前所有
  * 订阅者，调用方因此不需要持有 QSystemTrayIcon，也不必关心托盘是否可用。
  *
  * 线程模型与日志总线一致：订阅表由读写锁保护，分发时先在锁内取快照、
@@ -15,7 +15,7 @@
 
 #include <QString>
 
-namespace binet::tray {
+namespace bineasytier::tray {
 
 /// 挂接消费者；空指针与重复挂接都会被忽略
 void attach(Tap *tap);
@@ -33,4 +33,4 @@ void warning(const QString &title, const QString &message, int durationMs = 3000
 /// 错误提示
 void error(const QString &title, const QString &message, int durationMs = 3000);
 
-} // namespace binet::tray
+} // namespace bineasytier::tray

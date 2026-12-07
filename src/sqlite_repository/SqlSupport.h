@@ -15,7 +15,7 @@
 #include <QList>
 #include <QVariant>
 
-namespace binet::sql {
+namespace bineasytier::sql {
 
 /**
  * @brief 事务守卫。
@@ -94,4 +94,4 @@ private:
 /** @brief 执行一条不需要结果集的语句（DDL / DELETE 等）。 */
 bool exec(QSqlDatabase db, const QString &sql, const char *tag);
 
-} // namespace binet::sql
+} // namespace bineasytier::sql

@@ -72,7 +72,7 @@ SettingsStore::Settings SettingsStore::load(const Settings &defaults) const
     const QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &parseError);
     if (parseError.error != QJsonParseError::NoError || !doc.isObject()) {
         // 不能静默吞掉：用户手改坏文件后，得从日志里看到"为什么设置回到了默认"
-        binet::log::warning(binet::log::Channel::Settings,
+        bineasytier::log::warning(bineasytier::log::Channel::Settings,
                             QStringLiteral("设置文件无法解析，已回落到默认值：%1（%2）")
                                 .arg(parseError.errorString(), m_filePath),
                             QStringLiteral("SettingsStore"));
@@ -116,7 +116,7 @@ bool SettingsStore::save(const Settings &settings) const
 
     const QFileInfo info(m_filePath);
     if (!info.dir().exists() && !QDir().mkpath(info.path())) {
-        binet::log::error(binet::log::Channel::Settings,
+        bineasytier::log::error(bineasytier::log::Channel::Settings,
                           QStringLiteral("无法创建设置目录：%1").arg(info.path()),
                           QStringLiteral("SettingsStore"));
         return false;
@@ -125,14 +125,14 @@ bool SettingsStore::save(const Settings &settings) const
     // QSaveFile 先写临时文件再原子替换，进程在写一半时被杀也不会毁掉旧设置
     QSaveFile file(m_filePath);
     if (!file.open(QIODevice::WriteOnly)) {
-        binet::log::error(binet::log::Channel::Settings,
+        bineasytier::log::error(bineasytier::log::Channel::Settings,
                           QStringLiteral("设置文件不可写：%1").arg(m_filePath),
                           QStringLiteral("SettingsStore"));
         return false;
     }
     file.write(QJsonDocument(object).toJson(QJsonDocument::Compact));
     if (!file.commit()) {
-        binet::log::error(binet::log::Channel::Settings,
+        bineasytier::log::error(bineasytier::log::Channel::Settings,
                           QStringLiteral("设置写入失败：%1").arg(file.errorString()),
                           QStringLiteral("SettingsStore"));
         return false;

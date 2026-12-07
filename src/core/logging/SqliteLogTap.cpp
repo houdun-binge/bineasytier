@@ -5,7 +5,7 @@
 
 #include "sqlite_repository/LogRepository.h"
 
-namespace binet::log {
+namespace bineasytier::log {
 
 SqliteLogTap::SqliteLogTap(LogRepository *repository)
     : m_repository(repository)
@@ -33,4 +33,4 @@ void SqliteLogTap::setMaxEntries(int maxEntries)
     m_maxEntries.store(maxEntries, std::memory_order_relaxed);
 }
 
-} // namespace binet::log
+} // namespace bineasytier::log

@@ -9,7 +9,7 @@
  * 设计特点：
  * - 每个字段仍有独立的 getter/setter/NOTIFY 信号（QML 按字段名绑定、反射读写都依赖它们），
  *   但 setter 只剩一行转发：值比较 → 赋值 → 置脏 → 通知 的语义只在 writeField() 一处实现
- * - 防抖自动保存交给 binet::config_edit::AutoSaveGate，脏标记与计时不再散落在本类
+ * - 防抖自动保存交给 bineasytier::config_edit::AutoSaveGate，脏标记与计时不再散落在本类
  * - load/clear 之后由 emitCurrentChanged() 遍历自身属性表广播 NOTIFY，
  *   新增字段无需再到某个 emit 清单里登记一笔
  * - 不持有 commandService 的所有权（由外部传入，生命周期由调用方管理）
@@ -475,7 +475,7 @@ private:
     NetworkConf m_conf;
 
     /// 防抖自动保存闸门：脏标记 + 单次定时器 + 落库回调
-    binet::config_edit::AutoSaveGate m_autoSave;
+    bineasytier::config_edit::AutoSaveGate m_autoSave;
 
     /// 操作结果错误消息列表（空列表表示无错误）
     QStringList m_errorMessages;

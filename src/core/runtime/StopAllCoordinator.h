@@ -17,7 +17,7 @@
 
 class VpnController;
 
-namespace binet::runtime {
+namespace bineasytier::runtime {
 
 class StopAllCoordinator : public QObject {
     Q_OBJECT
@@ -55,4 +55,4 @@ private:
     static constexpr int kTimeoutMs = 30000;
 };
 
-} // namespace binet::runtime
+} // namespace bineasytier::runtime

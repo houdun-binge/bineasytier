@@ -1,16 +1,16 @@
-add_binet_library(binet_dde_tray_status
+add_bineasytier_library(bineasytier_dde_tray_status
     TrayStatusService.cpp
     TrayStatusService.h
     TrayStatusTypes.h
 )
-target_link_libraries(binet_dde_tray_status PUBLIC
+target_link_libraries(bineasytier_dde_tray_status PUBLIC
     Qt6::Core
     Qt6::Network
     Qt6::Sql
-    binet_daemon_service
-    binet_sqlite_repository
-    binet_config
-    binet_log
+    bineasytier_daemon_service
+    bineasytier_sqlite_repository
+    bineasytier_config
+    bineasytier_log
 )
 
 # 安装目录：dde-dock 扫描/读取的标准绝对路径，安装时忽略 CMAKE_INSTALL_PREFIX；
@@ -35,7 +35,7 @@ foreach(interface_file IN ITEMS
     endif()
 endforeach()
 
-qt_add_plugin(binetDdeTrayPlugin
+qt_add_plugin(bineasytierDdeTrayPlugin
         BinEasyTierTrayPlugin.cpp
         BinEasyTierTrayPlugin.h
         TrayStatusWidget.cpp
@@ -43,25 +43,25 @@ qt_add_plugin(binetDdeTrayPlugin
         tray-plugin.json
         resources.qrc
     )
-target_include_directories(binetDdeTrayPlugin PRIVATE
+target_include_directories(bineasytierDdeTrayPlugin PRIVATE
         "${DDE_TRAY_INTERFACE_DIR}"
         ${CMAKE_CURRENT_SOURCE_DIR}
     )
-target_link_libraries(binetDdeTrayPlugin PRIVATE
+target_link_libraries(bineasytierDdeTrayPlugin PRIVATE
         Qt6::Core Qt6::Network Qt6::Sql Qt6::Widgets
-        binet_dde_tray_status
+        bineasytier_dde_tray_status
     )
 # 插件构建产物输出到 Output/Plugins，与应用本体分离，便于打包脚本单独收集
-set_target_properties(binetDdeTrayPlugin PROPERTIES
-        LIBRARY_OUTPUT_DIRECTORY "${BINET_OUTPUT_DIR}/Plugins")
+set_target_properties(bineasytierDdeTrayPlugin PROPERTIES
+        LIBRARY_OUTPUT_DIRECTORY "${BINEASYTIER_OUTPUT_DIR}/Plugins")
 # 可选 DTK GUI（DciIcon 加载 .dci 控制中心图标）；未安装 dtk6gui 开发包时 icon() 回退 PNG
 find_package(DTKGui QUIET)
 if(DTKGui_FOUND)
-    target_compile_definitions(binetDdeTrayPlugin PRIVATE BINET_DDE_TRAY_HAS_DTK)
-    target_link_libraries(binetDdeTrayPlugin PRIVATE Dtk6::Gui)
+    target_compile_definitions(bineasytierDdeTrayPlugin PRIVATE BINEASYTIER_DDE_TRAY_HAS_DTK)
+    target_link_libraries(bineasytierDdeTrayPlugin PRIVATE Dtk6::Gui)
 endif()
-install(TARGETS binetDdeTrayPlugin
+install(TARGETS bineasytierDdeTrayPlugin
         LIBRARY DESTINATION "${DDE_TRAY_PLUGIN_INSTALL_DIR}")
-install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../../assets/favicon/binet.svg"
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../../assets/favicon/bineasytier.svg"
         DESTINATION "${DDE_DCC_ICON_INSTALL_DIR}"
         RENAME bineasytier-dde-tray-plugin.svg)

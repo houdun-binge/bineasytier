@@ -4,7 +4,7 @@
  *
  * 展示系统日志条目（时间戳、级别、消息、上下文），作为 QML ListView 的数据源。
  * 数据来自 LogRepository（SQLite）；「整表替换 + 数据未变不通知 + countChanged」
- * 三件事由 binet::runtime::ItemListModel 承担，本类只写字段映射。
+ * 三件事由 bineasytier::runtime::ItemListModel 承担，本类只写字段映射。
  */
 #pragma once
 #include <QAbstractListModel>
@@ -17,7 +17,7 @@ class LogRepository;
 /**
  * @brief 系统日志列表 ViewModel，从 LogRepository 加载日志并暴露给 QML 视图
  */
-class LogViewModel : public binet::runtime::ItemListModel<LogEntry> {
+class LogViewModel : public bineasytier::runtime::ItemListModel<LogEntry> {
     Q_OBJECT
     /// 当前日志条目数量（继承自 ItemListModel 的 count()）
     Q_PROPERTY(int count READ count NOTIFY countChanged FINAL)

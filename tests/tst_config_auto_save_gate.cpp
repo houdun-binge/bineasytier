@@ -14,7 +14,7 @@
 
 #include "core/viewmodels/ConfigAutoSaveGate.h"
 
-using binet::config_edit::AutoSaveGate;
+using bineasytier::config_edit::AutoSaveGate;
 
 namespace {
 /// 测试用防抖间隔：比 300ms 短得多，同时留出足够余量保证计时必然触发

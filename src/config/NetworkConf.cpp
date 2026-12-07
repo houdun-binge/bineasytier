@@ -17,7 +17,7 @@ namespace {
  * 注意存储键是 snake_case，与导出的 TOML 键一致，
  * 因此不需要维护"数据库列名 → TOML 键"的第二套映射。
  */
-#define BINET_TEXT_FIELDS(X)                              \
+#define BINEASYTIER_TEXT_FIELDS(X)                              \
     X(hostname, "hostname", QString())                     \
     X(networkName, "network_name", QString())              \
     X(networkSecret, "network_secret", QString())          \
@@ -30,7 +30,7 @@ namespace {
     X(credentialFile, "credential_file", QString())
 
 /** @brief 开关字段：成员名、存储键、缺省值。 */
-#define BINET_FLAG_FIELDS(X)                                        \
+#define BINEASYTIER_FLAG_FIELDS(X)                                        \
     X(dhcp, "dhcp", true)                                           \
     X(latencyFirst, "latency_first", false)                         \
     X(privateMode, "private_mode", true)                            \
@@ -64,13 +64,13 @@ namespace {
     X(secureModeEnabled, "secure_mode_enabled", false)
 
 /** @brief 字符串列表字段：成员名、存储键。 */
-#define BINET_LIST_FIELDS(X)                \
+#define BINEASYTIER_LIST_FIELDS(X)                \
     X(listenAddresses, "listen_addresses")  \
     X(customRoutes, "custom_routes")        \
     X(exitNodes, "exit_nodes")
 
 /** @brief 整型字段：成员名、存储键、缺省值。 */
-#define BINET_INT_FIELDS(X) X(mtu, "mtu", 1380)
+#define BINEASYTIER_INT_FIELDS(X) X(mtu, "mtu", 1380)
 
 // ---- 服务器列表 -------------------------------------------------------
 
@@ -244,18 +244,18 @@ QVariantMap NetworkConf::toFieldMap() const
     QVariantMap map;
 
     // 标量：键与成员一一对应，写入侧不需要再做类型判断
-#define BINET_WRITE_TEXT(member, key, def) map[QStringLiteral(key)] = member;
-#define BINET_WRITE_FLAG(member, key, def) map[QStringLiteral(key)] = member;
-#define BINET_WRITE_INT(member, key, def) map[QStringLiteral(key)] = member;
-#define BINET_WRITE_LIST(member, key) map[QStringLiteral(key)] = QVariant::fromValue(member);
-    BINET_TEXT_FIELDS(BINET_WRITE_TEXT)
-    BINET_FLAG_FIELDS(BINET_WRITE_FLAG)
-    BINET_INT_FIELDS(BINET_WRITE_INT)
-    BINET_LIST_FIELDS(BINET_WRITE_LIST)
-#undef BINET_WRITE_TEXT
-#undef BINET_WRITE_FLAG
-#undef BINET_WRITE_INT
-#undef BINET_WRITE_LIST
+#define BINEASYTIER_WRITE_TEXT(member, key, def) map[QStringLiteral(key)] = member;
+#define BINEASYTIER_WRITE_FLAG(member, key, def) map[QStringLiteral(key)] = member;
+#define BINEASYTIER_WRITE_INT(member, key, def) map[QStringLiteral(key)] = member;
+#define BINEASYTIER_WRITE_LIST(member, key) map[QStringLiteral(key)] = QVariant::fromValue(member);
+    BINEASYTIER_TEXT_FIELDS(BINEASYTIER_WRITE_TEXT)
+    BINEASYTIER_FLAG_FIELDS(BINEASYTIER_WRITE_FLAG)
+    BINEASYTIER_INT_FIELDS(BINEASYTIER_WRITE_INT)
+    BINEASYTIER_LIST_FIELDS(BINEASYTIER_WRITE_LIST)
+#undef BINEASYTIER_WRITE_TEXT
+#undef BINEASYTIER_WRITE_FLAG
+#undef BINEASYTIER_WRITE_INT
+#undef BINEASYTIER_WRITE_LIST
 
     // 嵌套结构：规则集中在 pack 函数里
     map[QStringLiteral("servers")] = packServers(servers);
@@ -270,21 +270,21 @@ NetworkConf NetworkConf::fromFieldMap(const QVariantMap &map, const QString &ins
 
     // 缺失键必须回落到默认值而不是零值：旧版本记录里没有 mtu 时，
     // 按 0 处理会把链路直接打断。
-#define BINET_READ_TEXT(member, key, def) \
+#define BINEASYTIER_READ_TEXT(member, key, def) \
     conf.member = map.contains(QStringLiteral(key)) ? map.value(QStringLiteral(key)).toString() : def;
-#define BINET_READ_FLAG(member, key, def) \
+#define BINEASYTIER_READ_FLAG(member, key, def) \
     conf.member = map.contains(QStringLiteral(key)) ? map.value(QStringLiteral(key)).toBool() : def;
-#define BINET_READ_INT(member, key, def) \
+#define BINEASYTIER_READ_INT(member, key, def) \
     conf.member = map.contains(QStringLiteral(key)) ? map.value(QStringLiteral(key)).toInt() : def;
-#define BINET_READ_LIST(member, key) conf.member = toStringList(map.value(QStringLiteral(key)));
-    BINET_TEXT_FIELDS(BINET_READ_TEXT)
-    BINET_FLAG_FIELDS(BINET_READ_FLAG)
-    BINET_INT_FIELDS(BINET_READ_INT)
-    BINET_LIST_FIELDS(BINET_READ_LIST)
-#undef BINET_READ_TEXT
-#undef BINET_READ_FLAG
-#undef BINET_READ_INT
-#undef BINET_READ_LIST
+#define BINEASYTIER_READ_LIST(member, key) conf.member = toStringList(map.value(QStringLiteral(key)));
+    BINEASYTIER_TEXT_FIELDS(BINEASYTIER_READ_TEXT)
+    BINEASYTIER_FLAG_FIELDS(BINEASYTIER_READ_FLAG)
+    BINEASYTIER_INT_FIELDS(BINEASYTIER_READ_INT)
+    BINEASYTIER_LIST_FIELDS(BINEASYTIER_READ_LIST)
+#undef BINEASYTIER_READ_TEXT
+#undef BINEASYTIER_READ_FLAG
+#undef BINEASYTIER_READ_INT
+#undef BINEASYTIER_READ_LIST
 
     conf.servers = unpackServers(map.value(QStringLiteral("servers")));
     conf.proxyNetworks = unpackProxyNetworks(map.value(QStringLiteral("proxy_networks")));

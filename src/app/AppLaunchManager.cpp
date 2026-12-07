@@ -9,7 +9,7 @@
 
 namespace {
 /// 前端单实例 socket 名：同一用户会话内固定，跨平台由 QLocalServer 适配
-constexpr char kSingleInstanceServerName[] = "cn.binet.bineasytier.sock";
+constexpr char kSingleInstanceServerName[] = "cn.bineasytier.bineasytier.sock";
 /// 自启动入口参数，精确匹配以免 --autostarted 之类的相似参数误判
 constexpr char kAutoStartArgument[] = "--autostart";
 } // namespace

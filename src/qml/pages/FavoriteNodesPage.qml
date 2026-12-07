@@ -18,7 +18,7 @@ import BinEasyTier
 Rectangle {
     id: root
 
-    color: BinTheme.background
+    color: BinEasytierTheme.background
 
     /* 测速结果分级用色 */
     Theme { id: appTheme }
@@ -60,7 +60,7 @@ Rectangle {
         if (result === undefined || result === null)
             return "transparent"
         if (result.state === "testing")
-            return BinTheme.mutedForeground
+            return BinEasytierTheme.mutedForeground
         if (!result.ok)
             return appTheme.statusRed
         if (result.latency < 60)
@@ -112,32 +112,32 @@ Rectangle {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: BinTheme.spaceXl
-        spacing: BinTheme.spaceLg
+        anchors.margins: BinEasytierTheme.spaceXl
+        spacing: BinEasytierTheme.spaceLg
 
         /* 标题行 */
         RowLayout {
             Layout.fillWidth: true
-            spacing: BinTheme.spaceSm
+            spacing: BinEasytierTheme.spaceSm
 
-            BinLabel {
+            BinEasytierLabel {
                 text: qsTr("节点收藏")
                 font.pixelSize: 22
                 font.bold: true
-                color: BinTheme.foreground
+                color: BinEasytierTheme.foreground
             }
 
-            BinLabel {
+            BinEasytierLabel {
                 Layout.alignment: Qt.AlignBottom
                 Layout.bottomMargin: 3
                 text: qsTr("已收藏 %1 个节点").arg(FavoriteNodeViewModel.count)
                 font.pixelSize: 12
-                color: BinTheme.mutedForeground
+                color: BinEasytierTheme.mutedForeground
             }
 
             Item { Layout.fillWidth: true }
 
-            BinButton {
+            BinEasytierButton {
                 text: qsTr("添加节点")
                 onClicked: root.openNodeDialog(-1)
             }
@@ -155,16 +155,16 @@ Rectangle {
                 Layout.fillHeight: true
 
                 /* 空状态：图标 + 说明 + 主操作 */
-                BinEmptyState {
+                BinEasytierEmptyState {
                     anchors.centerIn: parent
                     visible: FavoriteNodeViewModel.count === 0
                     icon: "qrc:/icons/favorites.svg"
                     title: qsTr("还没有收藏节点")
                     hint: qsTr("收藏常用节点后，可以在创建网络时直接选用，也方便统一测速。")
 
-                    extraContent: BinButton {
+                    extraContent: BinEasytierButton {
                         Layout.alignment: Qt.AlignHCenter
-                        Layout.topMargin: BinTheme.spaceSm
+                        Layout.topMargin: BinEasytierTheme.spaceSm
                         text: qsTr("添加第一个节点")
                         onClicked: root.openNodeDialog(-1, "", "", "")
                     }
@@ -177,10 +177,10 @@ Rectangle {
                     anchors.fill: parent
                     visible: FavoriteNodeViewModel.count > 0
                     clip: true
-                    spacing: BinTheme.spaceXs
+                    spacing: BinEasytierTheme.spaceXs
                     model: FavoriteNodeViewModel
 
-                    ScrollBar.vertical: BinScrollBar {}
+                    ScrollBar.vertical: BinEasytierScrollBar {}
 
                     delegate: FavoriteNodeRow {
                         resultText: root.resultText(nodeUri)
@@ -202,22 +202,22 @@ Rectangle {
         /* 底部操作栏 */
         RowLayout {
             Layout.fillWidth: true
-            spacing: BinTheme.spaceSm
+            spacing: BinEasytierTheme.spaceSm
 
-            BinButton {
+            BinEasytierButton {
                 text: qsTr("全部测速")
                 variant: "outline"
                 enabled: FavoriteNodeViewModel.count > 0
                 onClicked: root.testAllNodes()
             }
 
-            BinButton {
+            BinEasytierButton {
                 text: qsTr("导入节点")
                 variant: "outline"
                 onClicked: importModeDialog.open()
             }
 
-            BinButton {
+            BinEasytierButton {
                 text: qsTr("导出节点")
                 variant: "outline"
                 enabled: FavoriteNodeViewModel.count > 0
@@ -226,10 +226,10 @@ Rectangle {
 
             Item { Layout.fillWidth: true }
 
-            BinButton {
+            BinEasytierButton {
                 text: qsTr("清空列表")
                 variant: "ghost"
-                textColor: BinTheme.destructive
+                textColor: BinEasytierTheme.destructive
                 enabled: FavoriteNodeViewModel.count > 0
                 onClicked: clearConfirmDialog.open()
             }
@@ -239,7 +239,7 @@ Rectangle {
     /* ================= 对话框 ================= */
 
     /* 导入方式二选一 */
-    BinChoiceDialog {
+    BinEasytierChoiceDialog {
         id: importModeDialog
 
         title: qsTr("导入节点")
@@ -287,7 +287,7 @@ Rectangle {
     }
 
     /* 删除单条确认 */
-    BinConfirmDialog {
+    BinEasytierConfirmDialog {
         id: deleteConfirmDialog
 
         property string nodeName: ""
@@ -303,7 +303,7 @@ Rectangle {
     }
 
     /* 清空全部确认 */
-    BinConfirmDialog {
+    BinEasytierConfirmDialog {
         id: clearConfirmDialog
 
         title: qsTr("确认清空")

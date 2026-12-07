@@ -12,7 +12,7 @@
 #include <QCoreApplication>
 #include <QMessageBox>
 
-namespace binet::platform {
+namespace bineasytier::platform {
 
 void showCritical(const QString &title, const QString &text)
 {
@@ -61,4 +61,4 @@ ExitChoice askExitConfirmation()
     return ExitChoice{confirmed, confirmed && checkBox->isChecked()};
 }
 
-}  // namespace binet::platform
+}  // namespace bineasytier::platform

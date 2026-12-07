@@ -8,7 +8,7 @@
 #include "platform/DaemonServicePrompt.h"
 #include "platform/MessagePrompt.h"
 
-namespace binet::platform {
+namespace bineasytier::platform {
 
 BootstrapOutcome DaemonServiceBootstrapper::ensureOnce(bool &attempted)
 {
@@ -42,4 +42,4 @@ BootstrapOutcome DaemonServiceBootstrapper::ensureOnce(bool &attempted)
     return BootstrapOutcome::Ready;
 }
 
-} // namespace binet::platform
+} // namespace bineasytier::platform

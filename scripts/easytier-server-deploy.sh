@@ -143,7 +143,7 @@ fi
 #   2. GitHub 直连
 #   3. GitHub 加速代理（-p 指定）
 GITHUB_URL="https://github.com/EasyTier/EasyTier/releases/download/v${ET_VERSION}/easytier-linux-${ET_ARCH}-v${ET_VERSION}.zip"
-GITEE_URL="https://gitee.com/Ru_Liu/binet/releases/download/server-bin-v${ET_VERSION}/easytier-linux-${ET_ARCH}-v${ET_VERSION}.zip"
+GITEE_URL="https://gitee.com/Ru_Liu/bineasytier/releases/download/server-bin-v${ET_VERSION}/easytier-linux-${ET_ARCH}-v${ET_VERSION}.zip"
 if [[ -n "$GH_PROXY" ]]; then
     # 允许代理地址不以 / 结尾的写法
     [[ "$GH_PROXY" == */ ]] || GH_PROXY="${GH_PROXY}/"

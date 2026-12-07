@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""把 LogHelper::logX(msg, "Tag") 批量迁移到 binet::log 的强类型通道入口。
+"""把 LogHelper::logX(msg, "Tag") 批量迁移到 bineasytier::log 的强类型通道入口。
 
 原调用点的问题：分类信息是裸字符串，拼错不会报错，日志页也没法按模块聚合。
 迁移后变成：
 
     LogHelper::logWarning(msg, "Config")
-    ->  binet::log::warning(binet::log::Channel::Config, msg, "Config")
+    ->  bineasytier::log::warning(bineasytier::log::Channel::Config, msg, "Config")
 
 tag 仍然保留为第三参数，因此既有日志的来源名不会在界面上变样。
 
@@ -145,11 +145,11 @@ def migrate_source(src: str) -> tuple[str, list[str]]:
 
         if tag:
             replacement = (
-                f"binet::log::{fn}(binet::log::Channel::{channel}, {message}, "
+                f"bineasytier::log::{fn}(bineasytier::log::Channel::{channel}, {message}, "
                 f'"{tag}")'
             )
         else:
-            replacement = f"binet::log::{fn}(binet::log::Channel::{channel}, {message})"
+            replacement = f"bineasytier::log::{fn}(bineasytier::log::Channel::{channel}, {message})"
 
         out.append(src[pos : m.start()])
         out.append(replacement)

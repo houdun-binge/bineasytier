@@ -78,7 +78,7 @@ for f in "$OUTPUT_DIR"/*; do
 done
 
 echo "[INFO] 复制图标..."
-cp -a "$ASSETS_DIR/favicon/binet.png" "$BUILD_DIR/opt/bineasytier/"
+cp -a "$ASSETS_DIR/favicon/bineasytier.png" "$BUILD_DIR/opt/bineasytier/"
 
 # 主程序统一为小写 bineasytier（CMake 目标名是 BinEasyTier；
 # 安装名与 desktop 的 Exec、DDE 托盘 dde-am bineasytier 保持一致）
@@ -95,7 +95,7 @@ cp -a "$SCRIPT_DIR/DEBIAN/postinst" "$BUILD_DIR/DEBIAN/postinst"
 cp -a "$SCRIPT_DIR/DEBIAN/prerm" "$BUILD_DIR/DEBIAN/prerm"
 
 cp -a "$SCRIPT_DIR/bineasytier.desktop" "$BUILD_DIR/usr/share/applications/"
-cp -a "$SCRIPT_DIR/binet-daemon.service" "$BUILD_DIR/etc/systemd/system/"
+cp -a "$SCRIPT_DIR/bineasytier-daemon.service" "$BUILD_DIR/etc/systemd/system/"
 
 chmod 755 "$BUILD_DIR/DEBIAN/postinst"
 chmod 755 "$BUILD_DIR/DEBIAN/prerm"
@@ -104,7 +104,7 @@ chmod 644 "$BUILD_DIR/DEBIAN/control"
 find "$BUILD_DIR/opt/bineasytier" -type f -exec chmod 755 {} +
 find "$BUILD_DIR/opt/bineasytier" -type d -exec chmod 755 {} +
 chmod 644 "$BUILD_DIR/usr/share/applications/bineasytier.desktop"
-chmod 644 "$BUILD_DIR/etc/systemd/system/binet-daemon.service"
+chmod 644 "$BUILD_DIR/etc/systemd/system/bineasytier-daemon.service"
 
 echo "[INFO] 构建 Debian 包..."
 dpkg-deb --build "$BUILD_DIR" "$OUTPUT_DIR/$DEB_NAME"

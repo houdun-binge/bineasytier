@@ -44,7 +44,7 @@ WORKSPACE="${CNB_BUILD_WORKSPACE:-$(pwd)}"
 WORKSPACE="${WORKSPACE%/}"
 SRC_AUR_DIR="${WORKSPACE}/package/aur"
 # 中间产物放临时目录，避免污染仓库工作区
-WORK_DIR="${BINET_AUR_WORK_DIR:-${TMPDIR:-/tmp}/binet-aur-work}"
+WORK_DIR="${BINEASYTIER_AUR_WORK_DIR:-${TMPDIR:-/tmp}/bineasytier-aur-work}"
 DOWNLOAD_DIR="${WORK_DIR}/downloads"
 
 PKG_LIST="${PKG_LIST:-bineasytier bineasytier-bin}"

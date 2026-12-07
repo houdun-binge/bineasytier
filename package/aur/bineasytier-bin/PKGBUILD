@@ -6,14 +6,14 @@ pkgrel=1
 pkgdesc="基于 EasyTier, 一款美观实用的远程组网联机工具!"
 arch=('x86_64')
 options=('!debug')
-url="https://gitee.com/Ru_Liu/binet"
+url="https://gitee.com/Ru_Liu/bineasytier"
 license=('LGPL3')
 depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'polkit')
 makedepends=('binutils')
 provides=('bineasytier')
 conflicts=('bineasytier')
 install=bineasytier-bin.install
-source=("https://gitee.com/Ru_Liu/binet/releases/download/v${pkgver}/bineasytier_v${pkgver}_linux_amd64.deb")
+source=("https://gitee.com/Ru_Liu/bineasytier/releases/download/v${pkgver}/bineasytier_v${pkgver}_linux_amd64.deb")
 sha256sums=('SHA256SUMS')
 
 package() {

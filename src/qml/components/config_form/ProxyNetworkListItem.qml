@@ -28,7 +28,7 @@ ColumnLayout {
     /* 双行行高，与列表高度计算共用 */
     readonly property int rowHeight: 42
 
-    spacing: BinTheme.spaceXs
+    spacing: BinEasytierTheme.spaceXs
 
     Theme { id: appTheme }
 
@@ -96,7 +96,7 @@ ColumnLayout {
         }
     }
 
-    BinButton {
+    BinEasytierButton {
         Layout.fillWidth: true
         variant: "ghost"
         size: "sm"

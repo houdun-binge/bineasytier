@@ -17,18 +17,18 @@ import BinEasyTier
 Rectangle {
     id: root
 
-    color: BinTheme.background
+    color: BinEasytierTheme.background
 
     // 页面初始化时查询一次运行状态，避免首帧把在跑的配置画成已停止
     Component.onCompleted: NetworkPageViewModel.refreshRunning()
 
     /* 未连接提示：连接过程中与彻底断开只差一行文案 */
-    BinLabel {
+    BinEasytierLabel {
         anchors.centerIn: parent
         visible: !BackendStatusViewModel.connected
         text: BackendStatusViewModel.connecting ? qsTr("正在连接后端...") : qsTr("后端尚未连接")
         font.pixelSize: 24
-        color: BinTheme.mutedForeground
+        color: BinEasytierTheme.mutedForeground
     }
 
     /* 已连接：总览与详情共用一个容器，切换只改 overviewMode */
@@ -135,11 +135,11 @@ Rectangle {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.margins: BinTheme.spaceLg
-                radius: BinTheme.radius
-                color: BinTheme.popover
+                Layout.margins: BinEasytierTheme.spaceLg
+                radius: BinEasytierTheme.radius
+                color: BinEasytierTheme.popover
                 border.width: 1
-                border.color: BinTheme.border
+                border.color: BinEasytierTheme.border
 
                 Loader {
                     id: contentLoader
@@ -158,7 +158,7 @@ Rectangle {
             Item {
                 anchors.fill: parent
 
-                BinEmptyState {
+                BinEasytierEmptyState {
                     anchors.centerIn: parent
                     // 用 qrc 内已有的网络页图标；home.svg 未在 resources.qrc 中注册
                     icon: "qrc:/icons/net-page.svg"
@@ -186,7 +186,7 @@ Rectangle {
 
         // ==================== 导入 ====================
         // 两个来源（本地文件 / 网络链接）先选其一，再进各自的输入方式
-        BinChoiceDialog {
+        BinEasytierChoiceDialog {
             id: importChoiceDialog
 
             title: qsTr("导入配置")

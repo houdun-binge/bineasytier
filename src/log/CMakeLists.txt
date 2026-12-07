@@ -1,7 +1,7 @@
-add_binet_library(binet_log
+add_bineasytier_library(bineasytier_log
     LogBus.cpp
     LogBus.h
     LogRecord.h
     LogTap.h
 )
-target_link_libraries(binet_log PUBLIC Qt6::Core)
+target_link_libraries(bineasytier_log PUBLIC Qt6::Core)

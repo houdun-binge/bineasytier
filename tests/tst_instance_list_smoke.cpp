@@ -28,7 +28,7 @@ namespace {
 /// 载体 QML：一个 InstanceList 铺满窗口（见 tests/data/instance_list_harness.qml）
 QString harnessPath()
 {
-    return QStringLiteral(BINET_TEST_SOURCE_DIR "/data/instance_list_harness.qml");
+    return QStringLiteral(BINEASYTIER_TEST_SOURCE_DIR "/data/instance_list_harness.qml");
 }
 
 } // namespace
@@ -57,7 +57,7 @@ private slots:
     /// 目标：一条配置在列表里渲染出行，两个对话框可打开，全程无 QML 错误
     void rowRendersAndDialogsOpenWithoutQmlErrors()
     {
-        const QString buildDir = QStringLiteral(BINET_TEST_QML_DIR);
+        const QString buildDir = QStringLiteral(BINEASYTIER_TEST_QML_DIR);
 
         QQmlApplicationEngine engine;
         engine.addImportPath(buildDir);
@@ -69,7 +69,7 @@ private slots:
         const QString instanceName = services.configListModel()->createNewConfig();
         QVERIFY(!instanceName.isEmpty());
 
-        binet_test::MessageCapture capture;
+        bineasytier_test::MessageCapture capture;
         engine.load(QUrl::fromLocalFile(harnessPath()));
 
         if (engine.rootObjects().isEmpty()) {

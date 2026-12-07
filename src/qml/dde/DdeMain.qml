@@ -48,7 +48,7 @@ ApplicationWindow {
 
                 MenuItem {
                     text: qsTr("帮助")
-                    onTriggered: Qt.openUrlExternally("https://binet.cn/docs-home")
+                    onTriggered: Qt.openUrlExternally("https://bineasytier.cn/docs-home")
                 }
 
                 AboutAction {
@@ -63,7 +63,7 @@ ApplicationWindow {
 
             // 系统主题无 BinEasyTier 图标，用 leftContent 展示应用内嵌图标
             leftContent: Image {
-                source: "qrc:/icons/binet.png"
+                source: "qrc:/icons/bineasytier.png"
                 sourceSize: Qt.size(24, 24)
                 fillMode: Image.PreserveAspectFit
                 smooth: true

@@ -10,7 +10,7 @@
 #include <QHash>
 #include <QString>
 
-namespace binet::runtime {
+namespace bineasytier::runtime {
 
 /// 一次采样的结果
 struct TrafficReading {
@@ -49,4 +49,4 @@ private:
     QHash<QString, Snapshot> m_lastSamples;
 };
 
-} // namespace binet::runtime
+} // namespace bineasytier::runtime

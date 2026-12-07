@@ -5,6 +5,6 @@ set(_favorite_qml
     components/favorite/FavoriteNodeEditDialog.qml
     components/favorite/FavoriteUrlImportDialog.qml
 )
-list(APPEND BINET_QML_SHARED_FILES ${_favorite_qml})
+list(APPEND BINEASYTIER_QML_SHARED_FILES ${_favorite_qml})
 
-set(BINET_QML_SHARED_FILES ${BINET_QML_SHARED_FILES} PARENT_SCOPE)
+set(BINEASYTIER_QML_SHARED_FILES ${BINEASYTIER_QML_SHARED_FILES} PARENT_SCOPE)

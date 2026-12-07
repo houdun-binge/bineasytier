@@ -14,7 +14,7 @@
 
 #include <QString>
 
-namespace binet::platform {
+namespace bineasytier::platform {
 
 /**
  * @brief 需要用户确认注册/启动服务时的提示正文
@@ -28,4 +28,4 @@ QString describeServiceEnsureFailure();
 /// 找不到 daemon 可执行文件时的提示正文（携带探测到的路径）
 QString describeMissingDaemonBinary(const QString &binaryPath);
 
-}  // namespace binet::platform
+}  // namespace bineasytier::platform

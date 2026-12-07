@@ -40,7 +40,7 @@ private slots:
 static DatabaseConnection makeTempDb()
 {
     const QString path = QDir::temp().filePath(
-        QStringLiteral("binet-test-%1.db")
+        QStringLiteral("bineasytier-test-%1.db")
             .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
     return DatabaseConnection(path);
 }

@@ -46,12 +46,12 @@ SettingsViewModel::SettingsViewModel(DaemonApi *daemonApi,
     if (m_updateCheckService) {
         connect(m_updateCheckService, &UpdateCheckService::updateCheckFailed,
                 this, [this](const QString &message) {
-                    binet::log::warning(binet::log::Channel::Settings, message, kLogContext);
+                    bineasytier::log::warning(bineasytier::log::Channel::Settings, message, kLogContext);
                     setUpdateCheckBusy(false);
                 });
         connect(m_updateCheckService, &UpdateCheckService::noUpdateAvailable,
                 this, [this](const QString &message) {
-                    binet::log::info(binet::log::Channel::Settings, message, kLogContext);
+                    bineasytier::log::info(bineasytier::log::Channel::Settings, message, kLogContext);
                     setUpdateCheckBusy(false);
                 });
         connect(m_updateCheckService, &UpdateCheckService::updateAvailable,
@@ -115,12 +115,12 @@ bool SettingsViewModel::setAutoStart(bool enabled)
 
     const QString target = enabled ? QStringLiteral("开启") : QStringLiteral("关闭");
     if (!operationOk || after != enabled) {
-        binet::log::warning(binet::log::Channel::Settings,
+        bineasytier::log::warning(bineasytier::log::Channel::Settings,
                             QStringLiteral("开机自启动状态%1失败，保持原状态").arg(target), kLogContext);
         return false;
     }
 
-    binet::log::info(binet::log::Channel::Settings,
+    bineasytier::log::info(bineasytier::log::Channel::Settings,
                      QStringLiteral("开机自启动已%1").arg(target), kLogContext);
     return true;
 }
@@ -145,7 +145,7 @@ bool SettingsViewModel::autoReconnectBusy() const
 void SettingsViewModel::refreshAutoReconnect()
 {
     if (!m_daemonApi) {
-        binet::log::warning(binet::log::Channel::Settings,
+        bineasytier::log::warning(bineasytier::log::Channel::Settings,
                             QStringLiteral("DaemonApi 不可用，无法查询自动回连状态"), kLogContext);
         return;
     }
@@ -155,7 +155,7 @@ void SettingsViewModel::refreshAutoReconnect()
 void SettingsViewModel::setAutoReconnectEnabled(bool enabled)
 {
     if (!m_daemonApi) {
-        binet::log::warning(binet::log::Channel::Settings,
+        bineasytier::log::warning(bineasytier::log::Channel::Settings,
                             QStringLiteral("DaemonApi 不可用，无法设置自动回连"), kLogContext);
         emit autoReconnectOperationFailed(QStringLiteral("后端未连接，无法设置自动回连"));
         return;
@@ -179,7 +179,7 @@ void SettingsViewModel::awaitAutoReconnect(const QFuture<QJsonObject> &future, c
                     adoptAutoReconnect(result.value(QLatin1String(kAutoReconnectField)).toBool(false));
                 } catch (const QException &e) {
                     const QString reason = QStringLiteral("%1失败: %2").arg(action, QString::fromUtf8(e.what()));
-                    binet::log::warning(binet::log::Channel::Settings, reason, kLogContext);
+                    bineasytier::log::warning(bineasytier::log::Channel::Settings, reason, kLogContext);
                     if (rollbackTo.has_value()) {
                         // 只有设置类操作需要回滚并告知界面；查询失败保持原值、不打扰用户
                         adoptAutoReconnect(rollbackTo.value());
@@ -312,12 +312,12 @@ void SettingsViewModel::setLanguage(const QString &value)
 
 QString SettingsViewModel::frontendVersion() const
 {
-    return QStringLiteral(BINET_FRONTEND_VERSION);
+    return QStringLiteral(BINEASYTIER_FRONTEND_VERSION);
 }
 
 QString SettingsViewModel::easyTierVersion() const
 {
-    return QStringLiteral(BINET_EASYTIER_VERSION);
+    return QStringLiteral(BINEASYTIER_VERSION);
 }
 
 // ==================== 更新检查 ====================
@@ -342,7 +342,7 @@ void SettingsViewModel::checkForUpdatesOnStartup()
 void SettingsViewModel::checkForUpdatesInternal(bool manual)
 {
     if (!m_updateCheckService) {
-        binet::log::warning(binet::log::Channel::Settings,
+        bineasytier::log::warning(bineasytier::log::Channel::Settings,
                             QStringLiteral("UpdateCheckService 不可用，无法检查更新"), kLogContext);
         return;
     }

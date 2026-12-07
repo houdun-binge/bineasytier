@@ -28,8 +28,8 @@ class UpdateCheckService : public QObject {
 
 public:
     /// 数据类型从公共头重导出，保持既有调用方书写方式不变
-    using UpdateAsset = binet::update::UpdateAsset;
-    using UpdateInfo = binet::update::UpdateInfo;
+    using UpdateAsset = bineasytier::update::UpdateAsset;
+    using UpdateInfo = bineasytier::update::UpdateInfo;
 
     explicit UpdateCheckService(QObject *parent = nullptr);
 

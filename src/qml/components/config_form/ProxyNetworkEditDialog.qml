@@ -12,7 +12,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import BinEasyTier
 
-BinDialog {
+BinEasytierDialog {
     id: dialog
 
     title: dialog.editingIndex >= 0 ? qsTr("编辑代理子网") : qsTr("添加代理子网")
@@ -120,11 +120,11 @@ BinDialog {
 
     ColumnLayout {
         width: parent ? parent.width : 360
-        spacing: BinTheme.spaceSm
+        spacing: BinEasytierTheme.spaceSm
 
-        BinLabel { text: qsTr("CIDR（必填）") }
+        BinEasytierLabel { text: qsTr("CIDR（必填）") }
 
-        BinTextField {
+        BinEasytierTextField {
             id: cidrField
 
             Layout.fillWidth: true
@@ -132,9 +132,9 @@ BinDialog {
             onAccepted: dialog.submit()
         }
 
-        BinLabel { text: qsTr("映射网段（选填）") }
+        BinEasytierLabel { text: qsTr("映射网段（选填）") }
 
-        BinTextField {
+        BinEasytierTextField {
             id: mappedCidrField
 
             Layout.fillWidth: true
@@ -142,32 +142,32 @@ BinDialog {
             onAccepted: dialog.submit()
         }
 
-        BinLabel { text: qsTr("允许协议") }
+        BinEasytierLabel { text: qsTr("允许协议") }
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: BinTheme.spaceSm
+            spacing: BinEasytierTheme.spaceSm
 
-            BinCheckBox { id: tcpCheck; text: "tcp"; checked: true }
-            BinCheckBox { id: udpCheck; text: "udp"; checked: true }
-            BinCheckBox { id: icmpCheck; text: "icmp"; checked: true }
+            BinEasytierCheckBox { id: tcpCheck; text: "tcp"; checked: true }
+            BinEasytierCheckBox { id: udpCheck; text: "udp"; checked: true }
+            BinEasytierCheckBox { id: icmpCheck; text: "icmp"; checked: true }
         }
     }
 
     footer: DialogButtonBox {
-        spacing: BinTheme.spaceSm
-        leftPadding: BinTheme.spaceLg
-        rightPadding: BinTheme.spaceLg
-        topPadding: BinTheme.spaceSm
-        bottomPadding: BinTheme.spaceMd
+        spacing: BinEasytierTheme.spaceSm
+        leftPadding: BinEasytierTheme.spaceLg
+        rightPadding: BinEasytierTheme.spaceLg
+        topPadding: BinEasytierTheme.spaceSm
+        bottomPadding: BinEasytierTheme.spaceMd
 
-        BinButton {
+        BinEasytierButton {
             variant: "outline"
             text: qsTr("取消")
             onClicked: dialog.close()
         }
 
-        BinButton {
+        BinEasytierButton {
             text: dialog.editingIndex >= 0 ? qsTr("保存") : qsTr("添加")
             onClicked: dialog.submit()
         }

@@ -2,7 +2,7 @@
  * @file DaemonClient.h
  * @brief daemon IPC 客户端
  *
- * 通过 QLocalSocket 连接 binet-daemon 的本地 socket，提供 JSON-RPC 风格的
+ * 通过 QLocalSocket 连接 bineasytier-daemon 的本地 socket，提供 JSON-RPC 风格的
  * 异步请求-响应能力。
  *
  * 状态机：
@@ -31,7 +31,7 @@
 
 #include <QPromise>
 
-/** @brief 与 binet-daemon 通信的 IPC 客户端 */
+/** @brief 与 bineasytier-daemon 通信的 IPC 客户端 */
 class DaemonClient : public QObject {
     Q_OBJECT
 
@@ -53,7 +53,7 @@ public:
     ConnectionState connectionState() const;
 
     /// 发起异步连接；结果经 connectionStateChanged 通知
-    void connectToDaemon(const QString &socketName = QStringLiteral("binet-daemon.sock"));
+    void connectToDaemon(const QString &socketName = QStringLiteral("bineasytier-daemon.sock"));
     /// 主动断开并停止自动重连；待处理请求会收到异常
     void disconnectFromDaemon();
 

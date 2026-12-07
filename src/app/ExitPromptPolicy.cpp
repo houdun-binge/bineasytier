@@ -7,7 +7,7 @@
 #include "core/viewmodels/SettingsViewModel.h"
 #include "platform/MessagePrompt.h"
 
-namespace binet::app {
+namespace bineasytier::app {
 
 void ExitPromptPolicy::setHandler(ExitPromptHandler handler)
 {
@@ -34,8 +34,8 @@ ExitPromptResult ExitPromptPolicy::showPrompt()
     if (m_handler)
         return m_handler();
 
-    const auto choice = binet::platform::askExitConfirmation();
+    const auto choice = bineasytier::platform::askExitConfirmation();
     return ExitPromptResult{choice.confirmed, choice.dontShowAgain};
 }
 
-} // namespace binet::app
+} // namespace bineasytier::app

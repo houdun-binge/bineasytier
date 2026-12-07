@@ -6,7 +6,7 @@
 
 #include <utility>
 
-namespace binet::daemon {
+namespace bineasytier::daemon {
 
 Error::Error(QString message)
     : m_message(std::move(message))
@@ -19,4 +19,4 @@ const char *Error::what() const noexcept
     return m_utf8.constData();
 }
 
-} // namespace binet::daemon
+} // namespace bineasytier::daemon

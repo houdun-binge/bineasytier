@@ -12,7 +12,7 @@
 #include <QString>
 #include <QStringList>
 
-namespace binet::runtime {
+namespace bineasytier::runtime {
 
 /** @brief 一轮 stopAll 的收敛状态 */
 class StopAllSession {
@@ -45,4 +45,4 @@ private:
     bool m_failed = false;
 };
 
-} // namespace binet::runtime
+} // namespace bineasytier::runtime

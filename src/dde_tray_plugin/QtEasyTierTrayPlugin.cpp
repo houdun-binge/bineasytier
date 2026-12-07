@@ -11,7 +11,7 @@
 #include <QPixmap>
 #include <QProcess>
 
-#ifdef BINET_DDE_TRAY_HAS_DTK
+#ifdef BINEASYTIER_DDE_TRAY_HAS_DTK
 #include <DciIcon>
 #endif
 
@@ -119,11 +119,11 @@ Dock::PluginFlags BinEasyTierTrayPlugin::flags() const
 
 QIcon BinEasyTierTrayPlugin::icon(Dock::IconType, Dock::ThemeType) const
 {
-#ifdef BINET_DDE_TRAY_HAS_DTK
+#ifdef BINEASYTIER_DDE_TRAY_HAS_DTK
     // 使用 DTK DciIcon 加载多尺寸 DCI 图标（含亮暗主题变体）
-    return DciIcon(QStringLiteral(":/dde-tray/binet.dci"));
+    return DciIcon(QStringLiteral(":/dde-tray/bineasytier.dci"));
 #else
-    return QIcon(QStringLiteral(":/dde-tray/binet.png"));
+    return QIcon(QStringLiteral(":/dde-tray/bineasytier.png"));
 #endif
 }
 
@@ -150,13 +150,13 @@ void BinEasyTierTrayPlugin::updateIcon()
     if (!m_service)
         return;
     const auto snapshot = m_service->snapshot();
-    QString path = QStringLiteral(":/dde-tray/binet.png");
+    QString path = QStringLiteral(":/dde-tray/bineasytier.png");
     if (snapshot.daemonState != DaemonClient::ConnectionState::Connected)
-        path = QStringLiteral(":/dde-tray/binet-red.png");
+        path = QStringLiteral(":/dde-tray/bineasytier-red.png");
     else {
         for (const auto &instance : snapshot.instances) {
             if (instance.state == ConfigRunState::Running) {
-                path = QStringLiteral(":/dde-tray/binet-green.png");
+                path = QStringLiteral(":/dde-tray/bineasytier-green.png");
                 break;
             }
         }

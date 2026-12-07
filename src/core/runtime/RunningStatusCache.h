@@ -12,7 +12,7 @@
 #include <QVariantList>
 #include <QVariantMap>
 
-namespace binet::runtime {
+namespace bineasytier::runtime {
 
 /** @brief 节点信息 + 事件日志的运行期缓存 */
 class RunningStatusCache {
@@ -49,4 +49,4 @@ private:
 /// 取日志条目的原始时间戳；缺失时退回格式化时间戳，便于稳定比较
 QString logEntryTimestamp(const QVariant &entry);
 
-} // namespace binet::runtime
+} // namespace bineasytier::runtime

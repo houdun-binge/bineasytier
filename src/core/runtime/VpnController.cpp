@@ -48,14 +48,14 @@ VpnController::VpnController(const QString &instanceName,
 void VpnController::start()
 {
     if (m_state != State::Unstarted) {
-        binet::log::info(binet::log::Channel::Runtime,
+        bineasytier::log::info(bineasytier::log::Channel::Runtime,
                          QStringLiteral("[%1] start 忽略：当前状态=%2")
                              .arg(m_instanceName, QLatin1String(stateName(m_state))),
                          kLogTag);
         return;
     }
 
-    binet::log::info(binet::log::Channel::Runtime,
+    bineasytier::log::info(bineasytier::log::Channel::Runtime,
                      QStringLiteral("[%1] 发起启动请求").arg(m_instanceName),
                      kLogTag);
 
@@ -63,7 +63,7 @@ void VpnController::start()
 
     const auto loaded = m_repo->load(m_instanceName);
     if (!loaded.has_value()) {
-        binet::log::warning(binet::log::Channel::Runtime,
+        bineasytier::log::warning(bineasytier::log::Channel::Runtime,
                             QStringLiteral("[%1] 启动失败：仓库中找不到该配置").arg(m_instanceName),
                             kLogTag);
         setState(State::Unstarted);
@@ -80,7 +80,7 @@ void VpnController::start()
                       return;
 
                   if (!ok) {
-                      binet::log::warning(binet::log::Channel::Runtime,
+                      bineasytier::log::warning(bineasytier::log::Channel::Runtime,
                                           QStringLiteral("[%1] daemon 启动失败 → Unstarted：%2")
                                               .arg(m_instanceName, error),
                                           kLogTag);
@@ -88,7 +88,7 @@ void VpnController::start()
                       return;
                   }
 
-                  binet::log::info(binet::log::Channel::Runtime,
+                  bineasytier::log::info(bineasytier::log::Channel::Runtime,
                                    QStringLiteral("[%1] daemon 启动成功 → Running").arg(m_instanceName),
                                    kLogTag);
                   setState(State::Running);
@@ -98,14 +98,14 @@ void VpnController::start()
 void VpnController::stop()
 {
     if (m_state != State::Running) {
-        binet::log::info(binet::log::Channel::Runtime,
+        bineasytier::log::info(bineasytier::log::Channel::Runtime,
                          QStringLiteral("[%1] stop 忽略：当前状态=%2")
                              .arg(m_instanceName, QLatin1String(stateName(m_state))),
                          kLogTag);
         return;
     }
 
-    binet::log::info(binet::log::Channel::Runtime,
+    bineasytier::log::info(bineasytier::log::Channel::Runtime,
                      QStringLiteral("[%1] 发起停止请求").arg(m_instanceName),
                      kLogTag);
 
@@ -117,7 +117,7 @@ void VpnController::stop()
                       return;
 
                   if (ok) {
-                      binet::log::info(binet::log::Channel::Runtime,
+                      bineasytier::log::info(bineasytier::log::Channel::Runtime,
                                        QStringLiteral("[%1] daemon 停止完成 → Unstarted").arg(m_instanceName),
                                        kLogTag);
                       setState(State::Unstarted);
@@ -125,7 +125,7 @@ void VpnController::stop()
                   }
 
                   // 停止失败要退回 Running，否则界面会停在「停止中」不动
-                  binet::log::warning(binet::log::Channel::Runtime,
+                  bineasytier::log::warning(bineasytier::log::Channel::Runtime,
                                       QStringLiteral("[%1] daemon 停止失败，回退 → Running：%2")
                                           .arg(m_instanceName, error),
                                       kLogTag);
@@ -175,7 +175,7 @@ void VpnController::reset()
     if (m_state == State::Unstarted)
         return;
 
-    binet::log::info(binet::log::Channel::Runtime,
+    bineasytier::log::info(bineasytier::log::Channel::Runtime,
                      QStringLiteral("[%1] 强制 reset：%2 → Unstarted")
                          .arg(m_instanceName, QLatin1String(stateName(m_state))),
                      kLogTag);
@@ -188,7 +188,7 @@ void VpnController::setState(State state)
     if (m_state == state)
         return;
 
-    binet::log::info(binet::log::Channel::Runtime,
+    bineasytier::log::info(bineasytier::log::Channel::Runtime,
                      QStringLiteral("[%1] 状态切换：%2 → %3")
                          .arg(m_instanceName,
                               QLatin1String(stateName(m_state)),

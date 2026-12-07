@@ -21,17 +21,17 @@ constexpr char kLogTag[] = "DangerousOperation";
 
 void logInfo(const QString &message)
 {
-    binet::log::info(binet::log::Channel::Settings, message, kLogTag);
+    bineasytier::log::info(bineasytier::log::Channel::Settings, message, kLogTag);
 }
 
 void logWarning(const QString &message)
 {
-    binet::log::warning(binet::log::Channel::Settings, message, kLogTag);
+    bineasytier::log::warning(bineasytier::log::Channel::Settings, message, kLogTag);
 }
 
 void logError(const QString &message)
 {
-    binet::log::error(binet::log::Channel::Settings, message, kLogTag);
+    bineasytier::log::error(bineasytier::log::Channel::Settings, message, kLogTag);
 }
 
 } // namespace

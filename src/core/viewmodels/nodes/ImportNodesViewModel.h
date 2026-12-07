@@ -31,7 +31,7 @@ struct ImportNodeItem {
 /**
  * @brief 导入节点列表 ViewModel，支持多选勾选与分组标签
  */
-class ImportNodesViewModel : public binet::runtime::ItemListModel<ImportNodeItem> {
+class ImportNodesViewModel : public bineasytier::runtime::ItemListModel<ImportNodeItem> {
     Q_OBJECT
     /// 当前可选节点总数
     Q_PROPERTY(int count READ count NOTIFY countChanged FINAL)

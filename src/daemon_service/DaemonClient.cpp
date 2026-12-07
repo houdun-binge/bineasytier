@@ -18,7 +18,7 @@ QFuture<QJsonObject> finishedWithError(const QString &reason)
 {
     auto promise = std::make_shared<QPromise<QJsonObject>>();
     promise->start();
-    promise->setException(binet::daemon::Error(reason));
+    promise->setException(bineasytier::daemon::Error(reason));
     promise->finish();
     return promise->future();
 }
@@ -150,7 +150,7 @@ void DaemonClient::dispatch(const IpcMessage &message)
         return;
 
     if (message.isError)
-        promise->setException(binet::daemon::Error(QStringLiteral("daemon error: ") + message.errorMessage));
+        promise->setException(bineasytier::daemon::Error(QStringLiteral("daemon error: ") + message.errorMessage));
     else
         promise->addResult(message.result);
     promise->finish();
@@ -177,7 +177,7 @@ void DaemonClient::failAllPending(const QString &reason)
     m_timeoutSweeper.stop();
 
     for (const PendingCall &call : pending) {
-        call.promise->setException(binet::daemon::Error(reason));
+        call.promise->setException(bineasytier::daemon::Error(reason));
         call.promise->finish();
     }
 }
@@ -196,7 +196,7 @@ void DaemonClient::expireOverdueCalls()
 
     for (int id : overdue) {
         if (const auto promise = takePending(id)) {
-            promise->setException(binet::daemon::Error(QStringLiteral("request timeout")));
+            promise->setException(bineasytier::daemon::Error(QStringLiteral("request timeout")));
             promise->finish();
         }
     }

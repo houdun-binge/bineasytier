@@ -30,7 +30,7 @@ namespace {
 
 QString harnessPath()
 {
-    return QStringLiteral(BINET_TEST_SOURCE_DIR "/data/runtime_status_harness.qml");
+    return QStringLiteral(BINEASYTIER_TEST_SOURCE_DIR "/data/runtime_status_harness.qml");
 }
 
 /// 一条本机节点 + 一条对端节点：本机没有延迟，对端有延迟与流量
@@ -90,7 +90,7 @@ private slots:
     /// 目标：有节点时流量面板与节点行都实例化，切标签页不留 QML 错误
     void rendersNodesAndLogTabs()
     {
-        const QString buildDir = QStringLiteral(BINET_TEST_QML_DIR);
+        const QString buildDir = QStringLiteral(BINEASYTIER_TEST_QML_DIR);
 
         QQmlApplicationEngine engine;
         engine.addImportPath(buildDir);
@@ -103,7 +103,7 @@ private slots:
         model->setItems(sampleNodes());
         QCOMPARE(model->rowCount(), 2);
 
-        binet_test::MessageCapture capture;
+        bineasytier_test::MessageCapture capture;
         engine.load(QUrl::fromLocalFile(harnessPath()));
 
         if (engine.rootObjects().isEmpty()) {

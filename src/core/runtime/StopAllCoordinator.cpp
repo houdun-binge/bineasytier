@@ -4,7 +4,7 @@
 #include "core/runtime/VpnController.h"
 #include "log/LogBus.h"
 
-namespace binet::runtime {
+namespace bineasytier::runtime {
 
 namespace {
 
@@ -12,12 +12,12 @@ constexpr char kLogTag[] = "StopAllCoordinator";
 
 void logInfo(const QString &message)
 {
-    binet::log::info(binet::log::Channel::Runtime, message, kLogTag);
+    bineasytier::log::info(bineasytier::log::Channel::Runtime, message, kLogTag);
 }
 
 void logWarning(const QString &message)
 {
-    binet::log::warning(binet::log::Channel::Runtime, message, kLogTag);
+    bineasytier::log::warning(bineasytier::log::Channel::Runtime, message, kLogTag);
 }
 
 } // namespace
@@ -123,4 +123,4 @@ void StopAllCoordinator::tryFinish()
     emit finished(success);
 }
 
-} // namespace binet::runtime
+} // namespace bineasytier::runtime

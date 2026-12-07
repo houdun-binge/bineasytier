@@ -12,7 +12,7 @@
 
 #include "core/settings/UpdateTypes.h"
 
-namespace binet::update {
+namespace bineasytier::update {
 
 /** @brief 新版本提示对话框（纯静态用法，不派生信号） */
 class UpdatePromptDialog : public QDialog {
@@ -33,4 +33,4 @@ public:
     static Choice prompt(QWidget *parent, const UpdateInfo &info);
 };
 
-} // namespace binet::update
+} // namespace bineasytier::update
