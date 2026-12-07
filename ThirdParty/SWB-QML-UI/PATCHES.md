@@ -1,4 +1,4 @@
-# QtEasyTier 对 SWB-QML-UI 的本地修改记录
+# BinEasyTier 对 SWB-QML-UI 的本地修改记录
 
 上游来源：<https://github.com/xxmzwf/SWB-QML-UI>（MIT License，作者 xxmzwf）。
 本目录是 vendored 副本，升级上游时请对照本文件重新套用以下修改。
@@ -11,16 +11,16 @@
 ## 新增文件（上游不存在）
 
 - `assets/theme.qrc` + `assets/sun.svg` + `assets/moon.svg`：SwbTheme 明暗切换专属图标
-  （取自上游 `examples/assets/icons/`，QtEasyTier 侧边栏主题切换按钮使用），
+  （取自上游 `examples/assets/icons/`，BinEasyTier 侧边栏主题切换按钮使用），
   资源前缀 `/swb/theme`（即 `qrc:/swb/theme/sun.svg`）。
-  注意：上游原有的 `assets/`（截图）已被裁剪删除，现目录为 QtEasyTier 新建的图标资源目录。
-  该 qrc 由宿主根 `CMakeLists.txt` 加入 `appQtEasyTier` 源列表经 AUTORCC 编译，
+  注意：上游原有的 `assets/`（截图）已被裁剪删除，现目录为 BinEasyTier 新建的图标资源目录。
+  该 qrc 由宿主根 `CMakeLists.txt` 加入 `BinEasyTier` 源列表经 AUTORCC 编译，
   未改动库自身的 `components/CMakeLists.txt`。
 
 ## CMakeLists.txt 补丁
 
 1. **Qt 版本要求 6.10 → 6.8**：`qt_standard_project_setup(REQUIRES 6.8)`。
-   宿主仓库（QtEasyTier）及其 CI 基于 Qt 6.8；库内版本敏感 API
+   宿主仓库（BinEasyTier）及其 CI 基于 Qt 6.8；库内版本敏感 API
    （`Popup.popupType` 等）自 Qt 6.8 起可用，上游仅声明未测试 6.8。
    注意：`T.ContextMenu` 附加属性在 aqt 6.8.3 构建中实际不存在
    （"Non-existent attached object"），相关控件已按下方源码补丁改写。
@@ -70,7 +70,7 @@
 ## 宿主构建接线（记录，不在本目录内）
 
 - 宿主根 `CMakeLists.txt`：`add_subdirectory(ThirdParty/SWB-QML-UI)`，并（仅非 DDE 构建）
-  `target_link_libraries(appQtEasyTier PRIVATE SwbControls SwbControlsplugin)`。
+  `target_link_libraries(BinEasyTier PRIVATE SwbControls SwbControlsplugin)`。
   `find_package(Qt6 ...)` 不要求 `QuickEffects`（SWB 补丁后零依赖，且 aqt 默认归档与
   crimson 均无此组件开发配置）。
 - **静态集成**（按上游 README Option 1 的静态变体）：宿主在 `add_subdirectory` 之前

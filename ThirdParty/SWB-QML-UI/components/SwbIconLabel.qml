@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls.impl
 import QtQuick.Controls.Basic
 
-// [QtEasyTier 补丁] 移除 QtQuick.VectorImage(.Helpers) 依赖与 CurveRenderer 渲染路径：
+// [BinEasyTier 补丁] 移除 QtQuick.VectorImage(.Helpers) 依赖与 CurveRenderer 渲染路径：
 // 原实现仅在 Windows 且图标未着色时使用 VectorImage.CurveRenderer，其余平台本就走
 // IconImage/IconLabel。QtQuick.VectorImage 为 addon 模块（Qt 6.8 tech preview），
 // Debian 拆包为 qml6-module-qtquick-vectorimage(-helpers)，且 deepin v25 仓库仅提供
@@ -55,7 +55,7 @@ Item {
             return iconHeight + textHeight + (showIcon && showText ? spacing : 0)
         return Math.max(iconHeight, textHeight)
     }
-    // [QtEasyTier 补丁] hasExplicitIconColor/useCurveRenderer 随 CurveRenderer 路径一并移除
+    // [BinEasyTier 补丁] hasExplicitIconColor/useCurveRenderer 随 CurveRenderer 路径一并移除
     readonly property real devicePixelRatio: Qt.application.screens.length > 0
                                              ? Qt.application.screens[0].devicePixelRatio
                                              : 1
@@ -100,7 +100,7 @@ Item {
                : (group.height - height) / 2
             visible: root.showIcon
 
-            // [QtEasyTier 补丁] 仅保留 IconImage 栅格化与 IconLabel 回退两条路径
+            // [BinEasyTier 补丁] 仅保留 IconImage 栅格化与 IconLabel 回退两条路径
             Loader {
                 anchors.fill: parent
                 active: root.showIcon

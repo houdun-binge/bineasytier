@@ -99,7 +99,7 @@ ComboBox {
                 control.popup.open()
         }
 
-        // 本地补丁（QtEasyTier）：菜单延迟到首次右键时才创建，避免每个下拉框
+        // 本地补丁（BinEasyTier）：菜单延迟到首次右键时才创建，避免每个下拉框
         // 常驻一份 SwbTextEditingContextMenu（7 个 SwbMenuItem × 3 个 Canvas 图标）。
         Loader {
             id: editingMenuLoader

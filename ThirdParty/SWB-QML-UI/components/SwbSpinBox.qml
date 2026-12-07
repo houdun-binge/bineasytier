@@ -40,7 +40,7 @@ SpinBox {
         validator: control.validator
         inputMethodHints: control.inputMethodHints
 
-        // 本地补丁（QtEasyTier）：菜单延迟到首次右键时才创建，避免每个微调框
+        // 本地补丁（BinEasyTier）：菜单延迟到首次右键时才创建，避免每个微调框
         // 常驻一份 SwbTextEditingContextMenu（7 个 SwbMenuItem × 3 个 Canvas 图标）。
         Loader {
             id: editingMenuLoader
