@@ -34,7 +34,7 @@
 ## 检查清单
 
 - [ ] 代码注释使用中文，风格与现有代码一致
-- [ ] 新文件已加入所属模块的 `CMakeLists.txt`（新 QML 文件已加入根 `QTET_QML_FILES`）
+- [ ] 新文件已加入所属模块的 `CMakeLists.txt`（新 QML 文件已加入根 `BINEASYTIER_QML_FILES`）
 - [ ] 未违反架构边界约定（详见 `CONTRIBUTING.md`「架构边界约定」）
 - [ ] 未引入对底层模块的 UI 反向依赖
 - [ ] 无未跟踪的生产源码文件被遗漏（`git status` 检查）
