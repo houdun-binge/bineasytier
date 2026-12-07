@@ -1,8 +1,22 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(BinEasyTier VERSION 1.2.1 LANGUAGES CXX)
-set(EASYTIER_FFI_VER 2.6.4)
-set(BINEASYTIER_DAEMON_VER 0.1.1)
+# 版本默认为 CACHE 项，而不是普通 set()：普通 set() 会在当前作用域遮蔽 -D 传入的缓存变量，
+# 表现为 CMakeCache.txt 里显示你传入的值、实际编译却始终用这里的默认值。
+# 因此默认值必须写成 if(NOT DEFINED ...) + set(... CACHE ...)，让 -D 优先。
+#
+# EASYTIER_FFI_VER：EasyTier FFI 版本，写进 AppVersion.h 的 BINEASYTIER_VERSION；空值无意义，回落默认。
+# BINEASYTIER_DAEMON_VER：bineasytier-daemon 钉住的 tag。传空（-DBINEASYTIER_DAEMON_VER=）即解钉，
+#   由 cmake/scripts/BuildDaemon.cmake 走远端默认分支（git clone --depth 1 / 对齐 origin/HEAD）。
+if(NOT DEFINED EASYTIER_FFI_VER)
+    set(EASYTIER_FFI_VER "2.6.4" CACHE STRING "EasyTier FFI 版本，写入 AppVersion.h 的 BINEASYTIER_VERSION")
+endif()
+if(EASYTIER_FFI_VER STREQUAL "")
+    set(EASYTIER_FFI_VER "2.6.4")
+endif()
+if(NOT DEFINED BINEASYTIER_DAEMON_VER)
+    set(BINEASYTIER_DAEMON_VER "0.1.1" CACHE STRING "bineasytier-daemon 钉住的 tag；留空表示跟随远端默认分支")
+endif()
 
 # 向 C++ 侧暴露版本号
 configure_file(
