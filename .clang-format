@@ -1,0 +1,30 @@
+# BinEasyTier C++ 格式基线
+#
+# 参数按仓库现有代码反推，用于固化既有风格、约束新增代码，不要求重排存量文件。
+# 观察依据：全仓 0 处 Tab 缩进、0 处连续空行、缩进恒为 4 空格、大括号独立成行、
+# 指针与引用贴合变量名（`const X &y`）；另有 207 行超过 100 列（长注释与长表达式
+# 属刻意保留），故列宽不设硬上限，避免格式化器强行拆行。
+Language: Cpp
+BasedOnStyle: LLVM
+Standard: c++20
+
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+AccessModifierOffset: -4
+NamespaceIndentation: None
+
+BreakBeforeBraces: Allman
+PointerAlignment: Right
+ColumnLimit: 0
+
+# 不动 include 分组与顺序：本项目按「自身头 → Qt → 标准库」人工分组并附注释说明
+SortIncludes: Never
+IncludeBlocks: Preserve
+
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortCaseLabelsOnASingleLine: false
+SpacesBeforeTrailingComments: 1
+AlwaysBreakTemplateDeclarations: Yes

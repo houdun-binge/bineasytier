@@ -1,0 +1,26 @@
+# 编辑器统一基线（不改变已入库文件的内容，只约束新增与保存）
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# Git 层已声明这三类为 LF（见 .gitattributes），编辑器保持一致，避免在 Linux 上无法执行
+[*.{sh,py,conf}]
+end_of_line = lf
+
+[*.{md,json,yml,yaml,ts}]
+indent_size = 2
+
+[*.qml]
+indent_size = 4
+
+[CMakeLists.txt]
+indent_size = 4
+
+[*.{nsi,iss}]
+indent_size = 2
