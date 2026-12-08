@@ -4,11 +4,11 @@
  * 无边框窗口壳（BinEasytierWindow）+ v2 侧边栏（BinEasytierSidebar）+ 旧 PageContainer +
  * 底部状态栏（BinEasytierStatusBar 过渡保留）。
  *
- * 与 Main.qml 的差异：
+ * 与旧版壳的差异：
  *   - 无边框 + 自绘标题栏 + Windows 11 圆角
  *   - 侧边栏可折叠、v2 视觉
  *   - BinEasytierTheme.mode 跟随 SettingsViewModel.themeMode（v2 控件全部读 BinEasytierTheme）
- * 旧版 Main.qml 保留：main.cpp 按 BINEASYTIER_UI_V2=1 环境变量选择加载本文件。
+ * 本文件是共享前端唯一入口（legacy Main.qml 已随 v2 转正移除）。
  */
 import QtQuick
 import QtQuick.Controls

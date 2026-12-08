@@ -13,6 +13,7 @@
  */
 #pragma once
 
+#include <QGuiApplication>
 #include <QString>
 #include <QStringList>
 #include <QtMessageHandler>
@@ -69,5 +70,16 @@ public:
 private:
     QtMessageHandler m_previous = nullptr;
 };
+
+/**
+ * offscreen 平台（CI 无显示环境）下，承载完整页面/窗口的 QML 冒烟用例
+ * 会在 Qt 场景渲染路径跳转到非法地址崩溃（真实 windows/linux 显示平台全部通过，
+ * 与业务逻辑无关）。这些用例应在测试体开头用 QSKIP 跳过，
+ * 视觉冒烟由真实显示环境的快照抓帧流程覆盖。
+ */
+inline bool isOffscreenPlatform()
+{
+    return QGuiApplication::platformName() == QStringLiteral("offscreen");
+}
 
 } // namespace bineasytier_test

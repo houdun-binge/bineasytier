@@ -2,7 +2,7 @@
  * @file tst_snapshot_pages.cpp
  * @brief 视觉验收抓帧工具（手动运行，不作为常规回归）
  *
- * 加载真实 Main.qml（BINEASYTIER_SNAPSHOT_QML=v2 时加载 MainV2.qml 无边框壳），
+ * 加载真实 MainV2.qml（无边框壳，与生产入口一致），
  * 逐个导航页 grabWindow 落 PNG，供人工/视觉检查。
  * 仅当环境变量 BINEASYTIER_SNAPSHOT_DIR 指向可写目录时执行，否则 QSKIP，
  * 保证常规 ctest 不受影响。
@@ -38,9 +38,7 @@ namespace {
 
 QString mainQmlPath()
 {
-    if (qEnvironmentVariable("BINEASYTIER_SNAPSHOT_QML") == QStringLiteral("v2"))
-        return QStringLiteral(BINEASYTIER_TEST_QML_DIR "/BinEasyTier/MainV2.qml");
-    return QStringLiteral(BINEASYTIER_TEST_QML_DIR "/BinEasyTier/Main.qml");
+    return QStringLiteral(BINEASYTIER_TEST_QML_DIR "/BinEasyTier/MainV2.qml");
 }
 
 /* 递归查找拥有指定动态属性的对象（如 NetworkPage 内持有 overviewMode 的容器） */

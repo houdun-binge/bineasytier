@@ -3,8 +3,7 @@
 Qt 6.8+ / C++20 / QML desktop app. C++ owns business logic, persistence, daemon IPC, and platform helpers; QML should stay as UI and binding code. QML module URI is `BinEasyTier` with resource root `qrc:/BinEasyTier/`. `src/main.cpp` picks the root QML at runtime:
 
 - `BUILD_WITH_DDE=ON` → `qrc:/BinEasyTier/dde/DdeMain.qml`
-- otherwise `BINEASYTIER_UI_V2=1` → `qrc:/BinEasyTier/MainV2.qml` (the frameless BinEasytierWindow shell, still behind that env switch)
-- otherwise → `qrc:/BinEasyTier/Main.qml`
+- otherwise → `qrc:/BinEasyTier/MainV2.qml` (the frameless BinEasytierWindow shell, the only shared frontend; legacy `Main.qml` was removed when v2 went default)
 
 ## Build And Verify
 

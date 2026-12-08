@@ -6,7 +6,7 @@
  * - errorOccurred：C++ 与 QML 都能往这里推错误，由提示层统一消费
  * - homeDirectory：文件对话框的起始目录
  *
- * 曾经还有一个 currentPage（导航状态），但页面切换实际由 Main.qml 自己的
+ * 曾经还有一个 currentPage（导航状态），但页面切换实际由 MainV2.qml 自己的
  * 布局状态维护，该属性从无读写方，已删除——CONSTANT 属性也不必再假装会变。
  *
  * 所有权归属于 QQmlApplicationEngine（非 QGuiApplication），

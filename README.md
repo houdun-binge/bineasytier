@@ -37,7 +37,7 @@ BinEasyTier 在 EasyTier 之上重新设计了整个客户端界面与交互，�
 
 ### 体验与工程
 
-- **完整三语支持**：简体中文 / 繁體中文 / English 翻译全覆盖（531 条，零缺失），切换即时生效
+- **完整三语支持**：简体中文 / 繁體中文 / English 翻译全覆盖（565 条，零缺失），切换即时生效
 - **自动检查更新**：应用内检测新版本并引导下载（更新源指向 Gitee Release）；设置页同时显示客户端、后端服务与内核三个版本，后端版本读自 `bineasytier-daemon --version`
 - **系统托盘**：托盘图标 + 消息分发，支持开机自启与 `--autostart` 静默启动
 - **独立品牌标识**：全新应用图标与命名，全局组件（含后台 daemon 服务名 `bineasytier-daemon.sock`）全部独立命名，可与其它 EasyTier 客户端共存不冲突
@@ -88,7 +88,7 @@ src/
 ├── log/                             日志基础设施
 ├── platform/                        平台相关实现（自启动、daemon 注册、字体）
 └── qml/                             QML UI
-    ├── Main.qml / MainV2.qml        主窗口（v2 为无边框壳，BINEASYTIER_UI_V2=1 启用）
+    ├── MainV2.qml                   主窗口（无边框壳，唯一共享前端入口）
     ├── components/                  页面级共用组件（侧边栏、卡片、向导等）
     ├── pages/                       业务页面
     └── ui/                          BinEasytierUI v2（theme 主题 token / controls 控件 / shell 窗口壳 / primitives 基元）

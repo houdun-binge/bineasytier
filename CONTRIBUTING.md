@@ -68,7 +68,7 @@ UI 层          QML + ViewModel：界面、交互、绑定
 
 ```text
 main.cpp → DatabaseConnection → QQmlApplicationEngine → AppServices
-         → registerQmlSingletons(engine, services) → load Main.qml → exec()
+         → registerQmlSingletons(engine, services) → load MainV2.qml → exec()
 ```
 
 - `AppServices`（`src/app/AppServices.h`）是运行期对象图拥有者，创建 repository、daemon client/api、应用服务、ViewModel、`VpnRuntimeService`、日志 sink、`FontHelper`、`AppState`、`SystemTrayManager` 等，并集中连线跨层信号（如 `wireRuntime()`）。
@@ -200,7 +200,7 @@ bineasytier_config / bineasytier_log
 
 ## 附录：DDE 布局移植（可选）
 
-`BUILD_WITH_DDE=ON`（默认关闭）时，主界面由 `main.cpp` 加载 `qrc:/BinEasyTier/dde/DdeMain.qml`（DTK `ApplicationWindow` + `TitleBar`）。DDE 前端是 `src/qml/dde/` 下的**完整独立 DTK UI 树**（自有 `pages/`、`components/`、`config_form/`，全部 `org.deepin.dtk` 控件实现，不依赖 SwbControls）；共享前端（`Main.qml` + `components/` + `pages/`，SwbControls 风格）保持原样。业务层与 ViewModel 完全复用，仅 UI 壳不同。
+`BUILD_WITH_DDE=ON`（默认关闭）时，主界面由 `main.cpp` 加载 `qrc:/BinEasyTier/dde/DdeMain.qml`（DTK `ApplicationWindow` + `TitleBar`）。DDE 前端是 `src/qml/dde/` 下的**完整独立 DTK UI 树**（自有 `pages/`、`components/`、`config_form/`，全部 `org.deepin.dtk` 控件实现，不依赖 SwbControls）；共享前端（`MainV2.qml` + `components/` + `pages/`）业务层与 ViewModel 完全复用，仅 UI 壳不同。
 
 ### 前端整树条件选择
 
@@ -215,7 +215,7 @@ add_subdirectory(src/qml/dde)          # 收集 BINEASYTIER_QML_DDE_FILES（含 
 if(BUILD_WITH_DDE)
     list(APPEND BINEASYTIER_QML_FILES ${BINEASYTIER_QML_DDE_FILES})
 else()
-    list(APPEND BINEASYTIER_QML_FILES Main.qml ${BINEASYTIER_QML_SHARED_FILES})
+    list(APPEND BINEASYTIER_QML_FILES MainV2.qml ${BINEASYTIER_QML_SHARED_FILES})
 endif()
 ```
 

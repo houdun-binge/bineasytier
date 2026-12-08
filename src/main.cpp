@@ -59,10 +59,7 @@ bool loadMainUi(QQmlApplicationEngine &engine,
                 SystemTrayManager *tray,
                 bool autoStartLaunch)
 {
-    // BinEasytierUI v2 特性开关：环境变量 BINEASYTIER_UI_V2=1 加载新版无边框窗口壳。
-    // 页面迁移完成后 v2 转正，旧 Main.qml 移除，开关届时删除。
-    const bool uiV2 = qEnvironmentVariableIsSet("BINEASYTIER_UI_V2")
-                      && qEnvironmentVariable("BINEASYTIER_UI_V2") == QStringLiteral("1");
+    // BinEasytierUI v2 已转正为唯一共享前端（legacy Main.qml 已移除）。
 
     // Windows 11 圆角检测：RtlGetVersion >= 10.0.22000（Win11）视为支持圆角。
     // 未注入时 BinEasytierWindow 走方角兜底，不影响其余平台。
@@ -80,10 +77,7 @@ bool loadMainUi(QQmlApplicationEngine &engine,
 #ifdef BINEASYTIER_WITH_DDE
     engine.load(QUrl(QStringLiteral("qrc:/BinEasyTier/dde/DdeMain.qml")));
 #else
-    if (uiV2)
-        engine.load(QUrl(QStringLiteral("qrc:/BinEasyTier/MainV2.qml")));
-    else
-        engine.load(QUrl(QStringLiteral("qrc:/BinEasyTier/Main.qml")));
+    engine.load(QUrl(QStringLiteral("qrc:/BinEasyTier/MainV2.qml")));
 #endif
 
     if (engine.rootObjects().isEmpty()) {
