@@ -35,6 +35,13 @@ BinEasytierDialog {
     property bool privateMode: false
     property bool enableEncryption: true
 
+    // 高级项（默认折叠）：向导只放最常改的几项，其余开关仍在配置页「高级设置」页签
+    property bool advancedOpen: false
+    property bool enableIpv6: true
+    property string exitNodesText: ""
+    property string routesText: ""
+    property string proxyCidrsText: ""
+
     /* 各步校验：通过才允许下一步 */
     function stepValid() {
         if (step === 0)
@@ -66,7 +73,41 @@ BinEasytierDialog {
         privateMode = false
         enableEncryption = true
         autoStart = true
+        advancedOpen = false
+        enableIpv6 = true
+        exitNodesText = ""
+        routesText = ""
+        proxyCidrsText = ""
         peersInput.clear()
+    }
+
+    /* 高级项输入：空格 / 英文逗号 / 中文逗号 / 分号都当分隔符，去重保序 */
+    function splitList(text) {
+        const out = []
+        const parts = text.split(/[\s,，;；]+/)
+        for (let i = 0; i < parts.length; ++i) {
+            const value = parts[i].trim()
+            if (value !== "" && out.indexOf(value) < 0)
+                out.push(value)
+        }
+        return out
+    }
+
+    /* 确认页摘要：只列真正改过的项，默认值不占版面 */
+    function advancedSummary() {
+        const parts = []
+        if (!enableIpv6)
+            parts.push(qsTr("IPv6 关闭"))
+        const exits = splitList(exitNodesText).length
+        const routes = splitList(routesText).length
+        const cidrs = splitList(proxyCidrsText).length
+        if (exits > 0)
+            parts.push(qsTr("出口节点 %1").arg(exits))
+        if (routes > 0)
+            parts.push(qsTr("路由 %1").arg(routes))
+        if (cidrs > 0)
+            parts.push(qsTr("代理子网 %1").arg(cidrs))
+        return parts.length === 0 ? qsTr("默认") : parts.join(" · ")
     }
 
     /* peers 文本框 → [{uri, publicKey}]，支持每行 "uri 公钥" 或纯 uri */
@@ -105,6 +146,17 @@ BinEasytierDialog {
         ed.latencyFirst = latencyFirst
         ed.privateMode = privateMode
         ed.enableEncryption = enableEncryption
+
+        // 高级项：空输入等价于「不设置」，不要传空串覆盖
+        ed.enableIpv6 = enableIpv6
+        ed.exitNodes = splitList(exitNodesText)
+        ed.customRoutes = splitList(routesText)
+        const cidrs = splitList(proxyCidrsText)
+        const networks = []
+        for (let i = 0; i < cidrs.length; ++i)
+            networks.push({ cidr: cidrs[i], mappedCidr: "", allow: [] })
+        ed.proxyNetworks = networks
+
         ed.save()
 
         if (autoStart)
@@ -294,6 +346,112 @@ BinEasytierDialog {
                                && !/^\d{1,3}(\.\d{1,3}){3}\/\d{1,2}$/.test(wizard.virtualIp.trim())
                     }
                 }
+
+                // ---- 高级（默认折叠）----
+                // 只放新建时最常改的几项；传输协议、P2P、安全模式等仍在
+                // 配置页「高级设置」页签里，避免向导变成第二张设置表
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.topMargin: BinEasytierTheme.spaceXs
+                    spacing: BinEasytierTheme.spaceXs
+
+                    AbstractButton {
+                        Layout.fillWidth: true
+                        implicitHeight: 32
+                        hoverEnabled: true
+                        onClicked: wizard.advancedOpen = !wizard.advancedOpen
+                        Accessible.name: qsTr("高级设置")
+
+                        background: Rectangle {
+                            radius: BinEasytierTheme.radiusSm
+                            color: parent.hovered
+                                   ? BinEasytierTheme.withAlpha(BinEasytierTheme.foreground, 0.05)
+                                   : "transparent"
+                        }
+
+                        contentItem: RowLayout {
+                            spacing: BinEasytierTheme.spaceXs
+
+                            BinEasytierLabel {
+                                text: qsTr("高级")
+                                font.pixelSize: 13
+                                color: BinEasytierTheme.foreground
+                            }
+                            BinEasytierLabel {
+                                text: qsTr("IPv6 · 出口节点 · 自定义路由 · 代理子网")
+                                font.pixelSize: 11
+                                color: BinEasytierTheme.mutedForeground
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
+                            }
+                            BinEasytierLabel {
+                                text: wizard.advancedOpen ? qsTr("收起") : qsTr("展开")
+                                font.pixelSize: 11
+                                color: BinEasytierTheme.primary
+                            }
+                        }
+                    }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        visible: wizard.advancedOpen
+                        spacing: BinEasytierTheme.spaceXs
+
+                        RowLayout {
+                            BinEasytierLabel {
+                                text: qsTr("启用 IPv6")
+                                font.pixelSize: 13
+                            }
+                            Item { Layout.fillWidth: true }
+                            BinEasytierSwitch {
+                                checked: wizard.enableIpv6
+                                onToggled: wizard.enableIpv6 = checked
+                                Accessible.name: qsTr("启用 IPv6")
+                            }
+                        }
+
+                        BinEasytierLabel {
+                            text: qsTr("以下留空即不设置；多个值用空格或逗号分隔。")
+                            font.pixelSize: 11
+                            color: BinEasytierTheme.mutedForeground
+                            wrapMode: Text.WordWrap
+                            Layout.fillWidth: true
+                        }
+
+                        ColumnLayout {
+                            spacing: 4
+                            BinEasytierLabel { text: qsTr("出口节点"); font.pixelSize: 13 }
+                            BinEasytierTextField {
+                                Layout.fillWidth: true
+                                placeholderText: qsTr("如 10.126.126.1")
+                                text: wizard.exitNodesText
+                                onTextEdited: wizard.exitNodesText = displayText
+                            }
+                        }
+
+                        ColumnLayout {
+                            spacing: 4
+                            BinEasytierLabel { text: qsTr("自定义路由"); font.pixelSize: 13 }
+                            BinEasytierTextField {
+                                Layout.fillWidth: true
+                                placeholderText: qsTr("如 192.168.10.0/24")
+                                text: wizard.routesText
+                                onTextEdited: wizard.routesText = displayText
+                            }
+                        }
+
+                        ColumnLayout {
+                            spacing: 4
+                            BinEasytierLabel { text: qsTr("代理子网"); font.pixelSize: 13 }
+                            BinEasytierTextField {
+                                Layout.fillWidth: true
+                                placeholderText: qsTr("如 192.168.1.0/24（映射与放行协议在配置页设置）")
+                                text: wizard.proxyCidrsText
+                                onTextEdited: wizard.proxyCidrsText = displayText
+                            }
+                        }
+                    }
+                }
             }
 
             // ---- Step 2：节点选择 ----
@@ -335,6 +493,7 @@ BinEasytierDialog {
                 WizardSummaryRow { rowLabel: qsTr("网络密钥"); rowValue: wizard.networkSecret === "" ? "—" : "••••••" }
                 WizardSummaryRow { rowLabel: qsTr("IP 分配"); rowValue: wizard.useDhcp ? qsTr("DHCP 自动") : (wizard.virtualIp || "—") }
                 WizardSummaryRow { rowLabel: qsTr("对等节点"); rowValue: wizard.peers.length === 0 ? qsTr("无") : qsTr("%1 条").arg(wizard.peers.length) }
+                WizardSummaryRow { rowLabel: qsTr("高级"); rowValue: wizard.advancedSummary() }
 
                 RowLayout {
                     Layout.topMargin: BinEasytierTheme.spaceSm

@@ -24,6 +24,7 @@
 #include "QmlSmokeSupport.h"
 #include "app/AppServices.h"
 #include "app/QmlSingletonRegistrar.h"
+#include "core/viewmodels/ConfigEditorViewModel.h"
 #include "sqlite_repository/DatabaseConnection.h"
 #include "core/viewmodels/ConfigListModel.h"
 
@@ -283,6 +284,68 @@ private slots:
         QCOMPARE(wizard->property("mode").toString(), QString());
 
         QTest::qWait(100);
+        capture.stop();
+        QVERIFY2(capture.isEmpty(), qPrintable(capture.report()));
+    }
+
+    /// 目标：高级折叠区的输入真的写进了配置（分隔符容错 / 去重 / 空值不覆盖）
+    void finishWritesAdvancedFields()
+    {
+        const QString buildDir = QStringLiteral(BINEASYTIER_TEST_QML_DIR);
+
+        QQmlApplicationEngine engine;
+        engine.addImportPath(buildDir);
+
+        AppServices services(m_db->database(), &engine, AppServices::SkipDaemonConnection);
+        registerQmlSingletons(engine, services);
+
+        ConfigEditorViewModel *editor = services.configEditorViewModel();
+        QVERIFY2(editor != nullptr, "ConfigEditorViewModel 未创建");
+
+        bineasytier_test::MessageCapture capture;
+        engine.loadData(QByteArray(kHarness));
+        if (engine.rootObjects().isEmpty()) {
+            capture.stop();
+            QFAIL(qPrintable(QStringLiteral("QML 加载失败:\n%1").arg(capture.report())));
+        }
+        QObject *wizard = wizardOf(engine);
+        QVERIFY(wizard != nullptr);
+
+        wizard->setProperty("autoStart", false);
+        wizard->setProperty("mode", QStringLiteral("create"));
+        wizard->setProperty("networkName", QStringLiteral("adv-net"));
+        wizard->setProperty("networkSecret", QStringLiteral("s3cret"));
+        wizard->setProperty("advancedOpen", true);
+        wizard->setProperty("enableIpv6", false);
+        // 空格 / 英文逗号 / 中文逗号 / 分号混用，且带一个重复项
+        wizard->setProperty("exitNodesText",
+                            QStringLiteral("10.126.126.1, 10.126.126.2  10.126.126.1"));
+        wizard->setProperty("routesText", QStringLiteral("192.168.10.0/24；192.168.20.0/24"));
+        wizard->setProperty("proxyCidrsText", QStringLiteral("192.168.1.0/24，192.168.2.0/24"));
+
+        // 摘要只列改动项：IPv6 关闭 + 2 个出口 + 2 条路由 + 2 个代理子网。
+        // 必须在 finish 之前取——finish 成功后会 resetWizard 清空高级输入
+        QVariant summary;
+        QVERIFY(QMetaObject::invokeMethod(wizard, "advancedSummary", Q_RETURN_ARG(QVariant, summary)));
+        QVERIFY2(summary.toString().contains(QStringLiteral("IPv6")),
+                 qPrintable(summary.toString()));
+
+        QVariant finished;
+        QVERIFY(QMetaObject::invokeMethod(wizard, "finish", Q_RETURN_ARG(QVariant, finished)));
+        QCOMPARE(finished.toBool(), true);
+
+        QCOMPARE(editor->property("enableIpv6").toBool(), false);
+        QCOMPARE(editor->property("exitNodes").toStringList(),
+                 (QStringList{QStringLiteral("10.126.126.1"), QStringLiteral("10.126.126.2")}));
+        QCOMPARE(editor->property("customRoutes").toStringList(),
+                 (QStringList{QStringLiteral("192.168.10.0/24"), QStringLiteral("192.168.20.0/24")}));
+
+        const QVariantList networks = editor->property("proxyNetworks").toList();
+        QCOMPARE(networks.size(), 2);
+        QCOMPARE(networks.at(0).toMap().value(QStringLiteral("cidr")).toString(),
+                 QStringLiteral("192.168.1.0/24"));
+
+        QTest::qWait(50);
         capture.stop();
         QVERIFY2(capture.isEmpty(), qPrintable(capture.report()));
     }

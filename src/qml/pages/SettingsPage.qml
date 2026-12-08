@@ -204,6 +204,9 @@ Rectangle {
                 density: "roomy"
                 contentSpacing: BinEasytierTheme.spaceXs
 
+                // 版本探测会起一次 `bineasytier-daemon --version`，只在首次进页面跑
+                Component.onCompleted: SettingsViewModel.refreshDaemonVersion()
+
                 BinEasytierSectionTitle {
                     text: qsTr("版本信息")
                     Layout.bottomMargin: BinEasytierTheme.spaceXs
@@ -215,8 +218,18 @@ Rectangle {
                     color: BinEasytierTheme.foreground
                 }
 
+                // 后端版本取自二进制自身，用户只升级了客户端时会与内核版本不一致，
+                // 两行都显示才能解释「功能在界面里、后端没有」这类问题
                 BinEasytierLabel {
-                    text: qsTr("基于 EasyTier %1").arg(SettingsViewModel.easyTierVersion)
+                    text: SettingsViewModel.daemonVersion !== ""
+                          ? qsTr("后端服务 bineasytier-daemon %1").arg(SettingsViewModel.daemonVersion)
+                          : qsTr("后端服务 未安装或不可用")
+                    font.pixelSize: 11
+                    color: root.dimTextColor
+                }
+
+                BinEasytierLabel {
+                    text: qsTr("组网内核 EasyTier %1").arg(SettingsViewModel.daemonKernelVersion)
                     font.pixelSize: 11
                     color: root.dimTextColor
                 }

@@ -40,6 +40,9 @@ constexpr char kFieldUrl[] = "url";
 constexpr char kFieldPathLatency[] = "path_latency";
 constexpr char kFieldFeatureFlag[] = "feature_flag";
 constexpr char kFieldIsPublicServer[] = "is_public_server";
+constexpr char kFieldStunInfo[] = "stun_info";
+constexpr char kFieldUdpNatType[] = "udp_nat_type";
+constexpr char kFieldTcpNatType[] = "tcp_nat_type";
 constexpr char kFieldTime[] = "time";
 constexpr char kFieldEvent[] = "event";
 
@@ -53,6 +56,7 @@ constexpr char kOutConnMethod[] = "connMethod";
 constexpr char kOutProtocol[] = "protocol";
 constexpr char kOutRxBytes[] = "rxBytes";
 constexpr char kOutTxBytes[] = "txBytes";
+constexpr char kOutNatType[] = "natType";
 constexpr char kOutRawTimestamp[] = "rawTimestamp";
 constexpr char kOutTimestamp[] = "timestamp";
 constexpr char kOutMessage[] = "message";
@@ -142,6 +146,40 @@ quint32 readAddress(const QJsonValue &container)
         .toUInt();
 }
 
+/**
+ * @brief NAT 类型枚举 → 行内短标签
+ *
+ * stun_info 同时给出 UDP / TCP 两套探测结果，P2P 打洞走 UDP，优先取 UDP；
+ * UDP 尚未探测出来时退回 TCP。枚举值来自 EasyTier common.NatType，
+ * 未知或空值返回空串，行内直接不渲染（比显示「未知」更安静）。
+ */
+QString natTypeText(const QJsonObject &stunInfo)
+{
+    QString raw = stunInfo.value(QLatin1String(kFieldUdpNatType)).toString();
+    if (raw.isEmpty())
+        raw = stunInfo.value(QLatin1String(kFieldTcpNatType)).toString();
+
+    if (raw == QLatin1String("OpenInternet"))
+        return QStringLiteral("公网");
+    if (raw == QLatin1String("NoPAT"))
+        return QStringLiteral("无端口转换");
+    if (raw == QLatin1String("FullCone"))
+        return QStringLiteral("全锥形");
+    if (raw == QLatin1String("Restricted"))
+        return QStringLiteral("地址受限");
+    if (raw == QLatin1String("PortRestricted"))
+        return QStringLiteral("端口受限");
+    if (raw == QLatin1String("Symmetric"))
+        return QStringLiteral("对称型");
+    if (raw == QLatin1String("SymUdpFirewall"))
+        return QStringLiteral("UDP 防火墙");
+    if (raw == QLatin1String("SymmetricEasyInc"))
+        return QStringLiteral("对称型+");
+    if (raw == QLatin1String("SymmetricEasyDec"))
+        return QStringLiteral("对称型-");
+    return QString();
+}
+
 QVariantMap buildLocalNode(const QJsonObject &myNodeInfo, qint64 totalRx, qint64 totalTx)
 {
     QVariantMap node;
@@ -152,6 +190,9 @@ QVariantMap buildLocalNode(const QJsonObject &myNodeInfo, qint64 totalRx, qint64
     node[QLatin1String(kOutConnType)] = QLatin1String(kConnLocal);
     node[QLatin1String(kOutConnMethod)] = QLatin1String(kConnLocal);
     node[QLatin1String(kOutProtocol)] = localProtocols(myNodeInfo).join(QStringLiteral(","));
+    const QString localNat = natTypeText(myNodeInfo.value(QLatin1String(kFieldStunInfo)).toObject());
+    if (!localNat.isEmpty())
+        node[QLatin1String(kOutNatType)] = localNat;
     // 本机流量即所有直连 peer 的合计
     node[QLatin1String(kOutRxBytes)] = totalRx;
     node[QLatin1String(kOutTxBytes)] = totalTx;
@@ -168,6 +209,9 @@ QVariantMap buildRemoteNode(const QJsonObject &route, const QHash<qint64, PeerFa
     node[QLatin1String(kOutIsLocalNode)] = false;
     node[QLatin1String(kOutVirtualIp)] = ipv4Text(readAddress(route.value(QLatin1String(kFieldIpv4Addr))));
     node[QLatin1String(kOutHostname)] = route.value(QLatin1String(kFieldHostname)).toString();
+    const QString remoteNat = natTypeText(route.value(QLatin1String(kFieldStunInfo)).toObject());
+    if (!remoteNat.isEmpty())
+        node[QLatin1String(kOutNatType)] = remoteNat;
     // 中继节点没有直连统计，按 0 处理
     node[QLatin1String(kOutRxBytes)] = direct ? facts->rxBytes : 0;
     node[QLatin1String(kOutTxBytes)] = direct ? facts->txBytes : 0;

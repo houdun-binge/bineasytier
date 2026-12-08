@@ -174,6 +174,50 @@
     </message>
 </context>
 <context>
+    <name>BinEasytierNodeKind</name>
+    <message>
+        <location filename="../src/qml/ui/BinEasytierNodeKind.qml" line="28"/>
+        <source>服务器节点</source>
+        <translation>伺服器節點</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/ui/BinEasytierNodeKind.qml" line="30"/>
+        <location filename="../src/qml/ui/BinEasytierNodeKind.qml" line="39"/>
+        <source>本机</source>
+        <translation>本機</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/ui/BinEasytierNodeKind.qml" line="31"/>
+        <source>用户节点</source>
+        <translation>使用者節點</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/ui/BinEasytierNodeKind.qml" line="37"/>
+        <source>服务器</source>
+        <translation>伺服器</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/ui/BinEasytierNodeKind.qml" line="40"/>
+        <source>用户</source>
+        <translation>使用者</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/ui/BinEasytierNodeKind.qml" line="46"/>
+        <source>公共入口与中继</source>
+        <translation>公共入口與中繼</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/ui/BinEasytierNodeKind.qml" line="48"/>
+        <source>本机虚拟地址</source>
+        <translation>本機虛擬位址</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/ui/BinEasytierNodeKind.qml" line="49"/>
+        <source>其他设备</source>
+        <translation>其他裝置</translation>
+    </message>
+</context>
+<context>
     <name>BinEasytierPathEntry</name>
     <message>
         <location filename="../src/qml/ui/form/BinEasytierPathEntry.qml" line="45"/>
@@ -2089,36 +2133,31 @@
     <name>NetworkRuningStatus</name>
     <message>
         <location filename="../src/qml/dde/pages/NetworkRuningStatus.qml" line="43"/>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="51"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="54"/>
         <source>运行状态</source>
         <translation>執行狀態</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkRuningStatus.qml" line="43"/>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="56"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="59"/>
         <source>运行日志</source>
         <translation>執行日誌</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkRuningStatus.qml" line="63"/>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="136"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="167"/>
         <source>暂无节点信息</source>
         <translation>暫無節點資訊</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="137"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="168"/>
         <source>网络启动并与其他节点建立连接后，这里会显示在线节点、延迟与实时流量。</source>
         <translation>網路啟動並與其他節點建立連線後，這裡會顯示線上節點、延遲與即時流量。</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="94"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="97"/>
         <source>在线节点（%1）</source>
         <translation>線上節點（%1）</translation>
-    </message>
-    <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="104"/>
-        <source>按延迟排序</source>
-        <translation>按延遲排序</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkRuningStatus.qml" line="122"/>
@@ -2127,48 +2166,63 @@
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkRuningStatus.qml" line="186"/>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="184"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="215"/>
         <source>暂无日志</source>
         <translation>暫無日誌</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="185"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="216"/>
         <source>网络运行后，daemon 输出的日志会实时滚动显示在这里。</source>
         <translation>網路執行後，daemon 輸出的日誌會即時捲動顯示在這裡。</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkRuningStatus.qml" line="237"/>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="227"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="258"/>
         <source>管理临时节点密钥</source>
         <translation>管理臨時節點金鑰</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkRuningStatus.qml" line="247"/>
         <location filename="../src/qml/dde/pages/NetworkRuningStatus.qml" line="269"/>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="238"/>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="265"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="269"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="296"/>
         <source>导出日志</source>
         <translation>匯出日誌</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkRuningStatus.qml" line="270"/>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="266"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="297"/>
         <source>日志文件 (*.log)</source>
         <translation>日誌檔案 (*.log)</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/NetworkRuningStatus.qml" line="270"/>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="266"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="297"/>
         <source>所有文件 (*)</source>
         <translation>所有檔案 (*)</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="210"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="109"/>
+        <source>用户 %1</source>
+        <translation>使用者 %1</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="123"/>
+        <source>服务器 %1</source>
+        <translation>伺服器 %1</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="129"/>
+        <source>段内按延迟</source>
+        <translation>段內按延遲</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="241"/>
         <source>已复制 ✓</source>
         <translation>已複製 ✓</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="211"/>
+        <location filename="../src/qml/pages/NetworkRuningStatus.qml" line="242"/>
         <source>复制虚拟IP：%1</source>
         <translation>複製虛擬IP：%1</translation>
     </message>
@@ -2176,185 +2230,277 @@
 <context>
     <name>NewNetworkWizard</name>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="120"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="100"/>
+        <source>IPv6 关闭</source>
+        <translation>IPv6 關閉</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="105"/>
+        <source>出口节点 %1</source>
+        <translation>出口節點 %1</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="107"/>
+        <source>路由 %1</source>
+        <translation>路由 %1</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="109"/>
+        <source>代理子网 %1</source>
+        <translation>代理子網 %1</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="110"/>
+        <source>默认</source>
+        <translation>預設</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="172"/>
         <source>新建网络</source>
         <translation>新建網路</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="159"/>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="332"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="211"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="490"/>
         <source>模式</source>
         <translation>模式</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="159"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="211"/>
         <source>参数</source>
         <translation>參數</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="159"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="211"/>
         <source>节点</source>
         <translation>節點</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="159"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="211"/>
         <source>确认</source>
         <translation>確認</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="191"/>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="332"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="243"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="490"/>
         <source>快速加入</source>
         <translation>快速加入</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="192"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="244"/>
         <source>加入已有的 EasyTier 网络，只需网络名与密钥</source>
         <translation>加入已有的 EasyTier 網路，只需網路名稱與金鑰</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="199"/>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="332"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="251"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="490"/>
         <source>自建网络</source>
         <translation>自建網路</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="200"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="252"/>
         <source>创建自己的虚拟网络，可自定义网段与节点</source>
         <translation>建立自己的虛擬網路，可自訂網段與節點</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="207"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="259"/>
         <source>导入配置</source>
         <translation>匯入設定</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="208"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="260"/>
         <source>从 TOML 文件或 URL 导入完整配置，无需向导</source>
         <translation>從 TOML 檔案或 URL 匯入完整設定，無需精靈</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="224"/>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="333"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="276"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="491"/>
         <source>配置名称</source>
         <translation>設定名稱</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="227"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="279"/>
         <source>在本应用中显示的名字，如&quot;我的局域网&quot;</source>
         <translation>在本應用中顯示的名稱，如&quot;我的區域網路&quot;</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="235"/>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="334"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="287"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="492"/>
         <source>网络名称</source>
         <translation>網路名稱</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="238"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="290"/>
         <source>EasyTier 网络标识，加入方须一致</source>
         <translation>EasyTier 網路識別，加入方須一致</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="247"/>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="335"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="299"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="493"/>
         <source>网络密钥</source>
         <translation>網路金鑰</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="250"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="302"/>
         <source>同网络名 + 密钥的设备才能加入</source>
         <translation>同網路名稱 + 金鑰的裝置才能加入</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="259"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="311"/>
         <source>主机名</source>
         <translation>主機名稱</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="262"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="314"/>
         <source>选填，留空自动生成</source>
         <translation>選填，留空自動生成</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="272"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="324"/>
         <source>自动分配 IP (DHCP)</source>
         <translation>自動分配 IP (DHCP)</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="279"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="331"/>
         <source>自动分配 IP</source>
         <translation>自動分配 IP</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="285"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="337"/>
         <source>本机虚拟 IP</source>
         <translation>本機虛擬 IP</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="288"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="340"/>
         <source>如 10.144.144.1/24</source>
         <translation>如 10.144.144.1/24</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="304"/>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="337"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="363"/>
+        <source>高级设置</source>
+        <translation>進階設定</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="376"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="496"/>
+        <source>高级</source>
+        <translation>進階</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="381"/>
+        <source>IPv6 · 出口节点 · 自定义路由 · 代理子网</source>
+        <translation>IPv6 · 出口節點 · 自訂路由 · 代理子網</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="388"/>
+        <source>收起</source>
+        <translation>收合</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="388"/>
+        <source>展开</source>
+        <translation>展開</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="402"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="409"/>
+        <source>启用 IPv6</source>
+        <translation>啟用 IPv6</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="414"/>
+        <source>以下留空即不设置；多个值用空格或逗号分隔。</source>
+        <translation>以下留空即不設定；多個值請以空格或逗號分隔。</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="423"/>
+        <source>出口节点</source>
+        <translation>出口節點</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="426"/>
+        <source>如 10.126.126.1</source>
+        <translation>例如 10.126.126.1</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="434"/>
+        <source>自定义路由</source>
+        <translation>自訂路由</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="437"/>
+        <source>如 192.168.10.0/24</source>
+        <translation>例如 192.168.10.0/24</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="445"/>
+        <source>代理子网</source>
+        <translation>代理子網</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="448"/>
+        <source>如 192.168.1.0/24（映射与放行协议在配置页设置）</source>
+        <translation>例如 192.168.1.0/24（對映與放行協定在設定頁設定）</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="462"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="495"/>
         <source>对等节点</source>
         <translation>對等節點</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="309"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="467"/>
         <source>可跳过：之后在配置页随时添加。每行一条 peer URI，可空格分隔公钥，# 开头为注释。</source>
         <translation>可跳過：之後在設定頁隨時新增。每行一條 peer URI，可空格分隔公鑰，# 開頭為註解。</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="322"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="480"/>
         <source>tcp://public.easytier.top:11010</source>
         <translation>tcp://public.easytier.top:11010</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="336"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="494"/>
         <source>IP 分配</source>
         <translation>IP 分配</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="336"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="494"/>
         <source>DHCP 自动</source>
         <translation>DHCP 自動</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="337"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="495"/>
         <source>无</source>
         <translation>無</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="337"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="495"/>
         <source>%1 条</source>
         <translation>%1 條</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="342"/>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="347"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="501"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="506"/>
         <source>创建后立即启动</source>
         <translation>建立後立即啟動</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="356"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="515"/>
         <source>取消</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="362"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="521"/>
         <source>上一步</source>
         <translation>上一步</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="369"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="528"/>
         <source>创建网络</source>
         <translation>建立網路</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/NewNetworkWizard.qml" line="369"/>
+        <location filename="../src/qml/components/NewNetworkWizard.qml" line="528"/>
         <source>下一步</source>
         <translation>下一步</translation>
     </message>
@@ -2362,12 +2508,12 @@
 <context>
     <name>NodeInfoRow</name>
     <message>
-        <location filename="../src/qml/components/runtime/NodeInfoRow.qml" line="123"/>
-        <source>本机</source>
-        <translation>本機</translation>
+        <location filename="../src/qml/components/runtime/NodeInfoRow.qml" line="233"/>
+        <source>NAT %1</source>
+        <translation>NAT %1</translation>
     </message>
     <message>
-        <location filename="../src/qml/components/runtime/NodeInfoRow.qml" line="158"/>
+        <location filename="../src/qml/components/runtime/NodeInfoRow.qml" line="242"/>
         <source>↓%1 ↑%2</source>
         <translation>↓%1 ↑%2</translation>
     </message>
@@ -2576,6 +2722,21 @@
         <translation>檢查中…</translation>
     </message>
     <message>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="225"/>
+        <source>后端服务 bineasytier-daemon %1</source>
+        <translation>後端服務 bineasytier-daemon %1</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="226"/>
+        <source>后端服务 未安装或不可用</source>
+        <translation>後端服務 未安裝或無法使用</translation>
+    </message>
+    <message>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="232"/>
+        <source>组网内核 EasyTier %1</source>
+        <translation>組網核心 EasyTier %1</translation>
+    </message>
+    <message>
         <location filename="../src/qml/dde/pages/SettingsPage.qml" line="52"/>
         <location filename="../src/qml/pages/SettingsPage.qml" line="70"/>
         <source>行为设置</source>
@@ -2673,13 +2834,13 @@
     </message>
     <message>
         <location filename="../src/qml/dde/pages/SettingsPage.qml" line="217"/>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="208"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="211"/>
         <source>版本信息</source>
         <translation>版本資訊</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/SettingsPage.qml" line="228"/>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="213"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="216"/>
         <source>BinEasyTier %1 (Desktop)</source>
         <translation>BinEasyTier %1 (Desktop)</translation>
     </message>
@@ -2696,7 +2857,6 @@
     </message>
     <message>
         <location filename="../src/qml/dde/pages/SettingsPage.qml" line="240"/>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="219"/>
         <source>基于 EasyTier %1</source>
         <translation>基於 EasyTier %1</translation>
     </message>
@@ -2727,36 +2887,36 @@
     </message>
     <message>
         <location filename="../src/qml/dde/pages/SettingsPage.qml" line="304"/>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="238"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="251"/>
         <source>危险操作</source>
         <translation>危險操作</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="248"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="261"/>
         <source>维护后端服务，或清空全部本地数据</source>
         <translation>維護後端服務，或清空全部本機資料</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/SettingsPage.qml" line="317"/>
         <location filename="../src/qml/dde/pages/SettingsPage.qml" line="374"/>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="256"/>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="308"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="269"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="321"/>
         <source>卸载后端</source>
         <translation>解除安裝 Daemon</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/SettingsPage.qml" line="317"/>
         <location filename="../src/qml/dde/pages/SettingsPage.qml" line="363"/>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="256"/>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="301"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="269"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="314"/>
         <source>安装后端</source>
         <translation>安裝 Daemon</translation>
     </message>
     <message>
         <location filename="../src/qml/dde/pages/SettingsPage.qml" line="330"/>
         <location filename="../src/qml/dde/pages/SettingsPage.qml" line="386"/>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="269"/>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="315"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="282"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="328"/>
         <source>清空配置</source>
         <translation>清空全部設定</translation>
     </message>
@@ -2772,7 +2932,7 @@
     </message>
     <message>
         <location filename="../src/qml/dde/pages/SettingsPage.qml" line="365"/>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="302"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="315"/>
         <source>将把后端 bineasytier-daemon 注册为系统服务并启动，需要管理员权限。
 
 是否继续？</source>
@@ -2787,7 +2947,7 @@
     </message>
     <message>
         <location filename="../src/qml/dde/pages/SettingsPage.qml" line="377"/>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="309"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="322"/>
         <source>将停止并卸载后端 bineasytier-daemon 系统服务，需要管理员权限。
 卸载后将无法连接 EasyTier VPN。
 
@@ -2804,7 +2964,7 @@
     </message>
     <message>
         <location filename="../src/qml/dde/pages/SettingsPage.qml" line="389"/>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="316"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="329"/>
         <source>卸载配置需要先停止所有运行中的网络配置，然后清空全部数据（网络配置、收藏节点、日志、全局设置）。
 此操作不可恢复，操作完成后需要重启本程序。
 
@@ -2815,7 +2975,7 @@
 是否繼續？</translation>
     </message>
     <message>
-        <location filename="../src/qml/pages/SettingsPage.qml" line="280"/>
+        <location filename="../src/qml/pages/SettingsPage.qml" line="293"/>
         <source>BinEasyTier 独立优化版本</source>
         <translation>BinEasyTier 獨立最佳化版本</translation>
     </message>
@@ -2903,23 +3063,23 @@
 <context>
     <name>SystemTrayManager</name>
     <message>
-        <location filename="../src/system_tray/SystemTrayManager.cpp" line="177"/>
+        <location filename="../src/system_tray/SystemTrayManager.cpp" line="176"/>
         <source>程序已隐藏到系统托盘，右键托盘图标可退出程序。</source>
         <translation>程式已隱藏到系統匣，右鍵系統匣圖示可退出程式。</translation>
     </message>
     <message>
-        <location filename="../src/system_tray/SystemTrayManager.cpp" line="226"/>
-        <location filename="../src/system_tray/SystemTrayManager.cpp" line="246"/>
+        <location filename="../src/system_tray/SystemTrayManager.cpp" line="225"/>
+        <location filename="../src/system_tray/SystemTrayManager.cpp" line="245"/>
         <source>退出程序</source>
         <translation>退出程式</translation>
     </message>
     <message>
-        <location filename="../src/system_tray/SystemTrayManager.cpp" line="235"/>
+        <location filename="../src/system_tray/SystemTrayManager.cpp" line="234"/>
         <source>关闭程序页面</source>
         <translation>關閉程式頁面</translation>
     </message>
     <message>
-        <location filename="../src/system_tray/SystemTrayManager.cpp" line="235"/>
+        <location filename="../src/system_tray/SystemTrayManager.cpp" line="234"/>
         <source>开启程序页面</source>
         <translation>開啟程式頁面</translation>
     </message>

@@ -18,6 +18,7 @@ constexpr char kFieldConnType[] = "connType";
 constexpr char kFieldConnMethod[] = "connMethod";
 constexpr char kFieldLatencyMs[] = "latencyMs";
 constexpr char kFieldProtocol[] = "protocol";
+constexpr char kFieldNatType[] = "natType";
 constexpr char kFieldRxBytes[] = "rxBytes";
 constexpr char kFieldTxBytes[] = "txBytes";
 
@@ -135,6 +136,7 @@ QVariant NodeInfoModel::data(const QModelIndex &index, int role) const
     case LatencyLevelRole: return item.latencyLevel;
     case ShowLatencyRole: return item.showLatency;
     case ProtocolRole: return item.protocol;
+    case NatTypeTextRole: return item.natTypeText;
     case RxBytesRole: return item.rxBytes;
     case TxBytesRole: return item.txBytes;
     case NodeKindRole: return item.nodeKind;
@@ -158,6 +160,7 @@ QHash<int, QByteArray> NodeInfoModel::roleNames() const
         {LatencyLevelRole, "latencyLevel"},
         {ShowLatencyRole, "showLatency"},
         {ProtocolRole, "protocol"},
+        {NatTypeTextRole, "natTypeText"},
         {RxBytesRole, "rxBytes"},
         {TxBytesRole, "txBytes"},
         {NodeKindRole, "nodeKind"},
@@ -329,6 +332,7 @@ void NodeInfoModel::setFromVariantList(const QVariantList &items)
         // 本机没有往返延迟，0 时不展示，避免显示 "0 ms"
         item.showLatency = !isLocalNode || latencyMs > 0;
         item.protocol = map.value(QLatin1String(kFieldProtocol)).toString();
+        item.natTypeText = map.value(QLatin1String(kFieldNatType)).toString();
         item.rxBytes = map.value(QLatin1String(kFieldRxBytes)).toLongLong();
         item.txBytes = map.value(QLatin1String(kFieldTxBytes)).toLongLong();
         converted.append(item);

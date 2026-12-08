@@ -33,6 +33,7 @@ Item {
     required property string latencyLevel
     required property bool showLatency
     required property string protocol
+    required property string natTypeText
     required property real rxBytes
     required property real txBytes
 
@@ -221,6 +222,15 @@ Item {
                     BinEasytierLabel {
                         visible: root.protocol !== ""
                         text: root.protocol
+                        font.pixelSize: 10
+                        color: BinEasytierTheme.mutedForeground
+                    }
+
+                    // NAT 类型：仅当 daemon 探测出结果时出现。
+                    // 取 UDP 探测值（P2P 打洞走 UDP），UDP 缺失时才退回 TCP
+                    BinEasytierLabel {
+                        visible: root.natTypeText !== ""
+                        text: qsTr("NAT %1").arg(root.natTypeText)
                         font.pixelSize: 10
                         color: BinEasytierTheme.mutedForeground
                     }

@@ -13,10 +13,13 @@
 #include "daemon_service/DaemonApi.h"
 #include "log/LogBus.h"
 #include "platform/AutoStartHelper.h"
+#include "platform/DaemonRegisterHelper.h"
+#include "platform/ProcessRunner.h"
 
 #include <QFutureWatcher>
 #include <QMetaMethod>
 #include <QMetaProperty>
+#include <QRegularExpression>
 #include <QSet>
 
 namespace {
@@ -318,6 +321,69 @@ QString SettingsViewModel::frontendVersion() const
 QString SettingsViewModel::easyTierVersion() const
 {
     return QStringLiteral(BINEASYTIER_VERSION);
+}
+
+QString SettingsViewModel::daemonVersion() const
+{
+    return m_daemonVersion;
+}
+
+QString SettingsViewModel::daemonKernelVersion() const
+{
+    // 探测失败（后端没装、--version 输出格式变了）时仍给编译期常量：
+    // 这个值代表「客户端是按哪个内核编的」，比直接显示空白有用
+    return m_daemonKernelVersion.isEmpty() ? easyTierVersion() : m_daemonKernelVersion;
+}
+
+void SettingsViewModel::refreshDaemonVersion()
+{
+    if (m_daemonVersionProbed)
+        return;
+    m_daemonVersionProbed = true;
+
+    const QString binary = DaemonRegisterHelper::daemonBinaryPath();
+    if (binary.isEmpty()) {
+        bineasytier::log::info(bineasytier::log::Channel::Settings,
+                        QStringLiteral("未找到 bineasytier-daemon，跳过版本探测"), kLogContext);
+        return;
+    }
+
+    // 上游输出形如：qtet-daemon 1.0.0 (EasyTier FFI 2.6.4)
+    const bineasytier::platform::ProcessOutcome outcome =
+        bineasytier::platform::runProcess(binary, {QStringLiteral("--version")}, 2000);
+    if (!outcome.ok()) {
+        bineasytier::log::warning(bineasytier::log::Channel::Settings,
+                           QStringLiteral("bineasytier-daemon --version 执行失败：%1")
+                               .arg(outcome.output.trimmed()),
+                           kLogContext);
+        return;
+    }
+
+    const QString output = outcome.output.trimmed();
+    QString version;
+    QString kernel;
+    for (const QString &line : output.split(QLatin1Char('\n'))) {
+        const QRegularExpressionMatch versionMatch =
+            QRegularExpression(QStringLiteral(R"(^\s*\S+\s+(\d[^\s(]*))")).match(line);
+        if (version.isEmpty() && versionMatch.hasMatch())
+            version = versionMatch.captured(1);
+
+        const QRegularExpressionMatch kernelMatch =
+            QRegularExpression(QStringLiteral(R"(EasyTier(?:\s+FFI)?\s+([0-9][^\s)]*))")).match(line);
+        if (kernel.isEmpty() && kernelMatch.hasMatch())
+            kernel = kernelMatch.captured(1);
+    }
+
+    if (version.isEmpty() && kernel.isEmpty()) {
+        bineasytier::log::warning(bineasytier::log::Channel::Settings,
+                           QStringLiteral("无法解析 bineasytier-daemon 版本输出：%1").arg(output),
+                           kLogContext);
+        return;
+    }
+
+    m_daemonVersion = version;
+    m_daemonKernelVersion = kernel;
+    emit daemonVersionChanged();
 }
 
 // ==================== 更新检查 ====================

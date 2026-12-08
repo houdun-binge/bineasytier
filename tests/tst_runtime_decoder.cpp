@@ -33,11 +33,16 @@ QJsonObject sampleInstanceJson()
         QJsonObject{{QStringLiteral("peer_id"), 2},
                     {QStringLiteral("ipv4_addr"), address(0x0A000002)},
                     {QStringLiteral("hostname"), QStringLiteral("direct-peer")},
-                    {QStringLiteral("path_latency"), 99}},
+                    {QStringLiteral("path_latency"), 99},
+                    {QStringLiteral("stun_info"),
+                     QJsonObject{{QStringLiteral("udp_nat_type"), QStringLiteral("Symmetric")},
+                                 {QStringLiteral("tcp_nat_type"), QStringLiteral("FullCone")}}}},
         QJsonObject{{QStringLiteral("peer_id"), 3},
                     {QStringLiteral("ipv4_addr"), address(0x0A000003)},
                     {QStringLiteral("hostname"), QStringLiteral("public-server")},
                     {QStringLiteral("path_latency"), 30},
+                    {QStringLiteral("stun_info"),
+                     QJsonObject{{QStringLiteral("udp_nat_type"), QStringLiteral("FullCone")}}},
                     {QStringLiteral("feature_flag"),
                      QJsonObject{{QStringLiteral("is_public_server"), true}}}},
         QJsonObject{{QStringLiteral("peer_id"), 4},
@@ -65,6 +70,8 @@ QJsonObject sampleInstanceJson()
          QJsonArray{QJsonObject{{QStringLiteral("url"), QStringLiteral("tcp://0.0.0.0:11010")}},
                     QJsonObject{{QStringLiteral("url"), QStringLiteral("udp://0.0.0.0:11010")}},
                     QJsonObject{{QStringLiteral("url"), QStringLiteral("wg://0.0.0.0:11011")}}}},
+        {QStringLiteral("stun_info"),
+         QJsonObject{{QStringLiteral("udp_nat_type"), QStringLiteral("PortRestricted")}}},
     };
 
     return QJsonObject{{QStringLiteral("routes"), routes},
@@ -152,6 +159,52 @@ private slots:
         QCOMPARE(relay.value(QStringLiteral("latencyMs")).toInt(), 80);
         // 中继节点没有连接统计，收发记 0
         QCOMPARE(relay.value(QStringLiteral("rxBytes")).toLongLong(), 0LL);
+    }
+
+    /// NAT 类型：本机取 my_node_info、节点取 route；UDP 优先，缺失才看 TCP
+    void decodeNodesCarriesNatType()
+    {
+        const QVariantList nodes = bineasytier::runtime::decodeNodes(sampleInstanceJson());
+        QCOMPARE(nodes.size(), 4);
+
+        // 本机来自 my_node_info.stun_info
+        QCOMPARE(nodes.at(0).toMap().value(QStringLiteral("natType")).toString(),
+                 QStringLiteral("端口受限"));
+        // 直连节点同时有 UDP/TCP 两个值时，只认 UDP（P2P 打洞走 UDP）
+        QCOMPARE(nodes.at(1).toMap().value(QStringLiteral("natType")).toString(),
+                 QStringLiteral("对称型"));
+        // 公共服务器只有 UDP 探测结果时也能显示
+        QCOMPARE(nodes.at(2).toMap().value(QStringLiteral("natType")).toString(),
+                 QStringLiteral("全锥形"));
+        // 中继节点没有 stun_info：不写该字段，行内直接不渲染
+        QVERIFY(!nodes.at(3).toMap().contains(QStringLiteral("natType")));
+    }
+
+    /// UDP 未探测出来时退回 TCP；两个都缺失时同样不写字段
+    void decodeNodesNatTypeFallsBackToTcp()
+    {
+        const auto address = [](quint32 value) {
+            return QJsonObject{{QStringLiteral("address"),
+                                QJsonObject{{QStringLiteral("addr"), static_cast<qint64>(value)}}}};
+        };
+
+        const QJsonObject json{
+            {QStringLiteral("routes"),
+             QJsonArray{QJsonObject{{QStringLiteral("peer_id"), 7},
+                                    {QStringLiteral("ipv4_addr"), address(0x0A000007)},
+                                    {QStringLiteral("hostname"), QStringLiteral("tcp-only")},
+                                    {QStringLiteral("stun_info"),
+                                     QJsonObject{{QStringLiteral("tcp_nat_type"),
+                                                  QStringLiteral("Restricted")}}}},
+                        QJsonObject{{QStringLiteral("peer_id"), 8},
+                                    {QStringLiteral("ipv4_addr"), address(0x0A000008)},
+                                    {QStringLiteral("hostname"), QStringLiteral("no-stun")}}}}};
+
+        const QVariantList nodes = bineasytier::runtime::decodeNodes(json);
+        QCOMPARE(nodes.size(), 2);
+        QCOMPARE(nodes.at(0).toMap().value(QStringLiteral("natType")).toString(),
+                 QStringLiteral("地址受限"));
+        QVERIFY(!nodes.at(1).toMap().contains(QStringLiteral("natType")));
     }
 
     /// 事件日志：按时间升序输出，并带上格式化时间戳

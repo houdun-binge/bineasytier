@@ -69,6 +69,11 @@ class SettingsViewModel : public QObject {
     Q_PROPERTY(QString frontendVersion READ frontendVersion CONSTANT FINAL)
     Q_PROPERTY(QString easyTierVersion READ easyTierVersion CONSTANT FINAL)
 
+    /// 后端守护进程版本（运行时跑 `bineasytier-daemon --version` 读到的值；空串=未安装或探测失败）
+    Q_PROPERTY(QString daemonVersion READ daemonVersion NOTIFY daemonVersionChanged FINAL)
+    /// 后端实际链接的 EasyTier 内核版本；探测失败时回落到编译期常量，因此恒非空
+    Q_PROPERTY(QString daemonKernelVersion READ daemonKernelVersion NOTIFY daemonVersionChanged FINAL)
+
 public:
     /**
      * @brief 构造设置 ViewModel
@@ -120,6 +125,15 @@ public:
     Q_INVOKABLE void refreshAutoReconnect();
 
     /**
+     * @brief 探测后端守护进程版本（首次进入设置页时调用一次，结果缓存）
+     *
+     * 版本来自 `bineasytier-daemon --version` 的实际输出，而不是编译期常量：
+     * 用户可能只更新了客户端、装的是旧服务，这时两个版本号会不一致，
+     * 显示真实值才能解释「为什么客户端有某个功能、后端却没有」。
+     */
+    Q_INVOKABLE void refreshDaemonVersion();
+
+    /**
      * @brief 向后端设置自动回连开关
      *
      * 通过 DaemonApi 发出 set_auto_reconnect 请求，成功后以 daemon 返回的实际
@@ -162,8 +176,11 @@ public:
     void setLanguage(const QString &value);
     QString frontendVersion() const;
     QString easyTierVersion() const;
+    QString daemonVersion() const;
+    QString daemonKernelVersion() const;
 
 signals:
+    void daemonVersionChanged();
     void autoStartChanged();
     void autoReconnectChanged();
     void autoReconnectBusyChanged();
@@ -223,4 +240,7 @@ private:
     bool m_autoReconnect = false;                       ///< 自动回连开关（daemon 权威）
     bool m_autoReconnectBusy = false;                   ///< 自动回连请求进行中
     bool m_updateCheckBusy = false;                     ///< 更新检查进行中
+    QString m_daemonVersion;                            ///< 后端版本（--version 探测结果）
+    QString m_daemonKernelVersion;                      ///< 后端链接的内核版本（同上，含 EasyTier FFI 版本）
+    bool m_daemonVersionProbed = false;                 ///< 是否已探测过（避免每次进页面都起进程）
 };

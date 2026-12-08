@@ -29,6 +29,7 @@ struct NodeInfoItem {
     int latencyMsValue = -1;         ///< 延迟毫秒（-1 未知，0 本机），用于排序
     bool showLatency = true;         ///< 是否展示延迟（本机无延迟时不展示）
     QString protocol;                ///< 传输协议
+    QString natTypeText;             ///< NAT 类型短标签（未探测到时为空，行内不渲染）
     qint64 rxBytes = 0;              ///< 累计接收字节
     qint64 txBytes = 0;              ///< 累计发送字节
     int sectionCount = 0;            ///< 本行所属类别段内的节点数（重建时写入，供段头显示）
@@ -64,6 +65,7 @@ public:
         LatencyLevelRole,
         ShowLatencyRole,
         ProtocolRole,
+        NatTypeTextRole,
         RxBytesRole,
         TxBytesRole,
         /// 节点类别：local / user / server，ListView 按此分段（section.property）
