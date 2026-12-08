@@ -83,33 +83,9 @@ Window {
             visible: false
         }
 
-        // 模糊纹理缓存：氛围源是静态布局，稳态不需要每帧重模糊。
-        // live:false 把逐帧 grabToTexture 降为显式调度，仅在
-        // 尺寸/主题/材质变化时重采样一次，像素结果一致。
-        ShaderEffectSource {
-            id: ambientCache
-
-            sourceItem: glassAmbient
-            live: false
-            recursive: false
-            smooth: true
-            visible: BinEasytierTheme.glass
-
-            Component.onCompleted: scheduleUpdate()
-            onWidthChanged: scheduleUpdate()
-            onHeightChanged: scheduleUpdate()
-
-            Connections {
-                target: BinEasytierTheme
-                function onModeChanged() { ambientCache.scheduleUpdate() }
-                function onDarkModeChanged() { ambientCache.scheduleUpdate() }
-                function onMaterialModeChanged() { ambientCache.scheduleUpdate() }
-            }
-        }
-
         MultiEffect {
             anchors.fill: parent
-            source: ambientCache
+            source: glassAmbient
             blurEnabled: true
             blur: 1.0
             blurMax: BinEasytierTheme.frost ? 96 : 64

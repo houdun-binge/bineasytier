@@ -11,8 +11,9 @@
 > - ✅ P4 日志批写：SqliteLogTap 改 32 条/200ms 聚批 + 单事务 `insertLogs`，写盘时机变化
 >     （崩溃前 ≤200ms 尾批可能丢失，已在头文件标注）；同时消除发布线程直用
 >     QSqlDatabase 的跨线程隐患
-> - ✅ P4 模糊缓存：BinEasytierWindow 氛围源套 `ShaderEffectSource live:false`，
->     仅尺寸/主题/材质变化时重采样，像素结果一致
+> - ↩️ P4 模糊缓存：已回退。`ShaderEffectSource live:false` 对隐藏氛围源的静帧采样
+>     在窗口未渲染/布局未稳时序下取到空纹理（深色玻璃快照色斑丢失，多种调度时机
+>     均不可靠），为保像素一致性恢复直连 `MultiEffect` 源
 > - ⬜ P1 依赖裁剪（Widgets/Network/Sql/Svg）与 P2 ICU 剥离：未执行
 > - ⬜ P3 懒初始化 / QML AOT / LTO：未执行
 
