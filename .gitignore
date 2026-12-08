@@ -97,3 +97,6 @@ CMakeLists.txt.user*
 
 # 本地备份
 /assets/favicon/backup-original/
+
+/build/
+/Testing/
