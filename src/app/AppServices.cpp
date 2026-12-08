@@ -10,6 +10,8 @@
  */
 #include "AppServices.h"
 
+#include <QTimer>
+
 #include "core/config/ConfigCommandService.h"
 #include "core/config/ConfigImportExportService.h"
 #include "core/credential/CredentialService.h"
@@ -59,8 +61,19 @@ AppServices::AppServices(const QSqlDatabase &database,
         buildDataLayer(database);
     wireTranslationRefresh();
 
-    if (daemonConnectionMode == ConnectToDaemon)
-        m_settingsViewModel->checkForUpdatesOnStartup();
+    if (daemonConnectionMode == ConnectToDaemon) {
+        // 启动期更新检查延后 2s：让 daemon 连接、DB 迁移与首帧渲染先走完，
+        // 避免装配期主线程与网络栈竞争。检查逻辑本身不变（仍受
+        // autoCheckUpdates 开关控制），仅触发时机延后。
+        // 定时器挂到 settingsViewModel 下：宿主销毁即取消，不产生悬垂回调。
+        QTimer *startupUpdateTimer = new QTimer(m_settingsViewModel);
+        startupUpdateTimer->setSingleShot(true);
+        QObject::connect(startupUpdateTimer, &QTimer::timeout, m_settingsViewModel,
+                         [viewModel = m_settingsViewModel]() {
+                             viewModel->checkForUpdatesOnStartup();
+                         });
+        startupUpdateTimer->start(2000);
+    }
 }
 
 void AppServices::buildDaemonLayer(DaemonConnectionMode daemonConnectionMode)
@@ -124,7 +137,7 @@ void AppServices::buildDataLayer(const QSqlDatabase &database)
     m_logViewModel = new LogViewModel(m_logRepository, parentObject);
     // 日志消费端不挂在对象树上：生命周期由 AppServices 独占，
     // 挂在 parent 下反而会与总线挂接状态产生竞态。
-    m_logTap = new bineasytier::log::SqliteLogTap(m_logRepository);
+    m_logTap = new bineasytier::log::SqliteLogTap(m_logRepository, parentObject);
 
     // ---- 运行时：状态监视与 VPN 运行服务 ----
     m_statusMonitor = new StatusMonitor(parentObject);
@@ -220,11 +233,13 @@ void AppServices::wireLogging()
 
     // 挂接之前总线已接收过启动阶段（main 与装配期）的记录，这些还没落库。
     // 先取快照、再挂接、最后补写，既不会漏也不会与后续实时写入重复。
+    // 补写按批（tap 内部聚批冲刷）进入，不会阻塞装配。
     const QVector<bineasytier::log::Record> early = bineasytier::log::bus::recent(64);
     bineasytier::log::bus::detach(m_logTap);
     bineasytier::log::bus::attach(m_logTap);
     for (const bineasytier::log::Record &record : early)
         m_logTap->onRecord(record);
+    m_logTap->flush();
 
     // 设置变更时同步到总线与消费端
     QObject::connect(m_settingsViewModel, &SettingsViewModel::logLevelChanged,

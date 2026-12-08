@@ -28,6 +28,14 @@ public:
      */
     bool insertLog(LogLevel level, const QString &message, const QString &context, int maxEntries);
 
+    /**
+     * @brief 批量追加日志：单事务提交，裁剪与 logInserted 各只执行一次。
+     *
+     * 高频日志由 SqliteLogTap 聚批后走本接口，把每条一次的 WAL 提交
+     * 摊平成每批一次；条目内容与逐条 insertLog 完全一致。
+     */
+    bool insertLogs(const QList<LogEntry> &entries, int maxEntries);
+
     bool clearAll();
 
     int count() const;

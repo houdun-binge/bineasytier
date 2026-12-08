@@ -4,6 +4,18 @@
 > 约束：界面、交互、全部功能行为完全一致；不改变 QML 与对外单例接口
 > 数据来源：本仓库实测（文件级体积求和、CMake 组件清单、QML import 统计、启动序列与关键实现点）
 
+> **执行状态（2026-12-08）**
+> - ✅ P0-1 静态库：`repack` 脚本本就白名单复制，历史 `.a` 已从工作区产物清除
+> - ✅ P0-2 非 Basic 样式：打包脚本排除 5 套样式 DLL 与 share 对应 QML 子树
+> - ✅ P3 更新检查延后：AppServices 装配改为 2s 延迟触发（挂 settingsViewModel 生命周期）
+> - ✅ P4 日志批写：SqliteLogTap 改 32 条/200ms 聚批 + 单事务 `insertLogs`，写盘时机变化
+>     （崩溃前 ≤200ms 尾批可能丢失，已在头文件标注）；同时消除发布线程直用
+>     QSqlDatabase 的跨线程隐患
+> - ✅ P4 模糊缓存：BinEasytierWindow 氛围源套 `ShaderEffectSource live:false`，
+>     仅尺寸/主题/材质变化时重采样，像素结果一致
+> - ⬜ P1 依赖裁剪（Widgets/Network/Sql/Svg）与 P2 ICU 剥离：未执行
+> - ⬜ P3 懒初始化 / QML AOT / LTO：未执行
+
 ## 结论
 
 - 约 63 MB（32%）为可零风险回收的死重量：三代命名遗留静态库 12.5 MB、未使用 QML 控件样式 17.7 MB、未裁剪 share/qml 4.9 MB、exe 资源与符号。

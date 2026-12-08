@@ -44,6 +44,57 @@ bool LogRepository::insertLog(LogLevel level, const QString &message, const QStr
     return true;
 }
 
+bool LogRepository::insertLogs(const QList<LogEntry> &entries, int maxEntries)
+{
+    if (entries.isEmpty()) {
+        return true;
+    }
+
+    // 单事务批量写入：WAL 提交从每条一次摊平到每批一次
+    if (!m_db.transaction()) {
+        // 事务开启失败（如驱动不支持）则退回逐条写入，行为不劣化于旧路径
+        for (const LogEntry &entry : entries) {
+            insertLog(entry.level, entry.message, entry.context, 0);
+        }
+        if (maxEntries > 0 && count() > maxEntries) {
+            trimToMax(maxEntries);
+        }
+        emit logInserted();
+        return true;
+    }
+
+    bool ok = true;
+    {
+        bineasytier::sql::Statement insert(
+            m_db,
+            QStringLiteral("INSERT INTO app_logs (timestamp, level, context, message) VALUES (?, ?, ?, ?)"),
+            "LogRepository::insertLogs");
+        for (const LogEntry &entry : entries) {
+            insert.bind(entry.timestamp)
+                .bind(static_cast<int>(entry.level))
+                .bind(entry.context)
+                .bind(entry.message);
+            ok = insert.exec() && ok;
+        }
+    }
+
+    if (!m_db.commit()) {
+        ok = false;
+    }
+    if (!ok) {
+        m_db.rollback();
+        return false;
+    }
+
+    // 整批只裁剪一次
+    if (maxEntries > 0 && count() > maxEntries) {
+        trimToMax(maxEntries);
+    }
+
+    emit logInserted();
+    return true;
+}
+
 bool LogRepository::clearAll()
 {
     if (!bineasytier::sql::exec(m_db, QStringLiteral("DELETE FROM app_logs"), "LogRepository::clearAll")) {

@@ -256,6 +256,9 @@ void TestLogBus::sqliteTapPersistsAndTrims()
     bineasytier::log::warning(Channel::Runtime, QStringLiteral("second"), QStringLiteral("VpnController"));
     bineasytier::log::error(Channel::Storage, QStringLiteral("third"));
 
+    // tap 现在聚批落库：显式冲刷缓冲后再断言（生产环境由 32 条/200ms 策略驱动）
+    tap.flush();
+
     // 上限为 2，最旧的一条应被裁剪
     QCOMPARE(repo.count(), 2);
     const QList<LogEntry> rows = repo.loadRecent(10);
