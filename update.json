@@ -1,23 +1,23 @@
 {
-  "version": "1.2.1",
-  "title": "BinEasyTier 1.2.1",
-  "notes": "## BinEasyTier 1.2.1\n\n界面材质体系扩展，三款主题随意切换：\n\n- 新增「清透磨砂」材质：比柔光玻璃更清透的雾面质感，色斑更淡更匀、模糊更重，暗/亮双色适配\n- 原版实底主题更名「简洁」，与柔光玻璃、清透磨砂三款主题在侧边栏一键循环切换，选择持久化\n- 半透明材质卡片刻意强化：描边与顶部高光线按材质细分，磨砂形态更柔和\n- 材质设置合法性校验同步扩展（非法值回退柔光玻璃）\n- 41 项自动化测试全绿，三材质 × 明暗六组快照验收\n\n### 安装说明\n\n- Windows 安装版：`bineasytier_v1.2.1_windows_amd64_setup.exe`（推荐，含安装向导）\n- Windows 便携版：`BinEasyTier-1.2.1.exe`（单文件，免安装）\n- 本次安装包/便携版按 v1.2.1 标签重新构建，包内 `qt.conf` 已清理开发机路径残留（无功能变更）\n",
-  "page": "https://gitee.com/Ru_Liu/bineasytier/releases/tag/v1.2.1",
-  "published_at": "2026-12-06",
+  "version": "1.2.5",
+  "title": "BinEasyTier 1.2.5",
+  "notes": "## BinEasyTier 1.2.5\n\n分享能力版本——配置的「发」与「收」两端各补一环：\n\n- 配置分享二维码：导出配置时链接旁直接渲染二维码（导出对话框 + DDE 网络页双入口），手机扫码即可拿到 bin:// 链接\n- 剪贴板一键导入：复制分享链接后回到应用（启动 / 后端连上 / 从托盘打开 / 切回窗口）自动检测剪贴板，弹确认框显示网络名，可选「导入并启动 / 仅导入 / 忽略」\n- 不打扰：后台不监听剪贴板，只在回到应用时检查；处理过的链接不再反复弹窗；开机自启常驻托盘时不弹\n- 45 项自动化测试双基线全绿；分享格式与旧版本完全兼容，旧链接可直接扫码/粘贴使用\n\n### 安装说明\n\n- Windows 安装版：bineasytier_v1.2.5_windows_amd64_setup.exe（推荐，含安装向导）\n- Windows 便携版：BinEasyTier-1.2.5.exe（单文件，免安装）\n",
+  "page": "https://gitee.com/Ru_Liu/bineasytier/releases/tag/v1.2.5",
+  "published_at": "2026-12-09",
   "downloads": [
     {
       "platform": "windows-x64",
       "kind": "setup",
-      "name": "bineasytier_v1.2.1_windows_amd64_setup.exe",
-      "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.2.1/bineasytier_v1.2.1_windows_amd64_setup.exe",
-      "size": 44559355
+      "name": "bineasytier_v1.2.5_windows_amd64_setup.exe",
+      "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.2.5/bineasytier_v1.2.5_windows_amd64_setup.exe",
+      "size": 42326624
     },
     {
       "platform": "windows-x64",
       "kind": "portable",
-      "name": "BinEasyTier-1.2.1.exe",
-      "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.2.1/BinEasyTier-1.2.1.exe",
-      "size": 40977369
+      "name": "BinEasyTier-1.2.5.exe",
+      "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.2.5/BinEasyTier-1.2.5.exe",
+      "size": 38932986
     }
   ]
 }
