@@ -14,10 +14,10 @@
 - `src/qml/MainV2.qml` / `src/core/viewmodels/AppState.h`：版本标识同步
 - `CMakeLists.txt`：入口配置同步
 
-**CI / 服务文件（qtet 残留收尾）**
+**CI / 服务文件（旧前缀残留收尾）**
 
 - `package/{linux,deepin}/binet-daemon.service → bineasytier-daemon.service`（修复 deb 打包 cp 断链）
-- `.cnb/*.yml` 流水线变量 `QTET_VERSION → BINEASYTIER_VERSION`（exports 声明改名自洽）
+- `.cnb/*.yml` 流水线版本变量统一为 `BINEASYTIER_VERSION`（exports 声明改名自洽）
 
 **测试基线修复**
 

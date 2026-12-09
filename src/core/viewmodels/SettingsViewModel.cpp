@@ -348,7 +348,7 @@ void SettingsViewModel::refreshDaemonVersion()
         return;
     }
 
-    // 上游输出形如：qtet-daemon 1.0.0 (EasyTier FFI 2.6.4)
+    // daemon --version 输出形如：<binary> 1.0.0 (EasyTier FFI 2.6.4)
     const bineasytier::platform::ProcessOutcome outcome =
         bineasytier::platform::runProcess(binary, {QStringLiteral("--version")}, 2000);
     if (!outcome.ok()) {
