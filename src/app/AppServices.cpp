@@ -12,6 +12,7 @@
 
 #include <QTimer>
 
+#include "ClipboardConfigWatcher.h"
 #include "core/config/ConfigCommandService.h"
 #include "core/config/ConfigImportExportService.h"
 #include "core/credential/CredentialService.h"
@@ -171,6 +172,15 @@ void AppServices::buildDataLayer(const QSqlDatabase &database)
                                                       m_vpnRuntimeService, m_backendStatusViewModel,
                                                       parentObject);
 
+    // ---- 剪贴板分享链接检测：发现有效 bin:// 链接时提示导入 ----
+    // 处理记录走默认 QSettings（org/app 在 main 里已设置），不复用 settings3.json：
+    // 那是 SettingsViewModel 自己的 JSON 存储，格式与 IniFormat 的 QSettings 不兼容
+    m_clipboardConfigWatcher = new ClipboardConfigWatcher(m_configListModel,
+                                                          m_networkPageViewModel,
+                                                          m_backendStatusViewModel,
+                                                          QString(),
+                                                          parentObject);
+
     wireLogging();
     wireRuntime();
     wireConfigCoordination();
@@ -211,6 +221,7 @@ DaemonClient *AppServices::daemonClient() const { return m_daemonClient; }
 DaemonApi *AppServices::daemonApi() const { return m_daemonApi; }
 SystemTrayManager *AppServices::systemTrayManager() const { return m_systemTrayManager; }
 LanguageController *AppServices::languageController() const { return m_languageController; }
+ClipboardConfigWatcher *AppServices::clipboardConfigWatcher() const { return m_clipboardConfigWatcher; }
 
 QObject *AppServices::serviceParent() const
 {

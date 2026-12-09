@@ -3,6 +3,8 @@ add_bineasytier_library(bineasytier_appsupport
     AppLaunchManager.h
     AppServices.cpp
     AppServices.h
+    ClipboardConfigWatcher.cpp
+    ClipboardConfigWatcher.h
     ExitPromptPolicy.cpp
     ExitPromptPolicy.h
     LanguageController.cpp

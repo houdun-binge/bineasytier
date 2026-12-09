@@ -23,6 +23,7 @@
 
 #include "app/AppLaunchManager.h"
 #include "app/AppServices.h"
+#include "app/ClipboardConfigWatcher.h"
 #include "app/QmlSingletonRegistrar.h"
 #include "app/QrCodeImageProvider.h"
 #include "sqlite_repository/DatabaseConnection.h"
@@ -147,6 +148,16 @@ int main(int argc, char *argv[])
 
     if (!loadMainUi(engine, launchManager, services.systemTrayManager(), autoStartLaunch))
         return 1;
+
+#ifndef BINEASYTIER_WITH_DDE
+    // 剪贴板分享链接检测：窗口就绪后先查一次；后端连上与窗口显隐/激活
+    // 由 watcher 内部接线补充检查。DDE 前端没有对应弹窗，不接。
+    if (auto *mainWindowForClipboard =
+            qobject_cast<QWindow *>(engine.rootObjects().value(0))) {
+        services.clipboardConfigWatcher()->setMainWindow(mainWindowForClipboard);
+        services.clipboardConfigWatcher()->checkNow();
+    }
+#endif
 
     return QGuiApplication::exec();
 }

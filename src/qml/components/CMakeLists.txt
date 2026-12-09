@@ -9,6 +9,7 @@ set(_components_shared_qml
     components/SidebarFooter.qml
     components/SidebarRow.qml
     components/Card.qml
+    components/ClipboardImportDialog.qml
     components/CredentialManageDialog.qml
     components/InstanceCard.qml
     components/NewNetworkWizard.qml

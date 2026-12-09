@@ -118,4 +118,16 @@ BinEasytierWindow {
             errorDialog.open()
         }
     }
+
+    // 剪贴板分享链接确认框：任何页面都可能触发，收在全局
+    ClipboardImportDialog {
+        id: clipboardImportDialog
+    }
+
+    Connections {
+        target: ClipboardConfigWatcher
+        function onConfigDetected(url, networkName) {
+            clipboardImportDialog.present(url, networkName)
+        }
+    }
 }

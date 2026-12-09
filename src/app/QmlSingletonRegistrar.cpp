@@ -8,6 +8,7 @@
 #include "QmlSingletonRegistrar.h"
 
 #include "AppServices.h"
+#include "ClipboardConfigWatcher.h"
 #include "LanguageController.h"
 #include "core/settings/DangerousOperationService.h"
 #include "core/nettools/NodeLatencyTester.h"
@@ -81,4 +82,6 @@ void registerQmlSingletons(QQmlApplicationEngine &, AppServices &services)
     registerPrecreatedSingleton("DangerousOperationViewModel", services.dangerousOperationService());
     registerPrecreatedSingleton("FontHelper", services.fontHelper());
     registerPrecreatedSingleton("LanguageController", services.languageController());
+    // 剪贴板分享链接检测：QML 侧监听 configDetected 弹确认框
+    registerPrecreatedSingleton("ClipboardConfigWatcher", services.clipboardConfigWatcher());
 }

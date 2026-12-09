@@ -152,6 +152,10 @@ target_link_libraries(tst_import_nodes_viewmodel PRIVATE bineasytier_appcore)
 add_core_test(tst_app_services tst_app_services.cpp)
 target_link_libraries(tst_app_services PRIVATE bineasytier_appsupport)
 
+# 剪贴板分享链接检测：判定/守卫/防重入/持久化（剪贴板文本经缝隙注入）
+add_core_test(tst_clipboard_config_watcher tst_clipboard_config_watcher.cpp)
+target_link_libraries(tst_clipboard_config_watcher PRIVATE bineasytier_appsupport bineasytier_config)
+
 add_core_test(tst_vpn_runtime_service tst_vpn_runtime_service.cpp)
 target_link_libraries(tst_vpn_runtime_service PRIVATE bineasytier_appcore)
 

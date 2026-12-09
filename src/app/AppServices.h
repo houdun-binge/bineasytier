@@ -26,6 +26,7 @@
 
 class AppState;
 class BackendStatusViewModel;
+class ClipboardConfigWatcher;
 class ConfigCommandService;
 class ConfigEditorViewModel;
 class ConfigImportExportService;
@@ -125,6 +126,8 @@ public:
     SystemTrayManager *systemTrayManager() const;
     /// 获取语言控制器（界面语言装卸翻译器与即时重翻译）
     LanguageController *languageController() const;
+    /// 获取剪贴板分享链接检测器（发现有效 bin:// 链接时提示导入）
+    ClipboardConfigWatcher *clipboardConfigWatcher() const;
 
     /** @brief 注入退出提示函数（替换平台弹窗，测试用）；见 bineasytier::app::ExitPromptPolicy */
     void setExitPromptHandler(bineasytier::app::ExitPromptHandler handler);
@@ -194,6 +197,7 @@ private:
     ConfigFilterProxyModel *m_configFilterProxyModel = nullptr;
     ConfigEditorViewModel *m_configEditorViewModel = nullptr;
     NetworkPageViewModel *m_networkPageViewModel = nullptr;
+    ClipboardConfigWatcher *m_clipboardConfigWatcher = nullptr;
     FontHelper *m_fontHelper = nullptr;
     UpdateCheckService *m_updateCheckService = nullptr;
     LanguageController *m_languageController = nullptr;
