@@ -15,6 +15,7 @@ set(BINEASYTIER_QML_DDE_FILES
     dde/components/TabHeader.qml
     dde/components/LinkButton.qml
     dde/components/CredentialManageDialog.qml
+    dde/components/NodeSectionHeader.qml
 )
 
 # DTK 版页面与配置表单渲染器

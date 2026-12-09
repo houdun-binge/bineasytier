@@ -81,87 +81,105 @@ ColumnLayout {
 
                     ScrollBar.vertical: ScrollBar {}
 
-                    // 每个节点用 Card 组件展示（dde/components/，经 BinEasyTier 导入解析）
-                    delegate: Card {
+                    // 每个节点：类别分段标题（仅段首行挂出）+ 节点卡片
+                    delegate: Column {
+                        id: nodeDelegate
+
                         width: nodeListView.width
-                        contentSpacing: 4
+                        spacing: 0
 
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 4
+                        // 模型下发 startsSection / sectionCount；段头与首行同属一个
+                        // delegate，滚动时不会被拆散（不用 ListView 的 section API）
+                        NodeSectionHeader {
+                            width: parent.width
+                            height: visible ? implicitHeight : 0
+                            visible: startsSection
+                            kind: nodeKind
+                            nodeCount: sectionCount
+                        }
 
-                            // 第一行：虚拟IP + 主机名 + 本机标记 + 连接类型标记
-                            RowLayout {
+                        // 节点卡片（dde/components/Card.qml，经 BinEasyTier 导入解析）
+                        Card {
+                            width: nodeListView.width
+                            contentSpacing: 4
+
+                            ColumnLayout {
                                 Layout.fillWidth: true
-                                spacing: 6
+                                spacing: 4
 
-                                // 虚拟 IP（加粗前景色强调）
-                                Label {
-                                    text: virtualIp || ""
-                                    font.bold: true
-                                }
+                                // 第一行：虚拟IP + 主机名 + 本机标记 + 连接类型标记
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 6
 
-                                // 主机名
-                                Label {
-                                    text: hostname || ""
-                                }
-
-                                Item { Layout.fillWidth: true }
-
-                                // 本机标记：柔和前景色徽章
-                                Rectangle {
-                                    visible: isLocalNode === true
-                                    radius: 4
-                                    color: Qt.rgba(palette.windowText.r, palette.windowText.g, palette.windowText.b, 0.12)
-                                    implicitWidth: localLabel.implicitWidth + 8
-                                    implicitHeight: localLabel.implicitHeight + 4
-
+                                    // 虚拟 IP（加粗前景色强调）
                                     Label {
-                                        id: localLabel
-                                        anchors.centerIn: parent
-                                        text: qsTr("本机")
-                                        font: FontHelper.smallFont
+                                        text: virtualIp || ""
+                                        font.bold: true
+                                    }
+
+                                    // 主机名
+                                    Label {
+                                        text: hostname || ""
+                                    }
+
+                                    Item { Layout.fillWidth: true }
+
+                                    // 本机标记：柔和前景色徽章
+                                    Rectangle {
+                                        visible: isLocalNode === true
+                                        radius: 4
+                                        color: Qt.rgba(palette.windowText.r, palette.windowText.g, palette.windowText.b, 0.12)
+                                        implicitWidth: localLabel.implicitWidth + 8
+                                        implicitHeight: localLabel.implicitHeight + 4
+
+                                        Label {
+                                            id: localLabel
+                                            anchors.centerIn: parent
+                                            text: qsTr("本机")
+                                            font: FontHelper.smallFont
+                                        }
+                                    }
+
+                                    // 连接类型标记：颜色通过状态色统一管理
+                                    Rectangle {
+                                        visible: !(isLocalNode === true)
+                                        radius: 4
+                                        color: root.statusColor(connectionTypeLevel)
+                                        implicitWidth: typeLabel.implicitWidth + 8
+                                        implicitHeight: typeLabel.implicitHeight + 4
+
+                                        Label {
+                                            id: typeLabel
+                                            anchors.centerIn: parent
+                                            text: connectionTypeText || ""
+                                            font: FontHelper.smallFont
+                                            color: connectionTypeTextColor === "onColor" ? appTheme.textOnColor : palette.windowText
+                                        }
                                     }
                                 }
 
-                                // 连接类型标记：颜色通过状态色统一管理
-                                Rectangle {
-                                    visible: !(isLocalNode === true)
-                                    radius: 4
-                                    color: root.statusColor(connectionTypeLevel)
-                                    implicitWidth: typeLabel.implicitWidth + 8
-                                    implicitHeight: typeLabel.implicitHeight + 4
+                                // 第二行：延迟 + 协议信息
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 12
 
+                                    // 延迟显示：绿(<60ms) / 橙(<200ms) / 红(>=200ms)
                                     Label {
-                                        id: typeLabel
-                                        anchors.centerIn: parent
-                                        text: connectionTypeText || ""
+                                        text: latencyText
                                         font: FontHelper.smallFont
-                                        color: connectionTypeTextColor === "onColor" ? appTheme.textOnColor : palette.windowText
+                                        color: latencyLevel === "unknown" ? palette.placeholderText : statusColor(latencyLevel)
+                                        // 非本机节点或本机有延迟时显示
+                                        visible: showLatency
                                     }
-                                }
-                            }
 
-                            // 第二行：延迟 + 协议信息
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: 12
-
-                                // 延迟显示：绿(<60ms) / 橙(<200ms) / 红(>=200ms)
-                                Label {
-                                    text: latencyText
-                                    font: FontHelper.smallFont
-                                    color: latencyLevel === "unknown" ? palette.placeholderText : statusColor(latencyLevel)
-                                    // 非本机节点或本机有延迟时显示
-                                    visible: showLatency
-                                }
-
-                                // 协议信息（如 UDP/TCP）
-                                Label {
-                                    text: protocol || ""
-                                    font: FontHelper.smallFont
-                                    color: palette.placeholderText
-                                    visible: (protocol || "") !== ""
+                                    // 协议信息（如 UDP/TCP）
+                                    Label {
+                                        text: protocol || ""
+                                        font: FontHelper.smallFont
+                                        color: palette.placeholderText
+                                        visible: (protocol || "") !== ""
+                                    }
                                 }
                             }
                         }
