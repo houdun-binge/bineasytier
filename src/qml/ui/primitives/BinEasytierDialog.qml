@@ -21,7 +21,10 @@ Dialog {
     /* 与窗口边缘保留的最小间隙 */
     readonly property int edgeGap: 48
 
-    popupType: Popup.Item
+    /* Popup.Item 会把弹窗嵌入声明处页面：页面切换时旧页面与弹窗内容同层叠画
+     * （导出 URL 时整窗内容混叠的实际 bug 来源）。Window 模式在桌面端落独立
+     * 弹窗窗口，与页面内容物理隔离，杜绝跨页叠画。 */
+    popupType: Popup.Window
     margins: 16
     padding: BinEasytierTheme.cardPadding
     spacing: 0
