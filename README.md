@@ -12,7 +12,7 @@ BinEasyTier 是一个基于 Qt 6 / C++ 的 [EasyTier](https://github.com/EasyTie
 
 ![运行状态页：实时流量曲线与分段节点列表](/assets/docs/detail.png)
 
-> 完整使用文档：[官网在线文档](https://wenwu.me/bineasytier/docs) · [Wiki](https://gitee.com/Ru_Liu/bineasytier/wikis)：快速开始 · 功能指南 · 服务器端部署 · 常见问题 · 构建与开发
+> 完整使用文档：[官网在线文档](https://wenwu.me/bineasytier/docs) · [Wiki](docs/wiki/首页.md)：快速开始 · 功能指南 · 服务器端部署 · 常见问题 · 构建与开发
 
 ## 核心特性
 
