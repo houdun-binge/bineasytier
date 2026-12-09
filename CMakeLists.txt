@@ -94,6 +94,12 @@ function(add_bineasytier_library name)
 endfunction()
 
 add_subdirectory(src/log)
+
+# Nayuki QR-Code-generator（MIT）：分享配置二维码的编码内核。
+# 纯 C++17 无 Qt 依赖，单独成库避免污染 add_bineasytier_library 的公共 include
+add_library(bineasytier_qrcodegen STATIC ThirdParty/qrcodegen/qrcodegen.cpp)
+set_target_properties(bineasytier_qrcodegen PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(bineasytier_qrcodegen PUBLIC ${CMAKE_SOURCE_DIR}/ThirdParty/qrcodegen)
 add_subdirectory(src/config)
 add_subdirectory(src/sqlite_repository)
 add_subdirectory(src/daemon_service)

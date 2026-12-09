@@ -24,6 +24,7 @@
 #include "app/AppLaunchManager.h"
 #include "app/AppServices.h"
 #include "app/QmlSingletonRegistrar.h"
+#include "app/QrCodeImageProvider.h"
 #include "sqlite_repository/DatabaseConnection.h"
 #include "system_tray/SystemTrayManager.h"
 #include "log/LogBus.h"
@@ -141,6 +142,8 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
     AppServices services(db.database(), &engine);
     registerQmlSingletons(engine, services);
+    // 分享配置二维码图像源（image://qr/...）：无状态，所有权移交给引擎
+    engine.addImageProvider(QStringLiteral("qr"), new bineasytier::QrCodeImageProvider());
 
     if (!loadMainUi(engine, launchManager, services.systemTrayManager(), autoStartLaunch))
         return 1;

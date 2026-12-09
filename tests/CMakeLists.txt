@@ -176,6 +176,13 @@ target_link_libraries(tst_system_tray_manager PRIVATE bineasytier_system_tray)
 add_core_test(tst_app_launch_manager tst_app_launch_manager.cpp)
 target_link_libraries(tst_app_launch_manager PRIVATE bineasytier_appsupport)
 
+# 分享二维码图像源：结构契约（方阵/静区/finder）、长 URL、超长降级、编码往返
+add_core_test(tst_qr_code_provider tst_qr_code_provider.cpp)
+target_link_libraries(tst_qr_code_provider PRIVATE bineasytier_appsupport)
+
+# 导出 URL 对话框：image://qr/ 装配层集成（常规 Ready + 抓帧、超长降级）
+bineasytier_add_qml_smoke_test(tst_config_url_export_dialog)
+
 # DDE 托盘插件专属测试（tests/dde/）
 if(BUILD_WITH_DDE_TRAY_PLUGIN)
     add_subdirectory(dde)

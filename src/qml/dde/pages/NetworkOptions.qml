@@ -407,6 +407,38 @@ ColumnLayout {
                     onClicked: exportUrlDialog.close()
                 }
             }
+
+            Label {
+                text: qsTr("或用其它设备的「导入配置」扫码获取：")
+            }
+
+            // 二维码：image://qr/ 由 QrCodeImageProvider 提供，percent-encode
+            // 后拼 source（bin:// 内含 ':' '/'）；固定尺寸占位防布局跳动
+            Item {
+                id: qrSlot
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: 208
+                Layout.preferredHeight: 208
+
+                Image {
+                    id: exportQrImage
+                    anchors.centerIn: parent
+                    source: exportUrlField.text !== ""
+                            ? "image://qr/" + encodeURIComponent(exportUrlField.text)
+                            : ""
+                    sourceSize: Qt.size(192, 192)
+                    fillMode: Image.PreserveAspectFit
+                }
+
+                Label {
+                    width: qrSlot.width
+                    anchors.verticalCenter: parent.verticalCenter
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    visible: exportQrImage.status === Image.Error
+                    text: qsTr("URL 过长，无法生成二维码，请使用复制分享")
+                }
+            }
         }
     }
 
