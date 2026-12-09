@@ -166,8 +166,12 @@ BINEASYTIER_SNAPSHOT_DIR=/tmp/snap BINEASYTIER_SNAPSHOT_MATERIAL=frost BINEASYTI
 ```bash
 cd build/Output
 windeployqt BinEasyTier.exe
+# 归正 qt.conf：windeployqt 会写入开发机构建目录的绝对 QmlImports 路径
+../../package/windows/fix_qtconf.bat .
 # 补齐 Qt 第三方依赖 DLL 后，用 7z.sfx + config.txt 打包
 ```
+
+`package/windows/qt.conf` 是发布用的规范模板（`[Paths] Prefix = .`），任何一次重新部署后都应以它为准，避免把开发机绝对路径带进发布包。
 
 ## Linux 服务器端一键部署
 
