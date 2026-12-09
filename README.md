@@ -62,8 +62,8 @@ BinEasyTier 在 EasyTier 之上重新设计了整个客户端界面与交互，�
 
 前往 [Gitee Releases](https://gitee.com/Ru_Liu/bineasytier/releases) 下载最新版本：
 
-- **Windows 安装版**：`bineasytier_v1.2.2_windows_amd64_setup.exe`（推荐，含安装向导）
-- **Windows 便携版**：`BinEasyTier-1.2.2.exe`（单文件，免安装，双击解压即用）
+- **Windows 安装版**：`bineasytier_v1.2.5_windows_amd64_setup.exe`（推荐，含安装向导）
+- **Windows 便携版**：`BinEasyTier-1.2.5.exe`（单文件，免安装，双击解压即用）
 
 已安装用户可在应用内「设置 → 检查更新」直接升级。
 

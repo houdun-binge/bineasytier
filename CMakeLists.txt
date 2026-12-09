@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(BinEasyTier VERSION 1.2.2 LANGUAGES CXX)
+project(BinEasyTier VERSION 1.2.5 LANGUAGES CXX)
 # 版本默认为 CACHE 项，而不是普通 set()：普通 set() 会在当前作用域遮蔽 -D 传入的缓存变量，
 # 表现为 CMakeCache.txt 里显示你传入的值、实际编译却始终用这里的默认值。
 # 因此默认值必须写成 if(NOT DEFINED ...) + set(... CACHE ...)，让 -D 优先。
