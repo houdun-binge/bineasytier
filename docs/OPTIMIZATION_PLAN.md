@@ -16,8 +16,13 @@
 >     均不可靠），为保像素一致性恢复直连 `MultiEffect` 源
 > - ✅ P1-Widgets（7.8 MB）：Windows 端彻底摘除 Qt Widgets。托盘改 `Shell_NotifyIcon`（`TrayIconBackend_win32.cpp`），托盘菜单改 HMENU（`TrayMenuController` 只下发 `TrayMenuItem` 列表）；启动提示改 TaskDialog（`MessagePrompt_win.cpp`）、更新提示改 TaskDialog（`UpdatePromptDialog_win.cpp`）、下载进度改 IProgressDialog（`DownloadProgress_win.cpp`）；入口由 `QApplication` 换 `QGuiApplication`。实测 `BinEasyTier.exe` 导入表已无 `Qt6Widgets.dll`，移除该 DLL 与 `plugins/styles/` 后应用正常启动、托盘图标与右键菜单均可用；ctest 双基线 42/42 全绿（测试二进制仍链 Widgets，只为 QTEST_MAIN）
 > - ⚠️ TaskDialog 需 comctl32 v6 清单（`assets/win/app.manifest` 随 RC 编译）；同时改为运行时 `GetProcAddress` 解析，避免无清单进程在加载期 0xc0000139（曾导致全部测试无法启动）
-> - ⬜ P1 其余项：Network（受阻：`AppLaunchManager` 的 QLocalServer 属 Qt Network，须先换 Win32 命名管道）、Sql（净收益仅约 0.2 MB）、Svg（0.68 MB + qsvg 插件，需 18 个图标预渲染）、P2 ICU 剥离：未执行
-> - ⬜ P3 懒初始化 / QML AOT / LTO：未执行
+> - ⛔ **体积优化到此中止（2026-12-09，项目决策）**。已完成的 P0 / P1-Widgets / P3 更新检查延后 / P4 日志批写全部保留；以下未执行项统一作废，不再排期：
+>   - ⛔ P1 Network（2.1 MB）：须先把 `AppLaunchManager` 的 QLocalServer 换 Win32 命名管道
+>   - ⛔ P1 Sql（净收益约 0.2 MB）：sqlite3 代码需并入 exe，性价比不足
+>   - ⛔ P1 Svg（0.68 MB + qsvg 插件）：需 18 个图标预渲染与像素 diff 验收
+>   - ⛔ P2 ICU 剥离（36.5 MB）：需切 Qt 工具链 + 全量中文编码回归
+>   - ⛔ P3 懒初始化 / QML AOT / LTO
+> - 中止后基线：P1-Widgets 已并入 master，`BinEasyTier.exe` 导入表无 `Qt6Widgets.dll` / `Qt6Svg.dll`；发布包体积还原（195 MB 级）以现有 repack 脚本为准，本轮不改动打包链路
 
 ## 结论
 
