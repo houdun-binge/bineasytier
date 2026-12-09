@@ -3,7 +3,7 @@
 #
 # 用法：
 #   ./build_installer.sh              # 使用默认版本 1.1.0
-#   ./build_installer.sh 1.2.5        # 指定版本号
+#   ./build_installer.sh 1.2.6        # 指定版本号
 #
 # 可选环境变量：
 #   SRC_DIR   待打包的目录（默认 <workspace>/stage-ui，需已 windeployqt）
@@ -17,7 +17,7 @@ SH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SH_DIR/../.." && pwd)"
 WS_ROOT="$(cd "$REPO_ROOT/.." && pwd)"
 
-VERSION="${1:-1.2.5}"
+VERSION="${1:-1.2.6}"
 SRC_DIR="${SRC_DIR:-$WS_ROOT/stage-ui}"
 OUT_DIR="${OUT_DIR:-$WS_ROOT/dist}"
 NSIS_BIN="${NSIS_BIN:-$WS_ROOT/build-env/msys64/ucrt64/bin}"
