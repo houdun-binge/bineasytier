@@ -2,11 +2,17 @@
 
 BinEasyTier 是一个基于 Qt 6 / C++ 的 [EasyTier](https://github.com/EasyTier/EasyTier) 桌面客户端，围绕 EasyTier 的去中心化组网能力提供图形化配置、运行监控与节点管理，帮助用户把跨网络设备的安全通信配置变成点几下鼠标的事。
 
+<p align="center">
+  <a href="https://wenwu.me"><img src="https://wenwu.me/screenshot-be.png" alt="官网：wenwu.me" width="720"></a>
+  <br>
+  <sub><b>官网 <a href="https://wenwu.me">wenwu.me</a></b> · 项目介绍 · 在线使用文档 · 安装命令一键复制</sub>
+</p>
+
 ![总览页：统计卡、配置卡片与筛选](/assets/docs/readme.png)
 
 ![运行状态页：实时流量曲线与分段节点列表](/assets/docs/detail.png)
 
-> 完整使用文档见 [Wiki](https://gitee.com/Ru_Liu/bineasytier/wikis)：快速开始 · 功能指南 · 服务器端部署 · 常见问题 · 构建与开发
+> 完整使用文档：[官网在线文档](https://wenwu.me/bineasytier/docs) · [Wiki](https://gitee.com/Ru_Liu/bineasytier/wikis)：快速开始 · 功能指南 · 服务器端部署 · 常见问题 · 构建与开发
 
 ## 核心特性
 
