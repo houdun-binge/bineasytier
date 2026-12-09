@@ -4,6 +4,8 @@
 #include "core/settings/SemanticVersion.h"
 #include "core/settings/UpdatePromptDialog.h"
 #include "log/LogBus.h"
+#include "platform/DownloadProgress.h"
+#include "platform/MessagePrompt.h"
 
 #include <QDateTime>
 #include <QDesktopServices>
@@ -14,12 +16,10 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonParseError>
-#include <QMessageBox>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QProcess>
-#include <QProgressDialog>
 #include <QStandardPaths>
 #include <QTimer>
 #include <QUrl>
@@ -308,18 +308,18 @@ void UpdateCheckService::finishCheck(const UpdateInfo &info, const QString &curr
 
         // 提示弹窗只负责问一次，下载与跳页的后果由本服务承担
         using Choice = bineasytier::update::UpdatePromptDialog::Choice;
-        const Choice choice = bineasytier::update::UpdatePromptDialog::prompt(nullptr, result);
+        const Choice choice = bineasytier::update::UpdatePromptDialog::prompt(result);
         // 对话框关闭后再启动下载，避免嵌套模态；result 需先拷贝
         const UpdateInfo captured = result;
         if (choice == Choice::Download) {
-            QTimer::singleShot(0, this, [this, captured] { downloadUpdate(captured, nullptr); });
+            QTimer::singleShot(0, this, [this, captured] { downloadUpdate(captured); });
         } else if (choice == Choice::OpenPage) {
             QDesktopServices::openUrl(QUrl(captured.releaseUrl));
         }
     } else if (notifyWhenUpToDate) {
         const QString message = tr("当前已是最新版本：%1").arg(currentVersion);
         emit noUpdateAvailable(message);
-        QMessageBox::information(nullptr, tr("检查更新"), message);
+        bineasytier::platform::showInformation(tr("检查更新"), message);
     }
 
     emit checkFinished();
@@ -330,11 +330,11 @@ void UpdateCheckService::failCheck(const QString &message, bool notifyWhenUpToDa
     bineasytier::log::warning(bineasytier::log::Channel::Update, message, "UpdateCheck");
     emit updateCheckFailed(message);
     if (notifyWhenUpToDate)
-        QMessageBox::warning(nullptr, tr("检查更新"), message);
+        bineasytier::platform::showWarning(tr("检查更新"), message);
     emit checkFinished();
 }
 
-void UpdateCheckService::downloadUpdate(const UpdateInfo &info, QWidget *parent)
+void UpdateCheckService::downloadUpdate(const UpdateInfo &info)
 {
     if (info.downloadUrl.isEmpty()) {
         if (!info.releaseUrl.isEmpty())
@@ -347,7 +347,7 @@ void UpdateCheckService::downloadUpdate(const UpdateInfo &info, QWidget *parent)
     if (!dir.exists() && !dir.mkpath(QStringLiteral("."))) {
         const QString message = tr("下载失败：无法创建临时目录");
         emit downloadFailed(message);
-        QMessageBox::warning(parent, tr("下载更新"), message);
+        bineasytier::platform::showWarning(tr("下载更新"), message);
         return;
     }
 
@@ -361,37 +361,27 @@ void UpdateCheckService::downloadUpdate(const UpdateInfo &info, QWidget *parent)
         const QString message = tr("下载失败：无法写入临时文件");
         delete file;
         emit downloadFailed(message);
-        QMessageBox::warning(parent, tr("下载更新"), message);
+        bineasytier::platform::showWarning(tr("下载更新"), message);
         return;
     }
 
     QNetworkReply *reply = m_networkAccessManager->get(makeRequest(QUrl(info.downloadUrl)));
 
-    auto *progress = new QProgressDialog(tr("正在从 Gitee 下载更新…"), tr("取消"), 0, 0, parent);
-    progress->setWindowTitle(tr("下载更新"));
-    progress->setWindowModality(Qt::ApplicationModal);
-    progress->setMinimumDuration(0);
-    progress->setAutoClose(false);
-    progress->setAutoReset(false);
-    progress->setValue(0);
-    progress->show();
+    // 进度窗走平台层：Windows 用系统 IProgressDialog，其它平台用 QProgressDialog
+    auto *progress = bineasytier::platform::DownloadProgress::create(
+        tr("正在从 Gitee 下载更新…"), tr("取消"), this);
 
     connect(reply, &QNetworkReply::readyRead, file, [reply, file] { file->write(reply->readAll()); });
     connect(reply, &QNetworkReply::downloadProgress, this,
             [this, progress](qint64 received, qint64 total) {
-                if (total > 0) {
-                    progress->setMaximum(100);
-                    progress->setValue(static_cast<int>(received * 100 / total));
-                    progress->setLabelText(
-                        tr("正在从 Gitee 下载更新… %1 / %2")
-                            .arg(humanSize(received), humanSize(total)));
-                }
+                progress->setProgress(received, total);
                 emit downloadProgress(received, total);
             });
-    connect(progress, &QProgressDialog::canceled, reply, &QNetworkReply::abort);
+    connect(progress, &bineasytier::platform::DownloadProgress::canceled,
+            reply, &QNetworkReply::abort);
 
     connect(reply, &QNetworkReply::finished, this,
-            [this, reply, file, progress, targetPath, parent] {
+            [this, reply, file, progress, targetPath] {
                 file->write(reply->readAll());
                 file->close();
                 file->deleteLater();
@@ -410,22 +400,21 @@ void UpdateCheckService::downloadUpdate(const UpdateInfo &info, QWidget *parent)
                     bineasytier::log::warning(bineasytier::log::Channel::Update, message, "UpdateCheck");
                     emit downloadFailed(message);
                     if (error != QNetworkReply::OperationCanceledError)
-                        QMessageBox::warning(parent, tr("下载更新"), message);
+                        bineasytier::platform::showWarning(tr("下载更新"), message);
                     return;
                 }
 
                 bineasytier::log::info(bineasytier::log::Channel::Update, QStringLiteral("更新安装包已下载：%1").arg(targetPath), "UpdateCheck");
                 emit downloadFinished(targetPath);
 
-                const auto answer =
-                    QMessageBox::question(parent, tr("下载完成"),
-                                          tr("安装包已下载到：\n%1\n\n是否立即运行安装程序？")
-                                              .arg(targetPath),
-                                          QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
-                if (answer == QMessageBox::Yes) {
+                const bool runNow = bineasytier::platform::askConfirm(
+                    tr("下载完成"),
+                    tr("安装包已下载到：\n%1\n\n是否立即运行安装程序？").arg(targetPath), true);
+                if (runNow) {
                     if (!QProcess::startDetached(targetPath, QStringList())) {
-                        QMessageBox::warning(parent, tr("下载更新"),
-                                             tr("无法启动安装程序，请手动运行：\n%1").arg(targetPath));
+                        bineasytier::platform::showWarning(
+                            tr("下载更新"),
+                            tr("无法启动安装程序，请手动运行：\n%1").arg(targetPath));
                     }
                 }
             });

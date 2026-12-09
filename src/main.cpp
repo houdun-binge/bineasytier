@@ -3,7 +3,7 @@
  * @brief 应用程序入口
  *
  * 按顺序完成初始化：
- * 1. 创建 QApplication，设置组织名和应用名
+ * 1. 创建 QGuiApplication（托盘与提示框均走系统原生实现，不再需要 Qt Widgets）
  * 2. 抢占单实例（已有实例则唤起它并退出）
  * 3. 打开 SQLite 数据库并建表/迁移
  * 4. 创建 QQmlApplicationEngine，装配所有服务对象（AppServices）
@@ -11,7 +11,7 @@
  * 6. 加载 QML 主界面，绑定窗口与托盘的生命周期
  * 7. 进入事件循环
  */
-#include <QApplication>
+#include <QGuiApplication>
 #include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -98,7 +98,7 @@ bool loadMainUi(QQmlApplicationEngine &engine,
 
     // 只有托盘可用时才保持后台运行；否则沿用 Qt 默认的关闭即退出行为
     const bool trayAvailable = tray->isAvailable();
-    QApplication::setQuitOnLastWindowClosed(!trayAvailable);
+    QGuiApplication::setQuitOnLastWindowClosed(!trayAvailable);
 
     // 普通启动显示主窗口；自启动且托盘可用时保持隐藏，避免登录后窗口闪现
     if (!autoStartLaunch || !trayAvailable)
@@ -114,7 +114,7 @@ int main(int argc, char *argv[])
     // 使用软件渲染降低资源占用
     //QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
 
-    QApplication app(argc, argv);
+    QGuiApplication app(argc, argv);
     app.setOrganizationName(QStringLiteral("bineasytier"));
     app.setApplicationName(QStringLiteral("BinEasyTier"));
     app.setWindowIcon(QIcon(":/icons/bineasytier.png"));
@@ -128,7 +128,7 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    const bool autoStartLaunch = AppLaunchManager::isAutoStartLaunch(QApplication::arguments());
+    const bool autoStartLaunch = AppLaunchManager::isAutoStartLaunch(QGuiApplication::arguments());
 
     // 打开默认路径的 SQLite 数据库（自动建表/迁移）
     DatabaseConnection db(DatabaseConnection::defaultDatabasePath());
@@ -145,5 +145,5 @@ int main(int argc, char *argv[])
     if (!loadMainUi(engine, launchManager, services.systemTrayManager(), autoStartLaunch))
         return 1;
 
-    return QApplication::exec();
+    return QGuiApplication::exec();
 }

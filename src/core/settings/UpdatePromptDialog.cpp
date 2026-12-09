@@ -38,9 +38,9 @@ QString humanSize(qint64 bytes)
 
 namespace bineasytier::update {
 
-UpdatePromptDialog::Choice UpdatePromptDialog::prompt(QWidget *parent, const UpdateInfo &info)
+UpdatePromptDialog::Choice UpdatePromptDialog::prompt(const UpdateInfo &info)
 {
-    QDialog dialog(parent);
+    QDialog dialog(nullptr);
     dialog.setWindowTitle(trText("发现新版本"));
     // 高度需容纳标题 + 来源行 + 发布名 + 日志区 + 按钮行，过矮会把按钮挤出可视区域
     dialog.resize(600, 580);

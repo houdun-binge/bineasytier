@@ -1,11 +1,12 @@
 /**
  * @file TrayMenuController.cpp
- * @brief 托盘右键菜单的构建与文案刷新实现
+ * @brief 托盘右键菜单的内容模型实现
  */
 #include "TrayMenuController.h"
 
-#include <QAction>
-#include <QMenu>
+using bineasytier::tray::CommandQuit;
+using bineasytier::tray::CommandToggleWindow;
+using bineasytier::tray::TrayMenuItem;
 
 TrayMenuController::TrayMenuController(QObject *parent)
     : QObject(parent)
@@ -16,57 +17,57 @@ TrayMenuController::~TrayMenuController() = default;
 
 void TrayMenuController::build()
 {
-    if (m_menu)
+    if (m_built)
         return;
 
-    m_menu = std::make_unique<QMenu>();
-    m_daemonStatusAction = m_menu->addAction(QString());
-    m_networkCountAction = m_menu->addAction(QString());
-    m_menu->addSeparator();
-    m_toggleWindowAction = m_menu->addAction(QString());
-    m_quitAction = m_menu->addAction(QString());
-    // 兜底默认文案：语言刷新会覆盖；防止只调 setTexts 漏掉退出项时再现空菜单条
-    m_quitAction->setText(tr("退出程序"));
-
-    QObject::connect(m_toggleWindowAction, &QAction::triggered,
-                     this, &TrayMenuController::toggleWindowRequested);
-    QObject::connect(m_quitAction, &QAction::triggered,
-                     this, &TrayMenuController::quitRequested);
+    m_entries.clear();
+    m_entries.append(Entry{TrayMenuItem::Kind::Info, QString(), 0});
+    m_entries.append(Entry{TrayMenuItem::Kind::Info, QString(), 0});
+    m_entries.append(Entry{TrayMenuItem::Kind::Separator, QString(), 0});
+    m_entries.append(Entry{TrayMenuItem::Kind::Action, QString(), CommandToggleWindow});
+    m_entries.append(Entry{TrayMenuItem::Kind::Action, tr("退出程序"), CommandQuit});
+    m_built = true;
 }
 
 bool TrayMenuController::built() const
 {
-    return m_menu != nullptr;
+    return m_built;
 }
 
-QMenu *TrayMenuController::menu() const
+QList<TrayMenuItem> TrayMenuController::items() const
 {
-    return m_menu.get();
+    QList<TrayMenuItem> result;
+    result.reserve(m_entries.size());
+    for (const Entry &entry : m_entries)
+        result.append(TrayMenuItem{entry.kind, entry.text, entry.command});
+    return result;
 }
 
 void TrayMenuController::setTexts(const QString &daemonStatus, const QString &networkCount,
-                                  const QString &windowToggle)
+                                 const QString &windowToggle)
 {
-    if (m_daemonStatusAction)
-        m_daemonStatusAction->setText(daemonStatus);
-    if (m_networkCountAction)
-        m_networkCountAction->setText(networkCount);
-    if (m_toggleWindowAction)
-        m_toggleWindowAction->setText(windowToggle);
+    if (m_entries.size() < 4)
+        return;
+
+    m_entries[0].text = daemonStatus;
+    m_entries[1].text = networkCount;
+    m_entries[3].text = windowToggle;
 }
 
 void TrayMenuController::setQuitText(const QString &quitText)
 {
-    if (m_quitAction)
-        m_quitAction->setText(quitText);
+    if (m_entries.isEmpty())
+        return;
+
+    m_entries.last().text = quitText;
 }
 
 bool TrayMenuController::hasDaemonStatusAction() const
 {
-    return m_daemonStatusAction != nullptr;
+    return m_built && !m_entries.isEmpty();
 }
 
 bool TrayMenuController::hasNetworkCountAction() const
 {
-    return m_networkCountAction != nullptr;
+    return m_built && m_entries.size() > 1;
 }

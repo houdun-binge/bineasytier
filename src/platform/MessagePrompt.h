@@ -18,6 +18,12 @@ namespace bineasytier::platform {
 /// 阻断式错误提示：标题 + 正文，只有一个「关闭」
 void showCritical(const QString &title, const QString &text);
 
+/// 阻断式信息提示：标题 + 正文，只有一个「确定」
+void showInformation(const QString &title, const QString &text);
+
+/// 阻断式警告提示：标题 + 正文，只有一个「确定」
+void showWarning(const QString &title, const QString &text);
+
 /**
  * @brief 二选一确认框
  * @param defaultYes 默认按钮是否为「是」（回车直接确认的危险动作应传 false）

@@ -9,28 +9,12 @@
 
 #include <QCoreApplication>
 #include <QEvent>
-#include <QIcon>
 #include <QTimer>
 #include <QWindow>
 
 namespace {
 
 constexpr char kLogTag[] = "SystemTray";
-
-/// 托盘消息级别到系统通知气泡图标的映射（消息类型层刻意不依赖 QSystemTrayIcon，
-/// 这个转换只属于托盘输出端）
-QSystemTrayIcon::MessageIcon toQtMessageIcon(TrayMessageLevel level)
-{
-    switch (level) {
-    case TrayMessageLevel::Info:
-        return QSystemTrayIcon::Information;
-    case TrayMessageLevel::Warning:
-        return QSystemTrayIcon::Warning;
-    case TrayMessageLevel::Error:
-        return QSystemTrayIcon::Critical;
-    }
-    return QSystemTrayIcon::NoIcon;
-}
 
 } // namespace
 
@@ -155,10 +139,7 @@ void SystemTrayManager::onTrayMessage(const TrayMessage &message)
     if (!m_trayIcon || !m_trayIcon->isVisible())
         return;
 
-    m_trayIcon->showMessage(message.title,
-                            message.message,
-                            toQtMessageIcon(message.level),
-                            message.durationMs);
+    m_trayIcon->showMessage(message.level, message.title, message.message, message.durationMs);
 }
 
 bool SystemTrayManager::eventFilter(QObject *watched, QEvent *event)
@@ -179,7 +160,7 @@ bool SystemTrayManager::eventFilter(QObject *watched, QEvent *event)
 
 void SystemTrayManager::buildTray()
 {
-    if (!QSystemTrayIcon::isSystemTrayAvailable()) {
+    if (!bineasytier::tray::TrayIconBackend::isSystemTrayAvailable()) {
         bineasytier::log::warning(bineasytier::log::Channel::Core,
                             QStringLiteral("当前系统托盘不可用，托盘功能将被禁用"),
                             kLogTag);
@@ -194,18 +175,26 @@ void SystemTrayManager::buildTray()
     connect(m_menuController, &TrayMenuController::quitRequested,
             this, &SystemTrayManager::requestQuit);
 
-    m_trayIcon = new QSystemTrayIcon(QIcon(currentIconPath()), this);
-    m_trayIcon->setContextMenu(m_menuController->menu());
-    QObject::connect(m_trayIcon, &QSystemTrayIcon::activated,
-                     this, [this](QSystemTrayIcon::ActivationReason reason) {
-                         // 各桌面环境对单击的映射不一，Trigger 与 DoubleClick 都用来恢复窗口
-                         if (reason == QSystemTrayIcon::Trigger
-                             || reason == QSystemTrayIcon::DoubleClick)
-                             showMainWindowFromTray();
-                     });
+    m_trayIcon = bineasytier::tray::TrayIconBackend::create(this);
+    connect(m_trayIcon, &bineasytier::tray::TrayIconBackend::activated,
+            this, &SystemTrayManager::showMainWindowFromTray);
+    connect(m_trayIcon, &bineasytier::tray::TrayIconBackend::commandTriggered,
+            this, [this](int command) {
+                switch (command) {
+                case bineasytier::tray::CommandToggleWindow:
+                    toggleMainWindow();
+                    break;
+                case bineasytier::tray::CommandQuit:
+                    requestQuit();
+                    break;
+                default:
+                    break;
+                }
+            });
 
     refreshTray();
     m_trayIcon->show();
+    m_trayIcon->setMenuItems(m_menuController->items());
 }
 
 void SystemTrayManager::refreshTray()
@@ -224,8 +213,9 @@ void SystemTrayManager::refreshTray()
                                windowToggleText());
     m_menuController->setQuitText(tr("退出程序"));
 
-    m_trayIcon->setIcon(QIcon(m_status.iconPath));
+    m_trayIcon->setIconPath(m_status.iconPath);
     m_trayIcon->setToolTip(m_status.toolTip);
+    m_trayIcon->setMenuItems(m_menuController->items());
 }
 
 QString SystemTrayManager::windowToggleText() const
@@ -248,7 +238,7 @@ void SystemTrayManager::updateWindowActionText()
 void SystemTrayManager::detachMenu()
 {
     if (m_trayIcon)
-        m_trayIcon->setContextMenu(nullptr);
+        m_trayIcon->setMenuItems({});
 }
 
 void SystemTrayManager::retranslateTray()

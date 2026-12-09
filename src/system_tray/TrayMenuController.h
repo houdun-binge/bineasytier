@@ -1,20 +1,17 @@
 /**
  * @file TrayMenuController.h
- * @brief 托盘右键菜单的构建与文案刷新
+ * @brief 托盘右键菜单的内容模型与文案刷新
  *
- * 持有 QMenu 与四个 action（后端状态 / 网络连接数 / 窗口开关 / 退出），
- * 负责菜单结构搭建与文案写入；状态快照的推导与托盘图标归
- * SystemTrayManager 管。菜单对象由本类独占，托盘图标只持裸指针。
+ * 只描述菜单「有哪些项、每项写什么、点了发什么命令」，不持有任何平台菜单对象：
+ * 渲染由 TrayIconBackend 负责（Windows 用 HMENU，其它平台用 QMenu）。
+ * 这样业务侧与 Qt Widgets 彻底解耦。
  */
 #pragma once
 
+#include <QList>
 #include <QObject>
-#include <memory>
 
-#include "system_tray/TrayStatusDescriptor.h"
-
-class QAction;
-class QMenu;
+#include "system_tray/TrayIconBackend.h"
 
 /** @brief 托盘右键菜单控制器 */
 class TrayMenuController : public QObject {
@@ -24,13 +21,17 @@ public:
     explicit TrayMenuController(QObject *parent = nullptr);
     ~TrayMenuController() override;
 
-    /// 创建菜单与全部 action；重复调用无副作用
+    /// 创建菜单结构；重复调用无副作用
     void build();
     /// 是否已成功 build
     bool built() const;
 
-    /// 菜单裸指针，供托盘图标 setContextMenu 使用；未 build 时为 nullptr
-    QMenu *menu() const;
+    /**
+     * @brief 当前菜单项快照
+     *
+     * 每次返回新列表：信息项文案会随状态与语言变化，后端按需重建原生菜单。
+     */
+    QList<bineasytier::tray::TrayMenuItem> items() const;
 
     /// 写入三条菜单文案：后端状态 / 网络连接数 / 窗口开关项
     void setTexts(const QString &daemonStatus, const QString &networkCount,
@@ -39,8 +40,9 @@ public:
     /// 写入退出项文案；文案固定，但语言切换后需随 setTexts 一并重刷
     void setQuitText(const QString &quitText);
 
-    /** @brief 托盘不可用时跳过对应文案的写入 */
+    /// 菜单是否含后端状态项（托盘不可用时为 false）
     bool hasDaemonStatusAction() const;
+    /// 菜单是否含网络连接数项
     bool hasNetworkCountAction() const;
 
 signals:
@@ -50,9 +52,13 @@ signals:
     void quitRequested();
 
 private:
-    std::unique_ptr<QMenu> m_menu;
-    QAction *m_daemonStatusAction = nullptr; ///< 只读项：后端状态
-    QAction *m_networkCountAction = nullptr; ///< 只读项：运行中网络数
-    QAction *m_toggleWindowAction = nullptr; ///< 开启/关闭程序页面
-    QAction *m_quitAction = nullptr;         ///< 退出程序
+    struct Entry {
+        bineasytier::tray::TrayMenuItem::Kind kind =
+            bineasytier::tray::TrayMenuItem::Kind::Info;
+        QString text;
+        int command = 0;
+    };
+
+    QList<Entry> m_entries;
+    bool m_built = false;
 };

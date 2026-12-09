@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+  BinEasyTier 应用清单：仅声明 comctl32 v6 依赖。
+  动机：平台提示框改用 TaskDialogIndirect，该 API 需要 Common-Controls 6.0
+  激活上下文；未声明时系统会用 5.x 版本，TaskDialogIndirect 返回失败。
+
+  刻意不声明 dpiAware / longPathAware 等其它开关：DPI 感知由 Qt 在运行时
+  通过 SetProcessDpiAwarenessContext 设置，清单再声明会与之冲突。
+-->
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <assemblyIdentity type="win32" name="BinEasyTier.App" version="1.0.0.0" processorArchitecture="*"/>
+  <dependency>
+    <dependentAssembly>
+      <assemblyIdentity type="win32"
+                        name="Microsoft.Windows.Common-Controls"
+                        version="6.0.0.0"
+                        processorArchitecture="*"
+                        publicKeyToken="6595b64144ccf1df"
+                        language="*"/>
+    </dependentAssembly>
+  </dependency>
+</assembly>

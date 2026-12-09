@@ -22,6 +22,22 @@ void showCritical(const QString &title, const QString &text)
     box.exec();
 }
 
+void showInformation(const QString &title, const QString &text)
+{
+    QMessageBox box(QMessageBox::Information, title, text, QMessageBox::Ok, nullptr);
+    box.button(QMessageBox::Ok)
+        ->setText(QCoreApplication::translate("MessagePrompt", "确定"));
+    box.exec();
+}
+
+void showWarning(const QString &title, const QString &text)
+{
+    QMessageBox box(QMessageBox::Warning, title, text, QMessageBox::Ok, nullptr);
+    box.button(QMessageBox::Ok)
+        ->setText(QCoreApplication::translate("MessagePrompt", "确定"));
+    box.exec();
+}
+
 bool askConfirm(const QString &title, const QString &text, bool defaultYes)
 {
     QMessageBox box(QMessageBox::Question, title, text,

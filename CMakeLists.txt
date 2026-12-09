@@ -107,14 +107,21 @@ endif()
 
 if(WIN32)
     set(BINEASYTIER_WINDOWS_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/favicon/bineasytier.ico")
+    set(BINEASYTIER_WINDOWS_MANIFEST "${CMAKE_CURRENT_SOURCE_DIR}/assets/win/app.manifest")
     set(BINEASYTIER_WINDOWS_RC "${CMAKE_CURRENT_BINARY_DIR}/BinEasyTier.rc")
 
     if(NOT EXISTS "${BINEASYTIER_WINDOWS_ICON}")
         message(FATAL_ERROR "Windows icon file not found: ${BINEASYTIER_WINDOWS_ICON}")
     endif()
+    if(NOT EXISTS "${BINEASYTIER_WINDOWS_MANIFEST}")
+        message(FATAL_ERROR "Windows manifest file not found: ${BINEASYTIER_WINDOWS_MANIFEST}")
+    endif()
 
+    # 图标 + 应用清单（RT_MANIFEST=24, id=1）。清单用于启用 comctl32 v6，
+    # 平台层 TaskDialog 依赖该激活上下文。
     file(WRITE "${BINEASYTIER_WINDOWS_RC}"
         "IDI_ICON1 ICON \"${BINEASYTIER_WINDOWS_ICON}\"\n"
+        "1 24 \"${BINEASYTIER_WINDOWS_MANIFEST}\"\n"
     )
     set_source_files_properties("${BINEASYTIER_WINDOWS_RC}" PROPERTIES GENERATED TRUE)
 endif()
@@ -150,9 +157,9 @@ target_link_libraries(BinEasyTier PRIVATE
     Qt6::Core
     Qt6::Sql
     Qt6::Network
+    Qt6::Gui
     Qt6::Quick
     Qt6::QuickControls2
-    Qt6::Widgets
     Qt6::Concurrent
     Qt6::Svg
     Qt6::QuickDialogs2

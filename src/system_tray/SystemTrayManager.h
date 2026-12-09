@@ -21,7 +21,8 @@
 #include <QObject>
 #include <QPointer>
 #include <QSet>
-#include <QSystemTrayIcon>
+
+#include "system_tray/TrayIconBackend.h"
 
 class QWindow;
 
@@ -75,7 +76,7 @@ protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
-    /// 创建托盘图标并挂接菜单控制器；托盘不可用时只记日志，其余接口保持空操作
+    /// 创建托盘后端并挂接菜单命令；托盘不可用时只记日志，其余接口保持空操作
     void buildTray();
     /// 重算状态快照，并按快照刷新菜单文案、图标与悬停提示
     void refreshTray();
@@ -83,7 +84,7 @@ private:
     void updateWindowActionText();
     /// 按窗口可见性计算开关项文案
     QString windowToggleText() const;
-    /// 把菜单从托盘图标上摘下来：图标只持菜单裸指针，退出流程先解绑
+    /// 清空菜单项：原生菜单在事件返回期间被销毁会崩，退出流程先解绑
     void detachMenu();
     void showMainWindow();
     void hideMainWindow();
@@ -91,7 +92,7 @@ private:
     void requestQuit();
 
     QPointer<QWindow> m_mainWindow;        ///< QML 根窗口弱引用，销毁后自动置空
-    QSystemTrayIcon *m_trayIcon = nullptr; ///< 系统托盘图标，父对象为 this
+    bineasytier::tray::TrayIconBackend *m_trayIcon = nullptr; ///< 托盘后端（Win32/Qt），父对象为 this
     TrayMenuController *m_menuController;  ///< 托盘右键菜单（父对象为 this）
     QSet<QString> m_runningInstances;      ///< 处于 Running 的配置实例名
     DaemonClient::ConnectionState m_daemonState = DaemonClient::ConnectionState::Disconnected;

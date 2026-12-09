@@ -8,7 +8,6 @@
 
 class QNetworkAccessManager;
 class QNetworkReply;
-class QWidget;
 
 /**
  * @class UpdateCheckService
@@ -43,9 +42,11 @@ public:
     /**
      * @brief 下载更新安装包
      * @param info 检查结果
-     * @param parent 进度与结果对话框的父窗口，可为空
+     *
+     * 进度与结果提示都交由平台层呈现（Windows 用系统 IProgressDialog/TaskDialog），
+     * 本类不再持有任何界面类型。
      */
-    void downloadUpdate(const UpdateInfo &info, QWidget *parent = nullptr);
+    void downloadUpdate(const UpdateInfo &info);
 
 signals:
     void updateAvailable(const UpdateInfo &info);

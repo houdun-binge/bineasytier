@@ -1,3 +1,10 @@
+# 新版本提示：Windows 用 TaskDialog（不依赖 Qt Widgets），其它平台沿用 QDialog
+if(WIN32)
+    set(BINEASYTIER_UPDATE_PROMPT_SOURCE settings/UpdatePromptDialog_win.cpp)
+else()
+    set(BINEASYTIER_UPDATE_PROMPT_SOURCE settings/UpdatePromptDialog.cpp)
+endif()
+
 add_bineasytier_library(bineasytier_appcore
     # ---- 应用核心业务服务（src/core） ----
     config/ConfigCommandService.cpp
@@ -54,8 +61,8 @@ add_bineasytier_library(bineasytier_appcore
     settings/SettingsStore.h
     settings/UpdateCheckService.cpp
     settings/UpdateCheckService.h
-    settings/UpdatePromptDialog.cpp
     settings/UpdatePromptDialog.h
+    ${BINEASYTIER_UPDATE_PROMPT_SOURCE}
     settings/UpdateTypes.h
     # ---- 暴露给 QML 的 ViewModel / Model ----
     viewmodels/AppState.cpp
