@@ -21,10 +21,14 @@ Dialog {
     /* 与窗口边缘保留的最小间隙 */
     readonly property int edgeGap: 48
 
-    /* Popup.Item 会把弹窗嵌入声明处页面：页面切换时旧页面与弹窗内容同层叠画
-     * （导出 URL 时整窗内容混叠的实际 bug 来源）。Window 模式在桌面端落独立
-     * 弹窗窗口，与页面内容物理隔离，杜绝跨页叠画。 */
-    popupType: Popup.Window
+    /* 弹窗必须显式挂到窗口 Overlay 层：默认父级是声明所在的页面（StackView 页内），
+     * 弹窗打开期间页面切换/托盘触发换页时，新旧页面与弹窗同层叠画（v1.2.5「导出
+     * URL 整窗内容混叠」的根因，基座注释里「挂到 Overlay」的设计意图此前未落实）。
+     * v1.2.6 曾改 popupType: Popup.Window 求隔离——但应用是无边框自绘壳，独立
+     * 原生窗口带来双标题，且内容底部被裁切，故回退 Item 模式，用 Overlay 父级
+     * 实现「高于一切页面内容」的隔离。 */
+    popupType: Popup.Item
+    parent: Overlay.overlay
     margins: 16
     padding: BinEasytierTheme.cardPadding
     spacing: 0
@@ -32,7 +36,17 @@ Dialog {
     dim: true
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+    /* 自动居中：Dialog 内置定位按打开瞬间的弹窗高度一次性计算，此后不再重算。
+     * 必须让高度在 open 前就正确——默认 contentItem 是纯 Item，不聚合子项隐式
+     * 尺寸，子类把布局写成 Dialog 直接子元素时弹窗高度恒为 header+padding
+     * （探针实测 h=76），内容向下溢出渲染、居中残值贴底（v1.2.5「叠画」、
+     * v1.2.6「双标题/裁切」的共同根因）。contentItem 聚合子项隐式尺寸后，
+     * 高度随内容生长，打开即居中。覆写了 contentItem 的子类不受影响。 */
     anchors.centerIn: parent
+    contentItem: Item {
+        implicitWidth: childrenRect.width
+        implicitHeight: childrenRect.height
+    }
     width: Math.min(root.preferredWidth, parent ? parent.width - root.edgeGap : root.preferredWidth)
 
     enter: Transition {
