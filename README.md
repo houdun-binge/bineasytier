@@ -225,11 +225,21 @@ bin://<base64url 编码的配置数据>
 
 ## 开源许可
 
-本项目依据 **GNU Lesser General Public License v3.0（LGPL-3.0）** 开源分发，详见 [LICENSE](LICENSE)。
+本项目依据 **Apache License 2.0** 开源分发，详见 [LICENSE](LICENSE)；第三方组件清单见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-依赖与来源组件：
+历史说明：v1.2.6 及更早版本按 GNU LGPL-3.0 声明发布，v1.2.7 起改用 Apache-2.0。
 
-- [EasyTier](https://github.com/EasyTier/EasyTier) — 简单、去中心化的异地组网方案（MIT），本项目所对接的内核与服务端能力均由它提供
-- [Qt](https://www.qt.io/) — 跨平台应用框架（LGPL-3.0 / 商业双许可）
+### 第三方组件
+
+| 组件 | 许可证 | 说明 |
+|---|---|---|
+| [EasyTier](https://github.com/EasyTier/EasyTier) | LGPL-3.0 | 内核与服务端能力（`easytier_ffi.dll`，独立进程使用） |
+| [WinDivert](https://reqrypt.org/windivert.html) | GPL-3.0 / 商业双许可 | Windows 数据包捕获驱动（`WinDivert64.sys`，随包分发） |
+| [Qt](https://www.qt.io/) | LGPL-3.0 / 商业双许可 | 跨平台应用框架（动态链接） |
+| [SWB-QML-UI](ThirdParty/SWB-QML-UI/) | MIT | QML 组件库（见其目录内 LICENSE） |
+| [qrcodegen](https://www.nayuki.io/page/qr-code-generator-library) | MIT | 二维码生成 |
+| [toml++](https://github.com/marzer/tomlplusplus) | MIT | TOML 解析 |
+
+各组件以独立文件随安装包分发、按各自许可授权；Apache-2.0 仅约束本项目代码。
 
 感谢 EasyTier 与 Qt 的开源贡献。
