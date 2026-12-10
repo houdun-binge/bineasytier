@@ -57,6 +57,16 @@ if(NOT EXISTS "${BINEASYTIER_DAEMON_SRC_DIR}/CMakeLists.txt")
         message(FATAL_ERROR "Failed to clone bineasytier-daemon from all configured sources")
     endif()
 else()
+    # 本地已有 checkout 时，确保后续 fetch 使用当前配置的 daemon 仓库，
+    # 避免旧 clone 的 origin 继续指向历史仓库地址。
+    execute_process(
+        COMMAND "${GIT_EXECUTABLE}" -C "${BINEASYTIER_DAEMON_SRC_DIR}" remote set-url origin "${BINEASYTIER_DAEMON_REPO_URL}"
+        RESULT_VARIABLE origin_result
+    )
+    if(NOT origin_result EQUAL 0)
+        message(WARNING "Failed to update bineasytier-daemon origin URL to ${BINEASYTIER_DAEMON_REPO_URL}")
+    endif()
+
     if(BINEASYTIER_DAEMON_HAS_TAG)
         message(STATUS "bineasytier-daemon source directory already exists, forcing alignment to tag ${BINEASYTIER_DAEMON_VER}")
         execute_process(
@@ -64,7 +74,18 @@ else()
             RESULT_VARIABLE fetch_result
         )
         if(NOT fetch_result EQUAL 0)
-            message(FATAL_ERROR "Failed to fetch bineasytier-daemon tags")
+            # 网络不可达时仍允许使用本地已存在的 tag：tag 一旦发布内容即固定，
+            # 离线复用本地 tag 不会改变构建结果，只是跳过“确认远端 tag 未变”这一步。
+            execute_process(
+                COMMAND "${GIT_EXECUTABLE}" -C "${BINEASYTIER_DAEMON_SRC_DIR}" rev-parse --verify --quiet "refs/tags/${BINEASYTIER_DAEMON_VER}"
+                RESULT_VARIABLE local_tag_result
+                OUTPUT_QUIET
+            )
+            if(local_tag_result EQUAL 0)
+                message(WARNING "Failed to fetch bineasytier-daemon tags from remote, reusing local tag ${BINEASYTIER_DAEMON_VER}")
+            else()
+                message(FATAL_ERROR "Failed to fetch bineasytier-daemon tags")
+            endif()
         endif()
         execute_process(
             COMMAND "${GIT_EXECUTABLE}" -C "${BINEASYTIER_DAEMON_SRC_DIR}" checkout --detach --force "${BINEASYTIER_DAEMON_VER}"
@@ -97,6 +118,17 @@ else()
             message(FATAL_ERROR "Failed to checkout bineasytier-daemon default branch")
         endif()
     endif()
+endif()
+
+# 0.1.x 上游 daemon 仍带旧品牌命名；在构建前统一改名。
+execute_process(
+    COMMAND "${CMAKE_COMMAND}"
+            "-DBINEASYTIER_DAEMON_SRC_DIR=${BINEASYTIER_DAEMON_SRC_DIR}"
+            -P "${CMAKE_CURRENT_LIST_DIR}/PatchDaemonBranding.cmake"
+    RESULT_VARIABLE patch_result
+)
+if(NOT patch_result EQUAL 0)
+    message(FATAL_ERROR "Failed to apply bineasytier-daemon branding patch")
 endif()
 
 set(configure_command
