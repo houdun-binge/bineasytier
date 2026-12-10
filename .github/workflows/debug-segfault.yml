@@ -1,0 +1,90 @@
+# 临时调试工作流：在 Linux runner 上用 gdb 抓 tst_config_url_export_dialog 的段错误栈。
+# 只手动触发（workflow_dispatch），拿到栈修复后删除本文件。
+name: Debug Segfault
+
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: 'Runner arch: amd64 / arm64'
+        required: true
+        default: 'amd64'
+        type: choice
+        options:
+          - amd64
+          - arm64
+      test:
+        description: 'Test binary name'
+        required: true
+        default: 'tst_config_url_export_dialog'
+
+jobs:
+  gdb:
+    name: gdb ${{ inputs.test }} (${{ inputs.arch }})
+    runs-on: ${{ inputs.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake ninja-build git gdb \
+            libgl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libfontconfig1-dev libdbus-1-dev libfreetype6-dev \
+            libx11-dev libxcb1-dev libxext-dev libxfixes-dev libxi-dev \
+            libxrender-dev libxcb-glx0-dev libxcb-keysyms1-dev \
+            libxcb-image0-dev libxcb-shm0-dev libxcb-icccm4-dev \
+            libxcb-sync-dev libxcb-xfixes0-dev libxcb-shape0-dev \
+            libxcb-randr0-dev libxcb-render-util0-dev libxcb-util-dev \
+            libxcb-cursor-dev libxcb-xinerama0-dev libxcb-xkb-dev \
+            libxcb-xinput-dev libegl1-mesa-dev libgles2-mesa-dev \
+            libglu1-mesa-dev libpng-dev libssl-dev libboost-all-dev
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          target: desktop
+          arch: ${{ inputs.arch == 'arm64' && 'linux_gcc_arm64' || 'linux_gcc_64' }}
+
+      - name: Configure and build
+        shell: bash
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$Qt6_DIR"
+          cmake --build build --parallel "$(nproc)"
+
+      - name: Locate test binary
+        id: locate
+        shell: bash
+        run: |
+          BIN="$(find build -name "${{ inputs.test }}" -type f | head -1)"
+          echo "bin=$BIN" >> "$GITHUB_OUTPUT"
+          echo "binary: $BIN"
+
+      - name: Run test under gdb
+        shell: bash
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          BIN="${{ steps.locate.outputs.bin }}"
+          gdb --batch \
+            -ex "handle SIGPIPE nostop noprint" \
+            -ex run \
+            -ex "echo \n===== BACKTRACE =====\n" \
+            -ex bt \
+            -ex "echo \n===== ALL THREADS =====\n" \
+            -ex "thread apply all bt" \
+            --args "$BIN" 2>&1 | tee gdb_output.txt
+          # 单测非零退出视为失败，但栈已抓到
+          grep -q "BACKTRACE" gdb_output.txt
+
+      - name: Upload gdb output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gdb-${{ inputs.arch }}
+          path: gdb_output.txt
+          if-no-files-found: warn
