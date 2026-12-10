@@ -1,0 +1,26 @@
+name: Verify Release Assets
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 每周一 03:17 UTC（北京时间 11:17）巡检一次已发布资产
+    - cron: '17 3 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify update.json and published assets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check metadata consistency
+        run: python3 scripts/verify_release_assets.py --check-consistency
+
+      - name: Download and verify published assets
+        run: python3 scripts/verify_release_assets.py --url

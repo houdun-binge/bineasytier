@@ -58,6 +58,9 @@ jobs:
           echo "release_tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
           echo "release_title=$RELEASE_TITLE" >> "$GITHUB_OUTPUT"
 
+      - name: Check release metadata consistency
+        run: python3 scripts/verify_release_assets.py --check-consistency
+
   linux-deb:
     name: Linux build ${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
@@ -302,13 +305,12 @@ jobs:
           path: release-assets
           merge-multiple: true
 
-      - name: Verify release assets
+      - name: Generate SHA-256 checksums
         run: |
           find release-assets -maxdepth 1 -type f -print | sort
-
-      - name: List release assets
-        run: |
-          find release-assets -maxdepth 1 -type f -print | sort
+          find release-assets -maxdepth 1 -type f ! -name SHA256SUMS.txt -print0 \
+            | sort -z | xargs -0 sha256sum > release-assets/SHA256SUMS.txt
+          cat release-assets/SHA256SUMS.txt
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

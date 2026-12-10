@@ -2,7 +2,7 @@
 # 编译 BinEasyTier Windows 安装包（NSIS 3 / MUI2）
 #
 # 用法：
-#   ./build_installer.sh              # 使用默认版本 1.1.0
+#   ./build_installer.sh              # 使用脚本内默认版本
 #   ./build_installer.sh 1.2.6        # 指定版本号
 #
 # 可选环境变量：
