@@ -1,6 +1,7 @@
-# 临时调试工作流：在 Linux runner 上用 gdb 抓 tst_config_url_export_dialog 的段错误栈。
-# 只手动触发（workflow_dispatch），拿到栈修复后删除本文件。
-name: Debug Segfault
+# 临时实验工作流：在 Linux runner 上对段错误测试做多场景复现/规避实验。
+# 场景：plain / QSG_RENDER_LOOP=basic / QT_QUICK_BACKEND=software
+# 结论出来后删除本文件。
+name: Debug Segfault Matrix
 
 on:
   workflow_dispatch:
@@ -17,11 +18,25 @@ on:
         description: 'Test binary name'
         required: true
         default: 'tst_config_url_export_dialog'
+      cases:
+        description: 'Space-separated test functions (empty = all)'
+        required: false
+        default: 'showsFallbackForOversizedUrl'
 
 jobs:
-  gdb:
-    name: gdb ${{ inputs.test }} (${{ inputs.arch }})
+  matrix:
+    name: ${{ inputs.arch }} ${{ matrix.scenario.name }}
     runs-on: ${{ inputs.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario:
+          - name: plain
+            env: ''
+          - name: render-loop-basic
+            env: 'QSG_RENDER_LOOP=basic'
+          - name: software-backend
+            env: 'QT_QUICK_BACKEND=software'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -59,32 +74,43 @@ jobs:
       - name: Locate test binary
         id: locate
         shell: bash
-        run: |
-          BIN="$(find build -name "${{ inputs.test }}" -type f | head -1)"
-          echo "bin=$BIN" >> "$GITHUB_OUTPUT"
-          echo "binary: $BIN"
+        run: echo "bin=$(find build -name '${{ inputs.test }}' -type f | head -1)" >> "$GITHUB_OUTPUT"
 
-      - name: Run test under gdb
+      - name: Run experiments
         shell: bash
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
           BIN="${{ steps.locate.outputs.bin }}"
-          gdb --batch \
-            -ex "handle SIGPIPE nostop noprint" \
+          CASES="${{ inputs.cases }}"
+          SCENARIO_ENV="${{ matrix.scenario.env }}"
+          echo "== scenario: ${{ matrix.scenario.name }} (env: ${SCENARIO_ENV:-none})"
+
+          ARGS=()
+          if [ -n "$CASES" ]; then
+            for c in $CASES; do ARGS+=("$c"); done
+          fi
+
+          # 复现时挂 gdb 抓栈；通过时正常输出
+          if env $SCENARIO_ENV "$BIN" "${ARGS[@]}" > plain_out.txt 2>&1; then
+            echo "== RESULT: PASSED"
+            tail -5 plain_out.txt
+            exit 0
+          fi
+
+          echo "== RESULT: FAILED, retry under gdb for backtrace"
+          env $SCENARIO_ENV gdb --batch \
             -ex run \
             -ex "echo \n===== BACKTRACE =====\n" \
             -ex bt \
-            -ex "echo \n===== ALL THREADS =====\n" \
-            -ex "thread apply all bt" \
-            --args "$BIN" 2>&1 | tee gdb_output.txt
-          # 单测非零退出视为失败，但栈已抓到
-          grep -q "BACKTRACE" gdb_output.txt
+            --args "$BIN" "${ARGS[@]}" 2>&1 | tee "gdb_${{ matrix.scenario.name }}.txt" | tail -40
 
-      - name: Upload gdb output
+      - name: Upload outputs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gdb-${{ inputs.arch }}
-          path: gdb_output.txt
-          if-no-files-found: warn
+          name: matrix-${{ matrix.scenario.name }}-${{ inputs.arch }}
+          path: |
+            plain_out.txt
+            gdb_*.txt
+          if-no-files-found: ignore
