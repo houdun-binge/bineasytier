@@ -21,12 +21,19 @@ function(bineasytier_configure_daemon)
         "et-daemon.asio 上游仓库地址（覆盖 CLONE_DAEMON_FROM 的默认镜像）")
     if(BINEASYTIER_DAEMON_REPO_URL AND NOT BINEASYTIER_DAEMON_REPO_URL STREQUAL "")
         set(bineasytier_daemon_repo_url "${BINEASYTIER_DAEMON_REPO_URL}")
+        # 显式指定地址时不做镜像回退
+        set(bineasytier_daemon_fallback_url "")
     elseif(CLONE_DAEMON_FROM STREQUAL "CNB")
         set(bineasytier_daemon_repo_url "https://cnb.cool/myqfeng/bineasytier/et-daemon.asio")
+        set(bineasytier_daemon_fallback_url "https://github.com/houdun-binge/et-daemon.asio.git")
     else()
         set(bineasytier_daemon_repo_url "https://github.com/houdun-binge/et-daemon.asio.git")
+        set(bineasytier_daemon_fallback_url "https://cnb.cool/myqfeng/bineasytier/et-daemon.asio")
     endif()
     message(STATUS "bineasytier-daemon clone source: ${CLONE_DAEMON_FROM} -> ${bineasytier_daemon_repo_url}")
+    if(bineasytier_daemon_fallback_url)
+        message(STATUS "bineasytier-daemon fallback source: ${bineasytier_daemon_fallback_url}")
+    endif()
 
     set(BINEASYTIER_DAEMON_SRC_DIR "${CMAKE_BINARY_DIR}/et-daemon.asio")
     set(BINEASYTIER_DAEMON_BUILD_DIR "${CMAKE_BINARY_DIR}/et-daemon.asio/build")
@@ -51,6 +58,7 @@ function(bineasytier_configure_daemon)
     set(bineasytier_daemon_build_command
         "${CMAKE_COMMAND}"
         "-DBINEASYTIER_DAEMON_REPO_URL=${bineasytier_daemon_repo_url}"
+        "-DBINEASYTIER_DAEMON_FALLBACK_URL=${bineasytier_daemon_fallback_url}"
         "-DBINEASYTIER_DAEMON_SRC_DIR=${BINEASYTIER_DAEMON_SRC_DIR}"
         "-DBINEASYTIER_DAEMON_BUILD_DIR=${BINEASYTIER_DAEMON_BUILD_DIR}"
         "-DBINEASYTIER_DAEMON_BUILD_TYPE=${bineasytier_daemon_build_type}"

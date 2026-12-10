@@ -37,8 +37,8 @@ set(CMAKE_AUTORCC ON)
 
 # 构建后端的可选参数
 option(BUILD_WITH_DAEMON "Build and collect bineasytier-daemon runtime" ON)
-# bineasytier-daemon 克隆来源：可选GITHUB和CNB，默认 GITHUB
-set(CLONE_DAEMON_FROM "CNB" CACHE STRING "Clone bineasytier-daemon from GITHUB or CNB")
+# bineasytier-daemon 克隆来源：可选GITHUB和CNB，默认 GITHUB（CNB 流水线显式传 CNB）
+set(CLONE_DAEMON_FROM "GITHUB" CACHE STRING "Clone bineasytier-daemon from GITHUB or CNB")
 set_property(CACHE CLONE_DAEMON_FROM PROPERTY STRINGS GITHUB CNB)
 
 # DDE 桌面适配开关：开启后构建基于 DDE（Deepin v25）的前端页面

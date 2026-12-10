@@ -28,17 +28,33 @@ endif()
 message(STATUS "bineasytier-daemon source directory: ${BINEASYTIER_DAEMON_SRC_DIR}")
 
 if(NOT EXISTS "${BINEASYTIER_DAEMON_SRC_DIR}/CMakeLists.txt")
-    set(clone_command "${GIT_EXECUTABLE}" clone --depth 1)
-    if(BINEASYTIER_DAEMON_HAS_TAG)
-        list(APPEND clone_command --branch "${BINEASYTIER_DAEMON_VER}")
+    # 克隆源回退链：主源失败（仓库不存在/网络不通）时尝试备用源
+    set(clone_urls "${BINEASYTIER_DAEMON_REPO_URL}")
+    if(DEFINED BINEASYTIER_DAEMON_FALLBACK_URL
+            AND NOT BINEASYTIER_DAEMON_FALLBACK_URL STREQUAL ""
+            AND NOT BINEASYTIER_DAEMON_FALLBACK_URL STREQUAL BINEASYTIER_DAEMON_REPO_URL)
+        list(APPEND clone_urls "${BINEASYTIER_DAEMON_FALLBACK_URL}")
     endif()
-    list(APPEND clone_command "${BINEASYTIER_DAEMON_REPO_URL}" "${BINEASYTIER_DAEMON_SRC_DIR}")
-    execute_process(
-        COMMAND ${clone_command}
-        RESULT_VARIABLE clone_result
-    )
+    set(clone_result 1)
+    foreach(clone_url IN LISTS clone_urls)
+        set(clone_command "${GIT_EXECUTABLE}" clone --depth 1)
+        if(BINEASYTIER_DAEMON_HAS_TAG)
+            list(APPEND clone_command --branch "${BINEASYTIER_DAEMON_VER}")
+        endif()
+        list(APPEND clone_command "${clone_url}" "${BINEASYTIER_DAEMON_SRC_DIR}")
+        message(STATUS "Cloning bineasytier-daemon from ${clone_url}")
+        execute_process(
+            COMMAND ${clone_command}
+            RESULT_VARIABLE clone_result
+        )
+        if(clone_result EQUAL 0)
+            break()
+        endif()
+        file(REMOVE_RECURSE "${BINEASYTIER_DAEMON_SRC_DIR}")
+        message(WARNING "bineasytier-daemon clone failed from ${clone_url}, trying next source")
+    endforeach()
     if(NOT clone_result EQUAL 0)
-        message(FATAL_ERROR "Failed to clone bineasytier-daemon")
+        message(FATAL_ERROR "Failed to clone bineasytier-daemon from all configured sources")
     endif()
 else()
     if(BINEASYTIER_DAEMON_HAS_TAG)
