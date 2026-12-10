@@ -144,8 +144,17 @@ bool DatabaseConnection::open()
         return false;
     }
 
-    // WAL 让读不阻塞写。这一条不能在事务里执行，所以放在迁移之前单独跑。
+    // 并发写等待：后台线程或双实例同时写时，最多等 5 秒再返回 SQLITE_BUSY，
+    // 避免瞬时锁冲突被当成硬失败。非致命项，失败只记录警告。
     QSqlQuery pragma(db);
+    if (!pragma.exec(QStringLiteral("PRAGMA busy_timeout=5000"))) {
+        bineasytier::log::warning(bineasytier::log::Channel::Storage,
+                            QStringLiteral("busy_timeout 设置失败，并发写将立即返回 SQLITE_BUSY：%1")
+                                .arg(pragma.lastError().text()),
+                            QStringLiteral("Database"));
+    }
+
+    // WAL 让读不阻塞写。这一条不能在事务里执行，所以放在迁移之前单独跑。
     if (!pragma.exec(QStringLiteral("PRAGMA journal_mode=WAL"))) {
         // 不是致命错误：某些只读挂载或网络盘会拒绝切换日志模式，仍可继续
         bineasytier::log::warning(bineasytier::log::Channel::Storage,
@@ -160,7 +169,6 @@ bool DatabaseConnection::open()
                           QStringLiteral("Database"));
         return false;
     }
-
     return runMigrations();
 }
 

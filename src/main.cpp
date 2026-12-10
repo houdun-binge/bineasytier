@@ -26,6 +26,7 @@
 #include "app/ClipboardConfigWatcher.h"
 #include "app/QmlSingletonRegistrar.h"
 #include "app/QrCodeImageProvider.h"
+#include "core/settings/LegacyBrandDataMigrator.h"
 #include "sqlite_repository/DatabaseConnection.h"
 #include "system_tray/SystemTrayManager.h"
 #include "log/LogBus.h"
@@ -131,6 +132,10 @@ int main(int argc, char *argv[])
     }
 
     const bool autoStartLaunch = AppLaunchManager::isAutoStartLaunch(QGuiApplication::arguments());
+
+    // 旧品牌客户端把数据放在独立目录：主实例启动时做一次「只补缺」的迁移，
+    // 让老用户升级后仍能看到原有配置与设置。
+    bineasytier::settings::migrateLegacyBrandData();
 
     // 打开默认路径的 SQLite 数据库（自动建表/迁移）
     DatabaseConnection db(DatabaseConnection::defaultDatabasePath());

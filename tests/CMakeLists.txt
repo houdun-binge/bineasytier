@@ -134,6 +134,10 @@ target_link_libraries(tst_daemon_register_helper PRIVATE bineasytier_platform)
 add_core_test(tst_settings_store tst_settings_store.cpp)
 target_link_libraries(tst_settings_store PRIVATE bineasytier_appcore)
 
+# 旧品牌数据迁移：只补缺、不覆盖、标记幂等
+add_core_test(tst_legacy_brand_migration tst_legacy_brand_migration.cpp)
+target_link_libraries(tst_legacy_brand_migration PRIVATE bineasytier_appcore)
+
 add_core_test(tst_settings_viewmodel tst_settings_viewmodel.cpp)
 target_link_libraries(tst_settings_viewmodel PRIVATE bineasytier_appcore bineasytier_platform)
 

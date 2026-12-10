@@ -47,7 +47,8 @@ BinEasyTier 在 EasyTier 之上重新设计了整个客户端界面与交互，�
 - **自动检查更新**：应用内检测新版本并引导下载（更新源指向 Gitee Release）；设置页同时显示客户端、后端服务与内核三个版本，后端版本读自 `bineasytier-daemon --version`
 - **系统托盘**：托盘图标 + 消息分发，支持开机自启与 `--autostart` 静默启动
 - **独立品牌标识**：全新应用图标与命名，全局组件（含后台 daemon 服务名 `bineasytier-daemon.sock`）全部独立命名，可与其它 EasyTier 客户端共存不冲突
-- **质量保障**：42 项自动化测试（单元 / ViewModel / QML 冒烟 / 布局探针 / 快照抓帧），深浅主题 × 三材质六组快照验收；在线节点分段另有 11 个契约用例锁死类别判定与段序
+- **无缝升级**：首次启动自动补迁旧品牌客户端遗留的数据库与 `settings3.json`（只补缺、不覆盖新版数据）
+- **质量保障**：46 项自动化测试（单元 / ViewModel / QML 冒烟 / 布局探针 / 快照抓帧），深浅主题 × 三材质六组快照验收；在线节点分段另有 11 个契约用例锁死类别判定与段序
 
 ## 功能一览
 
@@ -99,7 +100,7 @@ src/
     ├── pages/                       业务页面
     └── ui/                          BinEasytierUI v2（theme 主题 token / controls 控件 / shell 窗口壳 / primitives 基元）
 translations/                        三语翻译源（.ts），经 lupdate/lrelease 内嵌进可执行文件
-tests/                               42 项自动化测试（含页面快照工具 tst_snapshot_pages）
+tests/                               46 项自动化测试（含页面快照工具 tst_snapshot_pages）
 tools/                               开发脚本（翻译回填、继承审计等）
 package/windows/                     NSIS 安装包与打包脚本
 scripts/                             Linux 服务器一键部署脚本等
