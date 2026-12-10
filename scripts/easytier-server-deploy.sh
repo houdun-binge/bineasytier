@@ -12,12 +12,17 @@
 # 用法：
 #   sudo bash easytier-server-deploy.sh                        # 交互式部署
 #   sudo bash easytier-server-deploy.sh -n mynet -s mysecret   # 非交互式部署
-#   sudo bash easytier-server-deploy.sh -p https://gh-proxy.org/   # GitHub 加速回退
+#   sudo bash easytier-server-deploy.sh -p https://gh-proxy.org/   # 指定 GitHub 加速通道
 #   sudo bash easytier-server-deploy.sh -v 2.6.4               # 指定版本
 #   sudo bash easytier-server-deploy.sh --uninstall            # 卸载
 #
-# 下载源：默认从 Gitee（本仓库 Release 附件，国内直连可用）下载，
-# 依次回退 GitHub 直连、GitHub 加速代理；并内嵌 SHA256 校验和防篡改
+# 下载源（自动按序回退，无需手动干预）：
+#   1. Gitee Release 附件（本仓库托管，国内直连最快）
+#   2. GitHub 本仓库镜像（houdun-binge/bineasytier）
+#   3. EasyTier 官方 GitHub Release
+#   4. 内置 GitHub 加速通道池（gh-proxy.org / ghfast.top / gh.llkk.cc / ghproxy.net 自动轮询）
+#   5. 用户通过 -p 指定的加速通道（优先于内置池）
+# 全部源均通过内嵌 SHA256 校验和防篡改
 #
 # 环境变量方式（等价于命令行参数）：
 #   ET_VERSION=2.6.4 GH_PROXY=https://gh-proxy.org/ \
@@ -53,7 +58,7 @@ warn()  { echo -e "\033[33m[警告]\033[0m $*"; }
 error() { echo -e "\033[31m[错误]\033[0m $*" >&2; exit 1; }
 
 usage() {
-    sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,34p' "$0" | sed 's/^# \{0,1\}//'
     exit 0
 }
 
@@ -138,18 +143,27 @@ if ! command -v systemctl >/dev/null 2>&1; then
 fi
 
 # ============================ 下载并安装内核 ============================
-# 下载源（按顺序尝试，默认 Gitee 保证国内可用）：
-#   1. Gitee Release 附件（本仓库托管，内嵌 SHA256 校验和）
-#   2. GitHub 直连
-#   3. GitHub 加速代理（-p 指定）
+# 下载源（按顺序自动回退）：
+#   1. Gitee Release 附件（本仓库托管，国内直连）
+#   2. GitHub 本仓库镜像
+#   3. EasyTier 官方 GitHub Release
+#   4. 内置 GitHub 加速通道池（自动轮询）
+#   5. 用户 -p 指定的加速通道（排在最后，作为兜底）
 GITHUB_URL="https://github.com/EasyTier/EasyTier/releases/download/v${ET_VERSION}/easytier-linux-${ET_ARCH}-v${ET_VERSION}.zip"
 GITEE_URL="https://gitee.com/Ru_Liu/bineasytier/releases/download/server-bin-v${ET_VERSION}/easytier-linux-${ET_ARCH}-v${ET_VERSION}.zip"
+GH_MIRROR_URL="https://github.com/houdun-binge/bineasytier/releases/download/server-bin-v${ET_VERSION}/easytier-linux-${ET_ARCH}-v${ET_VERSION}.zip"
+
+# 内置公共加速通道池（可用性随时间波动，逐个自动尝试，均失败时提示 -p 手动指定）
+DEFAULT_GH_PROXIES=(
+    "https://gh-proxy.org/"
+    "https://ghfast.top/"
+    "https://gh.llkk.cc/"
+    "https://ghproxy.net/"
+)
 if [[ -n "$GH_PROXY" ]]; then
     # 允许代理地址不以 / 结尾的写法
     [[ "$GH_PROXY" == */ ]] || GH_PROXY="${GH_PROXY}/"
-    PROXY_URL="${GH_PROXY}${GITHUB_URL}"
-else
-    PROXY_URL=""
+    DEFAULT_GH_PROXIES+=("$GH_PROXY")   # 用户指定通道追加为兜底
 fi
 
 # 内嵌 SHA256 校验和（与 Gitee 托管文件一一对应，来源为 EasyTier 官方 GitHub Release）
@@ -171,23 +185,40 @@ ET_EXTRACT_DIR="${WORK_DIR}/extract"
 
 info "架构: ${ET_ARCH}  版本: v${ET_VERSION}"
 
-# 按顺序尝试下载源
+# 按顺序尝试下载源：Gitee → GitHub 本仓库镜像 → EasyTier 官方 → 加速通道池
 DOWNLOADED_FROM=""
-for src_name in gitee github proxy; do
-    case "$src_name" in
-        gitee)  URL="$GITEE_URL" ;;
-        github) URL="$GITHUB_URL" ;;
-        proxy)  [[ -n "$PROXY_URL" ]] || continue; URL="$PROXY_URL" ;;
-    esac
-    info "尝试下载源 [${src_name}]: ${URL}"
-    if fetch "$URL" "$TMP_ZIP" 2>/dev/null && [[ -s "$TMP_ZIP" ]]; then
-        DOWNLOADED_FROM="$src_name"
-        break
+PROBE_TIMEOUT=20   # 每个加速通道的快速探测超时，避免卡死在坏通道上
+try_fetch() {      # $1=源名称 $2=URL
+    info "尝试下载源 [$1]: $2"
+    if fetch "$2" "$TMP_ZIP" 2>/dev/null && [[ -s "$TMP_ZIP" ]]; then
+        DOWNLOADED_FROM="$1"
+        return 0
     fi
     rm -f "$TMP_ZIP"
-    warn "下载源 [${src_name}] 不可用，尝试下一个"
-done
-[[ -n "$DOWNLOADED_FROM" ]] || error "所有下载源均失败。可指定 GitHub 加速地址重试：-p https://gh-proxy.org/"
+    warn "下载源 [$1] 不可用，尝试下一个"
+    return 1
+}
+
+# 直连源优先
+try_fetch "gitee" "$GITEE_URL" \
+    || try_fetch "github-mirror" "$GH_MIRROR_URL" \
+    || try_fetch "github-official" "$GITHUB_URL" \
+    || true
+
+# 全部直连失败 → 走加速通道池（官方 URL 前缀化）
+if [[ -z "$DOWNLOADED_FROM" ]]; then
+    if command -v curl >/dev/null 2>&1; then
+        fetch_probe() { curl -fSL --retry 1 --connect-timeout 10 --max-time "$PROBE_TIMEOUT" -o "$2" "$1"; }
+    else
+        fetch_probe() { wget -q --tries=1 --timeout="$PROBE_TIMEOUT" -O "$2" "$1"; }
+    fi
+    fetch() { fetch_probe "$@"; }   # 通道池内换用快速失败版 fetch
+    for proxy_prefix in "${DEFAULT_GH_PROXIES[@]}"; do
+        try_fetch "proxy(${proxy_prefix})" "${proxy_prefix}${GITHUB_URL}" && break
+    done
+fi
+
+[[ -n "$DOWNLOADED_FROM" ]] || error "所有下载源（含加速通道池）均失败。请检查网络后重试，或用 -p 指定其他加速地址：-p https://gh-proxy.org/"
 
 # 完整性校验（防篡改）。预期值优先级：
 #   VERIFY_SHA256 环境变量 > 内嵌校验和表 > GitHub 直连官方 .sha256 > 警告跳过

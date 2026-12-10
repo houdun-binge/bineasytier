@@ -181,19 +181,27 @@ windeployqt BinEasyTier.exe
 
 ## Linux 服务器端一键部署
 
-在 Linux 服务器上执行一条命令即可完成 EasyTier 节点部署（把 `网络名` / `密钥` 换成自己的）：
+在 Linux 服务器上执行一条命令即可完成 EasyTier 节点部署（把 `网络名` / `密钥` 换成自己的）。
+
+国内服务器（Gitee 直连）：
 
 ```bash
 wget -O et-deploy.sh "https://gitee.com/Ru_Liu/bineasytier/raw/master/scripts/easytier-server-deploy.sh" && sudo bash et-deploy.sh -n 网络名 -s 密钥
 ```
 
-也支持交互式部署、GitHub 加速、指定内核版本与卸载（自动探测架构、下载内核、生成 TOML 配置、注册 systemd 服务）：
+海外服务器（GitHub 直连）：
+
+```bash
+wget -O et-deploy.sh "https://raw.githubusercontent.com/houdun-binge/bineasytier/master/scripts/easytier-server-deploy.sh" && sudo bash et-deploy.sh -n 网络名 -s 密钥
+```
+
+也支持交互式部署、加速通道、指定内核版本与卸载（自动探测架构、下载内核、生成 TOML 配置、注册 systemd 服务）：
 
 ```bash
 # 交互式部署
 sudo bash scripts/easytier-server-deploy.sh
 
-# 非交互式（指定网络名/密钥，走 GitHub 加速）
+# 非交互式（指定网络名/密钥；所有下载源失败时可手动指定加速通道兜底）
 sudo bash scripts/easytier-server-deploy.sh \
     -n <网络名称> -s <网络密钥> \
     -p https://gh-proxy.org/
@@ -205,7 +213,8 @@ sudo bash scripts/easytier-server-deploy.sh --uninstall
 
 脚本特性：
 
-- **国内直连可用**：默认从本仓库 Gitee Release 下载 EasyTier 内核（免加速、免代理），自动回退 GitHub 直连 / 加速代理
+- **下载源多样化，自动回退**：Gitee Release（国内直连）→ GitHub 本仓库镜像 → EasyTier 官方 GitHub → 内置加速通道池（gh-proxy.org / ghfast.top 等自动轮询），全程无需手动干预
+- **GitHub 资产镜像**：内核压缩包同步托管于本仓库 Gitee 与 GitHub Release（`server-bin-v2.6.4`），双平台任意一侧可用
 - **完整性校验**：脚本内嵌官方 SHA256 校验和，下载后强制比对，防篡改
 - 自动探测 CPU 架构（x86_64 / aarch64 / armv7 / riscv64 / loongarch64），缺失 `unzip` / `curl` 时自动安装
 - 安装目录 `/opt/easytier`，配置文件 `/opt/easytier/config/*.conf`，与 EasyTier 官方一键脚本目录结构一致
