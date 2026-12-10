@@ -18,6 +18,7 @@ struct UpdateAsset {
     QString kind;        ///< 产物类型，例如 setup / portable
     QString name;        ///< 文件名
     QString url;         ///< 下载地址
+    QString sha256;      ///< 产物 SHA-256 摘要（小写十六进制），空表示未提供
     qint64 size = 0;     ///< 字节数，0 表示未知
 };
 
@@ -27,8 +28,9 @@ struct UpdateInfo {
     QString latestVersion;
     QString title;
     QString body;
-    QString downloadUrl; ///< 当前平台首选直接下载地址，可能为空
-    QString releaseUrl;  ///< 发布页地址
+    QString downloadUrl;    ///< 当前平台首选直接下载地址，可能为空
+    QString downloadSha256; ///< downloadUrl 对应产物的 SHA-256，空表示不校验
+    QString releaseUrl;     ///< 发布页地址
     QList<UpdateAsset> assets;
     QString errorMessage;
 };

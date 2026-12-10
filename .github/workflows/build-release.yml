@@ -110,6 +110,13 @@ jobs:
       BUILD_DIR: build
       MSYSTEM: UCRT64
       CHERE_INVOKING: 1
+      # Azure Trusted Signing：仓库 Secrets 配齐后自动启用签名，缺省跳过
+      AZURE_TRUSTED_SIGNING_TENANT_ID: ${{ secrets.AZURE_TRUSTED_SIGNING_TENANT_ID }}
+      AZURE_TRUSTED_SIGNING_CLIENT_ID: ${{ secrets.AZURE_TRUSTED_SIGNING_CLIENT_ID }}
+      AZURE_TRUSTED_SIGNING_CLIENT_SECRET: ${{ secrets.AZURE_TRUSTED_SIGNING_CLIENT_SECRET }}
+      AZURE_TRUSTED_SIGNING_ENDPOINT: ${{ secrets.AZURE_TRUSTED_SIGNING_ENDPOINT }}
+      AZURE_TRUSTED_SIGNING_ACCOUNT_NAME: ${{ secrets.AZURE_TRUSTED_SIGNING_ACCOUNT_NAME }}
+      AZURE_TRUSTED_SIGNING_CERTIFICATE_PROFILE: ${{ secrets.AZURE_TRUSTED_SIGNING_CERTIFICATE_PROFILE }}
 
     steps:
       - name: Checkout
@@ -152,6 +159,22 @@ jobs:
         run: |
           choco install innosetup --no-progress -y
 
+      - name: Sign binaries (Azure Trusted Signing)
+        if: ${{ env.AZURE_TRUSTED_SIGNING_TENANT_ID != '' }}
+        uses: azure/trusted-signing-action@v0
+        with:
+          azure-tenant-id: ${{ env.AZURE_TRUSTED_SIGNING_TENANT_ID }}
+          azure-client-id: ${{ env.AZURE_TRUSTED_SIGNING_CLIENT_ID }}
+          azure-client-secret: ${{ env.AZURE_TRUSTED_SIGNING_CLIENT_SECRET }}
+          endpoint: ${{ env.AZURE_TRUSTED_SIGNING_ENDPOINT }}
+          trusted-signing-account-name: ${{ env.AZURE_TRUSTED_SIGNING_ACCOUNT_NAME }}
+          certificate-profile-name: ${{ env.AZURE_TRUSTED_SIGNING_CERTIFICATE_PROFILE }}
+          files-folder: ${{ github.workspace }}/build/Output
+          files-folder-filter: exe,dll
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
       - name: Build installer
         shell: pwsh
         run: |
@@ -183,6 +206,29 @@ jobs:
           }
           Compress-Archive -Path "build/Output/*" -DestinationPath $zipPath -Force
 
+      - name: Build SFX portable
+        shell: msys2 {0}
+        env:
+          VERSION: ${{ needs.release-info.outputs.version }}
+        run: |
+          set -euo pipefail
+          pacman -S --needed --noconfirm p7zip > /dev/null
+          PAYLOAD="build/sfx-payload.7z"
+          rm -f "$PAYLOAD" "BinEasyTier-${VERSION}.exe"
+          7z a "$PAYLOAD" "./build/Output" -mx=9 -mfb=273 -ms=on > /dev/null
+          cat package/sfx/7z.sfx package/sfx/config.txt "$PAYLOAD" > "BinEasyTier-${VERSION}.exe"
+          rm -f "$PAYLOAD"
+          echo "portable size: $(stat -c %s "BinEasyTier-${VERSION}.exe") bytes"
+
+      - name: Align installer name with manifest
+        shell: pwsh
+        run: |
+          $version = "${{ needs.release-info.outputs.version }}"
+          $src = "build/Package/bineasytier_v${version}_windows_amd64.exe"
+          $dst = "build/Package/bineasytier_v${version}_windows_amd64_setup.exe"
+          if (Test-Path $src) { Move-Item $src $dst -Force }
+          if (-not (Test-Path $dst)) { throw "installer not found: $dst" }
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -196,7 +242,15 @@ jobs:
         with:
           name: bineasytier-v${{ needs.release-info.outputs.version }}-windows-amd64-installer
           path: |
-            build/Package/bineasytier_v${{ needs.release-info.outputs.version }}_windows_amd64.exe
+            build/Package/bineasytier_v${{ needs.release-info.outputs.version }}_windows_amd64_setup.exe
+          if-no-files-found: error
+
+      - name: Upload portable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bineasytier-v${{ needs.release-info.outputs.version }}-windows-amd64-portable
+          path: |
+            BinEasyTier-${{ needs.release-info.outputs.version }}.exe
           if-no-files-found: error
 
   publish-release:
@@ -231,6 +285,16 @@ jobs:
 
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Resolve release notes
+        run: |
+          version="${{ needs.release-info.outputs.version }}"
+          notes="docs/RELEASE_NOTES_v${version}.md"
+          if [ -f "$notes" ]; then
+            cp "$notes" RELEASE.md
+          else
+            echo "BinEasyTier v${version}" > RELEASE.md
+          fi
 
       - name: Download artifacts
         uses: actions/download-artifact@v4

@@ -8,6 +8,7 @@
 #include "platform/MessagePrompt.h"
 
 #include <QDateTime>
+#include <QCryptographicHash>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFile>
@@ -256,15 +257,18 @@ UpdateCheckService::UpdateInfo UpdateCheckService::parseManifest(const QByteArra
         asset.kind = item.value(QStringLiteral("kind")).toString();
         asset.name = item.value(QStringLiteral("name")).toString();
         asset.url = url;
+        asset.sha256 = item.value(QStringLiteral("sha256")).toString().trimmed().toLower();
         asset.size = static_cast<qint64>(item.value(QStringLiteral("size")).toDouble());
         info.assets.append(asset);
     }
 
-    // 下载地址选择顺序：本平台 setup > 本平台任意产物 > 任意 exe 产物
+    // 下载地址选择顺序：本平台 setup > 本平台任意产物 > 任意 exe 产物；
+    // 命中产物带 sha256 时一并带出，下载完成后做完整性校验
     for (const UpdateAsset &asset : std::as_const(info.assets)) {
         if (asset.platform.compare(currentPlatform, Qt::CaseInsensitive) == 0
             && asset.kind.compare(QStringLiteral("setup"), Qt::CaseInsensitive) == 0) {
             info.downloadUrl = asset.url;
+            info.downloadSha256 = asset.sha256;
             break;
         }
     }
@@ -272,6 +276,7 @@ UpdateCheckService::UpdateInfo UpdateCheckService::parseManifest(const QByteArra
         for (const UpdateAsset &asset : std::as_const(info.assets)) {
             if (asset.platform.compare(currentPlatform, Qt::CaseInsensitive) == 0) {
                 info.downloadUrl = asset.url;
+                info.downloadSha256 = asset.sha256;
                 break;
             }
         }
@@ -280,6 +285,7 @@ UpdateCheckService::UpdateInfo UpdateCheckService::parseManifest(const QByteArra
         for (const UpdateAsset &asset : std::as_const(info.assets)) {
             if (asset.url.endsWith(QStringLiteral(".exe"), Qt::CaseInsensitive)) {
                 info.downloadUrl = asset.url;
+                info.downloadSha256 = asset.sha256;
                 break;
             }
         }
@@ -355,6 +361,7 @@ void UpdateCheckService::downloadUpdate(const UpdateInfo &info)
     if (fileName.isEmpty())
         fileName = QStringLiteral("bineasytier-update-setup.exe");
     const QString targetPath = dir.filePath(fileName);
+    const QString expectedSha256 = info.downloadSha256;
 
     auto *file = new QFile(targetPath);
     if (!file->open(QIODevice::WriteOnly | QIODevice::Truncate)) {
@@ -381,7 +388,7 @@ void UpdateCheckService::downloadUpdate(const UpdateInfo &info)
             reply, &QNetworkReply::abort);
 
     connect(reply, &QNetworkReply::finished, this,
-            [this, reply, file, progress, targetPath] {
+            [this, reply, file, progress, targetPath, expectedSha256] {
                 file->write(reply->readAll());
                 file->close();
                 file->deleteLater();
@@ -402,6 +409,31 @@ void UpdateCheckService::downloadUpdate(const UpdateInfo &info)
                     if (error != QNetworkReply::OperationCanceledError)
                         bineasytier::platform::showWarning(tr("下载更新"), message);
                     return;
+                }
+
+                // 清单带 sha256 时做完整性校验，防下载损坏与劫持篡改；
+                // 摘要缺失（如 releases API 回退路径）则跳过校验
+                if (!expectedSha256.isEmpty()) {
+                    QFile downloadedFile(targetPath);
+                    QCryptographicHash hasher(QCryptographicHash::Sha256);
+                    if (downloadedFile.open(QIODevice::ReadOnly)
+                        && hasher.addData(&downloadedFile)) {
+                        const QString actual =
+                            QString::fromLatin1(hasher.result().toHex());
+                        if (actual != expectedSha256) {
+                            QFile::remove(targetPath);
+                            const QString message = tr("下载校验失败：文件完整性不符（SHA-256 不匹配），已删除，请重试");
+                            bineasytier::log::warning(
+                                bineasytier::log::Channel::Update,
+                                QStringLiteral("更新包 SHA-256 校验失败：期望 %1，实际 %2")
+                                    .arg(expectedSha256, actual), "UpdateCheck");
+                            emit downloadFailed(message);
+                            bineasytier::platform::showWarning(tr("下载更新"), message);
+                            return;
+                        }
+                        bineasytier::log::info(bineasytier::log::Channel::Update,
+                                               QStringLiteral("更新包 SHA-256 校验通过"), "UpdateCheck");
+                    }
                 }
 
                 bineasytier::log::info(bineasytier::log::Channel::Update, QStringLiteral("更新安装包已下载：%1").arg(targetPath), "UpdateCheck");

@@ -1,0 +1,13 @@
+;!@Install@!UTF-8!
+Title="BinEasyTier"
+BeginPromptText="
+
+即将启动 BinEasyTier（虚拟网络管理）
+
+首次运行需解压程序文件，是否继续？"
+ExtractTitle="BinEasyTier"
+ExtractDialogText="正在准备程序文件..."
+Directory="%T\BinEasyTier"
+RunProgram="BinEasyTier.exe"
+AutoStart="1"
+;!@InstallEnd@!
