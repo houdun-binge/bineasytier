@@ -8,6 +8,7 @@
 #include "UpdatePromptDialog.h"
 
 #include <QCoreApplication>
+#include <QDialog>
 #include <QDialogButtonBox>
 #include <QFont>
 #include <QLabel>
