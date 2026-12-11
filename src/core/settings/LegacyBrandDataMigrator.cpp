@@ -113,7 +113,11 @@ LegacyMigrationResult migrateLegacyBrandDataFrom(const QString &legacyRoot,
         QFile::remove(newDb + QStringLiteral("-shm"));
     }
 
-    const bool copiedDb = copyIfMissing(legacyDb, newDb, &result);
+    // 目标目录里若有上一代品牌的 binet.db（比旧品牌目录更新），它稍后会被
+    // DatabaseConnection 原地接管成 bineasytier.db；此时绝不能让更老的数据占位。
+    const bool newerBrandDbPending =
+        !QFileInfo::exists(newDb) && QFileInfo::exists(target.filePath(QStringLiteral("binet.db")));
+    const bool copiedDb = !newerBrandDbPending && copyIfMissing(legacyDb, newDb, &result);
     // WAL 必须跟随主库一起迁移：若目标已有新版数据库，绝不能复制旧库 WAL。
     if (copiedDb) {
         const QString errorBeforeWal = result.error;

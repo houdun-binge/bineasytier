@@ -133,6 +133,11 @@ int main(int argc, char *argv[])
 
     const bool autoStartLaunch = AppLaunchManager::isAutoStartLaunch(QGuiApplication::arguments());
 
+    // 上一代品牌的 binet.db 就躺在当前配置目录里、且比旧品牌目录更新，
+    // 必须先归位到 bineasytier.db：否则下面按目录补缺的迁移会抢先占住新库名，
+    // 这次接管就永远没有机会发生，用户会丢掉最近一代的配置。
+    DatabaseConnection::adoptLegacyDatabase();
+
     // 旧品牌客户端把数据放在独立目录：主实例启动时做一次「只补缺」的迁移，
     // 让老用户升级后仍能看到原有配置与设置。
     bineasytier::settings::migrateLegacyBrandData();

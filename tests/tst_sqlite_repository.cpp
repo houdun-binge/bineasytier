@@ -36,6 +36,10 @@ private slots:
     void defaultDatabasePathIsNotEmpty();
     /// 测试目标: 验证旧 binet.db 一次性迁移为 bineasytier.db
     void legacyDatabaseMigrated();
+    /// 测试目标: 验证接管 binet.db 时 WAL/SHM 一并搬迁，未 checkpoint 的事务不丢
+    void adoptLegacyDatabaseMovesWalAndShm();
+    /// 测试目标: 验证目标库已存在时不接管、旧库保持原样
+    void adoptLegacyDatabaseKeepsExistingTarget();
 };
 
 /// 创建随机命名的临时 SQLite 数据库，测试完全隔离
@@ -166,6 +170,72 @@ void TestSqliteRepository::legacyDatabaseMigrated()
 
     // 清理，避免影响其它用例与宿主机 .qttest 目录
     QFile::remove(path);
+}
+
+/// 接管旧库必须连 -wal/-shm 一起搬：只改主库会把未 checkpoint 的事务留在
+/// 旧 WAL 里，用户最近一次的配置改动就丢了
+void TestSqliteRepository::adoptLegacyDatabaseMovesWalAndShm()
+{
+    QDir base(QDir::temp().filePath(
+        QStringLiteral("bineasytier-adopt-%1")
+            .arg(QUuid::createUuid().toString(QUuid::WithoutBraces))));
+    QVERIFY(base.mkpath(QStringLiteral(".")));
+    const QString dir = base.path();
+
+    const auto write = [](const QString &path, const QByteArray &data) {
+        QFile f(path);
+        if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+            return false;
+        f.write(data);
+        return true;
+    };
+    QVERIFY(write(dir + QStringLiteral("/binet.db"), QByteArray("main")));
+    QVERIFY(write(dir + QStringLiteral("/binet.db-wal"), QByteArray("wal")));
+    QVERIFY(write(dir + QStringLiteral("/binet.db-shm"), QByteArray("shm")));
+
+    QVERIFY(DatabaseConnection::adoptLegacyDatabase(dir));
+
+    QVERIFY(!QFileInfo::exists(dir + QStringLiteral("/binet.db")));
+    QVERIFY(!QFileInfo::exists(dir + QStringLiteral("/binet.db-wal")));
+    QVERIFY(!QFileInfo::exists(dir + QStringLiteral("/binet.db-shm")));
+
+    const auto read = [](const QString &path) {
+        QFile f(path);
+        if (!f.open(QIODevice::ReadOnly))
+            return QByteArray();
+        return f.readAll();
+    };
+    QCOMPARE(read(dir + QStringLiteral("/bineasytier.db")), QByteArray("main"));
+    QCOMPARE(read(dir + QStringLiteral("/bineasytier.db-wal")), QByteArray("wal"));
+    QCOMPARE(read(dir + QStringLiteral("/bineasytier.db-shm")), QByteArray("shm"));
+
+    base.removeRecursively();
+}
+
+/// 新库已经存在时保持现场：既不覆盖，也不动旧库文件（留待用户自行处置）
+void TestSqliteRepository::adoptLegacyDatabaseKeepsExistingTarget()
+{
+    QDir base(QDir::temp().filePath(
+        QStringLiteral("bineasytier-adopt-%1")
+            .arg(QUuid::createUuid().toString(QUuid::WithoutBraces))));
+    QVERIFY(base.mkpath(QStringLiteral(".")));
+    const QString dir = base.path();
+
+    QFile existing(dir + QStringLiteral("/bineasytier.db"));
+    QVERIFY(existing.open(QIODevice::WriteOnly));
+    existing.write("new");
+    existing.close();
+
+    QFile legacy(dir + QStringLiteral("/binet.db"));
+    QVERIFY(legacy.open(QIODevice::WriteOnly));
+    legacy.write("old");
+    legacy.close();
+
+    QVERIFY(!DatabaseConnection::adoptLegacyDatabase(dir));
+    QVERIFY(QFileInfo::exists(dir + QStringLiteral("/bineasytier.db")));
+    QVERIFY(QFileInfo::exists(dir + QStringLiteral("/binet.db")));
+
+    base.removeRecursively();
 }
 
 /// 保存多条配置后调用 clearAll()，断言 loadAll() 为空且字段行被级联清理

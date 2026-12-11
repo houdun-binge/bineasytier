@@ -40,6 +40,18 @@ public:
     /** @brief 默认数据库路径：AppConfigLocation/bineasytier.db，目录会自动创建。 */
     static QString defaultDatabasePath();
 
+    /**
+     * @brief 把上一代品牌遗留的 binet.db 原地接管为 bineasytier.db。
+     *
+     * 主库与 -wal/-shm 必须整体搬迁：binet 时代同样启用 WAL，只改名主库会把
+     * 尚未 checkpoint 的事务留在旧 WAL 里，等于丢掉最近一次写入。
+     * 目标库已存在时不动作，返回 false。
+     *
+     * @param configDir 配置目录；空串表示 AppConfigLocation
+     * @return true 表示本次调用完成了接管
+     */
+    static bool adoptLegacyDatabase(const QString &configDir = QString());
+
     /** @brief 当前代码期望的表结构版本，写入 SQLite 的 user_version。 */
     static int schemaVersion();
 

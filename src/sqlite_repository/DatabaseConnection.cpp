@@ -110,21 +110,53 @@ DatabaseConnection::~DatabaseConnection()
 QString DatabaseConnection::defaultDatabasePath()
 {
     const QString configDir = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
-    if (!configDir.isEmpty()) {
-        QDir().mkpath(configDir);
+    adoptLegacyDatabase(configDir);
+    return configDir + QStringLiteral("/bineasytier.db");
+}
+
+bool DatabaseConnection::adoptLegacyDatabase(const QString &configDir)
+{
+    if (configDir.isEmpty())
+        return false;
+
+    const QFileInfo dirInfo(configDir);
+    if (!dirInfo.isDir() && !QDir().mkpath(configDir)) {
+        return false;
     }
-    const QString path = configDir + QStringLiteral("/bineasytier.db");
-    // 品牌更名一次性迁移：bineasytier.db 不存在而旧版 binet.db 存在时，
-    // 原地改名承接全部历史数据（数据库单文件、无外部引用，rename 即完成）。
-    if (!QFileInfo::exists(path)) {
-        const QString legacy = configDir + QStringLiteral("/binet.db");
-        if (QFileInfo::exists(legacy)) {
-            QFile::rename(legacy, path);
-            bineasytier::log::info(bineasytier::log::Channel::Storage,
-                                   QStringLiteral("已将旧数据库 %1 迁移为 %2").arg(legacy, path));
+
+    const QString target = QDir(configDir).filePath(QStringLiteral("bineasytier.db"));
+    const QString legacy = QDir(configDir).filePath(QStringLiteral("binet.db"));
+    if (QFileInfo::exists(target) || !QFileInfo::exists(legacy)) {
+        return false;
+    }
+
+    // 先搬附属文件、最后搬主库：中途失败时整体回滚，下次启动还能整组重试。
+    const QStringList suffixes = { QStringLiteral("-wal"), QStringLiteral("-shm"), QString() };
+    QList<QPair<QString, QString>> moved;
+    for (const QString &suffix : suffixes) {
+        const QString from = legacy + suffix;
+        if (!QFileInfo::exists(from)) {
+            continue;
         }
+        const QString to = target + suffix;
+        if (!QFile::rename(from, to)) {
+            for (auto it = moved.crbegin(); it != moved.crend(); ++it) {
+                QFile::rename(it->second, it->first);
+            }
+            bineasytier::log::warning(bineasytier::log::Channel::Storage,
+                                      QStringLiteral("旧数据库迁移失败：%1 无法重命名为 %2")
+                                          .arg(from, to),
+                                      QStringLiteral("Database"));
+            return false;
+        }
+        moved.append(qMakePair(from, to));
     }
-    return path;
+
+    bineasytier::log::info(
+        bineasytier::log::Channel::Storage,
+        QStringLiteral("已将旧数据库 %1 迁移为 %2（含 WAL/SHM）").arg(legacy, target),
+        QStringLiteral("Database"));
+    return true;
 }
 
 int DatabaseConnection::schemaVersion()

@@ -22,6 +22,7 @@ private slots:
     void copiesWalCompanion();
     void replacesOrphanTargetWal();
     void doesNotAttachLegacyWalToExistingDb();
+    void skipsDbWhenNewerBrandDbPending();
     void markerMakesMigrationIdempotent();
     void missingLegacyDirIsNoop();
 
@@ -150,6 +151,29 @@ void TestLegacyBrandMigration::doesNotAttachLegacyWalToExistingDb()
              QByteArray("new-db"));
     QVERIFY(!QFileInfo::exists(
         QDir(target.path()).filePath(QStringLiteral("bineasytier.db-wal"))));
+}
+
+/// 目标目录里存在上一代品牌的 binet.db 时，不能被更老的目录数据抢先占位：
+/// 该文件随后会被 DatabaseConnection 原地接管成 bineasytier.db
+void TestLegacyBrandMigration::skipsDbWhenNewerBrandDbPending()
+{
+    QTemporaryDir legacy;
+    QTemporaryDir target;
+    QVERIFY(legacy.isValid() && target.isValid());
+
+    writeFile(QDir(legacy.path()).filePath(legacyDbName()), "legacy-db");
+    writeFile(QDir(legacy.path()).filePath(legacyDbName() + QStringLiteral("-wal")), "legacy-wal");
+    writeFile(QDir(target.path()).filePath(QStringLiteral("binet.db")), "newer-db");
+
+    const auto result = bineasytier::settings::migrateLegacyBrandDataFrom(
+        legacy.path(), target.path());
+
+    QVERIFY(result.error.isEmpty());
+    QCOMPARE(result.copiedFiles, 0);
+    QVERIFY(!QFileInfo::exists(QDir(target.path()).filePath(QStringLiteral("bineasytier.db"))));
+    QVERIFY(!QFileInfo::exists(QDir(target.path()).filePath(QStringLiteral("bineasytier.db-wal"))));
+    QCOMPARE(readFile(QDir(target.path()).filePath(QStringLiteral("binet.db"))),
+             QByteArray("newer-db"));
 }
 
 void TestLegacyBrandMigration::markerMakesMigrationIdempotent()
