@@ -41,7 +41,7 @@ public:
     static QString defaultDatabasePath();
 
     /**
-     * @brief 把上一代品牌遗留的 binet.db 原地接管为 bineasytier.db。
+     * @brief 把旧版 binet.db 原地接管为 bineasytier.db。
      *
      * 主库与 -wal/-shm 必须整体搬迁：binet 时代同样启用 WAL，只改名主库会把
      * 尚未 checkpoint 的事务留在旧 WAL 里，等于丢掉最近一次写入。

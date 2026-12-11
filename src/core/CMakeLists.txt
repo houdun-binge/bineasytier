@@ -55,8 +55,6 @@ add_bineasytier_library(bineasytier_appcore
     settings/DangerousOperationService.h
     settings/DataWiper.cpp
     settings/DataWiper.h
-    settings/LegacyBrandDataMigrator.cpp
-    settings/LegacyBrandDataMigrator.h
     settings/SemanticVersion.cpp
     settings/SemanticVersion.h
     settings/SettingsStore.cpp
