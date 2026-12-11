@@ -75,7 +75,11 @@ QString UpdateCheckService::platformKey()
 #elif defined(Q_OS_MACOS)
     return QStringLiteral("macos");
 #elif defined(Q_OS_LINUX)
+#  if defined(Q_PROCESSOR_ARM_64)
+    return QStringLiteral("linux-arm64");
+#  else
     return QStringLiteral("linux-x64");
+#  endif
 #else
     return QStringLiteral("unknown");
 #endif
@@ -438,6 +442,15 @@ void UpdateCheckService::downloadUpdate(const UpdateInfo &info)
 
                 bineasytier::log::info(bineasytier::log::Channel::Update, QStringLiteral("更新安装包已下载：%1").arg(targetPath), "UpdateCheck");
                 emit downloadFinished(targetPath);
+
+                // Linux 的 deb 不能像 exe 那样直接执行，给出 apt 安装命令即可
+                if (targetPath.endsWith(QStringLiteral(".deb"), Qt::CaseInsensitive)) {
+                    bineasytier::platform::showInformation(
+                        tr("下载完成"),
+                        tr("安装包已下载到：\n%1\n\n请在终端执行以下命令安装：\n%2")
+                            .arg(targetPath, QStringLiteral("sudo apt install \"%1\"").arg(targetPath)));
+                    return;
+                }
 
                 const bool runNow = bineasytier::platform::askConfirm(
                     tr("下载完成"),

@@ -64,7 +64,7 @@ BinEasyTier 是 [EasyTier](https://github.com/EasyTier/EasyTier) 的桌面客户
 
 ## 五分钟跑通
 
-1. **下载**：从 [Gitee Releases](https://gitee.com/Ru_Liu/bineasytier/releases)（国内推荐）或 [GitHub Releases](https://github.com/houdun-binge/bineasytier/releases)（海外镜像）取安装版或便携版。
+1. **下载**：从 [Gitee Releases](https://gitee.com/Ru_Liu/bineasytier/releases)（国内推荐）或 [GitHub Releases](https://github.com/houdun-binge/bineasytier/releases)（海外镜像）取安装包；Windows 用安装版 / 便携版，Linux 取对应架构的 `.deb`（自带 Qt 运行时）。
 2. **装后端**：首次启动会提示安装系统服务 `bineasytier-daemon`，点「是」并允许 UAC 提权。
 3. **建网络**：「网络配置」→「新建配置」，选模式、填网络名称与密钥（虚拟 IP 可留空走 DHCP）。
 4. **启动**：向导最后一步勾选「创建后立即启动」，或回到卡片点运行。
