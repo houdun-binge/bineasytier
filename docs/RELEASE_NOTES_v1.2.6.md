@@ -34,4 +34,4 @@ v1.2.5 的修复版——根治「对话框散架 / 内容溢出 / 位置贴底�
 | `bineasytier_v1.2.6_windows_amd64_setup.exe` | 安装版（推荐，含安装向导、卸载入口与开机自启） |
 | `BinEasyTier-1.2.6.exe` | 便携版（单文件，免安装，双击解压即用） |
 
-46 项自动化测试 Windows + offscreen 双基线全绿。
+45 项自动化测试 Windows + offscreen 双基线全绿。
