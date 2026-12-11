@@ -55,8 +55,9 @@ jobs:
             apt-get update -qq
             apt-get install -y -qq --no-install-recommends /pkg/'"$(basename "$deb")"'
             echo "== 依赖检查 =="
-            if ldd /opt/bineasytier/bineasytier.bin | grep -q "not found"; then
-              ldd /opt/bineasytier/bineasytier.bin | grep "not found"
+            # .bin 是包装脚本真正执行的目标，直接 ldd 看不到包内 lib/，必须补 LD_LIBRARY_PATH
+            if LD_LIBRARY_PATH=/opt/bineasytier/lib ldd /opt/bineasytier/bineasytier.bin | grep -q "not found"; then
+              LD_LIBRARY_PATH=/opt/bineasytier/lib ldd /opt/bineasytier/bineasytier.bin | grep "not found"
               exit 1
             fi
             echo "== 启动冒烟（offscreen，20s 超时视为正常）=="
