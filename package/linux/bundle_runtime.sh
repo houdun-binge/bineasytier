@@ -98,6 +98,24 @@ for _ in 1 2 3; do
 done
 
 echo "[bundle] 复制 QML 模块..."
+# 直接按清单复制：qmlimportscanner 在 aqt 的部分发行包里不可用（CI 里就缺），
+# 而 QtQuick 目录已经把 QtQuick.Controls / Layouts / Templates / Window / Dialogs /
+# Effects / Shapes 全部包含在内，一份清单即可覆盖本应用的全部 import。
+copy_qml_module() {
+    local rel="$1"
+    local src="$QT_ROOT/qml/$rel"
+    local dst="$QMLDIR/$rel"
+    [[ -d "$src" ]] || return 0
+    [[ -d "$dst" ]] && return 0
+    mkdir -p "$(dirname "$dst")"
+    cp -a "$src" "$dst"
+    echo "  qml/$rel"
+}
+for m in QtQuick QtQml Qt QtCore QtNetwork QtQuick3D; do
+    copy_qml_module "$m"
+done
+
+# QtQuick 之外若还有扫描结果（例如未来引入 QtQuick.VirtualKeyboard），一并补上
 SCANNER="$QT_ROOT/bin/qmlimportscanner"
 if [[ -x "$SCANNER" && -d "$QML_SRC" ]]; then
     "$SCANNER" -rootPath "$QML_SRC" -importPath "$QT_ROOT/qml" > "$APPDIR/qml-imports.json" 2>/dev/null || true
@@ -123,10 +141,8 @@ for item in data:
     os.makedirs(os.path.dirname(target), exist_ok=True)
     shutil.copytree(path, target)
     copied += 1
-print(f"  qml 模块 {copied} 个")
+print(f"  qml 额外模块 {copied} 个")
 PY
-else
-    echo "  [warn] 未找到 qmlimportscanner 或 QML 源码目录，跳过 QML 复制" >&2
 fi
 
 cat > "$APPDIR/qt.conf" <<'EOF'

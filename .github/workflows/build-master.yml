@@ -60,6 +60,9 @@ jobs:
               LD_LIBRARY_PATH=/opt/bineasytier/lib ldd /opt/bineasytier/bineasytier.bin | grep "not found"
               exit 1
             fi
+            echo "== QML 模块检查 =="
+            test -f /opt/bineasytier/qml/QtQuick/Controls/qmldir || { echo "缺少 QtQuick.Controls"; exit 1; }
+            test -f /opt/bineasytier/qml/QtQuick/Layouts/qmldir || { echo "缺少 QtQuick.Layouts"; exit 1; }
             echo "== 启动冒烟（offscreen，20s 超时视为正常）=="
             code=0
             timeout 20 env QT_QPA_PLATFORM=offscreen XDG_RUNTIME_DIR=/tmp /opt/bineasytier/bineasytier >/tmp/app.log 2>&1 || code=$?
