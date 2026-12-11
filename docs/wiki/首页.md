@@ -76,8 +76,8 @@ BinEasyTier 是 [EasyTier](https://github.com/EasyTier/EasyTier) 的桌面客户
 
 | 平台 | 状态 | 说明 |
 |---|---|---|
-| Windows 10 / 11 x64 | 官方构建 | 仅适配 MinGW64(UCRT) 工具链，不面向 MSVC |
-| Linux / Deepin | 可自行构建 | 提供独立的 DTK 界面树（`BUILD_WITH_DDE=ON`）；Deepin 另有托盘插件 |
+| Windows 10 / 11 x64 | 官方构建 | 安装版 + 便携版；仅适配 MinGW64(UCRT) 工具链，不面向 MSVC |
+| Linux（Ubuntu 22.04+ / Debian 12+ / Deepin 23） | 官方构建 | 提供 amd64 / arm64 的 `.deb`，自带 Qt 6.8 运行时；Debian/Ubuntu 用共享前端，Deepin 另有 DTK 界面树（`BUILD_WITH_DDE=ON`）与托盘插件 |
 | macOS | 未支持 | 无构建配置 |
 
 ## 文档导航

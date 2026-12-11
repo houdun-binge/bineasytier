@@ -64,6 +64,14 @@ BinEasyTier 在 EasyTier 之上重新设计了整个客户端界面与交互，�
 
 - **Windows 安装版**：`bineasytier_v1.2.6_windows_amd64_setup.exe`（推荐，含安装向导）
 - **Windows 便携版**：`BinEasyTier-1.2.6.exe`（单文件，免安装，双击解压即用）
+- **Linux（deb）**：`bineasytier_v1.2.6_linux_amd64.deb` / `bineasytier_v1.2.6_linux_arm64.deb`（Ubuntu 22.04+ / Debian 12+ / Deepin 23，**包内自带 Qt 6.8 运行时**，不要求系统装 Qt）
+
+```bash
+# Linux 安装（首次启动会通过 pkexec 注册并启动 bineasytier-daemon.service）
+sudo apt install ./bineasytier_v1.2.6_linux_amd64.deb
+# 卸载（同时停止并移除 daemon 服务）
+sudo apt remove bineasytier
+```
 
 已安装用户可在应用内「设置 → 检查更新」直接升级。
 
@@ -75,6 +83,7 @@ BinEasyTier 在 EasyTier 之上重新设计了整个客户端界面与交互，�
 - **数据接管容错**：上一代 `binet.db` 连同 `-wal` / `-shm` 整体接管为 `bineasytier.db`；0 字节的残骸库不再挡住宿旧库接管
 - **更新提示按钮**：清单缺本平台安装包时，「前往下载」直接打开发布页，不再把发布页 HTML 当安装包下载
 - **daemon 加固**：命名管道 ACL 收紧至当前用户，内核 FFI 依赖下载增加 SHA-256 校验
+- **新增 Linux 桌面版**：提供 amd64 / arm64 的 `.deb`，自带 Qt 运行时，支持 Ubuntu 22.04+、Debian 12+、Deepin 23；画面与 Windows 版同一套共享前端
 
 ## 技术栈
 
