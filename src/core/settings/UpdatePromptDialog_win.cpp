@@ -135,7 +135,8 @@ UpdatePromptDialog::Choice UpdatePromptDialog::prompt(const UpdateInfo &info)
                                        reinterpret_cast<LPCWSTR>(title.utf16()),
                                        MB_YESNO | MB_ICONINFORMATION | MB_DEFBUTTON1
                                            | MB_SETFOREGROUND);
-        return answer == IDYES ? Choice::Download : Choice::Later;
+        return answer == IDYES ? (canDownload ? Choice::Download : Choice::OpenPage)
+                               : Choice::Later;
     }
 
     TASKDIALOGCONFIG config = {};
@@ -171,7 +172,7 @@ UpdatePromptDialog::Choice UpdatePromptDialog::prompt(const UpdateInfo &info)
     bineasytier::platform::win32::showTaskDialog(&config, &pressed, nullptr, nullptr);
 
     if (pressed == kButtonDownload)
-        return Choice::Download;
+        return canDownload ? Choice::Download : Choice::OpenPage;
     if (pressed == kButtonOpenPage)
         return Choice::OpenPage;
     return Choice::Later;

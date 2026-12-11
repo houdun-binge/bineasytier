@@ -96,8 +96,10 @@ UpdatePromptDialog::Choice UpdatePromptDialog::prompt(const UpdateInfo &info)
 
     Choice choice = Choice::Later;
     QObject::connect(downloadButton, &QPushButton::clicked, &dialog,
-                     [&dialog, &choice] {
-                         choice = Choice::Download;
+                     [&dialog, &choice, canDownload] {
+                         // 没有本平台安装包时这个按钮的文案是「前往下载」，
+                         // 语义是打开发布页；否则会把发布页 HTML 当安装包下载
+                         choice = canDownload ? Choice::Download : Choice::OpenPage;
                          dialog.accept();
                      });
     if (pageButton) {

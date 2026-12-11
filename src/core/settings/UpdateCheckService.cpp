@@ -304,8 +304,6 @@ void UpdateCheckService::finishCheck(const UpdateInfo &info, const QString &curr
         result.releaseUrl =
             QStringLiteral("%1/releases/tag/%2").arg(QString::fromLatin1(kRepoUrl), result.latestVersion);
     }
-    if (result.downloadUrl.isEmpty())
-        result.downloadUrl = result.releaseUrl;
     result.available = compareVersions(result.latestVersion, currentVersion) > 0;
 
     if (result.available) {
@@ -342,7 +340,9 @@ void UpdateCheckService::failCheck(const QString &message, bool notifyWhenUpToDa
 
 void UpdateCheckService::downloadUpdate(const UpdateInfo &info)
 {
-    if (info.downloadUrl.isEmpty()) {
+    // 没有本平台产物时清单/回退路径会把 downloadUrl 留空；此时应当打开发布页，
+    // 而不是把发布页 HTML 当安装包下载下来（旧实现会存成 v1.2.6 再问要不要运行）
+    if (info.downloadUrl.isEmpty() || info.downloadUrl == info.releaseUrl) {
         if (!info.releaseUrl.isEmpty())
             QDesktopServices::openUrl(QUrl(info.releaseUrl));
         return;
