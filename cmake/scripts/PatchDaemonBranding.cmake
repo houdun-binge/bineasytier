@@ -9,6 +9,11 @@
 #
 # 说明：为避免迁移脚本自身在仓库里留下旧品牌字面量，搜索词全部在运行时拼接。
 
+# 本脚本以 `cmake -P` 独立执行，脚本模式不会继承工程的 cmake_minimum_required，
+# 未显式声明时 CMP0057 保持 OLD，下面的 IN_LIST 会被当成普通参数而报
+# "Unknown arguments specified"（Linux CI 就是这样挂的）。
+cmake_policy(SET CMP0057 NEW)
+
 if(NOT DEFINED BINEASYTIER_DAEMON_SRC_DIR OR BINEASYTIER_DAEMON_SRC_DIR STREQUAL "")
     message(FATAL_ERROR "BINEASYTIER_DAEMON_SRC_DIR is required")
 endif()
