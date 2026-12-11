@@ -53,7 +53,7 @@ jobs:
             set -e
             export DEBIAN_FRONTEND=noninteractive
             apt-get update -qq
-            apt-get install -y -qq /pkg/'"$(basename "$deb")"'
+            apt-get install -y -qq --no-install-recommends /pkg/'"$(basename "$deb")"'
             echo "== 依赖检查 =="
             if ldd /opt/bineasytier/bineasytier.bin | grep -q "not found"; then
               ldd /opt/bineasytier/bineasytier.bin | grep "not found"

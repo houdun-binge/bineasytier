@@ -1,8 +1,12 @@
 #!/bin/sh
 set -e
 
-systemctl daemon-reload
-systemctl enable bineasytier-daemon.service
-systemctl start bineasytier-daemon.service
+# 只在真正由 systemd 引导的系统上注册服务：容器、WSL、非 systemd 发行版里
+# 直接调 systemctl 会失败并让整个 apt 安装回滚（CI 冒烟就是这么挂的）。
+if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
+    systemctl daemon-reload || true
+    systemctl enable bineasytier-daemon.service || true
+    systemctl start bineasytier-daemon.service || true
+fi
 
 exit 0
