@@ -126,7 +126,15 @@ bool DatabaseConnection::adoptLegacyDatabase(const QString &configDir)
 
     const QString target = QDir(configDir).filePath(QStringLiteral("bineasytier.db"));
     const QString legacy = QDir(configDir).filePath(QStringLiteral("binet.db"));
-    if (QFileInfo::exists(target) || !QFileInfo::exists(legacy)) {
+    // 0 字节的 bineasytier.db 不是合法 SQLite 库（多半是上次创建时进程被杀/磁盘满），
+    // 若把它当成「目标已存在」就会永久挡住旧库接管，用户从此看到空配置。
+    if (QFileInfo::exists(target) && QFileInfo(target).size() == 0) {
+        QFile::remove(target);
+        QFile::remove(target + QStringLiteral("-wal"));
+        QFile::remove(target + QStringLiteral("-shm"));
+    }
+    if (QFileInfo::exists(target) || !QFileInfo::exists(legacy)
+        || QFileInfo(legacy).size() == 0) {
         return false;
     }
 

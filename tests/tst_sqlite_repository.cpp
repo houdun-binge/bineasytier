@@ -40,6 +40,10 @@ private slots:
     void adoptLegacyDatabaseMovesWalAndShm();
     /// 测试目标: 验证目标库已存在时不接管、旧库保持原样
     void adoptLegacyDatabaseKeepsExistingTarget();
+    /// 测试目标: 验证 0 字节的 bineasytier.db 不会被当成有效库、仍能接管旧库
+    void adoptLegacyDatabaseReplacesEmptyTarget();
+    /// 测试目标: 验证 0 字节的 binet.db 不会被接管（没有可迁移的数据）
+    void adoptLegacyDatabaseSkipsEmptyLegacy();
 };
 
 /// 创建随机命名的临时 SQLite 数据库，测试完全隔离
@@ -234,6 +238,56 @@ void TestSqliteRepository::adoptLegacyDatabaseKeepsExistingTarget()
     QVERIFY(!DatabaseConnection::adoptLegacyDatabase(dir));
     QVERIFY(QFileInfo::exists(dir + QStringLiteral("/bineasytier.db")));
     QVERIFY(QFileInfo::exists(dir + QStringLiteral("/binet.db")));
+
+    base.removeRecursively();
+}
+
+/// 0 字节库是创建时被打断的残骸，不是合法 SQLite 文件；必须让旧库接管，
+/// 否则用户会一直看到空配置，而旧数据永远留在 binet.db 里
+void TestSqliteRepository::adoptLegacyDatabaseReplacesEmptyTarget()
+{
+    QDir base(QDir::temp().filePath(
+        QStringLiteral("bineasytier-adopt-%1")
+            .arg(QUuid::createUuid().toString(QUuid::WithoutBraces))));
+    QVERIFY(base.mkpath(QStringLiteral(".")));
+    const QString dir = base.path();
+
+    QFile empty(dir + QStringLiteral("/bineasytier.db"));
+    QVERIFY(empty.open(QIODevice::WriteOnly));
+    empty.close();
+
+    QFile legacy(dir + QStringLiteral("/binet.db"));
+    QVERIFY(legacy.open(QIODevice::WriteOnly));
+    legacy.write("old-data");
+    legacy.close();
+
+    QVERIFY(DatabaseConnection::adoptLegacyDatabase(dir));
+
+    QFile migrated(dir + QStringLiteral("/bineasytier.db"));
+    QVERIFY(migrated.open(QIODevice::ReadOnly));
+    QCOMPARE(migrated.readAll(), QByteArray("old-data"));
+    migrated.close();
+    QVERIFY(!QFileInfo::exists(dir + QStringLiteral("/binet.db")));
+
+    base.removeRecursively();
+}
+
+/// 空文件没有数据可迁，接管它只会把空库换成另一个空库，直接跳过
+void TestSqliteRepository::adoptLegacyDatabaseSkipsEmptyLegacy()
+{
+    QDir base(QDir::temp().filePath(
+        QStringLiteral("bineasytier-adopt-%1")
+            .arg(QUuid::createUuid().toString(QUuid::WithoutBraces))));
+    QVERIFY(base.mkpath(QStringLiteral(".")));
+    const QString dir = base.path();
+
+    QFile legacy(dir + QStringLiteral("/binet.db"));
+    QVERIFY(legacy.open(QIODevice::WriteOnly));
+    legacy.close();
+
+    QVERIFY(!DatabaseConnection::adoptLegacyDatabase(dir));
+    QVERIFY(QFileInfo::exists(dir + QStringLiteral("/binet.db")));
+    QVERIFY(!QFileInfo::exists(dir + QStringLiteral("/bineasytier.db")));
 
     base.removeRecursively();
 }
