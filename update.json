@@ -1,7 +1,7 @@
 {
   "version": "1.2.6",
   "title": "BinEasyTier 1.2.6",
-  "notes": "## BinEasyTier 1.2.6\n\n修复「对话框散架/内容溢出/位置贴底」问题（真根因修复，覆盖此前发布）：\n- 对话框基座 contentItem 改为按 childrenRect 聚合子项隐式尺寸——根治弹窗高度恒为最小值导致的叠画与裁切，导出 URL、导入配置、剪贴板导入确认等全部对话框一并修复\n- 所有弹窗自动居中：C++ 定位器按真实内容尺寸计算，窗口缩放/换屏后重定位仍保持居中\n- 修复实例列表/收藏操作按钮的悬浮提示异常：气泡尺寸恒为 0（文字裸飘、压在按钮上遮挡图标），现已按内容自适应并自动避开窗口边缘\n- 修复滚动容器滚动条：自定义 ScrollBar 丢了定位绑定，滚动条不显示、设置页左上角漏出 4×4 残点，现已补回并按内容比例显示\n- 旧版 binet.db 接管为 bineasytier.db 时连同 WAL/SHM 一起搬迁，异常退出后最近一次写入不再丢失\n- daemon 安全加固：命名管道 ACL 收紧至当前用户，内核 FFI 依赖下载增加 SHA-256 校验\n- README/Wiki 文档链接与截图改相对路径，GitHub 与 Gitee 双平台自适应渲染\n- 重新打包 1.2.6：daemon 服务显示名、daemon 二进制与 FFI 依赖下载地址中的旧品牌已全部清除\n\n### 升级说明\n\n- v1.2.5/v1.2.6 旧包用户直接覆盖安装即可；配置与分享链接格式不变，旧链接可正常扫码/粘贴导入",
+  "notes": "## BinEasyTier 1.2.6\n\n修复「对话框散架/内容溢出/位置贴底」问题（真根因修复，覆盖此前发布）：\n- 对话框基座 contentItem 改为按 childrenRect 聚合子项隐式尺寸——根治弹窗高度恒为最小值导致的叠画与裁切，导出 URL、导入配置、剪贴板导入确认等全部对话框一并修复\n- 所有弹窗自动居中：C++ 定位器按真实内容尺寸计算，窗口缩放/换屏后重定位仍保持居中\n- 修复实例列表/收藏操作按钮的悬浮提示异常：气泡尺寸恒为 0（文字裸飘、压在按钮上遮挡图标），现已按内容自适应并自动避开窗口边缘\n- 修复滚动容器滚动条：自定义 ScrollBar 丢了定位绑定，滚动条不显示、设置页左上角漏出 4×4 残点，现已补回并按内容比例显示\n- 旧版 binet.db 接管为 bineasytier.db 时连同 WAL/SHM 一起搬迁，异常退出后最近一次写入不再丢失\n- 更新提示：清单缺本平台安装包时，「前往下载」改为打开发布页，不再把发布页 HTML 当安装包下载\n- 数据接管：0 字节的 bineasytier.db（创建中断残骸）不再挡住旧库接管\n- daemon 安全加固：命名管道 ACL 收紧至当前用户，内核 FFI 依赖下载增加 SHA-256 校验\n- README/Wiki 文档链接与截图改相对路径，GitHub 与 Gitee 双平台自适应渲染\n- 重新打包 1.2.6：daemon 服务显示名、daemon 二进制与 FFI 依赖下载地址中的旧品牌已全部清除\n\n### 升级说明\n\n- v1.2.5/v1.2.6 旧包用户直接覆盖安装即可；配置与分享链接格式不变，旧链接可正常扫码/粘贴导入",
   "page": "https://gitee.com/Ru_Liu/bineasytier/releases/tag/v1.2.6",
   "published_at": "2026-12-11",
   "downloads": [
@@ -10,16 +10,16 @@
       "kind": "setup",
       "name": "bineasytier_v1.2.6_windows_amd64_setup.exe",
       "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.2.6/bineasytier_v1.2.6_windows_amd64_setup.exe",
-      "sha256": "8791cf6d7c465f4f71562705ce0917ffd7cbe1e9d975e74a4617e1b18d65f156",
-      "size": 46426113
+      "sha256": "d4c2bf20eaa5d5d228793dc463b5a1cff89a07eb4fc4ed05601c9093e130b087",
+      "size": 46424640
     },
     {
       "platform": "windows-x64",
       "kind": "portable",
       "name": "BinEasyTier-1.2.6.exe",
       "url": "https://gitee.com/Ru_Liu/bineasytier/releases/download/v1.2.6/BinEasyTier-1.2.6.exe",
-      "sha256": "7dc1a4b1cd8fd7dc0ffc6a1bbbc3c7552380d71ba05f413cda6afc14b86b85e8",
-      "size": 43071633
+      "sha256": "a75d7c2d5bc9499e7e405a858a4bc8c2e94398b4510ee2e14312a6215051405d",
+      "size": 43069344
     }
   ]
 }
