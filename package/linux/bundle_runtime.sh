@@ -145,6 +145,18 @@ print(f"  qml 额外模块 {copied} 个")
 PY
 fi
 
+# QML 模块里的插件（libqtquickcontrols2plugin.so 等）也是 ElF 共享库，
+# 它们依赖的 Qt 库必须一并收进 lib/，否则运行期 dlopen 报 cannot open shared object
+echo "[bundle] 补齐 QML 插件的 Qt 依赖..."
+for _ in 1 2 3 4; do
+    before="$(find "$LIBDIR" -maxdepth 1 -type f | wc -l)"
+    find "$QMLDIR" -type f -name '*.so' -print0 | while IFS= read -r -d "" so; do
+        copy_qt_deps_of "$so" >/dev/null
+    done
+    after="$(find "$LIBDIR" -maxdepth 1 -type f | wc -l)"
+    [[ "$before" == "$after" ]] && break
+done
+
 cat > "$APPDIR/qt.conf" <<'EOF'
 [Paths]
 Prefix = .
