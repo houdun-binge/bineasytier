@@ -12,6 +12,7 @@
 #include <QTest>
 
 #include "core/settings/LegacyBrandDataMigrator.h"
+#include "sqlite_repository/DatabaseConnection.h"
 
 class TestLegacyBrandMigration : public QObject {
     Q_OBJECT
@@ -23,6 +24,7 @@ private slots:
     void replacesOrphanTargetWal();
     void doesNotAttachLegacyWalToExistingDb();
     void skipsDbWhenNewerBrandDbPending();
+    void adoptLegacyRunsBeforeLegacyDirMigration();
     void markerMakesMigrationIdempotent();
     void missingLegacyDirIsNoop();
 
@@ -174,6 +176,27 @@ void TestLegacyBrandMigration::skipsDbWhenNewerBrandDbPending()
     QVERIFY(!QFileInfo::exists(QDir(target.path()).filePath(QStringLiteral("bineasytier.db-wal"))));
     QCOMPARE(readFile(QDir(target.path()).filePath(QStringLiteral("binet.db"))),
              QByteArray("newer-db"));
+}
+
+/// 复刻 main() 的启动顺序：先 adoptLegacyDatabase() 把上一代品牌的 binet.db
+/// 接管成 bineasytier.db，再按目录补缺。顺序反了就会让更老的数据占住新库名。
+void TestLegacyBrandMigration::adoptLegacyRunsBeforeLegacyDirMigration()
+{
+    QTemporaryDir base;
+    QVERIFY(base.isValid());
+    const QString configDir = QDir(base.path()).filePath(QStringLiteral("config"));
+    const QString legacyDir = QDir(base.path()).filePath(QStringLiteral("legacy"));
+    QVERIFY(QDir().mkpath(configDir));
+    QVERIFY(QDir().mkpath(legacyDir));
+
+    writeFile(QDir(configDir).filePath(QStringLiteral("binet.db")), "newer-brand");
+    writeFile(QDir(legacyDir).filePath(legacyDbName()), "older-brand");
+
+    QVERIFY(DatabaseConnection::adoptLegacyDatabase(configDir));
+    bineasytier::settings::migrateLegacyBrandDataFrom(legacyDir, configDir);
+
+    QCOMPARE(readFile(QDir(configDir).filePath(QStringLiteral("bineasytier.db"))),
+             QByteArray("newer-brand"));
 }
 
 void TestLegacyBrandMigration::markerMakesMigrationIdempotent()
