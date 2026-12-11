@@ -11,7 +11,12 @@
  * 6. 加载 QML 主界面，绑定窗口与托盘的生命周期
  * 7. 进入事件循环
  */
+#if defined(_WIN32)
 #include <QGuiApplication>
+#else
+// 非 Windows：提示框走 QMessageBox、托盘走 QSystemTrayIcon，二者都要求 QApplication
+#include <QApplication>
+#endif
 #include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -116,7 +121,11 @@ int main(int argc, char *argv[])
     // 使用软件渲染降低资源占用
     //QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
 
+#if defined(_WIN32)
     QGuiApplication app(argc, argv);
+#else
+    QApplication app(argc, argv);
+#endif
     app.setOrganizationName(QStringLiteral("bineasytier"));
     app.setApplicationName(QStringLiteral("BinEasyTier"));
     app.setWindowIcon(QIcon(":/icons/bineasytier.png"));

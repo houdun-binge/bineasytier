@@ -23,27 +23,40 @@ Item {
 
     /* 柔光玻璃色斑布局（比例坐标，随窗口缩放）：x/y 为中心位置，s 为直径比例，o 不透明度 */
     readonly property var glassBlobs: [
-        { c: BinEasytierTheme.primary,    x: 0.10, y: 0.20, s: 0.45, o: 0.26 },
-        { c: BinEasytierTheme.accent,     x: 0.64, y: 0.08, s: 0.34, o: 0.20 },
-        { c: BinEasytierTheme.glassBlob3, x: 0.78, y: 0.68, s: 0.48, o: 0.24 },
-        { c: BinEasytierTheme.primary,    x: 0.16, y: 0.88, s: 0.30, o: 0.18 },
-        { c: BinEasytierTheme.accent,     x: 0.44, y: 0.46, s: 0.22, o: 0.14 }
+        { c: "primary",   x: 0.10, y: 0.20, s: 0.45, o: 0.26 },
+        { c: "accent",    x: 0.64, y: 0.08, s: 0.34, o: 0.20 },
+        { c: "blob3",     x: 0.78, y: 0.68, s: 0.48, o: 0.24 },
+        { c: "primary",   x: 0.16, y: 0.88, s: 0.30, o: 0.18 },
+        { c: "accent",    x: 0.44, y: 0.46, s: 0.22, o: 0.14 }
     ]
 
     /* 清透磨砂色斑：数量翻倍、尺寸收敛、不透明度压到 0.07~0.13，
        并掺三块中性白雾斑让模糊输出更均匀；深浅色共用同一布局 */
     readonly property var frostBlobs: [
-        { c: BinEasytierTheme.primary,    x: 0.12, y: 0.16, s: 0.38, o: 0.13 },
-        { c: BinEasytierTheme.accent,     x: 0.70, y: 0.10, s: 0.30, o: 0.10 },
-        { c: BinEasytierTheme.glassBlob3, x: 0.82, y: 0.62, s: 0.40, o: 0.12 },
-        { c: BinEasytierTheme.primary,    x: 0.18, y: 0.84, s: 0.28, o: 0.09 },
-        { c: BinEasytierTheme.accent,     x: 0.48, y: 0.42, s: 0.22, o: 0.08 },
+        { c: "primary",   x: 0.12, y: 0.16, s: 0.38, o: 0.13 },
+        { c: "accent",    x: 0.70, y: 0.10, s: 0.30, o: 0.10 },
+        { c: "blob3",     x: 0.82, y: 0.62, s: 0.40, o: 0.12 },
+        { c: "primary",   x: 0.18, y: 0.84, s: 0.28, o: 0.09 },
+        { c: "accent",    x: 0.48, y: 0.42, s: 0.22, o: 0.08 },
         { c: "#ffffff",             x: 0.32, y: 0.28, s: 0.34, o: 0.10 },
         { c: "#ffffff",             x: 0.90, y: 0.32, s: 0.24, o: 0.08 },
         { c: "#ffffff",             x: 0.06, y: 0.56, s: 0.30, o: 0.07 }
     ]
 
     readonly property var blobs: frost ? frostBlobs : glassBlobs
+
+    /* 色斑取值延后到委托里绑定：数组在单例初始化早期求值时主题 token 可能还是
+       undefined（会刷 "Unable to assign [undefined] to QColor"），按名字取色后
+       委托的 color 绑定会跟随主题切换自动重算。 */
+    function blobColor(kind) {
+        if (kind === "primary")
+            return BinEasytierTheme.primary
+        if (kind === "accent")
+            return BinEasytierTheme.accent
+        if (kind === "blob3")
+            return BinEasytierTheme.glassBlob3
+        return kind
+    }
 
     /* 不透明底色：模糊输出的基色取色板原值（token 在半透明材质下已透明化，
        直接用会陷入 self-blend），主题切换时经 darkMode 派生刷新；
@@ -70,7 +83,7 @@ Item {
             width: d
             height: d
             radius: d / 2
-            color: modelData.c
+            color: root.blobColor(modelData.c)
             opacity: modelData.o
         }
     }
