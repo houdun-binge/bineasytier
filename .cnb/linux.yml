@@ -70,7 +70,9 @@
   name: package-deb
   script: |
     cd build/Output
-    bash ../../package/linux/build_deb.sh -v "$BINEASYTIER_VERSION" -a "$BINEASYTIER_BUILD_ARCH"
+    # -q 把镜像里的 Qt 6.8 运行时打进包内（deb 不再依赖系统 Qt 版本）
+    bash ../../package/linux/build_deb.sh -v "$BINEASYTIER_VERSION" -a "$BINEASYTIER_BUILD_ARCH" \
+        -q "${Qt6_DIR:-$(qmake -query QT_INSTALL_PREFIX)}"
 
 # 上传 commit 附件（master / PR）：不指定 tag/commit，插件默认取 $CNB_COMMIT 挂到
 # 当前提交，构建页面即可"附件签出"下载 .deb 安装包。

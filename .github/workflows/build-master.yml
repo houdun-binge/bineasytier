@@ -41,7 +41,33 @@ jobs:
         run: |
           bash "${{ github.workspace }}/package/linux/build_deb.sh" \
             -v "${{ steps.build.outputs.version }}" \
-            -a "${{ matrix.arch }}"
+            -a "${{ matrix.arch }}" \
+            -q "$(qmake -query QT_INSTALL_PREFIX)"
+
+      - name: Smoke install deb in clean Ubuntu 24.04 container
+        if: ${{ matrix.arch == 'amd64' }}
+        run: |
+          set -euo pipefail
+          deb="$(ls build/Output/*.deb)"
+          docker run --rm -v "$PWD/build/Output:/pkg:ro" ubuntu:24.04 bash -lc '
+            set -e
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update -qq
+            apt-get install -y -qq /pkg/'"$(basename "$deb")"'
+            echo "== 依赖检查 =="
+            if ldd /opt/bineasytier/bineasytier.bin | grep -q "not found"; then
+              ldd /opt/bineasytier/bineasytier.bin | grep "not found"
+              exit 1
+            fi
+            echo "== 启动冒烟（offscreen，20s 超时视为正常）=="
+            code=0
+            timeout 20 env QT_QPA_PLATFORM=offscreen XDG_RUNTIME_DIR=/tmp /opt/bineasytier/bineasytier >/tmp/app.log 2>&1 || code=$?
+            cat /tmp/app.log || true
+            if [ "$code" != "0" ] && [ "$code" != "124" ]; then
+              echo "启动失败，退出码 $code"; exit 1
+            fi
+            echo "冒烟通过"
+          '
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4

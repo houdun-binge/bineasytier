@@ -1,8 +1,15 @@
 [Desktop Entry]
 Type=Application
 Name=BinEasyTier
-Comment=BinEasyTier 是一个基于 EasyTier ，使用 Qt 框架开发的异地组网工具。
+Name[zh_CN]=BinEasyTier
+GenericName=EasyTier Network Client
+Comment=EasyTier decentralized networking with a native desktop GUI
+Comment[zh_CN]=基于 EasyTier 的桌面组网客户端
 Exec=/opt/bineasytier/bineasytier
-Icon=/opt/bineasytier/bineasytier.png
+TryExec=/opt/bineasytier/bineasytier
+Icon=bineasytier
 Terminal=false
-Categories=Utility;Qt;Web;Network;Internet;
+Categories=Network;Utility;
+StartupWMClass=BinEasyTier
+MimeType=x-scheme-handler/bin;
+Keywords=EasyTier;VPN;Mesh;SD-WAN;Networking;

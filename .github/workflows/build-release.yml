@@ -93,7 +93,8 @@ jobs:
         run: |
           bash "${{ github.workspace }}/package/linux/build_deb.sh" \
             -v "${{ needs.release-info.outputs.version }}" \
-            -a "${{ matrix.arch }}"
+            -a "${{ matrix.arch }}" \
+            -q "$(qmake -query QT_INSTALL_PREFIX)"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4

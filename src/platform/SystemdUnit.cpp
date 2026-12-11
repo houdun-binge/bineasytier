@@ -23,7 +23,7 @@ QString renderSystemdUnit(const QString &daemonBinaryPath)
     // 因为它是 GUI 唯一的数据通道，停机等于界面不可用。
     return QStringLiteral(
                "[Unit]\n"
-               "Description=EasyTier Service\n"
+               "Description=BinEasyTier Daemon\n"
                "After=network.target network-online.target syslog.target\n"
                "Wants=network.target network-online.target\n"
                "\n"
@@ -31,6 +31,7 @@ QString renderSystemdUnit(const QString &daemonBinaryPath)
                "Type=simple\n"
                "ExecStart=%1\n"
                "WorkingDirectory=%2\n"
+               "Environment=LD_LIBRARY_PATH=%2/lib\n"
                "Restart=always\n"
                "RestartSec=3s\n"
                "StartLimitIntervalSec=0\n"
