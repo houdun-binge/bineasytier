@@ -172,6 +172,13 @@ target_link_libraries(BinEasyTier PRIVATE
     bineasytier_appsupport
 )
 
+# 非 Windows：main 用 QApplication（MessagePrompt 的 QMessageBox、托盘的
+# QSystemTrayIcon 都要求它），所以可执行文件本身也要链 Widgets。
+# Windows 保持 QGuiApplication + 系统原生 UI，不引入 Widgets。
+if(NOT WIN32)
+    target_link_libraries(BinEasyTier PRIVATE Qt6::Widgets)
+endif()
+
 if(BUILD_WITH_DDE)
     target_compile_definitions(BinEasyTier PRIVATE BINEASYTIER_WITH_DDE)
 endif()
