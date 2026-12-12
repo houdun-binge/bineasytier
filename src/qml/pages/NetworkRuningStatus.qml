@@ -297,6 +297,10 @@ ColumnLayout {
         nameFilters: [qsTr("日志文件 (*.log)"), qsTr("所有文件 (*)")]
         fileMode: FileDialog.SaveFile
         currentFile: AppState.homeDirectory + "/bineasytier.log"
-        onAccepted: VpnRuntimeService.exportLog(selectedFile.toString())
+        onAccepted: {
+            // 导出失败（无运行日志/不可写）此前被静默丢弃，这里给出统一提示
+            if (!VpnRuntimeService.exportLog(selectedFile.toString()))
+                AppState.showError(qsTr("日志导出失败：当前实例没有可导出的运行日志，或目标文件不可写。"))
+        }
     }
 }

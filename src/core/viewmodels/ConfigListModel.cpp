@@ -328,6 +328,13 @@ QString ConfigListModel::exportConfigUrl(const QString &instanceName)
 
 // ==================== 运行状态与统计 ====================
 
+void ConfigListModel::onStopFailed(const QString &instanceName)
+{
+    // 只有「为删除而停止」的实例才需要提示；普通停止失败由运行服务另行提示
+    if (m_pendingDeletion.remove(instanceName) > 0)
+        emit errorOccurred(QStringLiteral("配置停止失败，已取消删除"));
+}
+
 void ConfigListModel::onRunningStateChanged(const QString &instanceName, ConfigRunState state)
 {
     m_instanceStates[instanceName] = state;
@@ -343,6 +350,11 @@ void ConfigListModel::onRunningStateChanged(const QString &instanceName, ConfigR
         performDelete(instanceName);
         emit runningCountChanged();
         return;
+    }
+
+    // 删除意图遇到目标实例进入错误态：停止没成功，删除不再等下去
+    if (state == ConfigRunState::Error && m_pendingDeletion.remove(instanceName) > 0) {
+        emit errorOccurred(QStringLiteral("配置停止失败，已取消删除"));
     }
 
     // 只刷新对应行：本地配置与外部实例都要覆盖

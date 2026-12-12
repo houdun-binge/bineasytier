@@ -430,6 +430,9 @@ bool ConfigEditorViewModel::save()
     m_errorMessages.clear();
     m_autoSave.settle();
     emit errorMessagesChanged();
+    // 落库成功要通知列表刷新：否则新建向导里改的 displayName 等字段
+    // 只到下次 refresh/重启才出现在卡片上。
+    emit configSaved(m_conf.instanceName());
     return true;
 }
 

@@ -132,6 +132,15 @@ public slots:
     void onRunningStateChanged(const QString &instanceName, ConfigRunState state);
 
     /**
+     * @brief 响应「停止失败」：清理该实例的待删除标记并通知用户。
+     *
+     * 删除运行中的配置是「先停止、停止完成后再删」。停止失败时状态会退回
+     * Running 而不会经过 Stopped，待删除标记就永远挂着，用户再点删除会重复
+     * 下发停止请求。这个槽把它摘掉并给出明确提示。
+     */
+    void onStopFailed(const QString &instanceName);
+
+    /**
      * @brief 响应外部运行实例统计（VpnRuntimeService 心跳对每个运行实例产出）
      * @param instanceName 实例名（本地与外部实例均有效）
      * @param ip 本机虚拟 IP；空字符串表示已停止或本轮心跳未获取到，将清除缓存

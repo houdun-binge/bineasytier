@@ -77,6 +77,12 @@ AppServices::AppServices(const QSqlDatabase &database,
     }
 }
 
+AppServices::~AppServices()
+{
+    // main 正常路径已在 engine 析构前调过 shutdown()，这里只是兜底（幂等）
+    shutdown();
+}
+
 void AppServices::buildDaemonLayer(DaemonConnectionMode daemonConnectionMode)
 {
     QObject *parentObject = serviceParent();
@@ -115,6 +121,11 @@ void AppServices::buildBaseServices()
     // 托盘退出请求 → 由 AppServices 编排退出提示策略
     QObject::connect(m_systemTrayManager, &SystemTrayManager::quitRequestedByUser,
                      this, &AppServices::handleUserQuitRequest);
+
+    // 自动回连设置失败（daemon 未连接/拒绝）→ 全局错误提示。
+    // 开关本身会回滚，但此前没有任何消费者，用户只会看到开关自己弹回去。
+    QObject::connect(m_settingsViewModel, &SettingsViewModel::autoReconnectOperationFailed,
+                     m_appState, &AppState::showError);
 }
 
 void AppServices::buildDataLayer(const QSqlDatabase &database)
@@ -136,9 +147,10 @@ void AppServices::buildDataLayer(const QSqlDatabase &database)
 
     // ---- 日志：模型 + 落库消费端 ----
     m_logViewModel = new LogViewModel(m_logRepository, parentObject);
-    // 日志消费端不挂在对象树上：生命周期由 AppServices 独占，
-    // 挂在 parent 下反而会与总线挂接状态产生竞态。
-    m_logTap = new bineasytier::log::SqliteLogTap(m_logRepository, parentObject);
+    // 落库端不挂引擎：它析构时会同步写库，而仓储同样挂在引擎下、
+    // 引擎拆除顺序不受控。改挂 AppServices 自己，并由 shutdown() 在
+    // 引擎析构前显式释放，避免关机时写已析构的仓储。
+    m_logTap = new bineasytier::log::SqliteLogTap(m_logRepository, this);
 
     // ---- 运行时：状态监视与 VPN 运行服务 ----
     m_statusMonitor = new StatusMonitor(parentObject);
@@ -353,10 +365,26 @@ void AppServices::wireConfigLifecycle()
     // 停止失败 → 全局错误消息
     QObject::connect(m_vpnRuntimeService, &VpnRuntimeService::stopFailed,
                      m_appState, &AppState::showError);
+    // 启动失败同理：否则用户点「运行」后卡片静默弹回「已停止」，看不到任何原因
+    QObject::connect(m_vpnRuntimeService, &VpnRuntimeService::startFailed,
+                     m_appState, [this](const QString &, const QString &error) {
+                         m_appState->showError(error);
+                     });
+
+    // 配置命令失败（新建/删除/重命名/导出、过渡期删除被拒）→ 全局错误提示。
+    // 此前该信号无人监听，这些失败对用户完全静默。
+    QObject::connect(m_configListModel, &ConfigListModel::errorOccurred,
+                     m_appState, &AppState::showError);
 
     // 列表请求停止 → 运行服务
     QObject::connect(m_configListModel, &ConfigListModel::requestStopConfig,
                      m_vpnRuntimeService, &VpnRuntimeService::stopConfig);
+    // 停止失败 → 列表摘掉待删除标记（否则「删运行中的配置」会永远卡住或重复删除）
+    QObject::connect(m_vpnRuntimeService, &VpnRuntimeService::stopFailed,
+                     m_configListModel,
+                     [this](const QString &instanceName, const QString &) {
+                         m_configListModel->onStopFailed(instanceName);
+                     });
     // 配置删除 → 清理对应 controller
     QObject::connect(m_configListModel, &ConfigListModel::configDeleted,
                      m_vpnRuntimeService, &VpnRuntimeService::cleanupController);
@@ -408,6 +436,14 @@ void AppServices::wireConfigCoordination()
     QObject::connect(m_configListModel, &ConfigListModel::configRenamed,
                      m_configEditorViewModel, &ConfigEditorViewModel::syncDisplayName);
 
+    // 编辑器保存成功 → 列表刷新对应行：否则表单里改的名称/标签要等到
+    // 下次 refresh 或重启才反映到卡片上（新建向导改 displayName 最典型）。
+    QObject::connect(m_configEditorViewModel, &ConfigEditorViewModel::configSaved,
+                     m_configListModel, [this](const QString &) {
+                         // 模型整表重载代价很小（配置数量在个位到十几），换来卡片即时一致
+                         m_configListModel->refresh();
+                     });
+
     // 配置真正从仓库删除成功后（含运行中先停止后删除）：再清空页面选择。
     // 编辑器使用"丢弃式清空"，不刷写待保存修改，避免把已删除配置重新保存回仓库。
     QObject::connect(m_configListModel, &ConfigListModel::configDeleted,
@@ -424,6 +460,20 @@ void AppServices::ensureDaemonServiceOnce()
 void AppServices::setExitPromptHandler(bineasytier::app::ExitPromptHandler handler)
 {
     m_exitPromptPolicy.setHandler(std::move(handler));
+}
+
+void AppServices::shutdown()
+{
+    if (!m_logTap) {
+        return;
+    }
+
+    // 先从总线摘掉，避免摘除期间还有新记录被投递进来；
+    // 再析构 tap，其析构函数会把缓冲里的最后一批同步落库 —— 此时仓储仍然有效。
+    bineasytier::log::bus::detach(m_logTap);
+    delete m_logTap;
+    m_logTap = nullptr;
+    m_logWired = false;
 }
 
 void AppServices::handleUserQuitRequest()

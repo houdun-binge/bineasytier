@@ -4,6 +4,7 @@
         <file alias="bineasytier-green.png">favicon/bineasytier-green.png</file>
         <file alias="bineasytier-red.png">favicon/bineasytier-red.png</file>
         <file alias="net-page.svg">icons/net-page.svg</file>
+        <file alias="panel-toggle.svg">icons/panel-toggle.svg</file>
         <file alias="eye.svg">icons/eye.svg</file>
         <file alias="eye-slash.svg">icons/eye-slash.svg</file>
         <file alias="delete.svg">icons/delete.svg</file>

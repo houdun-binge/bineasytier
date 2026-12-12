@@ -385,6 +385,8 @@ signals:
     void errorMessagesChanged();
     /// 表单元数据重建（语言切换后 refreshFormSections() 触发）
     void formSectionsChanged();
+    /// 草稿已成功落库（save() 成功时触发），供列表模型刷新对应行
+    void configSaved(const QString &instanceName);
 
     // ==================== 字段变更信号 ====================
     // 每个 Q_PROPERTY 对应一个 NOTIFY 信号，QML 引擎依赖这些信号实现属性绑定更新

@@ -67,6 +67,7 @@ void VpnController::start()
                             QStringLiteral("[%1] 启动失败：仓库中找不到该配置").arg(m_instanceName),
                             kLogTag);
         setState(State::Unstarted);
+        emit startFailed(m_instanceName, QStringLiteral("启动失败：配置不存在"));
         return;
     }
 
@@ -85,6 +86,9 @@ void VpnController::start()
                                               .arg(m_instanceName, error),
                                           kLogTag);
                       setState(State::Unstarted);
+                      // 失败原因可能很长（daemon 原始报错），带上配置名便于用户定位
+                      emit startFailed(m_instanceName,
+                                       QStringLiteral("启动失败：%1").arg(error));
                       return;
                   }
 

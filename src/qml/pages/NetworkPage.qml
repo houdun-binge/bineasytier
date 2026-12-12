@@ -83,8 +83,11 @@ Rectangle {
                 connectedContent.enterDetail(instanceName)
                 leftPanel.requestRename(instanceName, labelText)
             }
-            onDeleteRequested: function(instanceName) {
-                NetworkPageViewModel.deleteConfig(instanceName)
+            onDeleteRequested: function(instanceName, labelText) {
+                // 总览与详情必须一致：删除前一律经确认框（此操作不可撤销）
+                overviewDeleteDialog.instanceName = instanceName
+                overviewDeleteDialog.labelText = labelText
+                overviewDeleteDialog.open()
             }
         }
 
@@ -214,6 +217,25 @@ Rectangle {
         Connections {
             target: ConfigListModel
             function onImportFailed(message) { AppState.showError(message) }
+        }
+
+        // 删除确认：总览卡片右键与详情左栏共用（详情左栏另有自己的确认框，
+        // 这里只服务总览路径，保证「删除不可撤销」在所有入口前都有一次确认）
+        BinEasytierConfirmDialog {
+            id: overviewDeleteDialog
+
+            property string instanceName: ""
+            property string labelText: ""
+
+            title: qsTr("删除配置")
+            question: qsTr("确定要删除配置「%1」吗？此操作不可撤销。").arg(overviewDeleteDialog.labelText)
+
+            onConfirmed: {
+                if (overviewDeleteDialog.instanceName !== "")
+                    NetworkPageViewModel.deleteConfig(overviewDeleteDialog.instanceName)
+                overviewDeleteDialog.instanceName = ""
+            }
+            onRejected: overviewDeleteDialog.instanceName = ""
         }
     }
 }

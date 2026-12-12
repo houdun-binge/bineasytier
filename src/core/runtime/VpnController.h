@@ -83,6 +83,8 @@ public:
 
 signals:
     void stateChanged(const QString &instanceName, VpnController::State state);
+    /// 启动失败：daemon 拒绝或配置缺失。error 为可直接展示给用户的原因
+    void startFailed(const QString &instanceName, const QString &error);
     void stopFailed(const QString &instanceName, const QString &error);
 
 private:

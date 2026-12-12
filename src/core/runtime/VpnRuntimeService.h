@@ -80,6 +80,8 @@ public slots:
 
 signals:
     void configStateChanged(const QString &instanceName, ConfigRunState state);
+    /// 启动失败，error 为可直接展示给用户的原因
+    void startFailed(const QString &instanceName, const QString &error);
     void stopFailed(const QString &instanceName, const QString &error);
     void allStopped(bool success);
     void activeInstanceNameChanged();

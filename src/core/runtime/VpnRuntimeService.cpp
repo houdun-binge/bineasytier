@@ -386,6 +386,9 @@ void VpnRuntimeService::wireController(VpnController *ctrl)
                 emit stopFailed(name, error);
                 m_stopAllCoordinator->onStopFailed(name);
             });
+
+    // 启动失败同样要冒泡到应用层，否则界面只会看到状态弹回「已停止」而不知原因
+    connect(ctrl, &VpnController::startFailed, this, &VpnRuntimeService::startFailed);
 }
 
 // ==================== 心跳纠偏 ====================

@@ -83,6 +83,8 @@ public:
                          DaemonConnectionMode daemonConnectionMode = ConnectToDaemon,
                          const QString &settingsFilePath = QString(),
                          QObject *parent = nullptr);
+    /** @brief 兜底收尾：若 main 未显式调 shutdown()，析构时再关一次落库端（幂等）。 */
+    ~AppServices() override;
 
     // ===== 服务对象访问器 =====
 
@@ -131,6 +133,16 @@ public:
 
     /** @brief 注入退出提示函数（替换平台弹窗，测试用）；见 bineasytier::app::ExitPromptPolicy */
     void setExitPromptHandler(bineasytier::app::ExitPromptHandler handler);
+
+    /**
+     * @brief 停机收尾：在 QML 引擎销毁之前调用。
+     *
+     * 为什么需要它：日志落库端（SqliteLogTap）析构时会同步写库，而仓储挂在
+     * 引擎子对象树上、先于 AppServices 被销毁。若退出时不显式先关掉 tap，
+     * 引擎拆除阶段写库会踩已析构的 LogRepository（关机 UAF）。
+     * 这里摘除总线挂接并释放 tap，之后再拆引擎就只剩空壳。
+     */
+    void shutdown();
 
 private:
     /// 返回服务对象的父级（优先使用 QML 引擎，确保生命周期由引擎管理）

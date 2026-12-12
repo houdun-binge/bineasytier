@@ -20,8 +20,14 @@ Rectangle {
 
     color: BinEasytierTheme.sidebar
 
-    implicitWidth: 200
-    Behavior on implicitWidth { NumberAnimation { duration: BinEasytierTheme.durationNormal; easing.type: BinEasytierTheme.easing } }
+    /* 折叠宽度由本组件自己给：之前 MainV2 用 Layout.preferredWidth 写死 64/200，
+       这里给 Behavior 也永远不会被触发。申明成隐式宽度后，外壳只跟随即可。 */
+    readonly property int expandedWidth: 200
+    readonly property int collapsedWidth: 64
+    implicitWidth: collapsed ? collapsedWidth : expandedWidth
+    Behavior on implicitWidth {
+        NumberAnimation { duration: BinEasytierTheme.durationNormal; easing.type: BinEasytierTheme.easing }
+    }
 
     readonly property var navItems: [
         { iconSource: "qrc:/icons/net-page.svg", label: qsTr("网络配置") },
@@ -91,7 +97,7 @@ Rectangle {
         // ==================== 折叠开关 ====================
         BinEasytierNavRow {
             Layout.fillWidth: true
-            iconSource: root.collapsed ? "qrc:/icons/net-page.svg" : "qrc:/icons/net-page.svg"
+            iconSource: "qrc:/icons/panel-toggle.svg"
             label: root.collapsed ? qsTr("展开") : qsTr("收起")
             collapsed: root.collapsed
             onClicked: root.collapsed = !root.collapsed

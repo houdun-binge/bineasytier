@@ -172,5 +172,11 @@ int main(int argc, char *argv[])
     }
 #endif
 
+    // 停机收尾：必须在 engine 析构之前释放日志落库端，否则引擎拆除时
+    // ~SqliteLogTap 会写已析构的仓储（关机 UAF）。aboutToQuit 先于 engine
+    // 析构触发；services 是栈对象且声明在 engine 之后，其析构又会再调一次
+    // shutdown()（幂等），两条路径互为保险。
+    QObject::connect(&app, &QCoreApplication::aboutToQuit, &services, &AppServices::shutdown);
+
     return QGuiApplication::exec();
 }

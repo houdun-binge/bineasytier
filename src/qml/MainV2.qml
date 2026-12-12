@@ -27,9 +27,11 @@ BinEasytierWindow {
     minimumHeight: 440
     title: qsTr("BinEasyTier")
 
-    // 首次显示时居中到屏幕
+    // 首次显示时居中到屏幕；之后不再改写位置，避免托盘恢复时把用户拖动的位置冲掉
+    property bool _centeredOnce: false
     onVisibleChanged: {
-        if (visible) {
+        if (visible && !_centeredOnce) {
+            _centeredOnce = true
             x = (Screen.width - width) / 2
             y = (Screen.height - height) / 2
         }
@@ -71,7 +73,9 @@ BinEasytierWindow {
                 id: sidebar
 
                 objectName: "sidebar"
-                Layout.preferredWidth: sidebar.collapsed ? 64 : 200
+                // 宽度跟随侧栏自身的 implicitWidth（折叠态在组件内声明并带动画），
+                // 外壳不再写死 64/200 —— 写死会让组件内的 Behavior 永不触发
+                Layout.preferredWidth: sidebar.implicitWidth
                 Layout.fillHeight: true
 
                 onItemClicked: function(index) {
